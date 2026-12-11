@@ -1,0 +1,501 @@
+title,year,doi,citations,pdf_url
+The need for multimodal health data modeling: A practical approach for a federated-learning healthcare platform,2023,https://doi.org/10.1016/j.jbi.2023.104338,89,
+"Federated Learning: Healthcare, Security, Challenges, and Threats",2023,https://doi.org/10.21203/rs.3.rs-3223963/v1,3,https://www.researchsquare.com/article/rs-3223963/latest.pdf
+A Secure and Trustworthy Network Architecture for Federated Learning Healthcare Applications,2024,https://doi.org/10.1109/wimob61911.2024.10770536,9,https://arxiv.org/pdf/2404.11698
+Detecting Data Poisoning Attack in Federated Learning Healthcare System,2026,https://doi.org/10.1109/icsedis68157.2026.11518103,0,
+Federated Learning for Healthcare Informatics,2020,https://doi.org/10.1007/s41666-020-00082-4,2032,
+Federated Learning for Healthcare Applications,2023,https://doi.org/10.1109/jiot.2023.3325822,187,
+Federated Learning for Smart Healthcare: A Survey,2022,https://doi.org/10.1145/3501296,1236,https://arxiv.org/pdf/2111.08834
+Federated Learning for Healthcare: A Comprehensive Review,2024,https://doi.org/10.3390/engproc2023059230,104,https://www.mdpi.com/2673-4591/59/1/230/pdf?version=1707721314
+Implementing Blockchain Technology for Enhanced Privacy and Security in Federated Learning Healthcare Models,2026,https://doi.org/10.1007/978-3-032-27343-7_21,0,
+Federated Learning for Healthcare: Systematic Review and Architecture Proposal,2022,https://doi.org/10.1145/3501813,825,
+FedHealth: A Federated Transfer Learning Framework for Wearable Healthcare,2020,https://doi.org/10.1109/mis.2020.2988604,1261,https://arxiv.org/pdf/1907.09173
+"Federated Learning for Healthcare Domain - Pipeline, Applications and Challenges",2022,https://doi.org/10.1145/3533708,306,https://dl.acm.org/doi/pdf/10.1145/3533708
+Review on security of federated learning and its application in healthcare,2023,https://doi.org/10.1016/j.future.2023.02.021,232,
+Recent methodological advances in federated learning for healthcare,2024,https://doi.org/10.1016/j.patter.2024.101006,200,
+From challenges and pitfalls to recommendations and opportunities: Implementing federated learning in healthcare,2025,https://doi.org/10.1016/j.media.2025.103497,236,
+A Federated Learning Framework for Healthcare IoT devices,2020,https://doi.org/10.48550/arxiv.2005.05083,134,https://arxiv.org/pdf/2005.05083
+Contribution-Aware Federated Learning for Smart Healthcare,2022,https://doi.org/10.1609/aaai.v36i11.21505,127,
+Federated machine learning in healthcare: A systematic review on clinical applications and technical architecture,2024,https://doi.org/10.1016/j.xcrm.2024.101419,430,https://www.cell.com/article/S2666379124000429/pdf
+Multimodal Federated Learning in Healthcare: A Review,2025,https://doi.org/10.1007/s41666-025-00226-4,67,
+Federated Learning Systems for Healthcare: Perspective and Recent Progress,2021,https://doi.org/10.1007/978-3-030-70604-3_6,124,
+A Comprehensive Survey on Federated Learning Techniques for Healthcare Informatics,2023,https://doi.org/10.1155/2023/8393990,171,https://downloads.hindawi.com/journals/cin/2023/8393990.pdf
+A Blockchain‐Based Federated Learning Method for Smart Healthcare,2021,https://doi.org/10.1155/2021/4376418,153,https://onlinelibrary.wiley.com/doi/pdfdirect/10.1155/2021/4376418
+Federated Learning for Privacy Preservation in Smart Healthcare Systems: A Comprehensive Survey,2022,https://doi.org/10.1109/jbhi.2022.3181823,508,https://arxiv.org/pdf/2203.09702
+Blockchain Meets Federated Learning in Healthcare: A Systematic Review With Challenges and Opportunities,2023,https://doi.org/10.1109/jiot.2023.3263598,221,
+Federated Learning in Healthcare,2025,https://doi.org/10.1201/9781003543596-9,1,
+A scoping review of the governance of federated learning in healthcare,2025,https://doi.org/10.1038/s41746-025-01836-3,126,https://www.nature.com/articles/s41746-025-01836-3.pdf
+Federated Learning in Healthcare,2024,https://doi.org/10.1201/9781003466581-6,2,
+Privacy-Preserving Federated Learning in Healthcare,2023,https://doi.org/10.1109/iceic57457.2023.10049966,65,
+A Comprehensive Survey on Federated Learning in the Healthcare Area: Concept and Applications,2024,https://doi.org/10.32604/cmes.2024.048932,65,https://www.techscience.com/CMES/online/detail/20744/pdf
+Federated Learning in Healthcare: A Privacy Preserving Approach,2022,https://doi.org/10.3233/shti220436,43,https://ebooks.iospress.nl/pdf/doi/10.3233/SHTI220436
+Unified fair federated learning for digital healthcare,2023,https://doi.org/10.1016/j.patter.2023.100907,67,https://www.cell.com/article/S2666389923003148/pdf
+A Systematic Review of Federated Learning in the Healthcare Area: From the Perspective of Data Properties and Applications,2021,https://doi.org/10.3390/app112311191,258,https://www.mdpi.com/2076-3417/11/23/11191/pdf?version=1638007395
+Personalized Federated Learning With Adaptive Batchnorm for Healthcare,2022,https://doi.org/10.1109/tbdata.2022.3177197,134,https://arxiv.org/pdf/2112.00734
+A Review of Privacy Enhancement Methods for Federated Learning in Healthcare Systems,2023,https://doi.org/10.3390/ijerph20156539,182,https://www.mdpi.com/1660-4601/20/15/6539/pdf?version=1691466103
+Federated learning in healthcare,2025,https://doi.org/10.1201/9781003640325-2,0,
+Potential of Federated Learning in Healthcare,2023,https://doi.org/10.1109/healthcom56612.2023.10472378,6,
+Federated Learning in Healthcare,2023,https://doi.org/10.58213/m2xbjh30,0,https://vidhyayanaejournal.org/index.php/journal/article/download/m2xbjh30/pdf
+"Federated Learning for the Healthcare Metaverse: Concepts, Applications, Challenges, and Future Directions",2023,https://doi.org/10.1109/jiot.2023.3304790,243,https://arxiv.org/pdf/2304.00524
+A blockchain-orchestrated Federated Learning architecture for healthcare consortia,2019,https://doi.org/10.48550/arxiv.1910.12603,85,https://arxiv.org/pdf/1910.12603
+Collaborative Federated Learning for Healthcare: Multi-Modal COVID-19 Diagnosis at the Edge,2022,https://doi.org/10.1109/ojcs.2022.3206407,432,
+In the Pursuit of Privacy: The Promises and Predicaments of Federated Learning in Healthcare,2021,https://doi.org/10.3389/frai.2021.746497,61,https://www.frontiersin.org/articles/10.3389/frai.2021.746497/pdf
+A comprehensive review on federated learning based models for healthcare applications,2023,https://doi.org/10.1016/j.artmed.2023.102691,130,
+A survey: Federated learning in healthcare,2026,https://doi.org/10.1016/j.compeleceng.2026.111195,4,
+A framework for privacy-preservation of IoT healthcare data using Federated Learning and blockchain technology,2021,https://doi.org/10.1016/j.future.2021.11.028,478,
+Healthcare federated learning: a survey of applications and frameworks,2025,https://doi.org/10.1080/1206212x.2025.2496913,20,
+A privacy preserving framework for federated learning in smart healthcare systems,2022,https://doi.org/10.1016/j.ipm.2022.103167,164,
+Designing ECG monitoring healthcare system with federated transfer learning and explainable AI,2021,https://doi.org/10.1016/j.knosys.2021.107763,267,https://www.sciencedirect.com/science/article/am/pii/S0950705121009862
+Role of federated learning in healthcare systems: A survey,2023,https://doi.org/10.3934/mfc.2023023,24,https://www.aimsciences.org/data/article/export-pdf?id=646c3de04a9fed1ce4f927c5
+Federated learning in healthcare: Recent progress and challenges,2026,https://doi.org/10.1016/j.compeleceng.2025.110924,24,
+Federated Learning in the Healthcare Industry,2025,https://doi.org/10.1007/978-3-031-99270-4_2,0,
+Federated learning for preserving data privacy in collaborative healthcare research,2022,https://doi.org/10.1177/20552076221134455,138,
+Federated learning in healthcare applications,2024,https://doi.org/10.1016/b978-0-44-313233-9.00013-8,7,
+Federated learning for secure IoMT-applications in smart healthcare systems: A comprehensive review,2023,https://doi.org/10.1016/j.knosys.2023.110658,282,
+A secure healthcare 5.0 system based on blockchain technology entangled with federated learning technique,2022,https://doi.org/10.1016/j.compbiomed.2022.106019,314,https://www.sciencedirect.com/science/article/pii/S0010482522007417/pdf
+Dynamic Contract Design for Federated Learning in Smart Healthcare Applications,2020,https://doi.org/10.1109/jiot.2020.3033806,117,
+Blockchain-Enabled Federated Learning in Healthcare: Survey and State-of-the-Art,2025,https://doi.org/10.1109/access.2025.3587345,47,
+Detecting model misconducts in decentralized healthcare federated learning,2021,https://doi.org/10.1016/j.ijmedinf.2021.104658,57,https://www.sciencedirect.com/science/article/pii/S1386505621002847/pdf
+A Federated Learning Based Privacy-Preserving Smart Healthcare System,2021,https://doi.org/10.1109/tii.2021.3098010,348,
+Challenges and Trends in Federated Learning for Well-being and Healthcare,2022,https://doi.org/10.1016/j.procs.2022.09.170,21,https://www.sciencedirect.com/science/article/pii/S1877050922010523/pdf
+The Federated Estimand: Healthcare Federated Learning as Evidence Synthesis,2026,https://doi.org/10.1109/flics70075.2026.11621899,0,
+Fed-BioMed: A General Open-Source Frontend Framework for Federated Learning in Healthcare,2020,https://doi.org/10.1007/978-3-030-60548-3_20,88,
+Decentralized Federated Learning for Healthcare Networks: A Case Study on Tumor Segmentation,2022,https://doi.org/10.1109/access.2022.3141913,213,https://ieeexplore.ieee.org/ielx7/6287639/9668973/09676574.pdf
+Secure and Efficient Federated Learning Schemes for Healthcare Systems,2024,https://doi.org/10.3390/electronics13132620,30,https://www.mdpi.com/2079-9292/13/13/2620/pdf?version=1720078512
+Fairness and Privacy in Federated Learning and Their Implications in Healthcare,2023,https://doi.org/10.48550/arxiv.2308.07805,7,https://arxiv.org/pdf/2308.07805
+A survey on federated learning for security and privacy in healthcare applications,2023,https://doi.org/10.1016/j.comcom.2023.05.012,87,
+Integration of Federated Learning and Blockchain in Healthcare: A Tutorial,2024,https://doi.org/10.36227/techrxiv.171340632.25905526/v1,27,https://www.techrxiv.org/doi/pdf/10.36227/techrxiv.171340632.25905526/v1
+Revolutionizing Healthcare with Federated Learning: A Comprehensive Review,2024,https://doi.org/10.1109/acroset62108.2024.10743932,13,
+Case Studies in Federated Learning for Healthcare,2024,https://doi.org/10.4018/979-8-3693-1874-4.ch007,3,
+Federated Learning in Healthcare: From Research to Real-World Deployment,2026,https://doi.org/10.1146/annurev-bioeng-080125-041414,41,
+"Federated learning-based AI approaches in smart healthcare: concepts, taxonomies, challenges and open issues",2022,https://doi.org/10.1007/s10586-022-03658-4,504,https://pmc.ncbi.nlm.nih.gov/articles/PMC9385101/pdf/
+Robust Aggregation for Adaptive Privacy Preserving Federated Learning in Healthcare,2020,https://doi.org/10.48550/arxiv.2009.08294,87,https://arxiv.org/pdf/2009.08294
+Exploring the implementation of federated learning in healthcare: a comprehensive review,2025,https://doi.org/10.1007/s10586-024-05014-0,18,
+Privacy and Robustness in Federated Learning for Healthcare,2025,https://doi.org/10.55041/ijsrem55024,0,https://ijsrem.com/download/privacy-and-robustness-in-federated-learning-for-healthcare/?wpdmdl=62194&refresh=6938b0a63bb011765322918
+Federated Learning and Blockchain-Enabled Fog-IoT Platform for Wearables in Predictive Healthcare,2023,https://doi.org/10.1109/tcss.2023.3235950,185,https://arxiv.org/pdf/2301.04511
+Traceability in Federated Learning in Healthcare,2026,https://doi.org/10.3233/shti260281,1,
+Heterogenous Federated Learning WebApp for Healthcare,2026,https://doi.org/10.1109/ignite69592.2026.11705824,0,
+Federation Opacity and the Promise of Federated Learning in Healthcare,2026,https://doi.org/10.1080/15265161.2026.2637093,29,https://www.tandfonline.com/doi/pdf/10.1080/15265161.2026.2637093?needAccess=true
+Federated Learning for Personalized Healthcare,2022,https://doi.org/10.1007/978-981-19-7584-4_19,3,
+"Federated Learning in Smart Healthcare: A Comprehensive Review on Privacy, Security, and Predictive Analytics with IoT Integration",2024,https://doi.org/10.3390/healthcare12242587,388,https://www.mdpi.com/2227-9032/12/24/2587/pdf?version=1734869782
+Federated Learning Meets Blockchain in Decentralized Data Sharing: Healthcare Use Case,2024,https://doi.org/10.1109/jiot.2024.3367249,186,https://ieeexplore.ieee.org/ielx7/6488907/6702522/10439977.pdf
+Federated Learning and Explainable AI in Healthcare,2023,https://doi.org/10.1201/9781003333425-14,6,
+IoMT: A COVID-19 Healthcare System Driven by Federated Learning and Blockchain,2022,https://doi.org/10.1109/jbhi.2022.3143576,136,
+A blockchain-based federated learning mechanism for privacy preservation of healthcare IoT data,2023,https://doi.org/10.1016/j.compbiomed.2023.107630,123,
+Federated-Learning Based Privacy Preservation and Fraud-Enabled Blockchain IoMT System for Healthcare,2022,https://doi.org/10.1109/jbhi.2022.3165945,282,
+Federated learning in digital healthcare,2024,https://doi.org/10.52843/cassyni.1s15vs,0,
+Collaborative Federated Learning in Healthcare Systems,2023,https://doi.org/10.1201/9781003384854-10,4,
+Decentralized Healthcare Systems with Federated Learning and Blockchain,2023,https://doi.org/10.48550/arxiv.2306.17188,21,https://arxiv.org/pdf/2306.17188
+FLamby: Datasets and Benchmarks for Cross-Silo Federated Learning in Realistic Healthcare Settings,2022,https://doi.org/10.52202/068431-0384,302,
+Adoption of Federated Learning for Healthcare Informatics: Emerging Applications and Future Directions,2022,https://doi.org/10.1109/access.2022.3201876,100,https://xplorestaging.ieee.org/ielx7/6287639/9668973/09867987.pdf?arnumber=9867987
+Hierarchical Continual Learning for Domain-Knowledge Retention in Healthcare Federated Learning,2025,https://doi.org/10.1109/tce.2025.3563909,23,
+Federated learning with tensor networks: a quantum AI framework for healthcare,2024,https://doi.org/10.1088/2632-2153/ad8c11,50,
+Comparative Analysis of Machine Learning and Federated Learning in Healthcare,2025,https://doi.org/10.1109/icetran66854.2025.11114237,0,
+Enhancing healthcare data privacy and interoperability with federated learning,2025,https://doi.org/10.7717/peerj-cs.2870,43,https://peerj.com/articles/cs-2870.pdf
+Digital healthcare systems in a federated learning perspective,2024,https://doi.org/10.1016/b978-0-443-13897-3.00001-1,31,
+MetaFed: Federated Learning Among Federations With Cyclic Knowledge Distillation for Personalized Healthcare,2023,https://doi.org/10.1109/tnnls.2023.3297103,156,https://arxiv.org/pdf/2206.08516
+Comprehensive Evaluation of Federated Learning Based Models for Disease Detection in Healthcare,2024,https://doi.org/10.1109/3ict64318.2024.10824463,40,
+A Blockchain-Empowered Federated Learning in Healthcare-Based Cyber Physical Systems,2022,https://doi.org/10.1109/tnse.2022.3168025,109,
+Privacy-Preserving Federated Learning Model for Healthcare Data,2022,https://doi.org/10.1109/ccwc54503.2022.9720752,80,https://mspace.lib.umanitoba.ca/bitstreams/9a0fecc0-b2ff-4b40-aff5-f733af5a3693/download
+Privacy-Preserving Generative AI in Healthcare Systems Using Federated Learning Approaches,2026,https://doi.org/10.64751/ijdim.2026.v5.n1.pp78-88,91,https://ijdim.com/journal/index.php/ijdim/article/download/341/309
+Detecting Data Poisoning Attacks in Federated Learning for Healthcare Applications Using Deep Learning,2024,https://doi.org/10.52866/ijcsm.2023.04.04.018,25,https://journal.esj.edu.iq/index.php/IJCM/article/download/1425/328
+Edge Intelligence: Federated Learning-Based Privacy Protection Framework for Smart Healthcare Systems,2022,https://doi.org/10.1109/jbhi.2022.3192648,160,
+Application of Federated Learning and Gestural Technology in Healthcare,2024,https://doi.org/10.4018/978-1-6684-3795-7.ch012,0,
+Bias and Fairness in Federated Learning for Healthcare,2025,https://doi.org/10.31979/etd.tujq-uxhp,1,
+Federated machine learning in healthcare: A systematic review on clinical applications and technical architecture,2024,https://doi.org/10.1016/j.xcrm.2024.101481,148,
+A Scalable and Transferable Federated Learning System for Classifying Healthcare Sensor Data,2022,https://doi.org/10.1109/jbhi.2022.3171402,101,
+Protecting Personal Healthcare Record Using Blockchain & Federated Learning Technologies,2022,https://doi.org/10.23919/icact53585.2022.9728772,80,
+FEEL: FEderated LEarning Framework for ELderly Healthcare Using Edge-IoMT,2023,https://doi.org/10.1109/tcss.2022.3233300,106,
+FEDERATED LEARNING FOR HEALTHCARE DATA PRIVACY,2025,,0,https://ijerst.org/index.php/ijerst/article/download/519/474
+Federated Learning for Personalized Healthcare Services,2025,https://doi.org/10.1109/icbiti65527.2025.11500942,0,
+Trustworthy Privacy-Preserving Hierarchical Ensemble and Federated Learning in Healthcare 4.0 With Blockchain,2022,https://doi.org/10.1109/tii.2022.3214998,106,https://arxiv.org/pdf/2305.09209
+Homomorphic Encryption-Based Privacy-Preserving Federated Learning in IoT-Enabled Healthcare System,2022,https://doi.org/10.1109/tnse.2022.3185327,474,
+Federated Learning and Healthcare,2021,https://doi.org/10.1007/978-1-4842-7086-8_7,0,
+A Framework for Edge-Assisted Healthcare Data Analytics using Federated Learning,2020,https://doi.org/10.1109/bigdata50022.2020.9377873,79,
+Federated Learning for Data Mining in Healthcare,2022,https://doi.org/10.1007/978-3-030-85559-8_16,6,
+fl-healthcare-analytics: Reproducible federated-learning experiments for privacy-preserving healthcare analytics,2026,https://doi.org/10.5281/zenodo.20988358,0,
+AP2FL: Auditable Privacy-Preserving Federated Learning Framework for Electronics in Healthcare,2023,https://doi.org/10.1109/tce.2023.3318509,177,
+Federated Learning of XAI Models in Healthcare: A Case Study on Parkinson’s Disease,2024,https://doi.org/10.1007/s12559-024-10332-x,63,https://link.springer.com/content/pdf/10.1007/s12559-024-10332-x.pdf
+A federated learning approach for smart healthcare systems,2023,https://doi.org/10.1007/s40012-023-00382-1,42,https://pmc.ncbi.nlm.nih.gov/articles/PMC10107558/pdf/40012_2023_Article_382.pdf
+A Multimodal Contrastive Federated Learning for Digital Healthcare,2023,https://doi.org/10.1007/s42979-023-02124-1,16,
+"Federated Learning in Smart Healthcare: A Survey of Applications, Challenges, and Future Directions",2025,https://doi.org/10.3390/electronics14091750,62,https://www.mdpi.com/2079-9292/14/9/1750/pdf?version=1745571511
+Analyzing the Impact of Personalization on Fairness in Federated Learning for Healthcare,2024,https://doi.org/10.1007/s41666-024-00164-7,40,https://pmc.ncbi.nlm.nih.gov/articles/PMC11052754/pdf/41666_2024_Article_164.pdf
+A Comprehensive Review of Federated Learning Applications in Healthcare,2026,https://doi.org/10.24321/3051.4266.202507,0,
+Amalgamation of Federated Learning and Blockchain for Healthcare,2026,https://doi.org/10.1109/icauc68182.2026.11441286,0,
+"Federated learning in healthcare 6.0 paradigm, technologies and challenges",2025,https://doi.org/10.1201/9781003591085-1,2,
+Securing IoMT healthcare systems with federated learning and BigchainDB,2024,https://doi.org/10.1016/j.future.2024.107609,35,
+Federated Learning and Artificial Intelligence in E-Healthcare,2023,https://doi.org/10.4018/979-8-3693-1082-3.ch006,9,
+Transforming healthcare through advanced federated learning,2025,https://doi.org/10.1201/9781003508595-8,3,
+Analyzing the Impact of Personalization on Fairness in Federated Learning for Healthcare,2023,https://doi.org/10.1109/ichi57859.2023.00126,4,
+Privacy-Enhancing Technologies in Federated Learning for the Internet of Healthcare Things: A Survey,2023,https://doi.org/10.3390/electronics12122703,72,https://www.mdpi.com/2079-9292/12/12/2703/pdf?version=1686911598
+Federated Learning Application on Telecommunication-Joint Healthcare Recommendation,2021,https://doi.org/10.1109/icct52962.2021.9657870,21,
+Federated Learning for Improved Performance in Healthcare,2024,https://doi.org/10.13140/rg.2.2.23692.48002,0,
+Comparative Study of Federated Learning Techniques for Healthcare Applications,2025,,0,https://ijarcse.org/index.php/ijarcse/article/download/42/22
+Survey on Federated Learning in Smart Healthcare,2025,https://doi.org/10.1007/978-3-032-00552-6_2,0,
+Federated Learning and AI for Healthcare 5.0,2023,https://doi.org/10.4018/979-8-3693-1082-3,15,
+The Impact of Federated Learning on AI-Enhanced Healthcare Delivery,2023,https://doi.org/10.4018/979-8-3693-2639-8.ch005,15,
+Federated Deep Learning Systems in Healthcare,2024,https://doi.org/10.1201/9781032694870-3,2,
+Blockchain-Based Privacy-Enhancing Federated Learning in Smart Healthcare: A Survey,2025,https://doi.org/10.3390/blockchains3010001,69,https://www.mdpi.com/2813-5288/3/1/1/pdf?version=1735720361
+Deep Federated Learning for IoT-based Decentralized Healthcare Systems,2021,https://doi.org/10.1109/iwcmc51323.2021.9498820,76,
+FRAMH: A Federated Learning Risk-Based Authorization Middleware for Healthcare,2022,https://doi.org/10.1109/tcss.2022.3210372,32,https://cris.unibo.it/bitstream/11585/899376/3/FRAMH.pdf
+Federated Learning Framework for Privacy-Preserving AI in Healthcare,2025,https://doi.org/10.1007/978-3-031-87778-0_31,9,
+Federated Learning in Healthcare Data Analytics: A Privacy-Preserving Approach,2026,https://doi.org/10.56201/wjimt.v9.no6.2025.pg372.400,26,https://iiardjournals.org/get/WJIMT/VOL. 9 NO. 6 2025/Federated Learning in Healthcare 372-400.pdf
+Federated learning techniques in the healthcare area,2024,https://doi.org/10.1201/9781003561651-59,0,
+Blockchain framework with IoT device using federated learning for sustainable healthcare systems,2025,https://doi.org/10.1038/s41598-025-06539-z,67,
+Federated Learning for Rural Healthcare Diagnosis,2026,https://doi.org/10.1109/icitiit68860.2026.11499640,0,
+A Comprehensive Survey on Federated Learning Applications in Computational Mental Healthcare,2025,https://doi.org/10.32604/cmes.2024.056500,32,https://cdn.techscience.press/files/CMES/2024/TSP_CMES-142-1/TSP_CMES_56500/TSP_CMES_56500.pdf
+Federated learning as a catalyst for digital healthcare innovations,2024,https://doi.org/10.1016/j.patter.2024.101026,9,
+"Federated Learning in Healthcare: A Bibliometric Analysis of Privacy, Security, and Adversarial Threats (2021-2024)",2025,https://doi.org/10.70470/shifra/2025/002,36,https://peninsula-press.ae/Journals/index.php/SHIFRA/article/download/178/316
+"Healthcare Through AI: Integrating Deep Learning, Federated Learning, and XAI for Disease Management",2024,https://doi.org/10.35940/ijsce.d3646.13060124,13,https://www.ijsce.org/wp-content/uploads/papers/v13i6/D364614040924.pdf
+Toward a tipping point in federated learning in healthcare and life sciences,2024,https://doi.org/10.1016/j.patter.2024.101077,13,
+Artificial Intelligence Techniques Based on Federated Learning in Smart Healthcare,2024,https://doi.org/10.1201/9781003489368-5,23,
+Security Analysis of Federated Learning in Healthcare,2025,https://doi.org/10.1109/urtc68753.2025.11533041,0,
+Role of Federated Learning in Healthcare: A Review,2024,https://doi.org/10.2174/9789815179125124010006,0,
+"Fed-BioMed: Open, Transparent and Trusted Federated Learning for Real-world Healthcare Applications",2025,https://doi.org/10.1007/978-3-031-78841-3_2,52,https://arxiv.org/pdf/2304.12012
+Application of Robust Zero-Watermarking Scheme Based on Federated Learning for Securing the Healthcare Data,2021,https://doi.org/10.1109/jbhi.2021.3123936,112,
+Federated Learning for Neural Disorders in Healthcare 6.0,2025,https://doi.org/10.1201/9781003591085,6,
+Advancing Healthcare Solutions with Federated Learning,2022,https://doi.org/10.1007/978-3-030-96896-0_23,2,
+Federated Learning for Privacy-Preserving AI in Healthcare,2025,https://doi.org/10.1109/icssas66150.2025.11081017,6,
+Federated Learning in Healthcare: A Case Study on Covid-19,2026,https://doi.org/10.1007/978-3-032-17184-9_1,0,
+FedRH: Federated Learning Based Remote Healthcare,2023,https://doi.org/10.1109/icbds58040.2023.10346556,12,
+Federated Learning in Healthcare: Improving Collaboration and Privacy,2025,https://doi.org/10.1007/978-981-96-3077-6_28,3,
+Federated Learning and Blockchain for Predictive Healthcare,2025,https://doi.org/10.1109/iccca66364.2025.11325360,1,
+"Federated Learning in Healthcare: Model Misconducts, Security, Challenges, Applications, and Future Research Directions -- A Systematic Review",2024,https://doi.org/10.48550/arxiv.2405.13832,95,https://arxiv.org/pdf/2405.13832
+Federated Learning for Internet of Medical Healthcare: Issues and Challenges,2024,https://doi.org/10.12694/scpe.v25i5.2905,12,https://www.scpe.org/index.php/scpe/article/download/2905/1256
+Ontology- and LLM-based data harmonization for federated learning in healthcare,2026,https://doi.org/10.3389/fdgth.2026.1756555,28,https://public-pages-files-2025.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1756555/pdf
+Federated Learning for Collaborative Cybersecurity of Distributed Healthcare,2023,https://doi.org/10.1007/978-3-031-48348-6_5,1,
+Target informed client recruitment for efficient federated learning in healthcare,2024,https://doi.org/10.1186/s12911-024-02798-4,7,https://bmcmedinformdecismak.biomedcentral.com/counter/pdf/10.1186/s12911-024-02798-4
+Applications of Federated Deep Learning Models in Healthcare Era,2024,https://doi.org/10.1201/9781032694870-4,1,
+Advancing Federated Learning Through Novel Mechanism for Privacy Preservation in Healthcare Applications,2023,https://doi.org/10.1109/access.2023.3301162,134,https://ieeexplore.ieee.org/ielx7/6287639/6514899/10201859.pdf
+Enhancing computational performance in healthcare through federated learning approach,2024,https://doi.org/10.1049/pbse025e_ch7,1,
+Federated Learning for Secure Healthcare-IoT Authentication,2025,https://doi.org/10.54660/.jfmr.2025.6.2.413-437,1,https://www.multidisciplinaryfrontiers.com/uploads/archives/20251120160318_FMR-2025-2-162.1.pdf
+Healthcare Diagnostics Service Using Federated Learning,2023,https://doi.org/10.1109/iconat57137.2023.10080053,5,
+Federated And Multi-Modal Learning Algorithms for Healthcare and Cross-Domain Analytics,2024,https://doi.org/10.70023/sahd/241104,35,https://piqm.saharadigitals.com/documents/i4/241104.pdf
+Integrating Visual Intelligence With Federated Learning and IoT in Healthcare,2025,https://doi.org/10.4018/979-8-3693-6094-1.ch006,0,
+Federated quantum machine learning for drug discovery and healthcare,2024,https://doi.org/10.1016/bs.arcc.2024.10.007,17,https://www.sciencedirect.com/science/article/am/pii/S1574140024000124
+Review on Federated Learning for digital transformation in healthcare through big data analytics,2024,https://doi.org/10.1016/j.future.2024.05.046,71,
+IPFL: Interpretable Federated Learning for Personalized Healthcare,2025,https://doi.org/10.1109/access.2025.3608852,1,https://xplorestaging.ieee.org/ielx8/6287639/10820123/11159222.pdf?arnumber=11159222
+Advancing AI Integration in Healthcare Using Federated Learning: Trends and Challenges in Federated Learning for AI-Enabled Healthcare,2025,https://doi.org/10.4018/979-8-3373-3306-9.ch002,3,
+Traceability in Federated Learning in Healthcare,2026,https://doi.org/10.13140/rg.2.2.13369.22884,1,
+Federated Learning for Privacy-Preserving Data Analytics in Healthcare,2024,https://doi.org/10.64388/irev8i4-1710826,8,https://www.irejournals.com/formatedpaper/1710826.pdf
+Revolutionizing Healthcare through Federated Learning,2024,https://doi.org/10.1201/9781032694870-1,1,
+"Federated learning for Healthcare 5.0: a comprehensive survey, taxonomy, challenges, and solutions",2025,https://doi.org/10.1007/s00500-025-10508-z,40,
+Protecting Personal Healthcare Record Using Blockchain & Federated Learning Technologies,2021,https://doi.org/10.23919/icact51234.2021.9370566,44,
+A Federated Learning and Blockchain Framework for IoMT-Driven Healthcare 5.0,2025,https://doi.org/10.14419/n1npsj75,14,https://sciencepubco.com/index.php/IJBAS/article/download/33263/18091
+Enhancing IoT Healthcare with Federated Learning and Variational Autoencoder,2024,https://doi.org/10.3390/s24113632,18,
+Implementation of a Blockchain-Based Federated Learning System for Healthcare,2026,https://doi.org/10.1007/978-3-032-22088-2_15,0,
+Applications of Federated Learning in Healthcare—A New Paradigm for Digital Health,2024,https://doi.org/10.1007/978-981-99-7711-6_47,2,
+Intelligent Healthcare with Federated Learning: A Brief Investigation,2024,https://doi.org/10.5220/0013527500004619,0,
+Federated Learning in Healthcare: A Path Towards Decentralized and Secure Medical Insights,2024,https://doi.org/10.55041/ijsrem37791,10,https://ijsrem.com/download/federated-learning-in-healthcare-a-path-towards-decentralized-and-secure-medical-insights/?wpdmdl=38761&refresh=694a42cb923081766474443
+Towards Practical Applications of Machine Learning in Healthcare with Federated Learning,2024,,1,https://dash.harvard.edu/bitstreams/ac3d7a71-38eb-4185-a983-9d0d8a225bf3/download
+Quantum-Resistant Secure Aggregation for Healthcare Federated Learning,2026,https://doi.org/10.32604/cmc.2026.075495,4,https://cdn.techscience.press/files/cmc/2026/TSP_CMC-87-2/TSP_CMC_75495/TSP_CMC_75495.pdf
+Federated Learning for Privacy Preserving in Healthcare Data Analysis,2024,https://doi.org/10.1109/icaiqsa64000.2024.10882173,12,
+A blockchain based federated deep learning model for secured data transmission in healthcare Iot networks,2024,https://doi.org/10.1016/j.measen.2024.101176,95,
+Improving Healthcare Privacy and Efficiency with Federated Learning,2025,https://doi.org/10.1007/978-3-031-99270-4_5,1,
+Federated Learning with Privacy-Preserving Big Data Analytics for Distributed Healthcare Systems,2025,https://doi.org/10.32996/jcsts.2025.7.8.31,43,https://al-kindipublisher.com/index.php/jcsts/article/download/10509/9232
+Trustworthy Hierarchical Federated Learning for Digital Healthcare,2024,https://doi.org/10.1109/aiot63253.2024.00020,2,
+Secure and Efficient Smart Healthcare System Based on Federated Learning,2023,https://doi.org/10.1155/2023/8017489,25,https://downloads.hindawi.com/journals/ijis/2023/8017489.pdf
+Advancing Federated Learning in Healthcare 5.0—A Futuristic Pathway in Healthcare,2026,https://doi.org/10.1007/978-3-032-03985-9_33,1,
+Federated Learning and Privacy-Preservation in Healthcare,2025,https://doi.org/10.1201/9781003561309-6,0,
+Federated Learning for Healthcare: Balancing Data Privacy and Model Accuracy,2025,https://doi.org/10.47672/ajce.2634,4,https://ajpojournals.org/journals/index.php/AJCE/article/download/2634/3504
+Federated Deep Learning Architecture for Personalized Healthcare,2021,https://doi.org/10.3233/shti210147,14,https://ebooks.iospress.nl/pdf/doi/10.3233/SHTI210147
+Intelligent IoT-enabled healthcare solutions implementing federated meta-learning with blockchain,2025,https://doi.org/10.1016/j.jii.2025.100797,23,
+Federated Learning for Privacy-Preserving HR Analytics in Healthcare and Finance,2023,https://doi.org/10.5281/zenodo.21580801,0,https://zenodo.org/records/21580802/files/12234.pdf
+A zero-knowledge proof federated learning on DLT for healthcare data,2024,https://doi.org/10.1016/j.jpdc.2024.104992,34,
+Ethical and Computational Challenges in Fairness-Aware Federated Learning in Healthcare,2025,https://doi.org/10.22214/ijraset.2025.72946,0,https://doi.org/10.22214/ijraset.2025.72946
+"A Survey of Federated Learning From Data Perspective in the Healthcare Domain: Challenges, Methods, and Future Directions",2023,https://doi.org/10.1109/access.2023.3267964,60,https://ieeexplore.ieee.org/ielx7/6287639/6514899/10103619.pdf
+Federated Learning in Healthcare: A Privacy-Preserving Approach to Predictive Analytics,2025,https://doi.org/10.1109/icccit62592.2025.10927773,4,
+Federated Learning for non-IID Healthcare Data,2026,https://doi.org/10.56726/irjmets98533,0,https://doi.org/10.56726/irjmets98533
+Federated Learning for Privacy-Preserving Healthcare Data,2026,https://doi.org/10.64643/ijirtv12i12-206689-459,0,https://ijirt.org/publishedpaper/IJIRT206689_PAPER.pdf
+Advancing Pandemic Preparedness in Healthcare 5.0: A Survey of Federated Learning Applications,2023,https://doi.org/10.1155/2023/9992393,42,https://downloads.hindawi.com/journals/ahci/2023/9992393.pdf
+Federated learning framework for survival analysis in healthcare,2026,https://doi.org/10.1016/b978-0-44-344433-3.00022-8,0,
+Federated Learning for Dummies: a guide for healthcare professionals,2026,,0,
+Federated Learning in Healthcare: A Privacy-Preserving Approach to Medical AI,2025,https://doi.org/10.63856/fm5jw605,2,https://ijis.co.in/index.php/files/article/download/175/111
+Federated Learning Approach to Protect Healthcare Data over Big Data Scenario,2022,https://doi.org/10.3390/su14052500,107,https://www.mdpi.com/2071-1050/14/5/2500/pdf?version=1645583822
+"Federated learning in healthcare: A comprehensive survey on privacy, scalability and clinical applications",2026,https://doi.org/10.1016/j.icte.2026.05.011,10,
+Digital healthcare framework for patients with disabilities based on deep federated learning schemes,2023,https://doi.org/10.1016/j.compbiomed.2023.107845,47,
+Integrating IoMT and Federated Learning for Advanced Healthcare Monitoring in Healthcare 5.0,2025,https://doi.org/10.2174/0113892010380715250728143022,5,
+A Fog-Based Privacy-Preserving Federated Learning System for Smart Healthcare Applications,2023,https://doi.org/10.3390/electronics12194074,67,https://www.mdpi.com/2079-9292/12/19/4074/pdf?version=1695893815
+Federated Learning with LLM Governance for Healthcare Cybersecurity,2026,https://doi.org/10.48175/ijarsct-37241,0,https://doi.org/10.48175/ijarsct-37241
+Boosted federated learning based on improved Particle Swarm Optimization for healthcare IoT devices,2023,https://doi.org/10.1016/j.compbiomed.2023.107195,57,
+"Applications of Federated Learning in AI, IoT, Healthcare, Finance, Banking, and Cross-Domain Learning",2024,https://doi.org/10.1201/9781003482000-10,16,
+Federated Learning and Edge AI for Privacy-Preserving Diabetes Prediction in Healthcare,2025,https://doi.org/10.1109/icssas66150.2025.11081275,29,
+Reliable Federated Learning With GAN Model for Robust and Resilient Future Healthcare System,2024,https://doi.org/10.1109/tnsm.2024.3422376,50,
+Federated Learning for Secure Healthcare Image Analysis in the Cloud,2023,https://doi.org/10.1109/icaiihi57871.2023.10489066,3,
+PPFLHE: A privacy-preserving federated learning scheme with homomorphic encryption for healthcare data,2023,https://doi.org/10.1016/j.asoc.2023.110677,138,
+Federated Learning for Privacy Preservation in Healthcare: A Comprehensive Introduction,2024,https://doi.org/10.4018/979-8-3693-1874-4.ch009,8,
+Federated Learning for Digital Healthcare Systems,2024,https://doi.org/10.1016/c2022-0-02726-4,2,
+Exploring the Role of Federated Learning and Split Learning in Advancing Healthcare Technology,2026,https://doi.org/10.1007/978-981-95-7289-2_12,6,
+"Federated Learning in Healthcare is the Future, But the Problems Are Contemporary",2021,https://doi.org/10.5220/0010722600003058,2,
+Federated Learning for Privacy-Preserving Healthcare Data Analytic,2026,https://doi.org/10.5281/zenodo.19247307,0,https://zenodo.org/records/19247308/files/Federated%20Learning%20for%20Privacy%20Preserving%20Healthcare%20Data%20Analytics.pdf
+DECENTRALIZED DEEP LEARNING IN HEALTHCARE: ADDRESSING DATA PRIVACY WITH FEDERATED LEARNING,2025,https://doi.org/10.33003/fjs-2025-0906-3714,11,https://fjs.fudutsinma.edu.ng/index.php/fjs/article/download/3714/2494
+Federated Learning and Data Privacy in Connected Healthcare Devices,2026,https://doi.org/10.71443/9789349552036-13,0,https://www.rademics.com/upload/176838791910008223176967754f1beba13.pdf
+"Revolutionizing healthcare data analytics with federated learning: A comprehensive survey of applications, systems, and future directions",2025,https://doi.org/10.1016/j.csbj.2025.06.009,81,https://www.csbj.org/action/showPdf?pii=S2001037025002223
+SemFedXAI: A Semantic Framework for Explainable Federated Learning in Healthcare,2025,https://doi.org/10.3390/info16060435,15,https://www.mdpi.com/2078-2489/16/6/435/pdf?version=1748156324
+Federated Learning in Healthcare Industry: Mammography Case Study,2023,https://doi.org/10.1109/icit58465.2023.10143132,5,
+Weight aggregation methods for federated learning in healthcare - A comparative empirical analysis,2024,https://doi.org/10.1109/eit60633.2024.10609860,9,
+Federated Learning Applications in Healthcare Informatics: A Comprehensive Review,2026,https://doi.org/10.1145/3809485,5,https://dl.acm.org/doi/pdf/10.1145/3809485
+Optimized Federated Learning for Decentralized Healthcare Data,2025,https://doi.org/10.1201/9781003725046-52,0,
+Privacy-Aware Algorithm for Secure Healthcare Using Federated Learning,2026,https://doi.org/10.1109/icicis70832.2026.11780831,0,
+Application Domains of Federated Learning in Healthcare 5.0,2023,https://doi.org/10.4018/979-8-3693-1082-3.ch016,1,
+Blockchain-Empowered Federated Learning for Healthcare Metaverses: User-Centric Incentive Mechanism With Optimal Data Freshness,2023,https://doi.org/10.1109/tccn.2023.3316643,118,https://arxiv.org/pdf/2307.15975
+Leveraging Federated Learning for Secure Transfer and Deployment of ML Models in Healthcare,2024,https://doi.org/10.70314/is.2024.chtm.5,4,https://is.ijs.si/wp-content/uploads/2024/10/IS2024_-_CHATGPT_in_MEDICINE_paper_5-1.pdf
+Rule-Based Federated Learning for Healthcare,2026,https://doi.org/10.1007/978-3-032-29921-5_38,0,
+Trustworthiness Verification for Federated Learning in Web3.0 Healthcare Communities,2025,https://doi.org/10.1109/bibm66473.2025.11356387,1,
+AI In Healthcare: Federated Learning Architectures Across Hospitals,2025,,0,https://theaspd.com/index.php/ijes/article/download/11654/8337
+Federated Learning for Privacy-Preserving Healthcare Data Analytics,2026,https://doi.org/10.63090/ijitrs/3139.3209.0024,0,https://www.eduresearchjournal.com/index.php/ijitrs/article/download/678/647
+Decentralized Federated Learning for Private Smart Healthcare: A Survey,2025,https://doi.org/10.3390/math13081296,22,https://www.mdpi.com/2227-7390/13/8/1296/pdf?version=1744789948
+When Collaborative Federated Learning Meets Blockchain to Preserve Privacy in Healthcare,2022,https://doi.org/10.1109/tnse.2022.3211192,94,
+Federated Autonomous Deep Learning for Distributed Healthcare System,2025,https://doi.org/10.1002/9781394271382.ch2,2,
+FEDERATED LEARNING SYSTEM FOR HEALTHCARE USING AI,2026,https://doi.org/10.5281/zenodo.19614212,0,
+Federated Learning Based Disease Detection in Healthcare: A Systematic Review,2026,https://doi.org/10.23919/indiacom70271.2026.11525630,0,
+A review of federated learning technology and its research progress in healthcare applications,2025,https://doi.org/10.1007/s10489-025-06627-7,16,
+Privacy-Preserving Computing in the Healthcare Using Federated Learning,2024,https://doi.org/10.4018/979-8-3693-2165-2.ch015,10,
+Federated Learning for Privacy-Preserving Healthcare Data Analytics,2026,https://doi.org/10.5281/zenodo.19874612,0,https://zenodo.org/records/19874613/files/Federated%20Learning%20for%20Privacy-Preserving%20Healthcare%20Data%20Analytics.pdf
+Taxonomy for federated learning in digital healthcare systems,2024,https://doi.org/10.1016/b978-0-443-13897-3.00008-4,0,
+Federated Learning for Healthcare: Applications with Case Studies,2026,https://doi.org/10.1201/9781003595540,0,
+FedCare: Federated Learning for Resource-Constrained Healthcare Devices in IoMT System,2023,https://doi.org/10.1109/tcss.2022.3232192,85,
+Decentralized Machine Learning in Healthcare: Federated Learning for IoMT and Beyond,2026,https://doi.org/10.1109/isades69945.2026.11608204,0,
+Elderly Healthcare Using Federated Learning Approach,2026,https://doi.org/10.1007/978-981-95-2878-3_47,0,
+Sustainability of Healthcare Data Analysis IoT-Based Systems Using Deep Federated Learning,2021,https://doi.org/10.1109/jiot.2021.3103635,209,
+Federated Machine Learning for Smart Healthcare Sensor Calibration,2025,https://doi.org/10.1109/gitcon65266.2025.11377302,3,
+Federated Learning for Healthcare: Class Imbalance Mitigation and Feature Drift Detection,2025,https://doi.org/10.3233/shti250203,2,https://ebooks.iospress.nl/pdf/doi/10.3233/SHTI250203
+"FedHealth in Wearable Healthcare, Orchestrated Federated Deep Learning for Smart Healthcare",2024,https://doi.org/10.1201/9781032694870-16,3,
+SCAN: A HealthCare Personalized ChatBot with Federated Learning Based GPT,2024,https://doi.org/10.1109/compsac61105.2024.00309,11,
+Federated Learning with Zero-Knowledge Proofs for Healthcare: A Survey,2026,https://doi.org/10.1109/icadcs70036.2026.11583259,4,
+"Federated learning in healthcare: Datasets, approaches and challenges",2026,https://doi.org/10.1063/5.0329127,0,
+Healthcare Data Privacy Using Federated Learning,2026,https://doi.org/10.1007/978-3-032-10670-4_16,0,
+Artificial Intelligence-Based Federated Learning in Healthcare,2026,https://doi.org/10.1201/9781003595540-7,0,
+"Federated Learning for Decentralized Healthcare: Privacy, Efficiency, and Scalability in Healthcare 5.0",2026,https://doi.org/10.1007/978-3-032-03985-9_19,2,
+A Federated Learning Methodology for Preserving Privacy in Healthcare Systems,2025,https://doi.org/10.1007/978-3-031-78940-3_23,0,
+Federated Learning in Healthcare: Privacy Meets Fraud Detection,2023,https://doi.org/10.62970/ijirct.v9.i3.2412119,0,https://www.ijirct.org/download.php?a_pid=2412119
+Explainable federated learning scheme for secure healthcare data sharing,2024,https://doi.org/10.1007/s13755-024-00306-6,30,https://pmc.ncbi.nlm.nih.gov/articles/PMC11399375/pdf/13755_2024_Article_306.pdf
+Enhancing IoT Healthcare with Federated Learning and Edge Computing,2025,https://doi.org/10.1109/icaiss61471.2025.11042227,2,
+Information Security and Federated Learning for Collaborative Healthcare Diagnosis,2026,https://doi.org/10.67231/7ea0v164,5,https://journals.femington.com/ijaias/article/download/1027/127
+Cybersecurity-enabled federated learning approach for digital healthcare,2025,https://doi.org/10.1049/pbse027e_ch12,0,
+Deep Generative Models Meet Federated Learning: A Healthcare-Centered Review,2025,https://doi.org/10.21203/rs.3.rs-11484630/v1,1,https://www.researchsquare.com/article/rs-11484630/latest.pdf
+Federated Machine Learning In 5G Smart Healthcare: A Security Perspective Review,2023,https://doi.org/10.1016/j.procs.2023.09.084,23,
+Federated Learning Empowered Real-Time Medical Data Processing Method for Smart Healthcare,2022,https://doi.org/10.1109/tcbb.2022.3185395,75,
+Federated Deep Learning System for Application of Healthcare in Pandemic Situation,2024,https://doi.org/10.1201/9781032694870-10,1,
+A Novel Federated Learning Framework for Healthcare Applications Using Wearable Devices,2025,https://doi.org/10.1109/icaic63015.2025.10848974,7,
+An Approach of Federated Learning in Artificial Intelligence for Healthcare Analysis,2023,https://doi.org/10.1007/978-981-99-3485-0_8,2,
+Framework for co-distillation driven federated learning to address class imbalance in healthcare,2025,https://doi.org/10.1007/s44248-025-00079-7,4,https://link.springer.com/content/pdf/10.1007/s44248-025-00079-7.pdf
+Middleware Development for Secure Federated Learning in Healthcare Environments,2026,https://doi.org/10.2139/ssrn.6067026,0,
+Federated Learning for Secure and Distributed Healthcare Data Analytics,2026,https://doi.org/10.1109/gtss68743.2026.11679870,0,
+Blockchain with Federated Learning for Secure Healthcare Applications,2023,https://doi.org/10.1002/9781119792406.ch2,10,
+Federated Learning in Healthcare with Unsupervised and Semi-Supervised Methods,2023,https://doi.org/10.1007/978-3-031-42935-4_15,3,
+"Advancing Healthcare with Federated Learning: Strengths, Challenges, and Methodological Concerns",2025,https://doi.org/10.1109/icmcsi64620.2025.10883585,1,
+Recent advances in federated learning for digital healthcare systems,2024,https://doi.org/10.1016/b978-0-443-13897-3.00005-9,3,
+Addressing Computational Overhead in Federated Learning Models in Healthcare 5.0 and Beyond,2026,https://doi.org/10.1007/978-3-032-03985-9_16,1,
+Technical considerations of federated learning in digital healthcare systems,2024,https://doi.org/10.1016/b978-0-443-13897-3.00009-6,5,
+Advancing Privacy Preservation in Healthcare Through Federated Learning,2025,https://doi.org/10.1109/icbats66542.2025.11258115,2,
+On the Impact of Data Heterogeneity in Federated Learning Environments with Application to Healthcare Networks,2024,https://doi.org/10.1109/cai59869.2024.00185,28,https://arxiv.org/pdf/2404.18519
+Blockchain-based federated learning with homomorphic encryption for privacy-preserving healthcare data sharing,2025,https://doi.org/10.1016/j.iot.2025.101579,73,
+A Resilient Federated Learning Framework for LLM Security in Healthcare,2025,https://doi.org/10.1109/ises67504.2025.00077,0,
+Information Modeling Technique to Decipher Research Trends of Federated Learning in Healthcare,2025,https://doi.org/10.2174/0118744400353032241227102717,1,https://openneuroimagingjournal.com/VOLUME/18/ELOCATOR/e18744400353032/PDF/
+Federated Learning: The much-needed intervention in Healthcare Informatics,2024,,0,https://healthinformaticsjournal.com/index.php/IJMI/article/download/1151/1063
+Towards Fair and Privacy Preserving Federated Learning for the Healthcare Domain,2023,https://doi.org/10.48550/arxiv.2308.01529,3,https://arxiv.org/pdf/2308.01529
+Leveraging Transfer Learning Domain Adaptation Model With Federated Learning to Revolutionise Healthcare,2024,https://doi.org/10.1111/exsy.13827,15,
+Federated Learning and Fusion of IoT for Smart Healthcare Applications,2023,https://doi.org/10.4018/979-8-3693-2639-8.ch006,1,
+Hierarchical Federated Learning based Anomaly Detection using Digital Twins for Smart Healthcare,2021,https://doi.org/10.1109/cic52973.2021.00013,185,https://arxiv.org/pdf/2111.12241
+"Federated learning for digital healthcare: concepts, applications, frameworks, and challenges",2024,https://doi.org/10.1007/s00607-024-01317-7,12,
+Defensive Discrimination and the Cyber-Bioethics of Federated Learning in Healthcare,2026,https://doi.org/10.1080/15265161.2026.2690928,1,
+Harnessing Federated Learning for Efficient Analysis of Large-Scale Healthcare Image Datasets in IoT-Enabled Healthcare Systems,2024,,34,https://ijisae.org/index.php/IJISAE/article/download/4374/3033
+Harnessing Federated Learning for Secure Data Sharing in Healthcare Systems,2024,https://doi.org/10.23919/fruct64283.2024.10749928,8,
+Analysis of Healthcare Monitoring System with Federated Learning Model for Multimodal Healthcare Data,2025,https://doi.org/10.1109/fllm67465.2025.11391130,0,
+Federated Learning for Heart Disease Detection in Smart Healthcare,2024,https://doi.org/10.1201/9781032631738-17,4,
+Advancing healthcare AI with federated learning,2025,https://doi.org/10.1201/9781003634089-9,0,
+Federated Learning Models for Privacy-Preserving Healthcare Data Analysis,2025,,9,https://fsrap.com/index.php/JWISE/article/download/64/64
+Federated Learning: A Paradigm Shift in Healthcare Data Privacy,2026,https://doi.org/10.1007/978-3-031-96265-3_12,2,
+Federated Learning and Privacy-Preserving AI in Healthcare,2026,https://doi.org/10.1201/9781003744627-7,0,
+Blockchain-Based Federated Learning With SMPC Model Verification Against Poisoning Attack for Healthcare Systems,2023,https://doi.org/10.1109/tetc.2023.3268186,158,https://arxiv.org/pdf/2304.13360
+Federated Learning for Privacy-Preserving Smart Healthcare: An Architectural Overview,2025,https://doi.org/10.64137/31078699/ijetet-v1i1p101,4,https://internationaljournalssrp.org/index.php/ijetet/article/download/22/17
+Learning Without Sharing: A Comparative Study of Federated Learning Models for Healthcare,2025,https://doi.org/10.5220/0013635000003979,1,
+Collaborative Care: Federated Learning as a Catalyst for Healthcare Advancements,2025,https://doi.org/10.1007/978-981-95-0493-0_41,0,
+FedProx-Based Federated Transfer Learning for Efficient Model Personalization in Healthcare,2025,https://doi.org/10.1109/icaihc64101.2025.10957093,17,
+"Fundamental Theory of Federated Learning, Protocols and Enabling Technologies for Healthcare",2024,https://doi.org/10.1142/9789811287947_0006,0,
+The Convergence of Federated Learning for the Digital Healthcare Market: An Overview,2026,https://doi.org/10.1007/978-3-032-03985-9_7,2,
+Artificial Intelligence-Enabled Federated Learning Techniques in Healthcare Sector,2025,https://doi.org/10.1007/978-3-031-80949-1_4,1,
+Federated Learning Strategies for Image Analysis in the Healthcare Sector,2025,https://doi.org/10.1109/amict65811.2025.11402825,0,
+Federated Deep Learning for Healthcare: A Practical Guide with Challenges and Opportunities,2024,https://doi.org/10.1201/9781032694870,8,
+Federated Learning and Privacy-Preserving AI for Smart Healthcare Systems,2024,https://doi.org/10.54660/ijfei.2024.1.2.48-52,5,https://www.futureengineeringjournal.com/uploads/archives/20251028123559_FEI-2025-5-009.1.pdf
+FEDERATED LEARNING FRAMEWORK FOR PRIVACY-PRESERVING HEALTHCARE ANALYTICS,2025,,0,https://eurekaoa.com/index.php/10/article/download/42/85
+Explainable Federated Learning Framework for Privacy-Preserving Healthcare Analytics,2025,,0,https://psvmkendra.com/index.php/journal/article/download/1971/1712
+FedHealthFog: A federated learning-enabled approach towards healthcare analytics over fog computing platform,2024,https://doi.org/10.1016/j.heliyon.2024.e26416,65,
+Federated Learning Techniques and Its Application in the Healthcare Industry,2024,https://doi.org/10.1142/9789811287947_0001,0,
+Federated Learning Approach for Collaborative and Secure Smart Healthcare Applications,2024,https://doi.org/10.1109/tetc.2024.3473911,31,
+A systematic literature review on federated learning approaches in healthcare,2026,https://doi.org/10.1007/s11042-026-21840-3,0,
+Improving Federated Learning Efficiency with PruneFL: A Healthcare Perspective,2024,https://doi.org/10.1145/3704323.3704327,2,
+"Smart and Secure Healthcare with Digital Twins: A Deep Dive into Blockchain, Federated Learning, and Future Innovations",2025,https://doi.org/10.3390/a18070401,57,https://www.mdpi.com/1999-4893/18/7/401/pdf?version=1751287771
+CAreFL: Enhancing smart healthcare with Contribution‐Aware Federated Learning,2023,https://doi.org/10.1002/aaai.12082,10,https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/aaai.12082
+Future Trends in Federated Learning for Next-Generation Healthcare,2026,https://doi.org/10.1007/978-3-032-03985-9_32,0,
+Addressing Privacy-Preservation in Healthcare Using Federated Learning: A Survey,2025,https://doi.org/10.47852/bonviewaia52023976,9,https://ojs.bonviewpress.com/index.php/AIA/article/download/3976/1368
+The Integration of Federated Deep Learning with Internet of Things in Healthcare,2024,https://doi.org/10.1201/9781032694870-11,1,
+A Hybrid Encryption Approach For Federated Learning In Healthcare Networks,2026,https://doi.org/10.1109/ccge67142.2026.11581832,0,
+Symmetry in Privacy-Based Healthcare: A Review of Skin Cancer Detection and Classification Using Federated Learning,2023,https://doi.org/10.3390/sym15071369,46,https://www.mdpi.com/2073-8994/15/7/1369/pdf?version=1688554244
+Post-Quantum Secure Blockchain-Based Federated Learning Framework for Healthcare Analytics,2025,https://doi.org/10.1109/lnet.2025.3563434,40,
+Privacy-preserving Healthcare Informatics using Federated Learning and Blockchain,2022,https://doi.org/10.1201/9781003217435-1,7,
+IoT Security Enhancements in Smart Healthcare Using Federated Learning,2025,https://doi.org/10.1109/icsadl65848.2025.10933330,6,
+Federated Learning Techniques and Its Application in the Healthcare Industry,2023,https://doi.org/10.1142/13722,3,
+FHBench: Towards Efficient and Personalized Federated Learning for Multimodal Healthcare,2025,https://doi.org/10.48550/arxiv.2504.10817,2,https://arxiv.org/pdf/2504.10817
+Federated and Transfer Learning Approaches for Data-Scarce Healthcare Applications,2021,https://doi.org/10.5281/zenodo.18066008,0,https://zenodo.org/records/18066009/files/Federated_and_Transfer_Learning_Approaches_for_Data_Scarce_Healthcare_Applications.pdf
+Robust and Privacy-Preserving Decentralized Deep Federated Learning Training: Focusing on Digital Healthcare Applications,2023,https://doi.org/10.1109/tcbb.2023.3243932,145,
+SeAFed: Severity-Aware Client Ranking for Federated Learning in Healthcare,2026,https://doi.org/10.1145/3830901,0,
+fair-LDP: Uncertainty-Guided Fairness and Privacy for Federated Healthcare Learning,2025,https://doi.org/10.1109/icdm65498.2025.00020,3,
+Federated Learning in Healthcare: Benchmarking Insights for Diabetes Treatment,2025,https://doi.org/10.1007/978-981-96-4933-4_43,0,
+Enhancing Healthcare Through Collaborative Intelligence: a Federated Learning Case Study,2025,https://doi.org/10.1109/lascas64004.2025.10966298,1,
+Federated learning for national healthcare systems: Balancing privacy and innovation,2024,https://doi.org/10.30574/wjaets.2024.13.1.0384,6,https://wjaets.com/sites/default/files/WJAETS-2024-0384.pdf
+On the Trade-off Between Benefit and Contribution for Clients in Federated Learning in Healthcare,2022,https://doi.org/10.1109/icmla55696.2022.00257,6,
+Federated Learning Ecosystems in Healthcare: Architectural Models and Privacy Trade-Offs,2023,https://doi.org/10.68159/b928118102,0,https://cirpublications.com/storage/pub-article-files/article-b928118102.pdf?ts=1788792723
+A Decentralized Identity Framework for Secure Federated Learning in Healthcare,2026,https://doi.org/10.32604/jcs.2026.073923,1,https://cdn.techscience.press/files/jcs/2026/8-1/TSP_JCS_73923/TSP_JCS_73923.pdf
+A systematic analysis of federated learning algorithms for healthcare applications,2026,https://doi.org/10.1016/j.neucom.2026.133666,1,
+Federated Learning and Adaptive Privacy Preserving in Healthcare,2023,https://doi.org/10.1007/978-3-031-27499-2_51,8,
+FedMetaMed: Federated Meta-Learning for Personalized Medication in Distributed Healthcare Systems,2024,https://doi.org/10.1109/bibm62325.2024.10821859,16,https://arxiv.org/pdf/2412.03851
+SPEI-FL: Serverless Privacy Edge Intelligence-Enabled Federated Learning in Smart Healthcare Systems,2024,https://doi.org/10.1007/s12559-024-10310-3,48,https://link.springer.com/content/pdf/10.1007/s12559-024-10310-3.pdf
+FedBlockHealth: A Synergistic Approach to Privacy and Security in IoT-Enabled Healthcare Through Federated Learning and Blockchain,2023,https://doi.org/10.1109/globecom54140.2023.10437356,61,https://arxiv.org/pdf/2304.07668
+Federated Learning and Privacy-Preserving in Healthcare AI,2024,https://doi.org/10.4018/979-8-3693-1874-4,7,
+A Comparative Study of Federated Learning Methods for Human Activities Recognition in Healthcare,2025,https://doi.org/10.1109/bcca66705.2025.11229651,2,
+Federated Learning Framework for Privacy-Preserving Healthcare Diagnosis,2026,https://doi.org/10.1109/ci2a69097.2026.11577067,0,
+Federated Learning for Time-Series Healthcare Sensing with Incomplete Modalities,2024,https://doi.org/10.48550/arxiv.2405.11828,12,https://arxiv.org/pdf/2405.11828
+A Federated Learning Framework for Privacy-Preserving Artificial Intelligence in Healthcare,2026,,0,https://eijmr.org/index.php/eijmr/article/download/7247/8557/12915
+LEAF: A Federated Learning-Aware Privacy-Preserving Framework for Healthcare Ecosystem,2023,https://doi.org/10.1109/tnsm.2023.3287393,31,
+Federated learning for privacy-preserving AI in healthcare applications,2026,https://doi.org/10.1063/5.0326181,0,
+Revolutionizing Healthcare Systems with Federated Learning and Blockchain,2025,https://doi.org/10.1201/9781003546559-12,2,
+Federated Machine Learning with Data Mining in Healthcare,2022,https://doi.org/10.1007/978-3-030-85559-8_15,2,
+Security and Privacy Issues and Solutions in Federated Learning for Digital Healthcare,2022,https://doi.org/10.1007/978-981-19-8069-5_21,8,https://arxiv.org/pdf/2401.08458
+"A comprehensive secure system enabling healthcare 5.0 using federated learning, intrusion detection and blockchain",2024,https://doi.org/10.7717/peerj-cs.1778,59,
+EHR privacy preservation using federated learning with DQRE-Scnet for healthcare application domains,2023,https://doi.org/10.1016/j.knosys.2023.110638,51,
+A Governance Framework for Federated Learning Projects in Healthcare,2025,https://doi.org/10.3233/shti250324,5,https://ebooks.iospress.nl/pdf/doi/10.3233/SHTI250324
+Healthcare Data Protection using Federated Learning Technology,2023,https://doi.org/10.1109/iciccs56967.2023.10142903,11,
+Federated Multi-Task Learning to Solve Various Healthcare Challenges,2024,https://doi.org/10.1201/9781032694870-6,1,
+SEARCH Federated Platform: Federated Data Discovery and Learning for Synthetic Data Generation in Healthcare,2026,https://doi.org/10.1109/cbms69103.2026.00032,0,
+Leveraging federated learning for mental healthcare: a systematic review,2026,https://doi.org/10.1007/s11042-026-21679-8,1,
+Federated Learning for Privacy-Preserving Healthcare Wearable Security,2026,https://doi.org/10.4018/979-8-3373-7426-0.ch005,0,
+Edge Federated Learning for Smart HealthCare Systems: Applications and Challenges,2024,https://doi.org/10.1109/icses63445.2024.10763213,6,
+Systematic review of privacy-preserving Federated Learning in decentralized healthcare systems,2025,https://doi.org/10.1016/j.fraope.2025.100440,47,
+Federated Learning in Healthcare Ethics: A Systematic Review of Privacy-Preserving and Equitable Medical AI,2026,https://doi.org/10.3390/healthcare14030306,55,https://www.mdpi.com/2227-9032/14/3/306/pdf?version=1769429004
+Empowering Smart Healthcare with Federated Learning: Advancements in Human Health,2025,https://doi.org/10.1201/9781003507505-6,1,
+Modified Artificial Bee Colony Based Feature Optimized Federated Learning for Heart Disease Diagnosis in Healthcare,2022,https://doi.org/10.3390/app122312080,76,https://www.mdpi.com/2076-3417/12/23/12080/pdf?version=1669713233
+Federated Learning in Healthcare: Improving Patient Outcomes and Securing Sensitive Health Data,2025,https://doi.org/10.1109/compsac65507.2025.00270,1,
+Advances in Anomaly Detection in Healthcare Using Federated Machine Learning,2026,https://doi.org/10.2991/978-94-6239-678-4_8,0,https://www.atlantis-press.com/article/126024642.pdf
+Decentralized Healing: Transforming Healthcare with Federated Learning and Blockchain Technologies,2025,https://doi.org/10.1201/9781003546559,1,
+Security and Privacy in Healthcare Applications Using Federated Learning - Review,2024,https://doi.org/10.59535/sehati.v3i1.371,0,https://jurnal.tintaemas.id/index.php/sehati/article/download/371/319
+FEDERATED LEARNING MODELS FOR PRIVACY-PRESERVING DATA SHARING AND SECURE ANALYTICS IN HEALTHCARE INDUSTRY,2024,https://doi.org/10.63125/c2dzn006,25,https://ijbei-journal.org/index.php/ijbei/article/download/49/48
+A Survey on Recent Federated Learning Techniques in Healthcare: Challenges and Future Trends,2026,https://doi.org/10.1109/icaiset66439.2026.11542194,1,
+Sustainable Healthcare 5.0: Integration of IoT and Blockchain Technology with Federated Learning Model for Securing Healthcare Data,2024,https://doi.org/10.1007/978-3-031-53433-1_9,16,
+AccDFL: Accelerated Decentralized Federated Learning for Healthcare IoT Networks,2024,https://doi.org/10.1109/jiot.2024.3486122,30,
+Effective Non-IID Degree Estimation for Robust Federated Learning in Healthcare Datasets,2025,https://doi.org/10.1007/s41666-025-00195-8,25,https://link.springer.com/content/pdf/10.1007/s41666-025-00195-8.pdf
+Smart client selection strategies for enhanced federated learning in digital healthcare applications,2024,https://doi.org/10.1007/s11042-024-19403-5,11,
+Towards secure and reliable aggregation for Federated Learning protocols in healthcare applications,2022,https://doi.org/10.1109/sds57574.2022.10062923,13,
+A comprehensive survey on federated learning for privacy preservation in digital healthcare applications,2026,https://doi.org/10.1007/s10115-025-02673-2,19,
+Breaking Data Boundaries Federated Learning in Digital Healthcare,2026,https://doi.org/10.2139/ssrn.6440218,11,
+Privacy Meets Profit: Federated Learning in Metaverse Healthcare,2026,https://doi.org/10.1109/iatmsi68868.2026.11466143,0,
+Effectiveness of Decentralized Federated Learning Algorithms in Healthcare: A Case Study on Cancer Classification,2022,https://doi.org/10.3390/electronics11244117,56,https://www.mdpi.com/2079-9292/11/24/4117/pdf?version=1671163115
+Secure Future Healthcare Applications Through Federated Learning Approaches,2023,https://doi.org/10.1007/978-3-031-50920-9_17,2,
+Federated Learning for Privacy-Preserving Severity Classification in Healthcare: A Secure Edge-Aggregated Approach,2025,https://doi.org/10.1109/access.2025.3576135,43,
+Federated Learning in Healthcare: A Privacy-Preserving Framework for Distributed Medical Data Analytics,2023,https://doi.org/10.63282/3050-922x.ijeret-v4i1p101,0,https://ijeret.org/index.php/ijeret/article/download/47/47
+Federated Learning for Healthcare Privacy-Preserved Artificial Intelligence in Distributed Systems,2025,https://doi.org/10.71086/iajse/v12i1/iajse1202,14,https://iaiest.com/iaj/index.php/IAJSE/article/download/IAJSE1202/1524
+FedDK: Improving Cyclic Knowledge Distillation for Personalized Healthcare Federated Learning,2023,https://doi.org/10.1109/access.2023.3294812,15,https://ieeexplore.ieee.org/ielx7/6287639/6514899/10182241.pdf
+Empowering Remote Healthcare With Federated Learning for Early Diagnosis of Pulmonary Disease,2025,https://doi.org/10.1109/jiot.2025.3553999,16,
+A privacy-enhanced framework for collaborative Big Data analysis in healthcare using adaptive federated learning aggregation,2025,https://doi.org/10.1186/s40537-025-01169-8,55,https://journalofbigdata.springeropen.com/counter/pdf/10.1186/s40537-025-01169-8
+Enhancing Privacy and Security in Decentralized Healthcare with Federated Learning and Blockchain,2025,https://doi.org/10.52783/jisem.v10i11s.1666,1,https://jisem-journal.com/index.php/journal/article/download/1666/654
+FEDERATED LEARNING FOR SECURE IOMT APPLICATIONS IN SMART HEALTHCARE SYSTEMS,2026,https://doi.org/10.58532/nbennuraisd14,0,
+Deploying Lightweight Federated Learning on Edge Devices for Smart Healthcare,2026,https://doi.org/10.1007/978-3-032-13254-3_25,0,
+Privacy-Preserving AI Federated Learning for Next-Generation Healthcare,2025,https://doi.org/10.46632/cset/3/1/10,1,https://doi.org/10.46632/cset/3/1/10
+Secure Federated Learning Integrated Statistical Modeling for Healthcare Data,2024,https://doi.org/10.1201/9781003185284-24,2,
+Federated learning challenges and risks in modern digital healthcare systems,2024,https://doi.org/10.1016/b978-0-443-13897-3.00004-7,6,
+Federated Learning with Privacy Preservation for Healthcare Analytics,2026,https://doi.org/10.5281/zenodo.20415139,0,https://zenodo.org/records/20415140/files/IJSRET_V12_issue3_210.pdf
+MedLedgerFL: a hybrid blockchain-federated learning framework for secure remote healthcare services,2026,https://doi.org/10.1038/s41598-026-39149-4,17,https://www.nature.com/articles/s41598-026-39149-4_reference.pdf
+Adversarially Robust Federated Quantum Machine Learning for Healthcare,2026,https://doi.org/10.5281/zenodo.22756261,0,
+Privacy-preserving heterogeneous multi-modal sensor data fusion via federated learning for smart healthcare,2025,https://doi.org/10.1016/j.inffus.2025.103084,77,
+Advancing Healthcare 5.0 through Federated Learning: Opportunity for Security Enforcement using Blockchain,2024,https://doi.org/10.23919/softcom62040.2024.10722012,25,
+Identification of Kidney Disorders in Decentralized Healthcare Systems through Federated Transfer Learning,2024,https://doi.org/10.1016/j.procs.2024.03.289,14,
+A Secure and Scalable Federated Learning Framework for Healthcare IoMT Applications,2026,https://doi.org/10.23919/ccictcps00010.2026.00096,0,
+A reliable and privacy-preserved federated learning framework for real-time smoking prediction in healthcare,2025,https://doi.org/10.3389/fcomp.2024.1494174,33,https://www.frontiersin.org/journals/computer-science/articles/10.3389/fcomp.2024.1494174/pdf
+Privacy-Preserving Federated Learning for Healthcare Data,2023,https://doi.org/10.4018/979-8-3693-0593-5.ch008,4,
+"Deploying Federated Learning in Healthcare: Techniques, Real-World Applications, and Challenges",2025,https://doi.org/10.1109/cises66934.2025.11265630,0,
+Federated Transfer Active Learning With Quantized Neural Cryptography for Healthcare,2026,https://doi.org/10.1002/ett.70362,0,
+Federated Learning-based Healthcare Services for COVID-19 Pandemic,2024,https://doi.org/10.1109/isaect64333.2024.10799917,1,
+Federated Learning and Explainable AI for Analyzing Heterogeneous Healthcare Data,2025,https://doi.org/10.1109/ccncps66785.2025.11135638,2,
+Advances in Privacy Preserving Federated Learning to Realize a Truly Learning Healthcare System,2024,https://doi.org/10.1109/tps-isa62245.2024.00039,14,https://arxiv.org/pdf/2409.19756
+Enhancing Security and Insight in Federated Learning for AI-Driven Healthcare,2025,https://doi.org/10.4018/979-8-3373-3306-9.ch007,0,
+Leveraging towards Privacy-preserving using Federated Machine Learning for Healthcare Systems,2021,https://doi.org/10.1109/conecct52877.2021.9622730,14,
+Legal implications of federated learning integration in digital healthcare systems,2024,https://doi.org/10.1016/b978-0-443-13897-3.00014-x,8,
+Federated Learning Frameworks for Robust Privacy Preservation in Healthcare Data Analytics,2025,https://doi.org/10.71086/iajse/v12i3/iajse1231,6,https://iaiest.com/iaj/index.php/IAJSE/article/download/1849/2500
+Investigating privacy-preserving machine learning for healthcare data sharing through federated learning,2023,https://doi.org/10.58414/scientifictemper.2023.14.4.37,11,https://scientifictemper.com/index.php/tst/article/download/870/586
+Federated Learning in Healthcare: Enhancing AI Models with Cloud Collaboration for Patient-Centric Advancements,2024,https://doi.org/10.5281/zenodo.18204923,0,https://zenodo.org/records/18204924/files/federated-learning-in-healthcare-enhancing-ai-models-with-cloud-collaboration-for-patient-centric-advancements-IJERTV13IS050050..pdf
+Federated Learning for Brain Tumor Classification in Distributed Healthcare Systems,2026,https://doi.org/10.1109/cicn70047.2026.11594183,0,
+Advancing Healthcare IoT: Blockchain and Federated Learning Integration for Enhanced Security and Insights,2024,https://doi.org/10.1109/ic3se62002.2024.10593078,14,
+Fog Computing Federated Learning System Framework for Smart Healthcare,2022,https://doi.org/10.1007/978-981-19-4546-5_11,4,
+Federated Learning Authenticity Standard for Healthcare as derived from lessons in self-driving cars,2026,https://doi.org/10.1038/s43856-026-01820-2,2,https://www.nature.com/articles/s43856-026-01820-2_reference.pdf
+FEEL: A Federated Edge Learning System for Efficient and Privacy-Preserving Mobile Healthcare,2020,https://doi.org/10.1145/3404397.3404410,63,
+A Scalable Federated Learning Approach for Collaborative Smart Healthcare Systems With Intermittent Clients Using Medical Imaging,2023,https://doi.org/10.1109/jbhi.2023.3282955,77,
+The Role of Federated Learning in AI-Powered Integrated Healthcare Solutions,2025,https://doi.org/10.4018/979-8-3373-3306-9.ch015,20,
+Integrity Verifiable Privacy-preserving Federated Learning for Healthcare-IoT,2024,https://doi.org/10.1109/healthcom60970.2024.10880846,3,
+Ai-Based Federated Learning Framework for Confidential Healthcare Management,2026,https://doi.org/10.1109/icscsa69367.2026.11708572,0,
+Enhancing Privacy in Federated Learning: Secure Aggregation for Real-World Healthcare Applications,2025,https://doi.org/10.1007/978-3-031-77610-6_19,18,https://arxiv.org/pdf/2409.00974
+Federated Machine Learning for Privacy-Preserving Healthcare Risk Prediction,2026,https://doi.org/10.5281/zenodo.21539642,0,https://zenodo.org/records/21560948/files/IJ-AI%20submission.pdf
+Federated Learning for Privacy Preserving Network Security Across Healthcare Providers,2026,https://doi.org/10.7753/ijsea1504.1003,0,https://doi.org/10.7753/ijsea1504.1003
+Federated Learning for Privacy-Preserving Collaborative Data Mining in Healthcare,2026,https://doi.org/10.1109/icesc70182.2026.11687605,0,
+Federated Learning with Homomorphic Encryption for Secure Healthcare Applications,2025,https://doi.org/10.1109/bigdata66926.2025.11402419,0,
+Integrating Federated Learning and IoT for Privacy-Preserving Smart Healthcare Systems,2024,https://doi.org/10.1109/icscna63714.2024.10864134,6,
+Federated Learning Across Edge Devices for Privacy-Preserving Smart Healthcare,2025,https://doi.org/10.62311/nesx/rphcrcscrcec1,1,https://www.nationaleducationservices.org/file-download/1431282/Download Full-Text Research Paper PDF Pp. 315-326.pdf
+Federated learning for enhanced cybersecurity in modern digital healthcare systems,2024,https://doi.org/10.1049/pbhe064e_ch19,1,
+Unleashing the Power of Federated Learning in Fragmented Digital Healthcare Systems: A Visionary Perspective,2023,https://doi.org/10.1109/skima59232.2023.10387304,9,https://ora.ox.ac.uk/objects/uuid:737e264c-3cad-4186-9fef-d5881fcfee2b/files/sjq085m740
+Efficient and privacy-preserving online diagnosis scheme based on federated learning in e-healthcare system,2023,https://doi.org/10.1016/j.ins.2023.119261,50,
+SECURITY AND INSIGHT: FEDERATED LEARNING APPLICATIONS IN AI-POWERED HEALTHCARE,2025,https://doi.org/10.5281/zenodo.15837246,0,https://zenodo.org/records/15837247/files/54-JBS5146.pdf
+FedCure: A Heterogeneity-Aware Personalized Federated Learning Framework for Intelligent Healthcare Applications in IoMT Environments,2024,https://doi.org/10.1109/access.2024.3357514,118,https://ieeexplore.ieee.org/ielx7/6287639/6514899/10412046.pdf
+Federated Learning with Homomorphic Encryption for Confidential Healthcare Data Sharing,2026,,0,https://ceur-ws.org/Vol-4329/paper8.pdf
+Federated Deep Learning for Privacy-Preserving Healthcare (FedMed),2026,https://doi.org/10.5281/zenodo.18494208,0,https://zenodo.org/records/18494209/files/IJSRET_V12_issue1_183.pdf
+Differential Privacy and Federated Learning for Secure Predictive Modeling in Healthcare Finance,2025,https://doi.org/10.51584/ijrias.2025.100900074,2,https://rsisinternational.org/journals/ijrias/uploads/vol10-iss9-pg745-759-202510_pdf.pdf
+A Systematic Analysis on Active Federated Learning Network in Healthcare Industry,2024,https://doi.org/10.1109/icdici62993.2024.10810760,2,
+Federated Learning Approaches for Privacy-Preserving AI in Healthcare Data Science,2025,https://doi.org/10.52783/jier.v5i2.2666,5,https://jier.org/index.php/journal/article/download/2666/2177
+Recent Trends of Federated Learning for Smart Healthcare Systems,2023,https://doi.org/10.4018/979-8-3693-1082-3.ch005,6,
+Federated Reinforcement Learning-Supported IDS for IoT-steered Healthcare Systems,2021,https://doi.org/10.1109/icc42927.2021.9500698,33,
+Federated Learning in Healthcare: A Benchmark Comparison of Engineering and Statistical Approaches for Structured Data Analysis,2024,https://doi.org/10.34133/hds.0196,29,
+SAFe‐Health: Guarding federated learning‐driven smart healthcare with federated defense averaging against data poisoning,2024,https://doi.org/10.1002/spy2.403,7,https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/spy2.403
+A Verification-Based Scheme for Poisoning-Resilient Federated Learning in Healthcare,2026,https://doi.org/10.1109/swc69865.2026.11763859,0,
+Decentralized Healthcare Data Exchange Using Blockchain and Federated Learning,2026,https://doi.org/10.1109/i2itcon69735.2026.11747885,0,
+Federated Learning: Advancing Healthcare through Collaborative Artificial Intelligence,2024,https://doi.org/10.4103/ijcn.ijcn_132_23,2,
+Integration of Federated Learning in Decentralized Healthcare Networks for Urban Health Monitoring,2025,https://doi.org/10.71443/9789349552487-06,1,https://www.rademics.com/upload/174229574618913321267d952c23c79dPreview 6.pdf
+FEDERATED LEARNING WITH BLOCKCHAIN AND IOT FOR SECURE AND PRIVACY-PRESERVING HEALTHCARE SYSTEMS,2026,https://doi.org/10.58532/nbennurissdb3p2c3,0,
+Knowledge abstraction and filtering based federated learning over heterogeneous data views in healthcare,2024,https://doi.org/10.1038/s41746-024-01272-9,30,https://www.nature.com/articles/s41746-024-01272-9.pdf
+"A Comparative Analysis of Federated Learning Algorithms for Healthcare: Strengths, Limitations, and Practical Recommendations",2025,https://doi.org/10.1109/inista68122.2025.11249509,0,
+Federated Learning and Explainable AI for Personalized Healthcare in Resource-Limited Settings,2025,https://doi.org/10.21203/rs.3.rs-5691431/v1,10,https://www.researchsquare.com/article/rs-5691431/latest.pdf
+Dual Aggregated Federated Learning with Depthwise Separable Convolution for Smart Healthcare,2023,https://doi.org/10.1109/icc45041.2023.10278978,4,
+"Revolutionizing Healthcare With the Metaverse, AI, and Federated Learning",2026,https://doi.org/10.4018/979-8-3373-8889-2.ch001,0,
+A distributed classification and prediction model using federated learning in healthcare,2025,https://doi.org/10.1007/s10115-025-02525-z,2,
+"Personalised Federated Learning in Healthcare: Balancing Accuracy, Fairness and Security",2026,https://doi.org/10.1109/icoecit68303.2026.11497288,0,
+FedSL: Federated Split Learning for Collaborative Healthcare Analytics on Resource-Constrained Wearable IoMT Devices,2024,https://doi.org/10.1109/jiot.2024.3370985,86,
+Government and economic regulations on federated learning in emerging digital healthcare systems,2024,https://doi.org/10.1016/b978-0-443-13897-3.00012-6,4,
+Quantum-Resilient Federated Learning for Secure Healthcare Data Sharing,2026,https://doi.org/10.4018/979-8-2600-5662-2.ch010,0,
+Federated Learning for Privacy Preserving Intelligent Healthcare Application to Breast Cancer Detection,2025,https://doi.org/10.1145/3700838.3703679,19,
+Trust and integrity in blockchain-enabled federated learning for healthcare systems,2026,,0,https://recipp.ipp.pt/bitstreams/a1da4716-f7c3-412b-947d-59cf426e739f/download
+Explainable federated learning for privacy-preserving healthcare analytics,2026,https://doi.org/10.33545/26633582.2026.v8.i4sb.87020,0,https://www.computersciencejournals.com/ijecs/archives/2026/vol8issue4S/PartB/8-4-12-585.pdf
+FEDERATED LEARNING FOR PRIVACY-PRESERVING HEALTHCARE DATA SHARING: ENABLING GLOBAL AI COLLABORATION,2025,https://doi.org/10.63125/jga18304,23,https://researchinnovationjournal.com/index.php/AJSRI/article/download/63/52
+Privacy-Preserving and Quantum-Resistant Federated Learning Framework for Fog Healthcare Systems,2026,https://doi.org/10.1007/s44196-026-01477-8,2,
+A Comprehensive Review of Blockchain and Federated Learning Integration for Secure Healthcare Systems,2026,https://doi.org/10.63939/jaas.2026-vol9.n28.51-63,1,https://afroasian-studies.de/index.php/jass/article/download/325/245
+Privacy-Preserving Heterogeneous Federated Learning for Sensitive Healthcare Data,2024,https://doi.org/10.1109/cai59869.2024.00204,16,https://arxiv.org/pdf/2406.10563
+Enhancing Healthcare Data Privacy: Secure Aggregation in Federated Learning,2026,https://doi.org/10.1007/978-3-032-13803-3_35,0,
+Adversarial Robustness of Federated Learning in Healthcare: Mitigating Membership Inference and Poisoning Attacks,2026,https://doi.org/10.4018/979-8-3373-6224-3.ch007,0,
+What Is the Role of Federated Learning in Healthcare Privacy?,2024,https://doi.org/10.5281/zenodo.17998396,0,
+Ensuring data privacy and security in federated learning for healthcare data,2025,https://doi.org/10.1201/9781003591085-8,1,
+Advancing Healthcare Iot Security: Federated Learning and the Fedavg Approach,2024,https://doi.org/10.21203/rs.3.rs-4471086/v1,0,https://www.researchsquare.com/article/rs-4471086/latest.pdf
+Federated Learning for Early Detection of Diabetic Retinopathy in Distributed Healthcare Systems,2025,https://doi.org/10.1109/icosec67334.2025.11459545,1,
+Privacy-Aware Intelligent Healthcare Services with Federated Learning Architecture and Reinforcement Learning Agent,2023,https://doi.org/10.1007/978-981-99-1252-0_78,6,
+Federated Learning for Privacy-Preserving Artificial Intelligence in Healthcare Systems,2025,https://doi.org/10.52783/anuval.1457,0,https://psvmkendra.com/index.php/journal/article/download/1457/1244
+Federated Learning in Smart Healthcare: Challenges and Secure Frameworks,2026,https://doi.org/10.56975/ijsdr.v11i2.307488,0,https://ijsdr.org//papers/IJSDR2602140.pdf
+"A survey on federated learning applications in healthcare, finance, and data privacy/data security",2023,https://doi.org/10.1063/5.0182160,48,
+A Personalized and Trustworthy Federated Learning Framework for Sustainable Healthcare Systems,2026,https://doi.org/10.1007/978-3-032-24807-7_13,0,
+Federated learning based approaches for edge-enabled networking in healthcare,2025,https://doi.org/10.1016/b978-0-443-33441-2.00011-2,1,
+Federated Learning-based Healthcare Analytics for Privacy-Preserving Patient Data Sharing,2026,https://doi.org/10.5281/zenodo.20036743,0,
+Categorization Of Healthcare Images Using Federated Learning with Pre-Trained Model,2025,https://doi.org/10.55041/ijsrem47001,0,https://ijsrem.com/download/categorization-of-healthcare-images-using-federated-learning-with-pre-trained-model/?wpdmdl=51189&refresh=681b0d5b797481746603355
+FedHealth 2: Weighted Federated Transfer Learning via Batch Normalization for Personalized Healthcare,2021,https://doi.org/10.48550/arxiv.2106.01009,22,https://arxiv.org/pdf/2106.01009
+Empowering IoT with Federated Learning: A Cross-Domain Survey from Healthcare to Industry,2026,https://doi.org/10.1109/iatmsi68868.2026.11465303,0,
+Federated Learning in Healthcare: Collaborative Research Without Data Compromise,2026,https://doi.org/10.1201/9781003598312-93,0,
+Leveraging federated learning and edge computing for pandemic-resilient healthcare,2025,https://doi.org/10.1038/s41598-025-00199-9,17,https://www.nature.com/articles/s41598-025-00199-9.pdf
+Federated Learning for Securing Data Access and its Applications in Healthcare,2024,https://doi.org/10.1142/9789811287947_0007,0,
+Privacy-Preserving Federated Learning for Healthcare Data Classification,2026,,0,https://rjsaonline.org/index.php/ComputeX/article/download/643/921
+"Healthcare Monitoring Using Artificial Intelligence, Federated Learning and Blockchain Technology",2026,https://doi.org/10.5281/zenodo.24622216,0,https://zenodo.org/records/24622217/files/IJSRET_V12_issue6_163.pdf
+Performance Analysis of Gradient Inversion Attack in Federated Learning with Healthcare Systems,2023,https://doi.org/10.21553/rev-jec.338,5,https://www.rev-jec.org/index.php/rev-jec/article/download/338/278
+Federated and Split Learning with Frugal Labelling and Label Scarcity in Healthcare Datasets,2025,https://doi.org/10.1109/iscc65549.2025.11325763,1,

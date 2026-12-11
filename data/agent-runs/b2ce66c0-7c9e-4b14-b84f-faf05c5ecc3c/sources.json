@@ -1,0 +1,85 @@
+[ {
+  "title" : "eGFR slope as a surrogate endpoint for clinical study in early stage of chronic kidney disease: from The Japan Chronic Kidney Disease Database",
+  "doi" : "10.1007/s10157-023-02376-4",
+  "abstract" : "BACKGROUND: In clinical trials targeting early chronic kidney disease (CKD), eGFR slope has been proposed as a surrogate endpoint for predicting end-stage kidney disease (ESKD). However, it is unclear whether the eGFR slope serves as a surrogate endpoint for predicting long-term prognosis in Japanese early CKD populations. METHODS: The data source was the J-CKD-Database, which contains real-world data on patients with CKD in Japan. eGFR slope was calculated from the eGFR of each period, 1-year (1-year slope), 2-year (2-year slope), and 3-year (3-year slope), for participants with a baseline eGFR ≥ 30 ml/min/1.73 m2. The outcome was ESKD (defined as dialysis initiation or incidence of CKD stage G5). The relationship between eGFR slope and the sub-distribution hazard ratio (SHR) of ESKD with death as a competing event was investigated using a Fine-Gray proportional hazard regression model. RESULTS: The number of participants and mean observation periods were 7768/877 ± 491 days for 1-year slope, 6778/706 ± 346 days for 2-year slope, and 5219/495 ± 215 days for 3-year slope. As the eGFR",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Mixed‐effects models for slope‐based endpoints in clinical trials of chronic kidney disease",
+  "doi" : "10.1002/sim.8282",
+  "abstract" : "In March of 2018, the National Kidney Foundation, in collaboration with the US Food and Drug Administration and the European Medicines Agency, sponsored a workshop in which surrogate endpoints other than currently established event-time endpoints for clinical trials in chronic kidney disease (CKD) were presented and discussed. One such endpoint is a slope-based parameter describing the rate of decline in the estimated glomerular filtration rate (eGFR) over time. There are a number of challenges that can complicate such slope-based analyses in CKD trials. These include the possibility of an early but short-term acute treatment effect on the slope, both within-subject and between-subject heteroscedasticity, and informative censoring resulting from patient dropout due to death or onset of end-stage kidney disease. To address these issues, we first consider a class of mixed-effects models for eGFR that are linear in the parameters describing the mean eGFR trajectory but which are intrinsically nonlinear when a power-of-mean variance structure is used to model within-subject heteroscedast",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Dataset for: Mixed-effects models for slope-based endpoints in clinical trials of chronic kidney disease",
+  "doi" : "10.6084/m9.figshare.8214638",
+  "abstract" : "In March of 2018, the National Kidney Foundation, in collaboration with the US Food and Drug Administration (FDA) and the European Medicines Agency (EMA), sponsored a workshop in which surrogate endpoints other than currently established event-time endpoints for clinical trials in chronic kidney disease (CKD) were presented and discussed. One such endpoint is a slope-based parameter describing the rate of decline in the estimated glomerular filtration rate (eGFR) over time. There are a number of challenges that can complicate such slope-based analyses in CKD trials. These include the possibility of an early but short-term acute treatment effect on the slope, both within-subject and between-subject heteroscedasticity, and informative censoring resulting from patient dropout due to death or onset of end-stage kidney disease (ESKD). To address these issues, we first consider a class of mixed-effects models for eGFR that are linear in the parameters describing the mean eGFR trajectory but which are intrinsically nonlinear when a power-of-mean (POM) variance structure is used to model wit",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "eGFR slope as a surrogate endpoint for end-stage kidney disease in patients with diabetes and eGFR > 30 mL/min/1.73 m2 in the J-DREAMS cohort",
+  "doi" : "10.1007/s10157-023-02408-z",
+  "abstract" : "BACKGROUND: An analysis of European and American individuals revealed that a reduction in estimated glomerular filtration rate (eGFR) slope by 0.5 to 1.0 mL/min/1.73 m2 per year is a surrogate endpoint for end-stage kidney disease (ESKD) in patients with early chronic kidney disease. However, it remains unclear whether this can be extrapolated to Japanese patients. METHODS: Using data from the Japan diabetes comprehensive database project based on an advanced electronic medical record system (J-DREAMS) cohort of 51,483 Japanese patients with diabetes and a baseline eGFR ≥ 30 mL/min/1.73 m2, we examined whether the eGFR slope could be a surrogate indicator for ESKD. The eGFR slope was calculated at 1, 2, and 3 years, and the relationship between each eGFR slope and ESKD risk was estimated using a Cox proportional hazards model to obtain adjusted hazard ratios (aHRs). RESULTS: Slower eGFR decline by 0.75 mL/min/1.73 m2/year reduction in 1-, 2-, and 3-year slopes was associated with lower risk of ESKD (aHR 0.93 (95% confidence interval (CI) 0.92-0.95), 0.84 (95% CI 0.82-0.86), and 0.77 ",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Evaluating the validity and utility of surrogate endpoints in clinical trials of chronic kidney disease (CKD)",
+  "doi" : "10.1017/cts.2017.92",
+  "abstract" : "OBJECTIVES/SPECIFIC AIMS: The objective of this research is to determine under what conditions endpoints based on estimated glomerular filtration rate (eGFR) slope or on relatively small declines in eGFR provide valid and useful surrogate endpoints for pivotal clinical trials in chronic kidney disease (CKD) patients. METHODS/STUDY POPULATION: We consider 2 classes of surrogate endpoints. The first class includes endpoints defined by the average rate of change in eGFR during defined portions of the follow-up period of the trial, following initiation of the randomized treatment interventions. The second class includes composite endpoints defined by the time from randomization until the occurrence of a designated decline in eGFR or kidney failure. The true clinical endpoint is considered to be the time from randomization until kidney failure, irrespective of the trajectory in eGFR measurements prior to kidney failure. We apply statistical simulation to determine conditions under which alternative endpoints within the 2 classes are (1) valid surrogate endpoints, in the sense of preservin",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "ERA26-RES-2327 Validity of linear eGFR slopes for predicting kidney failure: a RESET CKD patient-level simulation across pivotal CKD trials",
+  "doi" : "10.1093/ndt/gfag160.1610",
+  "abstract" : "Background and aims Health economic models are central to health technology assessment in many countries, informing reimbursement decisions for new chronic kidney disease (CKD) therapies. To ensure these models are accurate, reliable and generalisable, validated evidence on outcome measures is essential. Estimated glomerular filtration rate (eGFR) is a validated biomarker, yet individual trajectories can be nonlinear while clinical trials typically report eGFR decline as a population average over time, summarized as a linear slope. This analysis, as part of the RESET CKD collaboration, assessed whether clinical endpoint incidence can be reproduced using linear eGFR slope data in health economic models. Method We developed a patient-level simulation model using population characteristics and observed incidence rates of end-stage kidney disease (ESKD; 5.1%–7.2%, defined as eGFR below the trial-specific threshold) and all-cause mortality (ACM; 5.1%–15.8%), from five key pivotal trials of SGLT2 inhibitors, nsMRAs and GLP-1 RAs. CKD progression was estimated according to three approaches ",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "GFR Slope as a Surrogate End Point for Kidney Disease Progression in Clinical Trials: A Meta-Analysis of Treatment Effects of Randomized Controlled Trials",
+  "doi" : "10.1681/asn.2019010007",
+  "abstract" : "Significance Statement Surrogate end points are needed to assess whether treatments are effective in the earlier stages of CKD. Measuring the effects of treatments on GFR decline, which leads to kidney failure, might be one way to identify early benefits of CKD treatments. So far regulators have not approved the use of GFR slope, the difference in the change in GFR between treatment groups over time, as an end point in CKD randomized, controlled trials because they are concerned that small treatment effects on GFR may not translate into meaningful clinical benefits. Using a Bayesian individual patient meta-analysis of 47 studies including 60,620 participants, the authors found, that for sufficiently large studies, treatment effects on GFR slope from baseline and from 3-month follow-up of 0.5–1.0 ml/min per 1.73 m 2 /yr strongly predict benefits on clinical end points such as doubling of serum creatinine, GFR<15 ml/min per 1.73 m 2, or ESKD. GFR slope can play a useful role as a surrogate end point for CKD progression in clinical trials. Background Surrogate end points are needed to a",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Discovering heterogeneous treatment effects on slope-based endpoints in chronic kidney disease trials",
+  "doi" : "10.1186/s12874-025-02646-7",
+  "abstract" : "BACKGROUND: Chronic kidney disease (CKD) is slowly progressive, with clinically-relevant end-points of interest (e.g. kidney failure, dialysis, transplantation, death due to kidney disease) occurring many years after diagnosis, making the design of trials to evaluate treatments that slow the progression of kidney disease challenging. Recent meta-analyses have shown that the 3-year total slope of estimated glomerular filtration rate (eGFR) may serve as a reliable surrogate for these hard clinical outcomes. Existing research has focused on relaxing the linear trend assumption on the eGFR slope, accounting for informative censoring (via fitting a shared parameter model, for example), and evaluating heterogeneous treatment effects (HTEs) given predetermined subgroups. Yet, none have explored data-driven subgroup identification and HTE estimation. METHODS: We propose a Bayesian method that incorporates a Bayesian decision tree for HTE into a shared-parameter model that combines a survival model for censoring time with a two-slope spline model that characterizes the total eGFR slope. Our p",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "eGFR slope as a primary endpoint for clinical trials of CKD progression: one size fits all?",
+  "doi" : "10.1093/ckj/sfae001",
+  "abstract" : "Tradi onally, randomized controlled trials evalua ng the efficacy of drugs in chronic kidney disease (CKD) have used clinical endpoints that represent late events in the disease course, i.e. kidney failure with replacement therapy (KFRT) or doubling of serum crea nine 1 .However, such outcomes require large sample sizes, long follow-up mes and inclusion of pa ents with later stages of CKD for sufficient power. In addi on, treatment effects are driven by the small subset of fast progressors that develop the clinical endpoint during the trial. Use of surrogate endpoints such as es mated glomerular filtra on rate (eGFR) slope may overcome these limita ons.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Clinically meaningful eGFR slope as a surrogate endpoint differs across CKD stages and slope evaluation periods: the CKD-JAC study",
+  "doi" : "10.1093/ckj/sfae398",
+  "abstract" : "Background: The slope of estimated glomerular filtration rate (eGFR) is a promising surrogate endpoint in patients with chronic kidney disease (CKD). However, current evidence is mainly derived from Western populations with CKD stages 1-3. In addition, stage-by-stage analysis has never been formally performed. Methods: We analyzed data from the Chronic Kidney Disease Japan Cohort Study, which included a large proportion of patients with CKD stages 4 and 5. We estimated eGFR slopes over three evaluation periods (0.5, 1, and 2 years) using mixed effects models and examined their associations with kidney failure with replacement therapy across CKD stages. Results: Of 2713 patients with an available 1-year eGFR slope, 985 subsequently initiated kidney replacement therapy. Overall, a slower eGFR decline was strongly associated with a lower risk of subsequent kidney failure with replacement therapy. The association was pronounced with higher baseline CKD stages and attenuated with shorter evaluation periods. The estimated deceleration in eGFR decline over 1 year associated with a 20% lower",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Reframing kidney outcomes in CKD trials: eGFR slopes, competing risks, and pragmatic trial design",
+  "doi" : "10.1093/ndt/gfag176",
+  "abstract" : "In both clinical research and study design, the definition of outcomes for chronic kidney disease (CKD) is changing. New molecules available for testing in humans, and the fact that kidney diseases are best treated earlier in their course, make the duration of studies requiring 'hard endpoints' longer than is feasible for registration purposes and funding agencies. Improved mathematical modelling and statistical analyses, and the availability of electronic medical records and registries have also impacted nephrology clinical research. Thus, eGFR slopes have been promoted as surrogate endpoints for kidney failure, competing-risk methods have exposed the limitations of standard survival analysis in high-mortality CKD and dialysis populations, and pragmatic, registry-based trials enroll patients who resemble those seen in daily practice. This review suggests that eGFR slopes, time to kidney failure, and competing risk factors must be considered in their totality, so that CKD and cardiovascular (CV) evidence can be understood in clinical practice by patients and clinicians. We propose th",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Performance of GFR Slope as a Surrogate End Point for Kidney Disease Progression in Clinical Trials: A Statistical Simulation",
+  "doi" : "10.1681/asn.2019010009",
+  "abstract" : "Significance Statement Randomized controlled trials of CKD traditionally use clinical events that happen late in the course of CKD progression as study end points. Doing this requires large sample sizes and long follow-up periods that can make the studies very costly. The authors use statistical simulations to investigate circumstances in which using the change in GFR over time or GFR slope as a study end point reduces the required sample size or trial duration compared with clinical end points. They found that GFR slope performs better than clinical end points when patients’ initial GFRs are high and the treatment has no acute effect on GFR. The results along with other recent studies suggest GFR is a valid surrogate end point for CKD clinical trials that may allow for more efficient trials and help speed the development of new CKD therapies. Background Randomized trials of CKD treatments traditionally use clinical events late in CKD progression as end points. This requires costly studies with large sample sizes and long follow-up. Surrogate end points like GFR slope may speed up th",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+} ]

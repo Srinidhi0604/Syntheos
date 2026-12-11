@@ -1,0 +1,94 @@
+package dev.litreview.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.http.MediaType;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.*;
+
+/** Picks the configured chat model (Gemini first) and sends OpenAI-compatible chat requests with retry, fallback and a usage cap. */
+public final class AiProvider {
+    public record Config(String name,String endpoint,String key,String model,List<String> fallbacks,String problem){
+        public boolean gemini(){return name.equals("Gemini");}
+        public boolean local(){return endpoint.startsWith("http://127.0.0.1:")||endpoint.startsWith("http://localhost:");}
+    }
+    public static class AiException extends Exception{public AiException(String message){super(message);}}
+
+    static final String GEMINI_ENDPOINT="https://generativelanguage.googleapis.com/v1beta/openai";
+    private static final ObjectMapper MAPPER=new ObjectMapper();
+    private static final RestClient CLIENT=client();
+    static final AiUsageGuard GUARD=new AiUsageGuard(Path.of("data","ai-usage.json"),
+            (int)number("GEMINI_MAX_REQUESTS_PER_DAY",200),number("GEMINI_MONTHLY_BUDGET_USD",5.00),
+            number("GEMINI_PRICE_INPUT_PER_M",0.25),number("GEMINI_PRICE_OUTPUT_PER_M",1.50));
+    private static final System.Logger LOG=System.getLogger(AiProvider.class.getName());
+    private AiProvider(){}
+
+    /** The active provider, or null when no model is configured. Precedence: Gemini, OpenRouter, OpenAI/local endpoint. */
+    public static Config resolve(){
+        String gemini=env("GEMINI_API_KEY");
+        if(!gemini.isBlank())return new Config("Gemini",GEMINI_ENDPOINT,gemini,or(env("GEMINI_MODEL"),"gemini-3.1-flash-lite"),List.of(or(env("GEMINI_FALLBACK_MODEL"),"gemini-flash-latest")),"");
+        String router=env("OPENROUTER_API_KEY");
+        if(!router.isBlank()||setting("OPENROUTER_PROVIDER","provider").equalsIgnoreCase("openrouter"))
+            return new Config("OpenRouter","https://openrouter.ai/api/v1",router,or(setting("OPENROUTER_MODEL","model"),"nvidia/nemotron-3.5-super-vl:free"),List.of("openrouter/free"),router.isBlank()?"OpenRouter API key missing":"");
+        String key=env("OPENAI_API_KEY"),base=setting("OPENAI_BASE_URL","baseUrl");
+        if(key.isBlank()&&base.isBlank())return null;
+        String endpoint=or(base,"https://api.openai.com/v1");
+        return new Config(base.isBlank()?"OpenAI":"Local model",endpoint,key,or(setting("OPENAI_MODEL","model"),"gpt-4o-mini"),List.of(),"");
+    }
+    public static boolean configured(){Config c=resolve();return c!=null&&c.problem().isBlank();}
+
+    /** Sends one chat request and returns the assistant text. schema may be null for free text. */
+    public static String chat(Config c,String system,String user,String schemaName,Map<String,Object> schema,int maxTokens)throws AiException{
+        if(c==null)throw new AiException("no AI model configured");
+        if(!c.problem().isBlank())throw new AiException(c.problem());
+        List<String> models=new ArrayList<>();models.add(c.model());models.addAll(c.fallbacks());
+        String reason="no response";boolean jsonObjectOnly=false;
+        for(String model:models){
+            for(int attempt=0;attempt<2;attempt++){
+                if(c.gemini())GUARD.before();
+                try{
+                    Map<String,Object> body=new LinkedHashMap<>();
+                    body.put("model",model);body.put("temperature",0);body.put("max_tokens",maxTokens);
+                    body.put("messages",List.of(Map.of("role","system","content",system),Map.of("role","user","content",user)));
+                    if(schema!=null)body.put("response_format",jsonObjectOnly?Map.of("type","json_object"):Map.of("type","json_schema","json_schema",Map.of("name",schemaName,"strict",true,"schema",schema)));
+                    if(c.name().equals("OpenRouter"))body.put("reasoning",Map.of("enabled",false));
+                    else if(c.gemini())body.put("reasoning_effort","low");// hidden thinking otherwise eats the answer budget
+                    else if(c.local())body.put("reasoning_effort","none");
+                    RestClient.RequestBodySpec request=CLIENT.post().uri(c.endpoint()+"/chat/completions").contentType(MediaType.APPLICATION_JSON);
+                    if(!c.key().isBlank())request.header("Authorization","Bearer "+c.key());
+                    if(c.name().equals("OpenRouter"))request.header("X-Title","EvidenceLab Research");
+                    JsonNode root=MAPPER.readTree(request.body(body).retrieve().body(String.class));
+                    if(c.gemini()){JsonNode usage=root.path("usage");long in=usage.path("prompt_tokens").asLong(),total=usage.path("total_tokens").asLong();GUARD.record(in,Math.max(0,total-in));}
+                    String text=root.path("choices").path(0).path("message").path("content").asText("");
+                    if(!text.isBlank())return text;
+                    reason=model+" returned an empty answer";break;
+                }catch(RestClientResponseException ex){
+                    int code=ex.getStatusCode().value();
+                    String error=ex.getResponseBodyAsString().toLowerCase(Locale.ROOT);// Gemini answers a bad key with HTTP 400
+                    LOG.log(System.Logger.Level.WARNING,c.name()+" HTTP "+code+" on "+model+" for "+(schemaName==null?"text":schemaName)+": "+error.replaceAll("\\s+"," ").substring(0,Math.min(300,error.replaceAll("\\s+"," ").length())));
+                    if(code==401||code==403||error.contains("api key")||error.contains("api_key"))throw new AiException(c.name()+" API key rejected (HTTP "+code+")");
+                    if(code==400&&schema!=null&&!jsonObjectOnly){jsonObjectOnly=true;reason=model+" rejected the JSON schema";continue;}
+                    if(code==404){reason=model+" not found for this key";break;}
+                    reason=code==429?c.name()+" rate limit reached ("+model+")":c.name()+" HTTP "+code+" ("+model+")";
+                    if(code!=429&&code<500)throw new AiException(reason);
+                    if(attempt==0)sleep();
+                }catch(org.springframework.web.client.ResourceAccessException ex){// timeout or dropped connection: worth one more try
+                    reason=model+" unreachable: "+(ex.getCause()==null?"connection failed":ex.getCause().getClass().getSimpleName());
+                    if(attempt==0)sleep();
+                }catch(Exception ex){reason=model+" unavailable: "+ex.getClass().getSimpleName();break;}
+            }
+        }
+        throw new AiException(reason);
+    }
+
+    static String setting(String env,String property){String value=env(env);if(!value.isBlank())return value;try{Properties p=new Properties();try(var in=Files.newInputStream(Path.of("data","ai.properties"))){p.load(in);}return p.getProperty(property,"");}catch(Exception ignored){return "";}}
+    private static String env(String name){String v=System.getenv(name);return v==null?"":v.trim();}
+    private static String or(String v,String fallback){return v==null||v.isBlank()?fallback:v;}
+    private static double number(String name,double fallback){try{return Double.parseDouble(env(name));}catch(Exception e){return fallback;}}
+    private static void sleep(){try{Thread.sleep(2000);}catch(InterruptedException e){Thread.currentThread().interrupt();}}
+    private static RestClient client(){var factory=new org.springframework.http.client.JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build());factory.setReadTimeout(Duration.ofSeconds(300));return RestClient.builder().requestFactory(factory).build();}
+}

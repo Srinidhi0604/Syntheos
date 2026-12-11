@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title th:text="${run.question}">Research report</title>
+  <link rel="stylesheet" href="/agent-report.css">
+  <script src="/agent-report.js" defer></script>
+</head>
+<body th:with="r=${run.report}">
+<div class="toolbar"><a th:href="@{${back}(session=${run.id})}">← Back to the run</a><button type="button" id="printButton">Save as PDF</button></div>
+<main>
+  <h1 th:text="${run.question}">Question</h1>
+  <p><span th:text="${r.headline.text}"></span> <span class="cite" th:each="n : ${r.headline.cites}">[<a th:href="'#ref' + ${n}" th:text="${n}"></a>]</span></p>
+
+  <h2>Abstract</h2>
+  <p th:each="p : ${r.abstractBlocks}"><span th:text="${p.text}"></span> <span class="cite" th:each="n : ${p.cites}">[<a th:href="'#ref' + ${n}" th:text="${n}"></a>]</span></p>
+
+  <h2>Flow Diagram</h2>
+  <div class="flow">
+    <div class="box">Records from search<br><b th:text="'n = ' + ${r.retrieved}"></b></div>
+    <div class="arrow">↓</div>
+    <div class="box">Ranked by relevance and screened<br><b th:text="'n = ' + ${r.screened}"></b></div>
+    <div class="arrow">↓</div>
+    <div class="split">
+      <div class="box">Included for extraction<br><b th:text="'n = ' + ${r.included}"></b></div>
+      <div class="box">Screened out<br><b th:text="'n = ' + ${r.screened - r.included}"></b><div th:each="e : ${r.excluded}" th:text="${e.key} + ': n = ' + ${e.value}"></div></div>
+    </div>
+  </div>
+
+  <h2>Paper search</h2>
+  <p th:text="'We found ' + ${r.retrieved} + ' records and screened ' + ${r.screened} + '. Source status: ' + ${run.retrievalSummary}"></p>
+  <ul><li th:each="q : ${run.queries}" th:text="${q}"></li></ul>
+
+  <th:block th:if="${!run.criteria.isEmpty()}">
+    <h2>Screening</h2>
+    <p th:text="${run.decisions.?[missed != '' and excludedBy == ''].isEmpty()} ? 'Sources were screened on their abstracts against these criteria. A source failing any criterion was excluded; a maybe was kept.' : 'Sources were screened on their abstracts. Too few met every criterion, so some that missed exactly one were also included.'"></p>
+    <ul><li th:each="c : ${run.criteria}"><b th:text="${c.name}"></b>: <span th:text="${c.question}"></span></li></ul>
+  </th:block>
+
+  <h2>Data extraction</h2>
+  <p>A language model extracted these columns from each included source. Values were kept only when their supporting quote was found word for word in the stored text.</p>
+  <ul><li th:each="c : ${run.columns}"><b th:text="${c.name}"></b>: <span th:text="${c.instruction}"></span></li></ul>
+
+  <h2>Results</h2>
+  <section th:each="s : ${r.sections}">
+    <h3 th:text="${s.heading}"></h3>
+    <th:block th:each="b : ${s.blocks}">
+      <p th:if="${b.columns.isEmpty()}"><span th:text="${b.text}"></span> <span class="cite" th:each="n : ${b.cites}">[<a th:href="'#ref' + ${n}" th:text="${n}"></a>]</span></p>
+      <th:block th:if="${!b.columns.isEmpty()}">
+        <h4 th:if="${!b.text.isEmpty()}" th:text="${b.text}"></h4>
+        <table>
+          <thead><tr><th th:each="c : ${b.columns}" th:text="${c}"></th><th>Source</th></tr></thead>
+          <tbody><tr th:each="row : ${b.rows}"><td th:each="cell : ${row.cells}" th:text="${cell}"></td><td><span class="cite" th:each="n : ${row.cites}">[<a th:href="'#ref' + ${n}" th:text="${n}"></a>]</span></td></tr></tbody>
+        </table>
+      </th:block>
+    </th:block>
+  </section>
+
+  <h2>References</h2>
+  <ol class="references">
+    <li th:each="x : ${r.references}" th:id="'ref' + ${x.number}">
+      <span th:text="${x.authors} + ' (' + ${x.year} + '). ' + ${x.title} + '. ' + ${x.venue}"></span>
+      <a th:if="${!x.doi.startsWith('lib:')}" th:with="u=${#strings.isEmpty(x.url)} ? 'https://doi.org/' + ${x.doi} : ${x.url}" th:href="${u}" th:text="${u}"></a><span th:if="${x.doi.startsWith('lib:')}">(from your library)</span>
+    </li>
+  </ol>
+  <p class="disclaimer">AI-generated draft. Check every claim against the cited sources before use.</p>
+</main>
+</body>
+</html>

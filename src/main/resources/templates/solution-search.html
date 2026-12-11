@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI search for researchers — EvidenceLab</title>
+<meta name="description" content="Search your library, OpenAlex and Crossref with one question and get the papers that answer it.">
+<link rel="stylesheet" href="/marketing.css?v=20261207-5">
+</head>
+<body>
+<header th:replace="~{fragments/marketing-nav :: navigation}"></header>
+<main class="ss">
+
+<!-- 1. Hero -->
+<section class="ss-hero">
+  <span class="ss-pill">◆ AI SEARCH</span>
+  <h1>AI search for researchers</h1>
+  <p>Find papers that answer your question, not just match its words</p>
+  <a class="hero-cta" href="/search">Try now <span>→</span></a>
+</section>
+
+<!-- 2. Product demo -->
+<section class="ss-stage dots" aria-label="Search demo">
+  <div class="ss-card">
+    <form class="ss-searchbox" action="/search" method="get" role="search">
+      <label for="ss-q">Search studies by question or keywords</label>
+      <div class="ss-searchrow">
+        <span class="ss-searchicon" aria-hidden="true">⌕</span>
+        <input id="ss-q" name="q" type="search" required autocomplete="off" placeholder="Does mindfulness training reduce anxiety in university students?">
+        <button type="submit" aria-label="Search">→</button>
+      </div>
+    </form>
+    <div class="ss-status">
+      <span class="ss-found">✓ <strong th:text="${librarySize}">0</strong>&nbsp;<span th:text="${librarySize == 1} ? 'paper' : 'papers'">papers</span> in your library</span>
+      <span th:if="${!demoPapers.isEmpty()}" th:text="|showing top ${demoPapers.size()}|">showing top 5</span>
+      <span th:if="${demoPapers.isEmpty()}">showing an example</span>
+      <span class="ss-corpus">Sources: <strong>OpenAlex + Crossref</strong></span>
+    </div>
+    <div class="ss-tablewrap">
+      <table class="ss-table">
+        <thead><tr><th class="ss-col-paper">Paper</th><th class="ss-col-abs">Abstract</th><th class="ss-col-year">Year</th><th class="ss-col-more"><a href="/search">+ more columns</a></th></tr></thead>
+        <tbody>
+          <tr th:each="p : ${demoPapers}">
+            <td class="ss-col-paper">
+              <strong th:text="${p.title}">Title</strong>
+              <small th:text="${#strings.abbreviate(p.authors,90)}" th:if="${!#strings.isEmpty(p.authors)}">Authors</small>
+              <a class="ss-doi" th:if="${!#strings.isEmpty(p.doi)}" th:href="|https://doi.org/${p.doi}|" th:text="|DOI ${p.doi}|" target="_blank" rel="noopener">DOI</a>
+            </td>
+            <td class="ss-col-abs" th:text="${#strings.isEmpty(p.abstractText)} ? 'No abstract stored for this paper yet.' : ${#strings.abbreviate(p.abstractText,230)}">Abstract</td>
+            <td class="ss-col-year" th:text="${#strings.isEmpty(p.year)} ? '—' : ${p.year}">2024</td>
+            <td class="ss-col-more"></td>
+          </tr>
+          <tr th:if="${demoPapers.isEmpty()}" class="ss-example">
+            <td class="ss-col-paper"><span class="ss-tag">Example</span><strong>Your saved papers appear here</strong><small>Title, authors and DOI for each result</small></td>
+            <td class="ss-col-abs">Search a question, save the papers that look relevant, and they will be listed here with the opening of each abstract.</td>
+            <td class="ss-col-year">—</td>
+            <td class="ss-col-more"><a class="btn ss-find" href="/search">Find papers</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="ss-fade" aria-hidden="true" th:if="${demoPapers.size() > 2}"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Latest update -->
+<a class="ss-update" href="/solutions/research-agent">
+  <span class="ss-update-label">LATEST UPDATE</span>
+  <span class="ss-update-text">Research agent now runs on Gemini 3.1 Flash-Lite</span>
+  <span class="ss-update-more">Read more →</span>
+</a>
+
+<!-- 4. Data sources -->
+<section class="ss-section ss-sources">
+  <div class="ss-head">
+    <span class="ss-pill">DATA SOURCES</span>
+    <h2>Understand what is already known</h2>
+    <p>One question searches the open scholarly record, your own collection and the files you bring.</p>
+  </div>
+  <div class="ss-wire" aria-hidden="true"><i></i></div>
+  <div class="ss-source-grid">
+    <article class="ss-source">
+      <div class="ss-source-body">
+        <h3>Scholarly papers</h3>
+        <p>OpenAlex is searched live on every query, by meaning and by keyword</p>
+        <p class="ss-source-note">Crossref fills gaps when OpenAlex has little to return</p>
+      </div>
+      <div class="ss-source-foot"><span class="ss-foot-label">INCLUDED SOURCES</span><div class="ss-words"><span class="w-openalex">OpenAlex</span><span class="w-crossref">Crossref</span><span class="w-doi">DOI.org</span></div></div>
+    </article>
+    <article class="ss-source">
+      <div class="ss-source-body">
+        <h3>Your library</h3>
+        <p>Papers you have saved are searched first, so known work comes straight back</p>
+        <p class="ss-source-note">The same library feeds your reports and systematic reviews</p>
+      </div>
+      <div class="ss-source-foot"><span class="ss-foot-label">INCLUDED SOURCES</span><div class="ss-words"><span class="w-lib">Saved papers</span><span class="w-lib">Reports</span><span class="w-lib">Reviews</span></div></div>
+    </article>
+    <article class="ss-source">
+      <div class="ss-source-body">
+        <h3>Bring your own</h3>
+        <p>Upload PDFs or paste references to add papers from anywhere</p>
+        <p class="ss-source-note">Uploaded PDFs supply full text for extraction</p>
+      </div>
+      <div class="ss-source-foot"><span class="ss-foot-label">SUPPORTED FILES</span><div class="ss-words"><a class="w-file" href="/ingest">PDF</a><a class="w-bib" href="/ingest">BibTeX</a><a class="w-file" href="/ingest">DOI list</a><a class="w-xls" href="/imports">Excel</a></div></div>
+    </article>
+  </div>
+</section>
+
+<!-- 5. How it works -->
+<section class="ss-section ss-how">
+  <div class="ss-how-head">
+    <span class="ss-pill">HOW IT WORKS</span>
+    <h2>How does EvidenceLab's AI search work?</h2>
+    <a class="btn-outline" href="/search">Try a search →</a>
+  </div>
+  <ol class="ss-steps">
+    <li>
+      <span class="ss-step">Step 1</span>
+      <h3>Ask your question</h3>
+      <p>Type a research question in plain language, or a few keywords. EvidenceLab looks through the papers already in your library first, so papers you have saved come straight back.</p>
+    </li>
+    <li>
+      <span class="ss-step">Step 2</span>
+      <h3>Search OpenAlex by meaning and by keyword</h3>
+      <p>Your question goes to OpenAlex's semantic search, which returns the 50 works closest in meaning, and to its keyword search, which pages through up to 1,000 matches.</p>
+      <p>When OpenAlex has little to offer, Crossref adds up to 20 more records.</p>
+    </li>
+    <li>
+      <span class="ss-step">Step 3</span>
+      <h3>Merge and rank the results</h3>
+      <p>Results are merged by DOI so each paper appears once. Papers rank higher when your question's terms appear in the title, abstract and any stored full text, and papers found by semantic search get a boost.</p>
+      <p>This favors papers about your question over papers that only share a word with it.</p>
+    </li>
+    <li>
+      <span class="ss-step">Step 4</span>
+      <h3>Go deeper with the research agent</h3>
+      <p>Hand the question to the research agent and Gemini 3.1 Flash-Lite plans up to three follow-up searches, screens the top 40 papers, and writes an answer that cites them.</p>
+      <p>Every cited DOI is checked against the papers it screened, so each citation points to a real source.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- 6. Workflows -->
+<section class="ss-workflows">
+  <div class="ss-head">
+    <span class="ss-pill">WORKFLOWS</span>
+    <h2>Search is where insight starts</h2>
+    <p>A list of papers is only the beginning. Take what you find into the rest of EvidenceLab.</p>
+  </div>
+  <div class="ss-flow-grid">
+    <a class="ss-flow" href="/solutions/reports"><h3>Research reports</h3><p>Turn the papers you saved into a report with abstracts, conclusions and extracted findings side by side.</p><span class="ss-go" aria-hidden="true">→</span></a>
+    <a class="ss-flow" href="/solutions/systematic-review"><h3>Systematic reviews</h3><p>Use search to gather candidates, then screen each paper against your criteria and record the reason.</p><span class="ss-go" aria-hidden="true">→</span></a>
+    <a class="ss-flow" href="/solutions/routines"><h3>Routines</h3><p>When a search is worth repeating, schedule it daily or weekly and new papers are saved to your library.</p><span class="ss-go" aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<!-- 7. FAQ -->
+<section class="ss-faq">
+  <h2>FAQ</h2>
+  <div>
+    <details><summary>Can I read paywalled papers, or only open access?</summary><p>Search returns titles, authors and abstracts for paywalled and open-access papers alike. For full text, EvidenceLab uses an open-access copy when one is listed, or the PDF you upload. It does not get around publisher paywalls.</p></details>
+    <details><summary>How are results ranked?</summary><p>Results from your library, OpenAlex and Crossref are merged by DOI, then scored by how many of your question's terms appear in each paper's title, abstract and stored full text. Papers that OpenAlex's semantic search returned get a boost, because they matched the meaning of your question.</p></details>
+    <details><summary>Can I search for papers in languages other than English?</summary><p>Yes. OpenAlex indexes papers in many languages and they can appear in your results. Ranking compares the words of your question with each paper's text, so it works best when the question and the papers are in English.</p></details>
+    <details><summary>How up to date are the results?</summary><p>Every search queries OpenAlex and Crossref live. A paper appears as soon as those services have indexed it; there is no separate EvidenceLab copy to go out of date.</p></details>
+    <details><summary>Which databases do you search?</summary><p>Your own library, OpenAlex, and Crossref as a fallback. DOIs link to the publisher through DOI.org. Papers from anywhere else can be added by uploading PDFs, BibTeX, a DOI list or an Excel spreadsheet.</p></details>
+  </div>
+</section>
+
+<th:block th:replace="~{fragments/marketing-bottom :: closing}"></th:block>
+</main>
+</body>
+</html>

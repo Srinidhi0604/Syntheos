@@ -1,0 +1,75 @@
+package dev.litreview.service;
+
+import dev.litreview.model.Paper;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.net.URI;
+import java.net.URL;
+import java.net.HttpURLConnection;
+import java.io.InputStream;
+import java.io.ByteArrayOutputStream;
+import java.util.*;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
+@Service
+public class DoiService {
+    private final RestClient client=HttpClients.bounded();
+    private final ObjectMapper mapper=new ObjectMapper();
+    public List<Paper> fetch(String input) {
+        List<Paper> papers=new ArrayList<>();
+        for(String doi:parseInput(input)) {
+            try {
+                String bib=fetchBibTeX(doi);
+                List<Paper> parsed=bib==null||bib.isBlank()?List.of():new BibService().parse(bib);
+                if(parsed.isEmpty()) parsed=crossref(doi);
+                if(parsed.isEmpty()) papers.add(new Paper("Citation metadata unavailable", "—", "—", doi));
+                else { for(Paper paper:parsed) { if(paper.getDoi()==null||paper.getDoi().isBlank()) paper.setDoi(doi); paper.setMetadataVerified(true);if(bib!=null)paper.setOriginalBibtex(bib);papers.add(paper); } }
+            } catch(Exception ex) {
+                System.err.println("DOI content negotiation failed for " + doi + ": " + ex);
+                try { List<Paper> fallback=crossref(doi); if(fallback.isEmpty()) papers.add(new Paper("Citation metadata unavailable", "—", "—", doi)); else papers.addAll(fallback); }
+                catch(Exception fallbackError) { System.err.println("Crossref fallback failed for " + doi + ": " + fallbackError); papers.add(new Paper("Citation metadata unavailable", "—", "—", doi)); }
+            }
+        }
+        return papers;
+    }
+    public static List<String> parseInput(String input){
+        if(input==null)return List.of();List<String> out=new ArrayList<>();
+        for(String raw:input.split("\\s+|,(?=\\s*(?:https?://(?:dx\\.)?doi\\.org/)?10\\.)")){
+            String value=raw.trim();if(value.length()>2&&((value.startsWith("(")&&value.endsWith(")"))||(value.startsWith("[")&&value.endsWith("]"))))value=value.substring(1,value.length()-1);
+            value=value.replaceFirst("(?i)^(?:https?://(?:dx\\.)?doi\\.org/|doi:)","");
+            try{value=java.net.URLDecoder.decode(value.replace("+","%2B"),StandardCharsets.UTF_8);}catch(IllegalArgumentException ignored){}
+            if(!value.isBlank())out.add(value);
+        }return out;
+    }
+    private String fetchBibTeX(String doi) throws Exception {
+        String safeDoi=new URI("https","doi.org","/"+doi,null).toASCIIString();
+        HttpURLConnection connection=(HttpURLConnection)new URL(safeDoi).openConnection();
+        connection.setInstanceFollowRedirects(true);
+        connection.setConnectTimeout(12000); connection.setReadTimeout(20000);
+        connection.setRequestProperty("Accept","application/x-bibtex");
+        connection.setRequestProperty("User-Agent","LitReviewPrototype/0.1 (DOI metadata lookup)");
+        int status=connection.getResponseCode();
+        if(status<200||status>=300) throw new IllegalStateException("doi.org returned HTTP "+status);
+        try(InputStream in=connection.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()) { in.transferTo(out);return out.toString(StandardCharsets.UTF_8); }
+        finally { connection.disconnect(); }
+    }
+    private List<Paper> crossref(String doi) throws Exception {
+        String encoded=URLEncoder.encode(doi, StandardCharsets.UTF_8);
+        String json=client.get().uri(URI.create("https://api.crossref.org/works/"+encoded)).retrieve().body(String.class);
+        if(json==null||json.isBlank()) return List.of();
+        JsonNode item=mapper.readTree(json).path("message");
+        String title=first(item.path("title"),"Untitled paper");
+        String year="—"; JsonNode date=item.path("published-print").path("date-parts"); if(!date.isArray()||date.isEmpty())date=item.path("published-online").path("date-parts");if(date.isArray()&&!date.isEmpty()&&date.get(0).isArray()&&!date.get(0).isEmpty())year=date.get(0).get(0).asText();
+        List<String> authors=new ArrayList<>();item.path("author").forEach(a->{String name=(a.path("given").asText("")+" "+a.path("family").asText("")).trim();if(!name.isBlank())authors.add(name);});
+        Paper paper=new Paper(title,String.join(" and ",authors),year,doi);paper.setMetadataVerified(true);return List.of(paper);
+    }
+    private String first(JsonNode array,String fallback){return array.isArray()&&!array.isEmpty()?array.get(0).asText(fallback):fallback;}
+    public Paper exactTitle(String title){try{
+        String body=client.get().uri(URI.create("https://api.crossref.org/works?rows=3&query.title="+URLEncoder.encode(title,StandardCharsets.UTF_8))).retrieve().body(String.class);
+        String target=title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]","");
+        for(JsonNode work:mapper.readTree(body).path("message").path("items")){String found=first(work.path("title"),"");if(found.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]","").equals(target)){List<Paper> papers=crossref(work.path("DOI").asText());if(!papers.isEmpty())return papers.get(0);}}
+    }catch(Exception ignored){}return null;}
+}

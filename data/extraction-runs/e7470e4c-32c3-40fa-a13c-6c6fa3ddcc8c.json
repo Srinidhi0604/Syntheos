@@ -1,0 +1,24 @@
+{
+  "fields": {
+    "Abstract Focus": {
+      "evidence": "This chapter reviews the evidence for a role for sleep, in particular slow-wave sleep, in the progression of infection and the subsequent immune response.",
+      "value": "The chapter examines the relationship between sleep, specifically slow-wave sleep, and the progression of infections and immune responses."
+    },
+    "Conclusion": {
+      "evidence": "",
+      "value": "Not explicitly stated in the supplied text."
+    },
+    "Key Contributions (with metrics)": {
+      "evidence": "The brain and body fluids of sleep-deprived animals including man accrue substances which, when extracted and purified, act as potent somnogens.",
+      "value": "The text notes that sleep-deprived subjects accumulate substances in their brain and body fluids that function as potent somnogens."
+    },
+    "Drawbacks / Gaps": {
+      "evidence": "",
+      "value": "Not explicitly stated in the supplied text."
+    },
+    "Future Work": {
+      "evidence": "",
+      "value": "Not explicitly stated in the supplied text."
+    }
+  }
+}
