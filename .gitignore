@@ -1,5 +1,8 @@
 target/
-.codex-review/test-libs/
+.codex-review/
 tools/ollama/
 .env
 .claude/
+data/structure-cache.json*
+data/ai.properties
+data/openrouter-key.dpapi

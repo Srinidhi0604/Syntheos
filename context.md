@@ -21,7 +21,7 @@ Start the app on http://localhost:8080:
 PATH=/opt/homebrew/opt/openjdk@17/bin:$PATH tools/start-gemini.sh
 ```
 
-Build and run the regression checks (they need `data/test-corpus/research_papers_combined.xlsx`, which is not in git):
+Build and run the regression checks (they need `data/test-corpus/research_papers_combined.xlsx`):
 
 ```bash
 export JAVA_HOME=/opt/homebrew/opt/openjdk@17 PATH=/opt/homebrew/opt/openjdk@17/bin:$PATH

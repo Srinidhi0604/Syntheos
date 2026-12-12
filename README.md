@@ -19,6 +19,8 @@ It is a single Spring Boot application that serves both the UI and the API. It i
 11. [Known issues and limits](#known-issues-and-limits)
 12. [Troubleshooting](#troubleshooting)
 
+Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.md) · [Glossary](GLOSSARY.md)
+
 ## Stack
 
 | Layer | Technology |
@@ -200,9 +202,10 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/LlmExtractionService` | Five-field extraction with quote checks |
 | `service/CorpusImportService` | `.xlsx` parsing and retrieval workers |
 | `service/BibService`, `HttpClients` | BibTeX handling, shared HTTP client |
+| `service/StructureService`, `web/StructureController` | Protein structure resolver (UniProt, RCSB, AlphaFold) with a file cache |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
-Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen.
+Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)).
 
 ### Concurrency
 
@@ -280,7 +283,7 @@ The page polls every 2.5 s through the phases `queued → searching → reading 
 
 ## Storage
 
-`data/` is git-ignored.
+The sample data already committed under `data/` stays tracked. New runtime files are git-ignored: `data/structure-cache.json`, `data/ai.properties` and `data/openrouter-key.dpapi`.
 
 | Path | Content |
 |---|---|
@@ -290,6 +293,7 @@ The page polls every 2.5 s through the phases `queued → searching → reading 
 | `data/extraction-runs/` | Raw model extraction output |
 | `data/ai-usage.json` | Gemini request and spend counters |
 | `data/ai.properties` | Optional provider settings |
+| `data/structure-cache.json` | Structure resolver cache (500 entries; hits kept 30 days, misses 24 hours) |
 
 `workspace.json` is written to a temporary file and then moved into place. If it cannot be parsed at startup, the app stops and leaves the file for you to repair. Back up `data/` to back up the whole workspace.
 
@@ -322,6 +326,7 @@ The page polls every 2.5 s through the phases `queued → searching → reading 
 | `GET /api/agent/sessions/{id}/references.bib` | Session citations |
 | `GET /api/papers` | Whole library, including full text |
 | `GET /api/import-status` | Per-paper retrieval status |
+| `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `GET /comparison.csv`, `GET /references.bib` | Library or last ingest batch |
 | `GET /reports/{id}/download` | Report as Markdown |
 
@@ -349,7 +354,7 @@ Run it:
 java -jar target/literature-review-0.1.0.jar
 ```
 
-There is no `src/test` suite. Checks live in `tools/` and need the packaged jar plus `data/test-corpus/research_papers_combined.xlsx`, which is not in git:
+There is no `src/test` suite. Checks live in `tools/` and need the packaged jar plus `data/test-corpus/research_papers_combined.xlsx` (in git):
 
 ```bash
 python3 tools/run_regressions.py
@@ -366,6 +371,7 @@ export JAVA_HOME=/opt/homebrew/opt/openjdk@17 PATH=/opt/homebrew/opt/openjdk@17/
 | `AiUsageGuardCheck` | Daily cap, monthly budget, resets |
 | `RegressionCheck` | PDF sections, persistence, imports, reviews, CSV and BibTeX |
 | `EvidenceGuardCheck` | Rejects invented quotes from a fake model server |
+| `StructureCheck` | Structure catalog and offline files, PDB/UniProt ID patterns, resolver cache, timeout and input checks |
 
 Two further checks need a running app holding the 101-paper corpus: `tools/validate_corpus.py` (overwrites `CORPUS_VALIDATION.md`) and `tools/BibliographyCheck.java`.
 
