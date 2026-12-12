@@ -1,0 +1,22 @@
+package dev.litreview.web;
+
+import dev.litreview.service.FoldService;
+import dev.litreview.service.ProteinSources;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import java.util.Map;
+
+/** The one place that turns the structure service's failures into HTTP statuses, always with a {"message": ...} body. */
+@RestControllerAdvice(assignableTypes=StructureController.class)
+public class StructureErrors {
+    /** Thrown by an endpoint when what was asked for does not exist: 404. */
+    public static class NotFound extends RuntimeException{public NotFound(String message){super(message);}}
+
+    @ExceptionHandler(IllegalArgumentException.class) ResponseEntity<?> badInput(IllegalArgumentException e){return reply(400,e.getMessage());}
+    @ExceptionHandler(NotFound.class) ResponseEntity<?> notFound(NotFound e){return reply(404,e.getMessage());}
+    @ExceptionHandler(FoldService.Busy.class) ResponseEntity<?> busy(FoldService.Busy e){return reply(429,e.getMessage());}
+    @ExceptionHandler(ProteinSources.Unavailable.class) ResponseEntity<?> unavailable(){return reply(503,"The structure service did not answer. Try again in a moment.");}
+
+    private static ResponseEntity<?> reply(int status,String message){return ResponseEntity.status(status).body(Map.of("message",message));}
+}

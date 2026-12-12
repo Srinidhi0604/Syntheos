@@ -1,0 +1,90 @@
+/* Protein structures page. Tokens, header bar, buttons and inputs come from app.css. */
+.protein-app{height:100vh;display:flex;flex-direction:column}
+.protein-layout{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr)}
+.protein-side{border-right:1px solid var(--line);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.protein-side h2{font-size:12px;font-weight:500;color:var(--muted);margin:16px 0 8px}
+.protein-side label{display:block;font-size:13px;font-weight:500;margin-bottom:8px}
+.protein-side .hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.field{display:flex;gap:8px}.field input{flex:1;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#seq{width:100%;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;word-break:break-all}
+#foldForm .row{margin-top:12px}
+#paneFold .notice{margin-top:16px;font-size:13px}
+
+/* Segmented control */
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-control);padding:2px;background:var(--surface)}
+.seg button{height:30px;padding:0 12px;border:0;border-radius:6px;background:transparent;font-size:13px;color:var(--ink-2)}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.08);color:var(--ink);font-weight:500}
+.protein-side>.seg{align-self:flex-start}
+
+/* Lists of proteins */
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rows button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-radius:var(--r-control);background:transparent;color:var(--ink)}
+.rows button:hover{background:var(--raised)}
+.rows button[aria-current=true]{background:var(--raised);box-shadow:inset 3px 0 0 var(--accent)}
+.rows .n{display:block;font-size:14px;font-weight:500}
+.rows .m{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+#matches{padding-bottom:8px;border-bottom:1px solid var(--line)}
+
+/* Stage */
+.protein-main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.stage-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;border-bottom:1px solid var(--line);min-height:52px}
+.stage-bar select{height:32px;font-size:13px;padding:0 8px}
+.ctl{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.spacer{flex:1}
+.tools{display:flex;gap:4px}
+.stage{position:relative;flex:1;min-height:320px;background:#fff}
+.viewer-host{position:absolute;inset:0;opacity:0;transition:opacity .16s var(--ease)}
+.viewer-host.ready{opacity:1}
+.viewer-host iframe{width:100%;height:100%;border:0;display:block}
+.stage-state{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--muted);pointer-events:none}
+.stage-state:empty{display:none}
+.stage-state>div{max-width:380px;pointer-events:auto}
+.stage-state .glyph{color:var(--muted)}.stage-state .glyph .i{width:32px;height:32px}
+.stage-state h3{font-size:16px;font-weight:600;color:var(--ink);margin:12px 0 4px}
+.stage-state p{margin:0 0 12px;font-size:13px}
+.stage-state .error{color:var(--risk)}
+.stage-state .row{justify-content:center}
+.stage-state .suggest{display:block;width:100%;margin:4px 0;padding:8px 12px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);text-align:left;color:var(--ink);font-size:13px}
+.stage-state .suggest:hover{border-color:var(--accent)}
+.spin{width:20px;height:20px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin .9s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:var(--r-card);padding:12px;font-size:12px;color:var(--ink-2);min-width:200px}
+.legend b{display:block;font-weight:500;color:var(--ink);margin-bottom:8px}
+.legend .bar{display:flex;height:8px;border-radius:4px;overflow:hidden;margin-bottom:8px}
+.legend .item{display:flex;align-items:center;gap:8px;margin-top:4px}
+.legend .sw{width:12px;height:12px;border-radius:3px;flex:none}
+.legend .pc{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted)}
+
+/* Details and sequence */
+.protein-info{border-top:1px solid var(--line);max-height:42%;overflow:auto;padding:16px 20px;display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:24px}
+.protein-info h2{font-size:12px;font-weight:500;color:var(--muted);margin:0 0 8px}
+.facts h3{font-size:16px;font-weight:600;margin:0 0 4px}
+.facts .sub{margin:0 0 12px;font-size:13px;color:var(--muted)}
+.facts dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 12px;font-size:13px}
+.facts dt{color:var(--muted)}.facts dd{margin:0;font-variant-numeric:tabular-nums}
+.facts a{color:var(--accent)}
+.kind{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;background:var(--raised);color:var(--ink-2);margin-bottom:8px}
+.kind.predicted{background:#fbf3e3;color:#7a5410}
+.caution{font-size:12px;color:var(--muted);margin:0}
+.strip{display:flex;flex-wrap:wrap;gap:1px;max-height:152px;overflow:auto;font:12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;padding:4px;border:1px solid var(--line);border-radius:var(--r-control)}
+.strip:focus-visible{outline-offset:0}
+.strip span{display:inline-grid;place-items:center;width:16px;height:20px;border-radius:3px;cursor:pointer}
+.strip span:hover{outline:1px solid var(--ink)}
+.strip span.cur{outline:2px solid var(--ink);outline-offset:0}
+.strip span.sel{box-shadow:inset 0 -3px 0 var(--ink)}
+.strip .b-vh{background:#0053d6;color:#fff}.strip .b-c{background:#65cbf3}.strip .b-l{background:#ffdb13}.strip .b-vl{background:#ff7d45}
+.strip .chain{width:auto;padding:0 6px;color:var(--muted);cursor:default;font-family:var(--font)}
+.readout{font-size:12px;color:var(--muted);margin:8px 0 0;min-height:18px}
+
+@media(max-width:900px){
+  .protein-app{height:auto;min-height:100vh}
+  .protein-layout{grid-template-columns:1fr}
+  .protein-main{order:-1}
+  .stage{min-height:60vh}
+  .protein-side{border-right:0;border-top:1px solid var(--line)}
+  .protein-info{max-height:none;grid-template-columns:1fr}
+  .app-head{padding:0 12px}.app-head h1{font-size:15px}
+  .app-head .actions .btn{width:var(--h-control);padding:0}.app-head .actions .btn .t{display:none}
+}

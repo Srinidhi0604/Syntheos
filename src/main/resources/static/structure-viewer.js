@@ -1,0 +1,163 @@
+/* Shared 3D viewer around iCn3D, used by the report pane (structure-pane.js) and the Protein structures page (proteins.js).
+   iCn3D runs in its own same-origin iframe (/structure-viewer.html) because agent-workspace.js owns the global `$`, which iCn3D needs for jQuery.
+   One iCn3D instance per viewer, reused for every structure (docs/icn3d-structure-pane.md, D11): building a new instance per protein
+   leaked WebGL contexts until the browser warned about "too many active contexts". */
+(function(){
+'use strict';
+const V='/vendor/icn3d/';
+const COLOURS={confidence:'confidence','secondary structure':'secondary structure',chain:'chain',rainbow:'spectrum'};
+const STYLES={cartoon:{proteins:'ribbon',surface:'nothing'},sticks:{proteins:'stick',surface:'nothing'},surface:{proteins:'ribbon',surface:'molecular surface'}};
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const FIRST_COMMAND='load structure|||{"factor":1,"mouseChange":{"x":0,"y":0},"quaternion":{"_x":0,"_y":0,"_z":0,"_w":1}}';
+let webgl;
+const hasWebGL=()=>{ // The probe context is freed at once.
+  if(webgl===undefined){const c=document.createElement('canvas'),gl=c.getContext('webgl2')||c.getContext('webgl');webgl=!!gl;gl?.getExtension('WEBGL_lose_context')?.loseContext()}
+  return webgl;
+};
+// NMR entries hold an ensemble of models; draw only the first, so the picture and the residue list are one structure.
+const firstModel=text=>{const end=text.search(/^ENDMDL/m);return end<0?text:text.slice(0,end)+'ENDMDL\nEND\n'};
+const fail=(code,message)=>Object.assign(new Error(message||code),{code});
+// Where a structure's text comes from: an offline file when the entry has one, otherwise our server (which asks RCSB or AlphaFold DB).
+const fileUrl=e=>e.file||`/api/structures/file/${e.source}/${encodeURIComponent(e.id)}.pdb`;
+async function fetchText(url){
+  let r;try{r=await fetch(url)}catch{throw fail('file','The structure service could not be reached')}
+  if(!r.ok)throw fail('file',r.status===404?'This entry has no downloadable file':'The structure service did not answer');
+  return r.text();
+}
+// Predicted models are read by confidence; measured ones by secondary structure.
+const defaultColour=kind=>kind==='predicted'?'confidence':'secondary structure';
+let catalogLoad;
+const catalog=()=>catalogLoad||=fetch('/data/structures.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).catch(e=>{catalogLoad=null;throw e});
+
+function create(host,options={}){
+  let frame=null,frameLoad=null,ui=null,token=0,queue=Promise.resolve(),paused=false,wanted=options.rotate!==false,blobUrl=null,resizeTimer;
+  const icn=()=>ui?.icn3d;
+  const rotating=()=>wanted&&!paused&&!reduced.matches&&!document.hidden;
+
+  function loadFrame(){return frameLoad||=new Promise((resolve,reject)=>{
+    frame=document.createElement('iframe');frame.title='3D structure';frame.src='/structure-viewer.html';
+    frame.onload=()=>{const w=frame.contentWindow;if(w.icn3d){w.alert=msg=>console.warn('iCn3D:',msg);w.open=()=>null;resolve(w)}else{frameLoad=null;frame.remove();reject(fail('viewer','The 3D viewer could not start'))}};
+    host.append(frame)})}
+
+  // Release the renderer's WebGL context before a new instance is made.
+  function free(w){
+    if(!ui)return;
+    const canvas=w.document.querySelector('canvas'),gl=canvas&&(canvas.getContext('webgl2')||canvas.getContext('webgl'));
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();w.document.getElementById('viewer').replaceChildren();ui=null;
+  }
+  async function applyLook(i,look){
+    await i.setOptionCls.setOption('background','white');
+    await i.setOptionCls.setOption('color',COLOURS[look.colour]||'secondary structure');
+    const s=STYLES[look.style]||STYLES.cartoon;
+    await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface);
+  }
+  // Clears iCn3D's state and parses the new text into the live instance.
+  async function loadInPlace(i,text,look){
+    const first=i.commands[0]||FIRST_COMMAND;
+    i.init();i.resetConfig?.();i.bInputfile=true;i.InputfileData=text;i.InputfileType='pdb';i.bAddCommands=true;
+    const d=i.drawCls,real=d.draw.bind(d);
+    d.draw=(...a)=>{if(!i.commands.length)i.commands.push(first);return real(...a)}; // draw() reads the last command, and init() empties the list
+    try{
+      await i.pdbParserCls.loadPdbData(text);
+      // A new instance puts the camera 3 x the structure size away. Here it would keep the previous structure's distance, so set it again.
+      // Not setCamera(): that also builds new mouse controls on every load.
+      i.cam.position.setLength(i.maxD*(i.camMaxDFactor||3));
+      await applyLook(i,look);
+    }finally{delete d.draw}
+  }
+
+  /** Show one structure, given either PDB `text` or a `source` ('pdb' or 'af') and `id` (with an optional offline `file`), and its `kind`
+   *  ('predicted' or 'experimental'), which sets the default colour. `colour` and `style` override the defaults.
+   *  Resolves with {text} (the whole file as downloaded) when drawn, or undefined if a newer call replaced this one.
+   *  Rejects with an Error whose `code` is webgl, file, viewer, timeout, empty or load. */
+  function load(entry){
+    const mine=++token;
+    queue=queue.then(()=>mine===token?render(entry,mine):undefined);
+    return queue;
+  }
+  async function render(entry,mine){
+    if(!hasWebGL())throw fail('webgl','WebGL is turned off in this browser');
+    const w=await loadFrame();
+    if(mine!==token)return;
+    const look={colour:entry.colour||defaultColour(entry.kind),style:entry.style||'cartoon'};
+    let text=entry.text;
+    if(text==null){
+      try{text=await fetchText(fileUrl(entry))}
+      catch(err){if(entry.file)throw err} // no text from our server: iCn3D can fetch a PDB or AlphaFold entry itself
+      if(mine!==token)return;
+    }
+    const model=text==null?null:firstModel(text);
+    let loaded=false;
+    if(ui&&model!=null){
+      try{await loadInPlace(ui.icn3d,model,look);loaded=true}
+      catch(err){if(mine!==token)return;console.warn('Structure viewer: in-place load failed, starting a new instance',err)}
+    }
+    if(!loaded){
+      free(w);
+      const cfg={divid:'viewer',width:w.innerWidth,height:w.innerHeight,resize:true,showmenu:false,showtitle:false,showcommand:false,showlogo:false};
+      if(model!=null){if(blobUrl)URL.revokeObjectURL(blobUrl);blobUrl=URL.createObjectURL(new Blob([model],{type:'text/plain'}));cfg.url='pdb|'+blobUrl}
+      else cfg[entry.source==='af'?'afid':'pdbid']=entry.id;
+      if(rotating())cfg.rotate='right';
+      const next=new w.icn3d.iCn3DUI(cfg);ui=next;
+      try{await Promise.race([next.show3DStructure(),new Promise((_,no)=>setTimeout(()=>no(fail('timeout','The structure took too long to load')),20000))])}
+      catch(err){if(mine===token&&ui===next)ui=null;throw err.code?err:fail('load',err.message)}
+      if(mine!==token)return;
+      await applyLook(next.icn3d,look);
+    }
+    if(!Object.keys(ui.icn3d.structures||{}).length)throw fail('empty','The structure file was empty');
+    if(mine!==token)return;
+    applyRotation();
+    return {text};
+  }
+
+  function applyRotation(){
+    const i=icn();if(!i)return;
+    if(!rotating()){i.bStopRotate=true;return}
+    if(!i.cam||!i.controls)return; // the instance is still being built; load() calls this again when it is drawn
+    if(i.bStopRotate!==false){
+      i.bStopRotate=false;i.transformCls.rotateCount=0;i.transformCls.rotateCountMax=6000;i.ROT_DIR='right';
+      try{i.resizeCanvasCls.rotStruc('right')}catch(err){i.bStopRotate=true;console.warn('Structure viewer: rotation could not start',err)}
+    }
+  }
+  function resize(){
+    const w=frame?.contentWindow,i=icn();
+    if(i&&w&&w.innerWidth)i.resizeCanvasCls.resizeCanvas(w.innerWidth,w.innerHeight,true,true);
+  }
+  new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(resize,120)}).observe(host); // once the layout settles, not every frame
+  document.addEventListener('visibilitychange',applyRotation);
+  reduced.addEventListener('change',applyRotation);
+
+  return {
+    load,resize,applyRotation,
+    get instance(){return icn()},
+    get paused(){return paused},
+    /** Wanted rotation is the caller's (for example "pane is open"); the user's pause is separate. */
+    setRotation(on){wanted=on;applyRotation()},
+    togglePause(){paused=!paused;applyRotation();return paused},
+    reset(){const i=icn();if(!i)return;i.transformCls.resetOrientation();i.drawCls.draw()},
+    async setColour(colour){const i=icn();if(i){await i.setOptionCls.setOption('color',COLOURS[colour]||colour)}},
+    async setStyle(style){const i=icn();if(!i)return;const s=STYLES[style]||STYLES.cartoon;await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface)},
+    /** One entry per residue (alpha carbons): number, one-letter-ready name, chain and the B-factor column (AlphaFold and ESMFold put confidence there). */
+    residues(){
+      const i=icn();if(!i)return[];
+      const seen=new Set();
+      return Object.values(i.atoms).filter(a=>a.name==='CA'&&!a.het&&!seen.has(a.chain+':'+a.resi)&&seen.add(a.chain+':'+a.resi)).map(a=>({resi:a.resi,resn:a.resn,chain:a.chain,b:a.b})).sort((x,y)=>x.chain.localeCompare(y.chain)||Number(x.resi)-Number(y.resi));
+    },
+    /** Mark one residue in the 3D model; null clears the mark. */
+    highlight(resi,chain){
+      const i=icn();if(!i)return;
+      const key=Object.keys(i.residues).find(k=>k.endsWith('_'+chain+'_'+resi));
+      i.hlObjectsCls.removeHlObjects();
+      if(!resi||!key){i.hAtoms=i.icn3dui.hashUtilsCls.cloneHash(i.atoms);i.drawCls.draw();return}
+      i.hAtoms=i.icn3dui.hashUtilsCls.cloneHash(i.residues[key]);i.bShowHighlight=true;i.hlObjectsCls.addHlObjects();i.drawCls.draw();
+    },
+    image(){
+      const w=frame?.contentWindow,i=icn();if(!i||!w)return null;
+      i.drawCls.draw(); // the canvas keeps its picture only right after a draw
+      return w.document.querySelector('canvas')?.toDataURL('image/png')||null;
+    },
+    free(){token++;if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
+  };
+}
+window.StructureViewer={create,catalog,defaultColour,COLOURS:Object.keys(COLOURS),STYLES:Object.keys(STYLES),assets:[V+'lib/jquery-ui-1.13.2.min.css',V+'icn3d_3.55.0.css',V+'lib/jquery-3.5.0.min.js',V+'lib/jquery-ui-1.13.2.min.js',V+'icn3d_3.55.0.min.js','/structure-viewer.html'],hasWebGL};
+})();

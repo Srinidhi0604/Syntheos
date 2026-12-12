@@ -6,22 +6,23 @@ const app=document.getElementById('agentApp'),pane=document.getElementById('stru
 if(!app||!pane)return; // Reports and Reviews pages have no pane
 const el=id=>document.getElementById(id);
 const strip=el('structureStrip'),input=el('structureSearch'),list=el('structureList'),combo=input.parentElement,stage=el('structureStage'),viewer=el('icn3dViewer'),stateBox=el('structureState'),meta=el('structureMeta'),tools=stage.querySelector('.structure-tools');
-const V='/vendor/icn3d/',WARM=[V+'lib/jquery-ui-1.13.2.min.css',V+'icn3d_3.55.0.css',V+'lib/jquery-3.5.0.min.js',V+'lib/jquery-ui-1.13.2.min.js',V+'icn3d_3.55.0.min.js','/structure-viewer.html'];
-const KEY='evidencelab.structure',reduced=matchMedia('(prefers-reduced-motion: reduce)'),drawer=matchMedia('(max-width:1150px)');
+const WARM=StructureViewer.assets;
+const KEY='evidencelab.structure',drawer=matchMedia('(max-width:1150px)');
 // Keep identical to StructureService.PDB_REF and UNIPROT_REF.
 const PDB_REF=/\bPDB(?:\s+(?:ID|entry|code))?[:\s]+([1-9][A-Za-z0-9]{3})\b/gi;
 const UNIPROT_REF=/\bUniProt(?:KB)?(?:\s+(?:ID|accession))?[:\s]+([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})\b/g;
 let memory={};try{memory=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
-let catalog=null,catalogLoad,frameLoad,ui=null,current=null,token=0,queue=Promise.resolve(),userPaused=false,active=false,opener=null,warmed=false,webgl,options=[],pick=-1,resizeTimer;
+const viewerApi=StructureViewer.create(viewer,{rotate:false});
+let catalog=null,catalogLoad,current=null,token=0,queue=Promise.resolve(),userPaused=false,active=false,opener=null,warmed=false,options=[],pick=-1;
 let deep=new URLSearchParams(location.search).get('structure');
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:3000}):setTimeout(fn,200);
 const remember=patch=>{Object.assign(memory,patch);try{localStorage.setItem(KEY,JSON.stringify(memory))}catch{}};
+const icon=name=>{const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),use=document.createElementNS(NS,'use');svg.setAttribute('class','i');use.setAttribute('href','/icons.svg#'+name);svg.append(use);return svg};
 const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 const button=(text,fn)=>{const b=make('button',null,text);b.type='button';b.onclick=fn;return b};
 const link=(text,href)=>{const a=make('a',null,text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
 const sourceUrl=e=>e.source==='af'?'https://alphafold.ebi.ac.uk/entry/'+e.id:'https://www.rcsb.org/structure/'+e.id;
 const isOpen=()=>app.classList.contains('structure-open');
-const rotating=()=>!userPaused&&!reduced.matches&&!document.hidden&&isOpen();
 
 // 1. Activation: the pane exists only in report mode (runs with status steps).
 function sync(){
@@ -33,17 +34,9 @@ function sync(){
 }
 // 2. Warm-up (D12): prefetch hints on idle; prefetch never executes code.
 function warm(){if(warmed)return;warmed=true;idle(()=>{for(const href of WARM){const l=make('link');l.rel='prefetch';l.href=href;document.head.append(l)}})}
-// 3. The viewer page loads jQuery -> jQuery UI -> iCn3D (three.js is bundled in this iCn3D build), once.
-function loadViewer(){return frameLoad||=new Promise((resolve,reject)=>{
-  const frame=make('iframe');frame.title='3D structure';frame.src='/structure-viewer.html';
-  frame.onload=()=>{const w=frame.contentWindow;if(w.icn3d){w.alert=msg=>console.warn('iCn3D:',msg);w.open=()=>null;resolve(w)}else{frameLoad=null;frame.remove();reject(new Error('viewer'))}};
-  viewer.append(frame)})}
 // 4. The catalog, once.
-function loadCatalog(){return catalogLoad||=fetch('/data/structures.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).then(c=>catalog=c).catch(e=>{catalogLoad=null;throw e})}
+function loadCatalog(){return catalogLoad||=StructureViewer.catalog().then(c=>catalog=c).catch(e=>{catalogLoad=null;throw e})}
 const find=(c,q)=>{q=q.toLowerCase();return c.find(e=>e.id.toLowerCase()===q)||c.find(e=>[e.name,...(e.aliases||[])].some(n=>n.toLowerCase()===q))};
-// 5. WebGL check; the probe context is freed at once.
-function hasWebGL(){if(webgl===undefined){const gl=make('canvas').getContext('webgl2')||make('canvas').getContext('webgl');webgl=!!gl;gl?.getExtension('WEBGL_lose_context')?.loseContext()}return webgl}
-
 // 6. Show one structure. Loads run one at a time; a newer request makes older ones skip (token).
 function show(entry){
   const mine=++token;current=entry;remember({last:entry});setMeta(entry);
@@ -52,24 +45,11 @@ function show(entry){
   return queue;
 }
 async function render(entry,mine){
-  if(!hasWebGL())throw Object.assign(new Error('webgl'),{webgl:true});
-  if(!ui)setState('loading','Loading viewer…');
-  const w=await loadViewer();
-  if(mine!==token)return;
+  if(!StructureViewer.hasWebGL())throw Object.assign(new Error('webgl'),{webgl:true});
   setState('loading',`Loading ${entry.id}…`);viewer.classList.remove('ready');tools.hidden=true;
-  if(ui){ // D11 fallback: free the old WebGL context before the next instance, so only one is ever live
-    const c=w.document.querySelector('canvas'),gl=c&&(c.getContext('webgl2')||c.getContext('webgl'));
-    gl?.getExtension('WEBGL_lose_context')?.loseContext();w.document.getElementById('viewer').replaceChildren();ui=null;
-  }
-  const cfg={divid:'viewer',width:w.innerWidth,height:w.innerHeight,resize:true,showmenu:false,showtitle:false,showcommand:false,showlogo:false};
-  if(entry.file)cfg.url='pdb|'+entry.file; // offline file (D6)
-  else cfg[entry.source==='af'?'afid':'pdbid']=entry.id;
-  if(rotating())cfg.rotate='right';
-  const next=new w.icn3d.iCn3DUI(cfg);ui=next;
-  await Promise.race([next.show3DStructure(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),20000))]);
-  if(!Object.keys(next.icn3d.structures||{}).length)throw new Error('empty');
+  try{if(!await viewerApi.load(entry))return}catch(err){throw err.code==='webgl'?Object.assign(err,{webgl:true}):err}
   if(mine!==token)return;
-  applyRotation();setState('');viewer.classList.add('ready');tools.hidden=false;
+  viewerApi.setRotation(isOpen());setState('');viewer.classList.add('ready');tools.hidden=false;
 }
 function setState(kind,content){stateBox.className='structure-state'+(kind?' '+kind:'');stateBox.replaceChildren(...(content?[typeof content==='string'?make('p',null,content):content]:[]))}
 function setMeta(e){
@@ -83,7 +63,7 @@ function showError(entry,err){
 }
 function empty(){
   current=null;meta.replaceChildren();viewer.classList.remove('ready');tools.hidden=true;
-  const box=make('div');box.append(make('div','glyph','◈'),make('h3',null,'No structure selected'),make('p',null,'Pick a reference protein, search by name or UniProt ID, or click ◈ 3D in the report'));
+  const box=make('div');box.append(make('div','glyph').appendChild(icon('protein')).parentNode,make('h3',null,'No structure selected'),make('p',null,'Pick a reference protein, search by name or UniProt ID, or click ◈ 3D in the report'));
   setState('',box);
   loadCatalog().then(c=>{for(const e of c.filter(e=>e.kind==='experimental').slice(0,3)){const b=button(`${e.name} · ${e.id}`,()=>show(e));b.className='suggestion';box.append(b)}}).catch(()=>{});
 }
@@ -94,17 +74,10 @@ function setOpen(open,user){
   app.classList.toggle('structure-open',open);pane.classList.toggle('collapsed',!open);strip.setAttribute('aria-expanded',String(open));
   if(!open){app.classList.remove('structure-wide');closeList()}
   if(user)remember({open});
-  applyRotation();
+  viewerApi.setRotation(open);
   if(open&&!was){if(!current&&!stateBox.childElementCount)memory.last?show(memory.last):empty();if(user)input.focus({preventScroll:true})}
   if(!open&&was&&user){(opener?.isConnected?opener:strip).focus();opener=null}
 }
-function applyRotation(){
-  if(!ui?.icn3d)return;const i=ui.icn3d;
-  if(!rotating()){i.bStopRotate=true;return}
-  if(i.bStopRotate!==false){i.bStopRotate=false;i.transformCls.rotateCount=0;i.transformCls.rotateCountMax=6000;i.ROT_DIR='right';i.resizeCanvasCls.rotStruc('right')}
-}
-new ResizeObserver(()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{const w=viewer.firstElementChild?.contentWindow;if(ui?.icn3d&&w&&w.innerWidth)ui.icn3d.resizeCanvasCls.resizeCanvas(w.innerWidth,w.innerHeight,true,true)},120)}).observe(stage);
-
 // 8. Picker: one combobox over the catalog; the resolver only when nothing matches.
 function renderList(){
   const raw=input.value.trim(),q=raw.toLowerCase();list.replaceChildren();options=[];pick=-1;input.removeAttribute('aria-activedescendant');
@@ -168,7 +141,7 @@ function addChips(view,c){
     scan(NAME_REF,m=>{const e=byName.get(m[1].toLowerCase());return {key:e.id,label:e.name,req:{id:e.id}}});
     const keep=found.sort((a,b)=>a.start-b.start).filter(f=>!seen.has(f.key)&&seen.add(f.key));
     for(const f of keep.reverse()){ // from the end, so earlier offsets stay valid
-      const chip=make('button','structure-chip','◈ 3D');chip.type='button';chip.title=`Show ${f.label} in 3D`;chip.onclick=()=>openStructure(f.req,chip);
+      const chip=make('button','structure-chip');chip.append(icon('protein'),'3D');chip.type='button';chip.title=`Show ${f.label} in 3D`;chip.onclick=()=>openStructure(f.req,chip);
       node.splitText(f.end).before(chip);added++;
     }
   }
@@ -180,17 +153,15 @@ strip.addEventListener('click',()=>{opener=strip;setOpen(true,true)});
 el('structureClose').addEventListener('click',()=>setOpen(false,true));
 el('structureBack').addEventListener('click',()=>setOpen(false,true));
 tools.addEventListener('click',e=>{
-  const b=e.target.closest('[data-tool]');if(!b||!ui?.icn3d)return;const i=ui.icn3d;
-  if(b.dataset.tool==='reset'){i.transformCls.resetOrientation();i.drawCls.draw()}
-  if(b.dataset.tool==='rotate'){userPaused=!userPaused;applyRotation();b.textContent=userPaused?'▶':'❚❚';b.title=b.ariaLabel=userPaused?'Resume rotation':'Pause rotation'}
+  const b=e.target.closest('[data-tool]');if(!b)return;
+  if(b.dataset.tool==='reset')viewerApi.reset();
+  if(b.dataset.tool==='rotate'){userPaused=viewerApi.togglePause();b.replaceChildren(icon(userPaused?'play':'pause'));b.title=b.ariaLabel=userPaused?'Resume rotation':'Pause rotation'}
   if(b.dataset.tool==='wide')b.setAttribute('aria-pressed',String(app.classList.toggle('structure-wide')));
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&isOpen()&&drawer.matches&&el('evidenceBackdrop')?.hidden!==false)setOpen(false,true)});
 document.addEventListener('pointerdown',e=>{if(isOpen()&&drawer.matches&&!pane.contains(e.target)&&!e.target.closest('.structure-chip'))setOpen(false,true)});
-document.addEventListener('visibilitychange',applyRotation);
-reduced.addEventListener('change',applyRotation);
 new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class']});
 const canvasPane=el('canvasPane');new MutationObserver(()=>{if(canvasPane.classList.contains('canvas-expanded')&&isOpen())setOpen(false,false)}).observe(canvasPane,{attributes:true,attributeFilter:['class']});
 sync();
-window.StructurePane={open:openStructure,attach};
+window.StructurePane={open:openStructure,attach,get viewer(){return viewerApi.instance}}; // `viewer` is read-only, for tests
 })();

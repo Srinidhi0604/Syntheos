@@ -39,6 +39,7 @@ Never put an API key in a file, commit or chat.
 | `/workspace` | App home |
 | `/search` | Results table: sort, filters, columns, save selected, details panel (`search.js`) |
 | `/app/agent` | Research agent |
+| `/app/proteins` | Protein structures: AlphaFold models and lab structures in 3D, and folding of a pasted sequence |
 | `/library`, `/reports`, `/reviews`, `/routines` | Workspace tools |
 | `/ingest`, `/imports` | PDF, DOI, BibTeX and spreadsheet import |
 

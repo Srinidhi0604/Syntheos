@@ -1,0 +1,48 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protein structures · EvidenceLab</title>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=1" defer></script><script src="/proteins.js?v=1" defer></script></head>
+<body th:with="nav='proteins'" data-section="proteins">
+<aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
+<div class="app-main protein-app">
+<header class="app-head"><h1>Protein structures</h1>
+<div class="actions">
+<button type="button" class="btn" id="researchBtn" disabled title="Research this protein" aria-label="Research this protein"><svg class="i"><use href="/icons.svg#agent"/></svg><span class="t">Research this protein</span></button>
+<button type="button" class="btn" id="imageBtn" disabled title="Save image" aria-label="Save image"><svg class="i"><use href="/icons.svg#camera"/></svg><span class="t">Save image</span></button>
+<a class="btn" id="pdbBtn" aria-disabled="true" tabindex="-1" title="Download PDB" aria-label="Download PDB"><svg class="i"><use href="/icons.svg#download"/></svg><span class="t">Download PDB</span></a>
+</div></header>
+<div class="protein-layout">
+<aside class="protein-side" aria-label="Find or fold a protein">
+<div class="seg" role="tablist" aria-label="Mode"><button type="button" role="tab" id="tabFind" aria-selected="true" aria-controls="paneFind">Find</button><button type="button" role="tab" id="tabFold" aria-selected="false" aria-controls="paneFold">Fold a sequence</button></div>
+<section id="paneFind" role="tabpanel" aria-labelledby="tabFind">
+<form id="findForm" role="search"><label for="q">Protein name, gene, UniProt or PDB ID</label><div class="field"><input id="q" name="q" autocomplete="off" maxlength="64" placeholder="p53, insulin, P04637, 1UBQ" required><button class="primary icon" aria-label="Search"><svg class="i"><use href="/icons.svg#search"/></svg></button></div></form>
+<p id="note" class="hint" role="status"></p>
+<ul id="matches" class="rows" aria-label="Matches" hidden></ul>
+<h2>Reference proteins</h2><ul id="refList" class="rows"></ul>
+<h2 id="recentHead" hidden>Recent</h2><ul id="recentList" class="rows"></ul>
+</section>
+<section id="paneFold" role="tabpanel" aria-labelledby="tabFold" hidden>
+<form id="foldForm"><label for="seq">Amino-acid sequence</label><textarea id="seq" spellcheck="false" autocomplete="off" rows="9" placeholder="Paste a sequence, with or without a FASTA header" required></textarea>
+<p class="hint" id="seqCount" aria-live="polite">10 to 400 amino acids</p>
+<div class="row"><button class="primary" id="foldBtn">Predict structure</button><button type="button" class="btn" id="exampleSeq">Use an example</button></div></form>
+<p class="notice">The sequence is sent to the ESM Atlas folding service (ESMFold, by Meta). Do not paste confidential sequences. Nothing is saved here.</p>
+</section>
+</aside>
+<main class="protein-main">
+<div class="stage-bar">
+<div class="seg" id="sourceSwitch" role="group" aria-label="Structure source" hidden><button type="button" id="srcAf" aria-pressed="false">AlphaFold model</button><button type="button" id="srcPdb" aria-pressed="false">Lab structure</button></div>
+<select id="pdbSelect" aria-label="Lab structure" hidden></select>
+<label class="ctl" id="colourCtl" hidden>Colour<select id="colourSelect"></select></label>
+<label class="ctl" id="styleCtl" hidden>Style<select id="styleSelect"><option value="cartoon">Cartoon</option><option value="sticks">Sticks</option><option value="surface">Surface</option></select></label>
+<span class="spacer"></span>
+<div class="tools" id="tools" hidden>
+<button type="button" class="icon" data-tool="reset" title="Reset view" aria-label="Reset view"><svg class="i"><use href="/icons.svg#reset"/></svg></button>
+<button type="button" class="icon" data-tool="rotate" title="Pause rotation" aria-label="Pause rotation"><svg class="i"><use href="/icons.svg#pause"/></svg></button>
+<button type="button" class="icon" data-tool="full" title="Full screen" aria-label="Full screen"><svg class="i"><use href="/icons.svg#expand"/></svg></button>
+</div>
+</div>
+<div class="stage" id="stage"><div class="viewer-host" id="viewerHost"></div><div class="stage-state" id="stageState" role="status" aria-live="polite"></div><div class="legend" id="legend" hidden></div></div>
+<div class="protein-info" id="info" hidden>
+<div id="facts"></div>
+<div><h2 id="stripHead">Sequence</h2><div class="strip" id="strip" tabindex="0" role="group" aria-label="Sequence. Use the arrow keys to move along it and Enter to mark a residue in the model."></div><p class="readout" id="readout" aria-live="polite">Hover or focus a residue to read it.</p></div>
+</div>
+</main>
+</div></div></body></html>
