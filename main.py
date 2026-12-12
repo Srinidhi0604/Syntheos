@@ -2,6 +2,7 @@ import json
 import os
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from pipeline import run_design
@@ -9,6 +10,12 @@ from pipeline import run_design
 RUNS_DIR = os.path.join("data", "design-runs")
 
 app = FastAPI(title="Syntheos Stability Benchmarking & Agnes AI Reasoning")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in os.environ.get("SYNTHEOS_BENCHMARK_ORIGINS", "*").split(",") if o.strip()],
+    allow_methods=["GET", "POST"],
+    allow_headers=["*"],
+)
 
 
 class DesignRequest(BaseModel):

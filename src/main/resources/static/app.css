@@ -19,6 +19,7 @@ body[data-section=reports]{--accent:#3b4cc0;--accent-deep:#2f3da0}
 body[data-section=reviews]{--accent:#7a3e9d;--accent-deep:#63327f}
 body[data-section=pharma]{--accent:#9a4a12;--accent-deep:#7e3c0e}
 body[data-section=proteins]{--accent:#1f6b45;--accent-deep:#195837}
+body[data-section=benchmarks]{--accent:#9d2b6b;--accent-deep:#7d2356}
 html.side-collapsed{--side-w:64px}
 @media(max-width:900px){:root{--side-w:64px}}
 
@@ -47,7 +48,7 @@ button{cursor:pointer}
 .side-nav a:hover{background:var(--raised);color:var(--ink)}
 .side-nav a.active{background:var(--raised);color:var(--ink);font-weight:500;box-shadow:inset 3px 0 0 var(--tab,var(--accent))}
 .side-nav a.active .i{color:var(--ink)}
-.side a[data-section=agent]{--tab:#0b7079}.side a[data-section=reports]{--tab:#3b4cc0}.side a[data-section=reviews]{--tab:#7a3e9d}.side a[data-section=pharma]{--tab:#9a4a12}.side a[data-section=proteins]{--tab:#1f6b45}
+.side a[data-section=agent]{--tab:#0b7079}.side a[data-section=reports]{--tab:#3b4cc0}.side a[data-section=reviews]{--tab:#7a3e9d}.side a[data-section=pharma]{--tab:#9a4a12}.side a[data-section=proteins]{--tab:#1f6b45}.side a[data-section=benchmarks]{--tab:#9d2b6b}
 .side-label{padding:24px 10px 8px;font-size:12px;font-weight:500;color:var(--muted)}
 .side-recents{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px}
 .side-recents .side-label{flex:none}
