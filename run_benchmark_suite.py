@@ -74,7 +74,7 @@ def run_suite(proteins=None, output_path="benchmark_summary_report.json", use_ju
     proteins = proteins or BENCHMARK_PROTEINS
     report = {
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
-        "plan": "syntheos_stability_benchmarking_agnes_ai_integration_plan.md",
+        "plan": "BENCHMARKS.md",
         "proteins": [],
     }
 
