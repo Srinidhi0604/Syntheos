@@ -6,3 +6,7 @@ tools/ollama/
 data/structure-cache.json*
 data/ai.properties
 data/openrouter-key.dpapi
+data/design-runs/
+benchmark_summary_report.json
+__pycache__/
+*.pyc

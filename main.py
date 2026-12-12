@@ -1,0 +1,97 @@
+import json
+import os
+
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel, Field
+
+from pipeline import run_design
+
+RUNS_DIR = os.path.join("data", "design-runs")
+
+app = FastAPI(title="Syntheos Stability Benchmarking & Agnes AI Reasoning")
+
+
+class DesignRequest(BaseModel):
+    pdb_id: str
+    chain_id: str = "A"
+    goal: str = ""
+    protected_sites: list[int] = Field(default_factory=list)
+    rounds: int = 3
+    use_judge: bool = True
+
+
+def _run_path(run_id):
+    if not run_id or any(sep in run_id for sep in ("..", "/", "\\")):
+        raise HTTPException(status_code=400, detail="invalid run_id")
+    return os.path.join(RUNS_DIR, f"{run_id}.json")
+
+
+def _load(run_id):
+    path = _run_path(run_id)
+    if not os.path.exists(path):
+        raise HTTPException(status_code=404, detail=f"design run {run_id} not found")
+    with open(path) as handle:
+        return json.load(handle)
+
+
+def _save(run):
+    os.makedirs(RUNS_DIR, exist_ok=True)
+    with open(os.path.join(RUNS_DIR, f"{run['run_id']}.json"), "w") as handle:
+        json.dump(run, handle, indent=2)
+
+
+@app.post("/api/v1/design")
+def create_design(request: DesignRequest):
+    try:
+        run = run_design(
+            pdb_id=request.pdb_id,
+            chain_id=request.chain_id,
+            goal=request.goal,
+            catalytic_sites=request.protected_sites,
+            rounds=request.rounds,
+            use_judge=request.use_judge,
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+    _save(run)
+    return {
+        "run_id": run["run_id"],
+        "pdb_id": run["protein"]["pdb_id"],
+        "chain_id": run["protein"]["chain_id"],
+        "candidate_count": len(run["scorecards"]),
+        "ranked_verdicts": run["ranked_verdicts"],
+        "executive_recommendation": run["executive_recommendation"],
+        "benchmarks": run["benchmarks"],
+        "viewer": run["viewer"],
+    }
+
+
+@app.get("/api/v1/design/{run_id}")
+def get_design(run_id: str):
+    run = _load(run_id)
+    return {
+        "run_id": run["run_id"],
+        "protein": run["protein"],
+        "ai": run["ai"],
+        "benchmarks": run["benchmarks"],
+        "ranked_verdicts": run["ranked_verdicts"],
+        "executive_recommendation": run["executive_recommendation"],
+        "judge": run["judge"],
+        "scorecards": run["scorecards"],
+        "ranked_candidates": run["ranked_candidates"],
+        "viewer": run["viewer"],
+        "latency_s": run["latency_s"],
+        "generated_at": run["generated_at"],
+    }
+
+
+@app.get("/api/v1/design")
+def list_designs():
+    if not os.path.isdir(RUNS_DIR):
+        return {"runs": []}
+    runs = [
+        os.path.splitext(name)[0]
+        for name in sorted(os.listdir(RUNS_DIR))
+        if name.endswith(".json")
+    ]
+    return {"runs": runs}
