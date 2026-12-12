@@ -209,7 +209,7 @@ All paths are under `src/main/java/dev/litreview/`.
 | `web/ProteinPageController` | The Protein structures page (`/app/proteins`) |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
-Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)).
+Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)).
 
 ### Concurrency
 

@@ -4,11 +4,9 @@ const PAGE=location.pathname;
 const STRUCTURED=['review','pharma'];
 const $=id=>document.getElementById(id);
 const state={sessions:[],session:null,artifacts:[],selectedArtifact:null,files:[],sort:'title',descending:false,filter:''};
-const make=(tag,cls,value)=>{const node=document.createElement(tag);if(cls)node.className=cls;if(value!==undefined)node.textContent=value;return node};
+const make=Shell.el;
 const clean=value=>String(value??'').trim();
-const SVG='http://www.w3.org/2000/svg';
-// One icon set: <symbol>s in /icons.svg, drawn by .i in app.css.
-const icon=name=>{const svg=document.createElementNS(SVG,'svg');svg.setAttribute('class','i');const use=document.createElementNS(SVG,'use');use.setAttribute('href','/icons.svg#'+name);svg.append(use);return svg};
+const icon=Shell.icon;
 const ARTIFACT_ICON={report:'report',table:'table',chart:'chart',analysis:'chart',gaps:'search',gather:'search',screen:'review',extract:'table'};
 const titleOf=session=>clean(session?.question).replace(/\s+/g,' ').slice(0,72)||'Research agent';
 const isDone=session=>phaseOf(session)==='complete';

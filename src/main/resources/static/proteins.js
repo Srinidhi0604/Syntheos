@@ -3,9 +3,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const NS='http://www.w3.org/2000/svg';
-const icon=name=>{const svg=document.createElementNS(NS,'svg'),use=document.createElementNS(NS,'use');svg.setAttribute('class','i');use.setAttribute('href','/icons.svg#'+name);svg.append(use);return svg};
-const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const {icon,el}=Shell;
 // Keep identical to ACCESSION and PDB_ID in ProteinSources.
 const ACCESSION=/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/;
 const PDB_ID=/^[1-9][A-Za-z0-9]{3}$/;

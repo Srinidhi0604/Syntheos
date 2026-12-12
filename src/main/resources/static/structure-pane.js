@@ -17,8 +17,7 @@ let catalog=null,catalogLoad,current=null,token=0,queue=Promise.resolve(),userPa
 let deep=new URLSearchParams(location.search).get('structure');
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:3000}):setTimeout(fn,200);
 const remember=patch=>{Object.assign(memory,patch);try{localStorage.setItem(KEY,JSON.stringify(memory))}catch{}};
-const icon=name=>{const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),use=document.createElementNS(NS,'use');svg.setAttribute('class','i');use.setAttribute('href','/icons.svg#'+name);svg.append(use);return svg};
-const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const icon=Shell.icon,make=Shell.el;
 const button=(text,fn)=>{const b=make('button',null,text);b.type='button';b.onclick=fn;return b};
 const link=(text,href)=>{const a=make('a',null,text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
 const sourceUrl=e=>e.source==='af'?'https://alphafold.ebi.ac.uk/entry/'+e.id:'https://www.rcsb.org/structure/'+e.id;
