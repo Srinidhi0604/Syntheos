@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Start EvidenceLab on macOS using your Gemini API key from the Keychain.
+# Start Syntheos on macOS using your Gemini API key from the Keychain.
 # One-time setup (paste the key when prompted; it never touches a file):
 #   security add-generic-password -s evidencelab-gemini -a "$USER" -w
 # Optional overrides: GEMINI_MODEL, GEMINI_FALLBACK_MODEL, GEMINI_MAX_REQUESTS_PER_DAY,
@@ -31,5 +31,5 @@ if [ "$code" != "200" ]; then
   echo "Gemini check failed (HTTP $code) for model '$model'. 400/401/403: key rejected or not a Gemini API key from aistudio.google.com. 404: set GEMINI_MODEL to a model your key can use." >&2
   exit 1
 fi
-echo "Gemini key OK, model $model. Starting EvidenceLab on http://localhost:8080"
+echo "Gemini key OK, model $model. Starting Syntheos on http://localhost:8080"
 exec mvn -q spring-boot:run

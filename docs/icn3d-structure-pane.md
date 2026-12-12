@@ -1,6 +1,6 @@
 # iCn3D Structure Pane: Implementation Guide (refined)
 
-*EvidenceLab → Syntheos · Team Parallax · CODERED'26 Phase 2 · 11 December 2026*
+*Syntheos → Syntheos · Team Parallax · CODERED'26 Phase 2 · 11 December 2026*
 
 This replaces the first draft guide. The draft was written from the README only. This version is checked against the real code (`agent-workspace.html`, `agent-workspace.css`, `agent-workspace.js`, `HttpClients`, `WorkspaceService`, `tools/`). Every design decision below was agreed with the team in a review session; the decision log is in section 2. Terms are defined in [`GLOSSARY.md`](../GLOSSARY.md).
 

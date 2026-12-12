@@ -1,9 +1,9 @@
-# EvidenceLab: project context
+# Syntheos: project context
 
 Reference notes as of **7 December 2026**. For setup details see [README.md](README.md).
 
 ## What it is
-A literature-review web app styled after elicit.com, with its own "EvidenceLab" name and wording. You search for papers, save them, extract evidence, screen reviews and ask a research agent.
+A literature-review web app styled after elicit.com, with its own "Syntheos" name and wording. You search for papers, save them, extract evidence, screen reviews and ask a research agent.
 
 - **Stack:** Java 17, Spring Boot 3.3.5, Maven, Thymeleaf, plain CSS and JavaScript
 - **Storage:** JSON files under `data/`. No database.

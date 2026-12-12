@@ -1,4 +1,4 @@
-# EvidenceLab
+# Syntheos
 
 A self-hosted literature review workspace. It searches scholarly sources, keeps a local library, extracts evidence from papers, records screening decisions and writes DOI-cited research answers.
 

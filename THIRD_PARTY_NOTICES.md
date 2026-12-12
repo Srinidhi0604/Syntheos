@@ -2,7 +2,7 @@
 
 Local inference uses [Ollama](https://github.com/ollama/ollama) and the Qwen3 4B model. Their respective licenses and notices apply. Downloaded runtime binaries, model weights, user papers and workspace records are excluded from source control.
 
-External scholarly data is retrieved from DOI registries, OpenAlex, Crossref, Europe PMC and publisher sites. Paper access and reuse rights remain those of the original source. EvidenceLab does not bypass authentication or publisher access restrictions.
+External scholarly data is retrieved from DOI registries, OpenAlex, Crossref, Europe PMC and publisher sites. Paper access and reuse rights remain those of the original source. Syntheos does not bypass authentication or publisher access restrictions.
 
 Charts use [Vega](https://github.com/vega/vega) 5.30.0 and [Vega-Lite](https://github.com/vega/vega-lite) 5.21.0 (BSD-3-Clause), served from `static/vendor/`.
 
@@ -11,3 +11,5 @@ The 3D structure pane uses [iCn3D](https://github.com/ncbi/icn3d) 3.55.0 by NCBI
 Structure data: experimental structures come from the [RCSB PDB](https://www.rcsb.org/), and predicted models from [AlphaFold DB](https://alphafold.ebi.ac.uk/) (CC BY 4.0; Jumper et al., *Nature* 2021, and Varadi et al., *Nucleic Acids Res.* 2024). Protein names and cross-references come from [UniProt](https://www.uniprot.org/) (CC BY 4.0). The offline files in `static/data/pdb/` are unmodified downloads from these sources.
 
 Predicted structures for pasted sequences come from [ESMFold](https://github.com/facebookresearch/esm) (Lin et al., *Science* 2023; MIT licence) through the public [ESM Atlas](https://esmatlas.com/) API. Interface icons are from [Lucide](https://lucide.dev/) (ISC licence), copied into `static/icons.svg`.
+
+The display ribbons on the landing page and workspace home use [three.js](https://threejs.org/) 0.187.0 (MIT), served from `static/vendor/three/` with its licence file. The interface font [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) and the report and quote font [Newsreader](https://github.com/productiontype/Newsreader) are SIL OFL 1.1, self-hosted from `static/fonts/` (from the Fontsource packages, with their licence texts beside them). The design takes only its structure (a dark ground, large calm type, pill controls) from public pages it studied; none of their images, copy or fonts are used.

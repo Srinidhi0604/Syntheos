@@ -2,7 +2,7 @@
 <!-- The one sidebar for every app page. Callers set `nav` (new, search, library, agent, reports, reviews, pharma, proteins, routines, imports, ingest, admin)
      and, on the agent pages, `recents` to show the saved sessions list that agent-workspace.js fills. -->
 <aside class="side" th:fragment="sidebar" aria-label="Workspace navigation">
-<div class="side-brand"><a class="logo" href="/workspace"><i class="mark"></i><span class="t">EvidenceLab</span></a><button type="button" id="sideToggle" class="icon" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="i"><use href="/icons.svg#panel"/></svg></button></div>
+<div class="side-brand"><a class="logo" href="/workspace"><i class="mark"></i><span class="t">Syntheos</span></a><button type="button" id="sideToggle" class="icon" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="i"><use href="/icons.svg#panel"/></svg></button></div>
 <nav class="side-nav" aria-label="Primary">
 <a id="newSessionLink" th:classappend="${nav=='new'}?'active'" th:attr="aria-current=${nav=='new'}?'page':null" href="/workspace" title="New"><svg class="i"><use href="/icons.svg#plus"/></svg><span class="t">New</span></a>
 <a th:classappend="${nav=='search'}?'active'" th:attr="aria-current=${nav=='search'}?'page':null" href="/search" title="Search"><svg class="i"><use href="/icons.svg#search"/></svg><span class="t">Search</span></a>
