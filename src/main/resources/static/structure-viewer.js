@@ -35,7 +35,7 @@ function create(host,options={}){
   const rotating=()=>wanted&&!paused&&!reduced.matches&&!document.hidden;
 
   function loadFrame(){return frameLoad||=new Promise((resolve,reject)=>{
-    frame=document.createElement('iframe');frame.title='3D structure';frame.style.mixBlendMode='screen'; // the viewer draws on black; screen blending lets the page's dark ground show through
+    frame=document.createElement('iframe');frame.title='3D structure';frame.style.mixBlendMode='multiply'; // the viewer draws on white; multiply blending lets the page's light ground show through
     frame.src='/structure-viewer.html';
     frame.onload=()=>{const w=frame.contentWindow;if(w.icn3d){w.alert=msg=>console.warn('iCn3D:',msg);w.open=()=>null;resolve(w)}else{frameLoad=null;frame.remove();reject(fail('viewer','The 3D viewer could not start'))}};
     host.append(frame)})}
@@ -47,8 +47,8 @@ function create(host,options={}){
     gl?.getExtension('WEBGL_lose_context')?.loseContext();w.document.getElementById('viewer').replaceChildren();ui=null;
   }
   async function applyLook(i,look){
-    try{const c=i.icn3dui.parasCls.ssColors;c.helix.setHex(0xff8f7a);c.sheet.setHex(0xa58bf5);c.coil.setHex(0x8aa0c8)}catch{} // secondary-structure colours that read on the dark ground
-    await i.setOptionCls.setOption('background','black');
+    try{const c=i.icn3dui.parasCls.ssColors;c.helix.setHex(0xd2553a);c.sheet.setHex(0x14625c);c.coil.setHex(0x8fa39a)}catch{} // secondary-structure colours that read on the light ground
+    await i.setOptionCls.setOption('background','white');
     await i.setOptionCls.setOption('color',COLOURS[look.colour]||'secondary structure');
     const s=STYLES[look.style]||STYLES.cartoon;
     await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface);
@@ -172,7 +172,7 @@ function create(host,options={}){
       i.drawCls.draw(); // the canvas keeps its picture only right after a draw
       const canvas=w.document.querySelector('canvas');if(!canvas)return null;
       const flat=document.createElement('canvas');flat.width=canvas.width;flat.height=canvas.height;
-      const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#0e0f13';c.fillRect(0,0,flat.width,flat.height);c.globalCompositeOperation='screen';c.drawImage(canvas,0,0);
+      const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f3f7f4';c.fillRect(0,0,flat.width,flat.height);c.globalCompositeOperation='multiply';c.drawImage(canvas,0,0);
       return flat.toDataURL('image/png');
     },
     free(){token++;if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}

@@ -112,7 +112,7 @@ function still(host,data,opt){
     const P=data.res.map(r=>r.p),cx=P.reduce((s,p)=>s+p[0],0)/P.length,cy=P.reduce((s,p)=>s+p[1],0)/P.length;
     let r=0;for(const p of P)r=Math.max(r,Math.hypot(p[0]-cx,p[1]-cy));const k=Math.min(w,h)*.42/r;
     g.lineCap=g.lineJoin='round';
-    for(let i=1;i<P.length;i++){g.strokeStyle=`hsl(${262+i/P.length*18} 85% ${58+((i*7)%10)}%)`;g.lineWidth=data.res[i].t==='C'?2:5;g.beginPath();g.moveTo(w/2+(P[i-1][0]-cx)*k,h/2+(P[i-1][1]-cy)*k);g.lineTo(w/2+(P[i][0]-cx)*k,h/2+(P[i][1]-cy)*k);g.stroke()}
+    for(let i=1;i<P.length;i++){g.strokeStyle=`hsl(${150-i/P.length*70} 55% ${32+((i*7)%10)}%)`;g.lineWidth=data.res[i].t==='C'?2:5;g.beginPath();g.moveTo(w/2+(P[i-1][0]-cx)*k,h/2+(P[i-1][1]-cy)*k);g.lineTo(w/2+(P[i][0]-cx)*k,h/2+(P[i][1]-cy)*k);g.stroke()}
     if(opt.site)for(const p of data.site){g.fillStyle=css('--accent')||'#f2b04a';g.beginPath();g.arc(w/2+(p[0]-cx)*k,h/2+(p[1]-cy)*k,2.2,0,7);g.fill()}
   };
   draw();const ro=new ResizeObserver(draw);ro.observe(host);
@@ -126,7 +126,7 @@ function makeScene(T,data,opt){
   // Fit to the compact core, so a long floppy tail does not shrink the whole picture
   const rms=Math.sqrt(data.res.reduce((a,r)=>a+(r.p[0]-sph.center.x)**2+(r.p[1]-sph.center.y)**2+(r.p[2]-sph.center.z)**2,0)/data.res.length),R=Math.min(sph.radius,rms*2.1);
   const mat=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,side:T.DoubleSide,transparent:true,premultipliedAlpha:true,blending:T.CustomBlending,blendSrc:T.OneFactor,blendDst:T.OneMinusSrcAlphaFactor,
-    uniforms:{cA:{value:new T.Color(opt.colourA||'#7c5cf0')},cB:{value:new T.Color(opt.colourB||'#c2b0ff')},rim:{value:new T.Color(opt.rim||'#d8ccff')},near:{value:R*1.4},far:{value:R*3.6},dim:{value:opt.dim??1}}});
+    uniforms:{cA:{value:new T.Color(opt.colourA||'#14625c')},cB:{value:new T.Color(opt.colourB||'#9cc24a')},rim:{value:new T.Color(opt.rim||'#eef4a6')},near:{value:R*1.4},far:{value:R*3.6},dim:{value:opt.dim??1}}});
   const group=new T.Group(),mesh=new T.Mesh(geo,mat);mesh.position.copy(sph.center).multiplyScalar(-1);group.add(mesh);scene.add(group);
   // the site: small amber spheres with a soft halo, inside the ribbon
   if(opt.site&&data.site.length){

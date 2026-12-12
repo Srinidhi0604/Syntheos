@@ -19,6 +19,8 @@ function ramp(score){
   }
   return `rgb(${STOPS[STOPS.length-1][1].join(',')})`;
 }
+// Canvas colours come from the theme tokens, so the map reads on light and dark grounds alike.
+const cssVar=(name,fallback)=>getComputedStyle(document.documentElement).getPropertyValue(name).trim()||fallback;
 const RAMP_CSS='linear-gradient(90deg,'+STOPS.map(([p,c])=>`rgb(${c.join(',')}) ${p*100}%`).join(',')+')';
 const LABEL=34,TOP=30,ROW=11;           // map geometry, in CSS pixels (the top strip holds the position numbers and the paper pins)
 const initial=(()=>{const p=new URLSearchParams(location.search);return{mode:p.get('mode'),variant:(p.get('variant')||'').trim()}})();
@@ -112,7 +114,7 @@ function drawMap(){
   const {w,h}=geometry(),dpr=window.devicePixelRatio||1;
   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';
   const c=ctx2;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
-  const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#fff',muted=getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()||'#aaa';
+  const ink=cssVar('--ink','#fff'),muted=cssVar('--muted','#aaa'),empty=cssVar('--line','rgba(255,255,255,.07)');
   c.font='10px ui-monospace,Menlo,monospace';c.textBaseline='middle';c.fillStyle=muted;
   for(let p=1;p<=s.land.length;p++)if(p===1||p%50===0){c.textAlign='left';c.fillText(String(p),LABEL+(p-1)*s.cw,8)}
   const rows=['mean',...ORDER];
@@ -120,7 +122,7 @@ function drawMap(){
     const y=TOP+r*ROW;c.textAlign='right';c.fillStyle=muted;c.fillText(aa==='mean'?'avg':aa,LABEL-6,y+ROW/2);
     for(let i=0;i<s.land.length;i++){
       const score=aa==='mean'?s.land.mean[i]:s.land.scores[i][AMINO.indexOf(aa)];
-      if(score<0){c.fillStyle='rgba(255,255,255,.07)'}else c.fillStyle=ramp(score);
+      if(score<0){c.fillStyle=empty}else c.fillStyle=ramp(score);
       c.fillRect(LABEL+i*s.cw,y,s.cw-(s.cw>3?1:0),ROW-1);
     }
   });
@@ -132,12 +134,13 @@ function drawMap(){
 }
 // A pin sits above its position: filled circle agrees, diamond conflicts, hollow circle has no clear call. Shape carries the meaning, colour only helps.
 function drawPins(c){
+  const risk=cssVar('--risk','#ff9582'),ok=cssVar('--ok','#79d9a8'),muted=cssVar('--muted','#a19eac'),edge=cssVar('--ink','#000');
   for(const [pos,info] of s.byPos){
     const x=LABEL+(pos-1)*s.cw+s.cw/2,y=TOP-9,r=3.4;
     c.beginPath();
-    if(info.status==='conflict'){c.moveTo(x,y-r-1);c.lineTo(x+r+1,y);c.lineTo(x,y+r+1);c.lineTo(x-r-1,y);c.closePath();c.fillStyle='#ff9582'}
-    else{c.arc(x,y,r,0,Math.PI*2);c.fillStyle=info.status==='agree'?'#79d9a8':'transparent'}
-    c.fill();c.strokeStyle=info.status==='unclear'?'#a19eac':'rgba(0,0,0,.55)';c.lineWidth=info.status==='unclear'?1.3:1;c.stroke();
+    if(info.status==='conflict'){c.moveTo(x,y-r-1);c.lineTo(x+r+1,y);c.lineTo(x,y+r+1);c.lineTo(x-r-1,y);c.closePath();c.fillStyle=risk}
+    else{c.arc(x,y,r,0,Math.PI*2);c.fillStyle=info.status==='agree'?ok:'transparent'}
+    c.fill();c.strokeStyle=info.status==='unclear'?muted:edge;c.lineWidth=info.status==='unclear'?1.3:1;c.stroke();
   }
 }
 const cellAt=ev=>{
