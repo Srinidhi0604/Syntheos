@@ -70,12 +70,12 @@ html.side-collapsed .side a,html.side-collapsed .side .me,html.side-collapsed .s
 .primary.icon{color:var(--on-btn);border-color:var(--btn)}
 .btn[aria-disabled=true],.btn:disabled{opacity:.45;pointer-events:none}
 .icon:hover{color:var(--ink);border-color:transparent}
-input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea{height:var(--h-control);padding:0 14px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--surface);color:var(--ink);font-size:14px;outline:0;transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
-select{padding-right:8px}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea){height:var(--h-control);padding:0 14px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--surface);color:var(--ink);font-size:14px;outline:0;transition:border-color var(--t-fast) var(--ease),box-shadow var(--t-fast) var(--ease)}
+:where(select){padding-right:8px}
 option{background:var(--surface);color:var(--ink)}
-textarea{height:auto;padding:10px 14px;line-height:1.55}
-input:hover:not(:focus),select:hover:not(:focus),textarea:hover:not(:focus){border-color:var(--line-input)}
-input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+:where(textarea){height:auto;padding:10px 14px;line-height:1.55}
+:where(input,select,textarea):hover:not(:focus){border-color:var(--line-input)}
+:where(input,select,textarea):focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 input[type=checkbox],input[type=radio]{accent-color:var(--accent)}
 input[type=search]::-webkit-search-cancel-button{filter:invert(.8)}

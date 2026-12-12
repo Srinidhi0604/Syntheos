@@ -311,7 +311,7 @@ a.feature-card:hover{background:var(--raised);border-color:var(--line)}
 @media(max-width:640px){
   .feature-grid,.ss-source-grid,.ss-flow-grid,.source-cards,.workflow-cards,.people,.post,.usecase-card{grid-template-columns:1fr}
   .usecase-copy{border-right:0;border-bottom:1px solid var(--hair)}
-  .hero-card{min-height:78vh}.timeline-head .arrows{display:none}
+  .hero-card{min-height:86vh}.hero-art{inset:0 0 50%}.timeline-head .arrows{display:none}
   .row-item{grid-template-columns:1fr 72px}.row-item .thumb{width:72px;height:72px}
   .footer-cols{grid-template-columns:1fr}
 }
