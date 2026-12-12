@@ -12,12 +12,13 @@ It is a single Spring Boot application that serves both the UI and the API. It i
 4. [Configuration](#configuration)
 5. [Architecture](#architecture)
 6. [End-to-end data flows](#end-to-end-data-flows)
-7. [Storage](#storage)
-8. [Routes](#routes)
-9. [Build and test](#build-and-test)
-10. [Security and privacy](#security-and-privacy)
-11. [Known issues and limits](#known-issues-and-limits)
-12. [Troubleshooting](#troubleshooting)
+7. [Mutation check and search history](#mutation-check-and-search-history)
+8. [Storage](#storage)
+9. [Routes](#routes)
+10. [Build and test](#build-and-test)
+11. [Security and privacy](#security-and-privacy)
+12. [Known issues and limits](#known-issues-and-limits)
+13. [Troubleshooting](#troubleshooting)
 
 Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.md) · [Glossary](GLOSSARY.md)
 
@@ -291,13 +292,37 @@ The page polls every 2.5 s through the phases `queued → searching → reading 
 - **Reports:** assemble abstracts, conclusions and findings from the whole library. No model call, and the question is only used as the title.
 - **Routines:** rerun a query daily or weekly while the server is running and save new papers to the library.
 
+## Mutation check and search history
+
+Added 12 December 2026. Everything here is an estimate for researcher review, never a measured result.
+
+### Mutation check (human proteins)
+
+Open **Protein structures**, find a human protein with an AlphaFold model (for example p53, `P04637`) and switch from **Structure** to **Mutations**. A link opens it directly: `/app/proteins?id=P04637&source=af&mode=mutations&variant=R175H`.
+
+- **3D landscape.** The model is coloured by the average AlphaMissense score of the 19 possible changes at each position: blue is likely tolerated, red is likely damaging.
+- **Map.** A heatmap of every change (rows are amino acids, columns are positions). Hover to read a square, click it to check that change, or use the arrow keys and Enter.
+- **Check.** Type a change in any common spelling (`R175H`, `p.R175H`, `Arg175His`). The answer is a verdict, its score and written reasons: **Passed** (likely benign, score below 0.34), **Flagged** (uncertain) or **Rejected** (likely pathogenic, above 0.564). The reasons count how many of the 19 changes at that position are harmful and say how sure AlphaFold is about the local structure. Below pLDDT 50 the check says the structure cannot support reasons for that position. It also lists the three least risky substitutions at that position.
+- **Paper pins.** Changes found in your library and saved research sessions appear above the map with the paper's own sentence. A circle means the paper agrees with AlphaMissense, a diamond means it conflicts, a hollow circle means no clear call. A pin appears only when the sentence is copied word for word, the paper names the protein, and the amino acid it writes is the one at that position, so a numbering mismatch or a cell line such as T47D never becomes a pin. **Search the literature for this change** runs a live search and adds those papers (it is slow and not saved). The paper's reading comes from keyword rules, so check the quote.
+- **Ask AI for candidate changes.** Give a goal. The model proposes five changes, the same fixed rules check each one, and when three or more do not pass, their reasons go back to the model for a second round. Results are ranked with the lowest risk first. The model writes only the proposals and the rationales (shown as "not checked"); it cannot change a verdict. It uses the provider chosen under [AI providers](#ai-providers). With no model configured the block says so and manual checking still works.
+
+Limits: scores exist only for human proteins, and other proteins show "No AlphaMissense scores for this protein". AlphaMissense predicts disease risk, not stability and not whether a change improves a protein. The data comes live from AlphaFold DB (CC BY 4.0, see `THIRD_PARTY_NOTICES.md`), so the first load of a protein needs the network and can take several seconds.
+
+Code: `VariantNotation`, `MutationService`, `MutationEvidence`, `MutationProposer` and `MutationController` (see the code map), `static/mutations.js` and `mutations.css`, and `tools/MutationCheck.java` (run by `tools/run_regressions.py`). Endpoints are listed under [Routes](#routes).
+
+### Search history and workspace home
+
+- Paper searches run on the **Search** page are saved in `data/workspace.json` (`searchHistory`): newest first, one entry per query, at most 100. They appear on `/search`, where each can be removed or the whole list cleared, and on the workspace home. Searches before this date were only counted, never saved.
+- The workspace home shows **Continue research** (the five latest sessions) and **Recent searches** under the question box. Suggested questions appear only when there is no history. The launch cards and counters were removed.
+- The sidebar keeps the **Recent** list visible on short screens. Routines, Batch import, DOI & PDF ingestion and Team & usage are grouped under a collapsible **Tools**.
+
 ## Storage
 
 The sample data already committed under `data/` stays tracked. New runtime files are git-ignored: `data/structure-cache.json`, `data/ai.properties` and `data/openrouter-key.dpapi`.
 
 | Path | Content |
 |---|---|
-| `data/workspace.json` | Library, reports, reviews, routines, sessions, members, counters |
+| `data/workspace.json` | Library, reports, reviews, routines, sessions, members, counters, and the paper search history (`searchHistory`) |
 | `data/pdfs/<paper-id>.pdf` | Source PDFs |
 | `data/agent-runs/<id>/` | `sources.json` and any `rejected-answer.md` |
 | `data/extraction-runs/` | Raw model extraction output |
