@@ -283,7 +283,7 @@ The page polls every 2.5 s through the phases `queued → searching → reading 
 
 ## Storage
 
-`data/` is git-ignored.
+The sample data already committed under `data/` stays tracked. New runtime files are git-ignored: `data/structure-cache.json`, `data/ai.properties` and `data/openrouter-key.dpapi`.
 
 | Path | Content |
 |---|---|
@@ -354,7 +354,7 @@ Run it:
 java -jar target/literature-review-0.1.0.jar
 ```
 
-There is no `src/test` suite. Checks live in `tools/` and need the packaged jar plus `data/test-corpus/research_papers_combined.xlsx`, which is not in git:
+There is no `src/test` suite. Checks live in `tools/` and need the packaged jar plus `data/test-corpus/research_papers_combined.xlsx` (in git):
 
 ```bash
 python3 tools/run_regressions.py
