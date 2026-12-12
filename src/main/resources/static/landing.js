@@ -1,17 +1,15 @@
-/* Landing page behaviour: the live hero protein, still pictures of the bundled structures, the step timeline, the pill nav and reveal on scroll.
-   Everything is progressive: without JavaScript the page reads in full, just without the 3D pictures. */
+/* Landing page behaviour: the particle helix, still pictures of the bundled structures, and the scroll choreography (GSAP + ScrollTrigger).
+   Everything is progressive: without JavaScript, WebGL or GSAP the page reads in full, just without the motion and the 3D pictures. */
 (function(){
 'use strict';
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Top bar gets a hairline once the page scrolls */
-const nav=$('.nav');
-if(nav){const f=()=>nav.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f()}
-
-/* Hero: one live protein */
-const hero=$('#heroArt');
-if(hero)Ribbon.mount(hero,{src:'/data/pdb/1EMA.pdb',site:true,fit:.82,spin:.1,label:'Green fluorescent protein, slowly turning, with its chromophore glowing amber'}).catch(()=>{});
+/* Two helixes: the hero, and a quieter one behind the question form */
+if(window.Helix){
+  const hero=$('#heroHelix');if(hero)Helix.mount(hero,{count:matchMedia('(max-width:700px)').matches?18000:42000});
+  const ask=$('#askHelix');if(ask)Helix.mount(ask,{count:16000,tilt:-.25,size:2.3,time:40,distance:11.5});
+}
 
 /* Stills: one WebGL context at a time, drawn as images */
 const queue=[];let busy=false;
@@ -28,51 +26,73 @@ async function next(){
   }
   busy=false;
 }
-all('[data-snap]').forEach(el=>still(el,el.dataset.snap,{width:900,height:900,fit:+el.dataset.fit||1,ry:+el.dataset.ry||.6,rx:.3},img=>{img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover'}));
+const fade=img=>{img.className='still';requestAnimationFrame(()=>img.classList.add('in'))};
+if(window.Ribbon)all('[data-snap]').forEach(el=>still(el,el.dataset.snap,{width:900,height:900,fit:+el.dataset.fit||1,ry:+el.dataset.ry||.6,rx:.3,site:!!el.dataset.site,colourA:'#cfe6a0',colourB:'#f4f8d2',rim:'#ffffff'},fade));
 
-/* Structures gallery from the bundled catalog */
+/* Structure tiles from the bundled catalog */
 const KIND={predicted:'AlphaFold model',experimental:'Lab structure'};
 const link=e=>`/app/proteins?id=${encodeURIComponent(e.id)}&source=${e.source}`;
-fetch('/data/structures.json').then(r=>r.json()).then(list=>{
-  const feat=list.find(e=>e.id==='1EMA')||list[0],rest=list.filter(e=>e!==feat);
-  const f=$('#featured');
-  if(f){f.href=link(feat);still(f.querySelector('.frame'),feat.file,{width:900,height:900,fit:1,ry:.8,rx:.35,site:true})}
-  const host=$('#gallery');
-  for(const e of rest){
-    const a=document.createElement('a');a.className='row-item';a.href=link(e);
-    const copy=document.createElement('div'),h=document.createElement('h3');h.textContent=e.name.replace(' (AlphaFold model)','');
-    const meta=document.createElement('div');meta.className='meta';
-    const tag=document.createElement('span');tag.className='tag';tag.textContent=KIND[e.kind]||e.kind;
-    const id=document.createElement('b');id.textContent=e.id;const note=document.createElement('span');note.textContent=e.note.replace(/\. Estimate for researcher review\.?/,'');
-    meta.append(tag,id,note);copy.append(h,meta);
-    const th=document.createElement('div');th.className='thumb';th.setAttribute('aria-hidden','true');
-    a.append(copy,th);host.append(a);
-    still(th,e.file,{width:240,height:240,fit:e.kind==='predicted'?1.5:1,ry:.7,rx:.3,site:false});
+const host=$('#gallery');
+if(host)fetch('/data/structures.json').then(r=>r.json()).then(list=>{
+  for(const e of list){
+    const a=document.createElement('a');a.className='tile';a.href=link(e);
+    const pic=document.createElement('div');pic.className='pic';pic.setAttribute('aria-hidden','true');
+    const cap=document.createElement('div');cap.className='cap';
+    const h=document.createElement('h3');h.textContent=e.name.replace(' (AlphaFold model)','');
+    const meta=document.createElement('span');meta.textContent=`${KIND[e.kind]||e.kind} · ${e.id}`;
+    cap.append(h,meta);a.append(pic,cap);host.append(a);
+    if(window.Ribbon)still(pic,e.file,{width:560,height:700,fit:e.kind==='predicted'?1.35:1.05,ry:.7,rx:.3,site:e.id==='1EMA'},fade);
   }
-}).catch(()=>{const g=$('#gallery');if(g)g.textContent='The structure list could not be loaded.'});
+  window.ScrollTrigger&&ScrollTrigger.refresh();
+}).catch(()=>{host.textContent='The structure list could not be loaded.'});
 
-/* Timeline arrows */
-const track=$('#track'),prev=$('#prev'),nextBtn=$('#next');
-if(track){
-  const step=()=>track.querySelector('.step').getBoundingClientRect().width+16;
-  const sync=()=>{prev.disabled=track.scrollLeft<4;nextBtn.disabled=track.scrollLeft+track.clientWidth>=track.scrollWidth-4};
-  prev.onclick=()=>track.scrollBy({left:-step(),behavior:reduced?'auto':'smooth'});
-  nextBtn.onclick=()=>track.scrollBy({left:step(),behavior:reduced?'auto':'smooth'});
-  track.addEventListener('scroll',sync,{passive:true});addEventListener('resize',sync);sync();
-}
+/* Ask form: Enter submits, Shift+Enter makes a new line */
+const q=$('.dn-form textarea');
+if(q)q.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();q.form.requestSubmit()}});
 
-/* Pill nav follows the page */
-const links=all('.pillnav a'),map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-const secs=[...map.keys()].map(id=>document.getElementById(id)).filter(Boolean);
-if(secs.length&&'IntersectionObserver'in window){
-  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));map.get(e.target.id)?.classList.add('on')}},{rootMargin:'-40% 0px -55% 0px'});
-  secs.forEach(s=>io.observe(s));
-}
+/* ---------- Motion ---------- */
+if(!window.gsap||!window.ScrollTrigger)return;
+gsap.registerPlugin(ScrollTrigger);
+document.documentElement.classList.add('gsap');
+const mm=gsap.matchMedia();
 
-/* Reveal on scroll */
-const rev=all('.reveal');
-if('IntersectionObserver'in window&&!reduced){
-  const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{threshold:.12});
-  rev.forEach(r=>io.observe(r));
-}else rev.forEach(r=>r.classList.add('in'));
+mm.add('(prefers-reduced-motion: no-preference)',()=>{
+  /* Hero: lines rise out of a mask, then the rest follows, the way a page settles */
+  const tl=gsap.timeline({defaults:{ease:'expo.out',duration:1.1}});
+  tl.from('.dn-hero h1 .ln>span',{yPercent:110,stagger:.08})
+    .from('.dn-hero [data-in]',{y:18,opacity:0,stagger:.05,duration:.9},'-=.85');
+
+  /* Generic reveal, batched so neighbours arrive together with a short stagger */
+  gsap.set('.reveal',{y:28,opacity:0});
+  ScrollTrigger.batch('.reveal',{start:'top 88%',once:true,onEnter:els=>gsap.to(els,{y:0,opacity:1,duration:.9,ease:'expo.out',stagger:.08,overwrite:true})});
+
+  /* About: words light up as you read down */
+  const words=$('.dn-words');
+  if(words){
+    words.innerHTML=words.textContent.trim().split(/\s+/).map(w=>`<span>${w.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])}</span>`).join(' ');
+    gsap.fromTo(words.children,{opacity:.14,filter:'blur(3px)'},{opacity:1,filter:'blur(0px)',stagger:.1,ease:'none',scrollTrigger:{trigger:words,start:'top 80%',end:'bottom 45%',scrub:.6}});
+  }
+
+  /* Steps arrive in sequence */
+  gsap.from('.dn-steps li',{y:40,opacity:0,stagger:.09,duration:.9,ease:'expo.out',scrollTrigger:{trigger:'.dn-steps',start:'top 82%'}});
+
+  /* Structures: teal card first, then the tiles slide in after it */
+  gsap.from('.dn-team-card',{y:40,opacity:0,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.dn-team',start:'top 80%'}});
+});
+
+/* Desktop: the services rail scrubs sideways under the scroll, and each stacked block shrinks back as the next rides over it */
+mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)',()=>{
+  const rail=$('#rail'),wrap=$('.dn-services');
+  if(rail&&wrap){
+    const dist=()=>Math.max(0,rail.scrollWidth-rail.parentElement.clientWidth);
+    gsap.to(rail,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:wrap,start:'top top',end:()=>'+='+dist(),pin:true,scrub:.8,invalidateOnRefresh:true,anticipatePin:1}});
+  }
+  all('.dn-block').forEach((b,i,list)=>{
+    const nextB=list[i+1];if(!nextB)return;
+    gsap.to(b,{scale:.94,opacity:.55,borderRadius:'36px',ease:'none',transformOrigin:'50% 0%',scrollTrigger:{trigger:nextB,start:'top bottom',end:'top top',scrub:true}});
+  });
+  gsap.from('.dn-team-rail',{x:120,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.dn-team',start:'top 75%'}});
+});
+
+addEventListener('load',()=>ScrollTrigger.refresh());
 })();
