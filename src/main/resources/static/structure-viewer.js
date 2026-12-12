@@ -30,7 +30,7 @@ let catalogLoad;
 const catalog=()=>catalogLoad||=fetch('/data/structures.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).catch(e=>{catalogLoad=null;throw e});
 
 function create(host,options={}){
-  let frame=null,frameLoad=null,ui=null,token=0,queue=Promise.resolve(),paused=false,wanted=options.rotate!==false,blobUrl=null,resizeTimer;
+  let frame=null,frameLoad=null,ui=null,token=0,queue=Promise.resolve(),paused=false,wanted=options.rotate!==false,blobUrl=null,resizeTimer,saved=null; // saved: the B-factors that paint() replaced
   const icn=()=>ui?.icn3d;
   const rotating=()=>wanted&&!paused&&!reduced.matches&&!document.hidden;
 
@@ -73,7 +73,7 @@ function create(host,options={}){
    *  Resolves with {text} (the whole file as downloaded) when drawn, or undefined if a newer call replaced this one.
    *  Rejects with an Error whose `code` is webgl, file, viewer, timeout, empty or load. */
   function load(entry){
-    const mine=++token;
+    const mine=++token;saved=null;
     queue=queue.then(()=>mine===token?render(entry,mine):undefined);
     return queue;
   }
@@ -145,6 +145,20 @@ function create(host,options={}){
       const seen=new Set();
       return Object.values(i.atoms).filter(a=>a.name==='CA'&&!a.het&&!seen.has(a.chain+':'+a.resi)&&seen.add(a.chain+':'+a.resi)).map(a=>({resi:a.resi,resn:a.resn,chain:a.chain,b:a.b})).sort((x,y)=>x.chain.localeCompare(y.chain)||Number(x.resi)-Number(y.resi));
     },
+    /** Colours each residue by a number from 0 to 100 on iCn3D's blue (0) to white to red (100) scale, which is its B-factor scale. `values` maps residue number to number;
+     *  residues it leaves out are white. The file's own B-factors (AlphaFold's confidence) are kept aside until unpaint(). */
+    async paint(values){
+      const i=icn();if(!i)return;
+      if(!saved){saved=new Map();for(const k in i.atoms)saved.set(k,i.atoms[k].b)}
+      for(const k in i.atoms){
+        const a=i.atoms[k],v=Math.min(99,Math.max(1,values[String(a.resi)]??50));
+        // iCn3D turns the scale around for structures it does not think are the main one; undo that so red always means high.
+        a.b=a.structure.substr(0,4)!==i.defaultPdbId&&a.structure.length>5?100-v:v;
+      }
+      await i.setOptionCls.setOption('color','b factor');
+    },
+    /** Puts the file's own B-factors back. The caller sets a colour afterwards. */
+    unpaint(){const i=icn();if(saved&&i)for(const [k,b] of saved)if(i.atoms[k])i.atoms[k].b=b;saved=null},
     /** Mark one residue in the 3D model; null clears the mark. */
     highlight(resi,chain){
       const i=icn();if(!i)return;

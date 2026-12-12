@@ -1,0 +1,75 @@
+/* Mutation check panel on the Protein structures page. Tokens, buttons and inputs come from app.css. */
+.mut{border-top:1px solid var(--line);max-height:54%;overflow:auto;padding:16px 20px}
+.mut[hidden]{display:none}
+.mut-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.mut-head h2{margin:0;font-size:14px;font-weight:600}
+.mut-tag{font-size:12px;color:var(--warn);background:var(--warn-soft);border-radius:6px;padding:2px 8px}
+.mut-grid{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:24px;align-items:start}
+.mut-check label{display:block;font-size:13px;font-weight:500;margin-bottom:8px}
+.mut-check .field{display:flex;gap:8px}.mut-check .field input{flex:1;min-width:0}
+.mut .hint{font-size:12px;color:var(--muted);margin:8px 0 0;min-height:18px}
+.mut .hint.error{color:var(--risk)}
+.mut-verdict{display:flex;flex-direction:column;gap:2px;margin:16px 0 12px;padding:10px 12px;border-radius:var(--r-control);border:1px solid var(--line)}
+.mut-verdict b{font-size:15px;font-weight:600}.mut-verdict span{font-size:12px;color:var(--ink-2)}
+.mut-verdict.reject{background:var(--risk-soft);border-color:var(--risk-line)}.mut-verdict.reject b{color:var(--risk)}
+.mut-verdict.flag{background:var(--warn-soft);border-color:var(--warn-line)}.mut-verdict.flag b{color:var(--warn)}
+.mut-verdict.pass{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}.mut-verdict.pass b{color:var(--ok)}
+.mut-meter{position:relative;height:8px;border-radius:4px;margin:4px 2px 0}
+.mut-meter i{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--ink);box-shadow:0 0 0 2px var(--bg)}
+.mut-meter-scale{display:flex;justify-content:space-between;margin:8px 0 12px;font-size:11px;color:var(--muted)}
+.mut-reasons{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.5;color:var(--ink-2)}
+.mut-reasons li+li{margin-top:6px}
+.mut-caveat{margin:8px 0;padding:8px 10px;border-radius:var(--r-control);background:var(--warn-soft);color:var(--ink);font-size:12px;line-height:1.5}
+.mut-check h3{font-size:12px;font-weight:500;color:var(--muted);margin:16px 0 8px}
+.mut-alts{display:flex;flex-wrap:wrap;gap:6px}
+.mut-alt{height:30px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);color:var(--ink);font-size:13px;font-variant-numeric:tabular-nums}
+.mut-alt:hover{border-color:var(--accent)}
+.mut-foot{font-size:12px;color:var(--muted);margin:12px 0 0}
+.mut-map-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:13px}
+.mut-scale{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.mut-scale i{font-style:normal}
+.mut-ramp{width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(47,95,168) 0%,rgb(185,201,228) 34%,rgb(233,228,216) 45%,rgb(240,185,160) 56.4%,rgb(200,64,46) 100%)}
+.mut-scroll{overflow-x:auto;padding-bottom:4px}
+.mut-scroll canvas{display:block;border-radius:var(--r-sm)}
+.mut-scroll canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mut-note{margin:16px 0 0;font-size:12px;color:var(--muted);max-width:780px}
+@media(max-width:900px){.mut{max-height:none}.mut-grid{grid-template-columns:1fr}}
+
+/* Papers: pins on the map and the quotes under a verdict */
+.mut-evidence{margin-top:16px}
+.mut-evidence h3{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:500;color:var(--muted);margin:0 0 6px}
+.mut-pinkey{display:inline-flex;align-items:center;gap:6px;font-weight:400}
+.pin{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:6px}
+.pin.agree{background:var(--ok)}
+.pin.conflict{background:var(--risk);border-radius:1px;transform:rotate(45deg) scale(.85)}
+.pin.unclear{border:1.5px solid var(--muted)}
+.mut-evidence .btn{margin-top:10px}
+.mut-alt.conflict{border-color:var(--risk-line);color:var(--risk)}
+.mut-pins h3{font-size:12px;font-weight:500;color:var(--muted);margin:16px 0 8px}
+.mut-pin{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-control);font-size:13px}
+.mut-pin.conflict{border-color:var(--risk-line)}
+.mut-pin b{display:block;font-weight:500;margin:6px 0 2px}
+.mut-pin small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.mut-pin blockquote{margin:8px 0;padding:0 0 0 10px;border-left:2px solid var(--line);color:var(--ink-2);line-height:1.5}
+.mut-pin a{font-size:12px;color:var(--accent)}
+.mut-chip{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:500;background:var(--raised);color:var(--ink-2)}
+.mut-chip.agree{background:var(--ok-soft);color:var(--ok)}.mut-chip.conflict{background:var(--risk-soft);color:var(--risk)}
+
+/* AI candidates */
+.mut-ai{margin-top:16px;border:1px solid var(--line);border-radius:var(--r-control);padding:0 12px}
+.mut-ai>summary{cursor:pointer;padding:10px 0;font-size:13px;font-weight:500;list-style:none}
+.mut-ai>summary::-webkit-details-marker{display:none}
+.mut-ai>summary::after{content:'+';float:right;color:var(--muted)}
+.mut-ai[open]>summary::after{content:'\2212'}
+.mut-ai[open]{padding-bottom:12px}
+.mut-ai label{display:block;font-size:13px;margin-bottom:8px}
+.mut-ai .field{display:flex;gap:8px}.mut-ai .field input{flex:1;min-width:0}
+#aiOut h3{font-size:12px;font-weight:500;color:var(--muted);margin:14px 0 8px}
+.mut-cand{margin:0 0 8px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-control)}
+.mut-cand.reject{border-color:var(--risk-line)}
+.mut-cand-top{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.mut-cand small{display:block;color:var(--muted);font-size:12px;line-height:1.5}
+.mut-chip.pass{background:var(--ok-soft);color:var(--ok)}.mut-chip.flag{background:var(--warn-soft);color:var(--warn)}.mut-chip.reject{background:var(--risk-soft);color:var(--risk)}
+.mut-round{margin-top:10px;font-size:12px;color:var(--ink-2)}
+.mut-round>summary{cursor:pointer;padding:4px 0}
+.mut-round .mut-cand{margin-top:6px}

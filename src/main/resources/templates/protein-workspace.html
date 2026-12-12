@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protein structures · Syntheos</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=1" defer></script><script src="/proteins.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=1"><link rel="stylesheet" href="/mutations.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=2" defer></script><script src="/proteins.js?v=2" defer></script><script src="/mutations.js?v=1" defer></script></head>
 <body th:with="nav='proteins'" data-section="proteins">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main protein-app">
@@ -30,6 +30,7 @@
 <div class="stage-bar">
 <div class="seg" id="sourceSwitch" role="group" aria-label="Structure source" hidden><button type="button" id="srcAf" aria-pressed="false">AlphaFold model</button><button type="button" id="srcPdb" aria-pressed="false">Lab structure</button></div>
 <select id="pdbSelect" aria-label="Lab structure" hidden></select>
+<div class="seg" id="modeSwitch" role="group" aria-label="View" hidden><button type="button" id="modeStructure" aria-pressed="true">Structure</button><button type="button" id="modeMutations" aria-pressed="false">Mutations</button></div>
 <label class="ctl" id="colourCtl" hidden>Colour<select id="colourSelect"></select></label>
 <label class="ctl" id="styleCtl" hidden>Style<select id="styleSelect"><option value="cartoon">Cartoon</option><option value="sticks">Sticks</option><option value="surface">Surface</option></select></label>
 <span class="spacer"></span>
@@ -44,5 +45,31 @@
 <div id="facts"></div>
 <div><h2 id="stripHead">Sequence</h2><div class="strip" id="strip" tabindex="0" role="group" aria-label="Sequence. Use the arrow keys to move along it and Enter to mark a residue in the model."></div><p class="readout" id="readout" aria-live="polite">Hover or focus a residue to read it.</p></div>
 </div>
+<section class="mut" id="mutations" aria-label="Mutation check" hidden>
+<div class="mut-head"><h2>Mutation check</h2><span class="mut-tag">Estimate for researcher review</span></div>
+<div class="mut-grid">
+<div class="mut-check">
+<form id="mutForm" novalidate><label for="mutIn">Change to check</label><div class="field"><input id="mutIn" name="variant" autocomplete="off" spellcheck="false" maxlength="16" placeholder="R175H or Arg175His"><button class="primary">Check</button></div></form>
+<p class="hint" id="mutHint" role="status">Type a change, or click a square in the map.</p>
+<details class="mut-ai" id="mutAi"><summary>Ask AI for candidate changes</summary>
+<form id="aiForm" novalidate><label for="aiGoal">What should the change achieve?</label><div class="field"><input id="aiGoal" maxlength="300" autocomplete="off" placeholder="e.g. make the core domain more stable"><button class="primary" id="aiBtn">Propose</button></div></form>
+<p class="hint" id="aiHint" role="status">The AI suggests five changes. Fixed rules check each one, and the reasons for any rejection go back for a second round. The AI never decides a verdict.</p>
+<div id="aiOut"></div></details>
+<div id="mutResult" aria-live="polite"></div>
+</div>
+<div class="mut-map">
+<div class="mut-map-head"><b>AlphaMissense map</b><span class="mut-scale" aria-hidden="true"><i>tolerated</i><span class="mut-ramp"></span><i>damaging</i></span></div>
+<div class="mut-scroll" id="mutScroll"><canvas id="mutCanvas" tabindex="0" role="application" aria-label="Map of predicted effect for every amino-acid change. Arrow keys move, Enter checks the change."></canvas></div>
+<p class="readout" id="mutReadout" aria-live="polite">Hover a square to read it.</p>
+<div class="mut-evidence" id="mutEvidence">
+<h3>Papers <span class="mut-pinkey" aria-hidden="true"><i class="pin agree"></i>agrees <i class="pin conflict"></i>conflicts <i class="pin unclear"></i>no clear call</span></h3>
+<p class="hint" id="mutEvSummary" role="status"></p>
+<div class="mut-alts" id="mutConflicts"></div>
+<button type="button" class="btn" id="mutSearch" hidden>Search the literature for this change</button>
+</div>
+</div>
+</div>
+<p class="mut-note">AlphaMissense (Google DeepMind) predicts whether an amino-acid change is likely to cause disease. It does not measure stability or whether a change improves a protein. Human proteins only.</p>
+</section>
 </main>
 </div></div></body></html>

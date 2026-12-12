@@ -12,12 +12,13 @@ It is a single Spring Boot application that serves both the UI and the API. It i
 4. [Configuration](#configuration)
 5. [Architecture](#architecture)
 6. [End-to-end data flows](#end-to-end-data-flows)
-7. [Storage](#storage)
-8. [Routes](#routes)
-9. [Build and test](#build-and-test)
-10. [Security and privacy](#security-and-privacy)
-11. [Known issues and limits](#known-issues-and-limits)
-12. [Troubleshooting](#troubleshooting)
+7. [Mutation check and search history](#mutation-check-and-search-history)
+8. [Storage](#storage)
+9. [Routes](#routes)
+10. [Build and test](#build-and-test)
+11. [Security and privacy](#security-and-privacy)
+12. [Known issues and limits](#known-issues-and-limits)
+13. [Troubleshooting](#troubleshooting)
 
 Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.md) · [Glossary](GLOSSARY.md)
 
@@ -120,6 +121,8 @@ Request behaviour:
 - If a provider rejects a JSON schema (HTTP 400), the request is repeated in `json_object` mode.
 - An endpoint on port 11434 (Ollama) uses a separate extraction path that summarizes one field excerpt at a time and rejects numbers absent from the excerpt.
 
+To use another OpenAI-compatible service, such as an Agnes endpoint if it offers that format, set `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `OPENAI_MODEL` and leave the Gemini and OpenRouter keys unset. Nothing else changes: the research agent and the AI round of the mutation check both go through `AiProvider`.
+
 ### Gemini usage cap
 
 `AiUsageGuard` checks `data/ai-usage.json` before every Gemini request and refuses once the daily request count or the estimated monthly spend is reached. It applies to Gemini only. Spend is estimated from the configured token prices, so keep them matched to your model.
@@ -205,7 +208,11 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/ProteinSources`, `service/WebProteinSources` | Where protein facts come from: search, entry details, PDB facts and model files. The interface is the seam; the web adapter talks to UniProt, AlphaFold DB and RCSB, and tests use an in-memory adapter |
 | `service/StructureService` | Resolves a name, PDB ID or UniProt accession to a structure, with a file cache |
 | `service/FoldService` | Folds a pasted sequence with ESMFold (one at a time, confidence rescaled to 0-100) |
-| `web/StructureController`, `web/StructureErrors` | Structure endpoints, and the one mapping from failures to HTTP statuses |
+| `service/VariantNotation` | Reads how people write an amino-acid change (`R175H`, `p.R175H`, `Arg175His`), typed or found in paper text |
+| `service/MutationService` | The fixed rules: AlphaMissense score, class, how many substitutions at the position are harmful, and AlphaFold's local confidence give a verdict (Passed, Flagged, Rejected) with written reasons |
+| `service/MutationEvidence` | Finds changes of one protein in the library and saved sessions, and sets each paper's reading (keyword rules) against the prediction. A pin needs a word-for-word quote, a paper that names the protein, and the right amino acid at that position |
+| `service/MutationProposer` | The AI loop: the model proposes five changes, `MutationService` judges each, and the reasons go back for a second round when three or more fail. The model never decides a verdict |
+| `web/StructureController`, `web/MutationController`, `web/StructureErrors` | Structure and mutation endpoints, and the one mapping from failures to HTTP statuses |
 | `web/ProteinPageController` | The Protein structures page (`/app/proteins`) |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
@@ -285,13 +292,37 @@ The page polls every 2.5 s through the phases `queued → searching → reading 
 - **Reports:** assemble abstracts, conclusions and findings from the whole library. No model call, and the question is only used as the title.
 - **Routines:** rerun a query daily or weekly while the server is running and save new papers to the library.
 
+## Mutation check and search history
+
+Added 12 December 2026. Everything here is an estimate for researcher review, never a measured result.
+
+### Mutation check (human proteins)
+
+Open **Protein structures**, find a human protein with an AlphaFold model (for example p53, `P04637`) and switch from **Structure** to **Mutations**. A link opens it directly: `/app/proteins?id=P04637&source=af&mode=mutations&variant=R175H`.
+
+- **3D landscape.** The model is coloured by the average AlphaMissense score of the 19 possible changes at each position: blue is likely tolerated, red is likely damaging.
+- **Map.** A heatmap of every change (rows are amino acids, columns are positions). Hover to read a square, click it to check that change, or use the arrow keys and Enter.
+- **Check.** Type a change in any common spelling (`R175H`, `p.R175H`, `Arg175His`). The answer is a verdict, its score and written reasons: **Passed** (likely benign, score below 0.34), **Flagged** (uncertain) or **Rejected** (likely pathogenic, above 0.564). The reasons count how many of the 19 changes at that position are harmful and say how sure AlphaFold is about the local structure. Below pLDDT 50 the check says the structure cannot support reasons for that position. It also lists the three least risky substitutions at that position.
+- **Paper pins.** Changes found in your library and saved research sessions appear above the map with the paper's own sentence. A circle means the paper agrees with AlphaMissense, a diamond means it conflicts, a hollow circle means no clear call. A pin appears only when the sentence is copied word for word, the paper names the protein, and the amino acid it writes is the one at that position, so a numbering mismatch or a cell line such as T47D never becomes a pin. **Search the literature for this change** runs a live search and adds those papers (it is slow and not saved). The paper's reading comes from keyword rules, so check the quote.
+- **Ask AI for candidate changes.** Give a goal. The model proposes five changes, the same fixed rules check each one, and when three or more do not pass, their reasons go back to the model for a second round. Results are ranked with the lowest risk first. The model writes only the proposals and the rationales (shown as "not checked"); it cannot change a verdict. It uses the provider chosen under [AI providers](#ai-providers). With no model configured the block says so and manual checking still works.
+
+Limits: scores exist only for human proteins, and other proteins show "No AlphaMissense scores for this protein". AlphaMissense predicts disease risk, not stability and not whether a change improves a protein. The data comes live from AlphaFold DB (CC BY 4.0, see `THIRD_PARTY_NOTICES.md`), so the first load of a protein needs the network and can take several seconds.
+
+Code: `VariantNotation`, `MutationService`, `MutationEvidence`, `MutationProposer` and `MutationController` (see the code map), `static/mutations.js` and `mutations.css`, and `tools/MutationCheck.java` (run by `tools/run_regressions.py`). Endpoints are listed under [Routes](#routes).
+
+### Search history and workspace home
+
+- Paper searches run on the **Search** page are saved in `data/workspace.json` (`searchHistory`): newest first, one entry per query, at most 100. They appear on `/search`, where each can be removed or the whole list cleared, and on the workspace home. Searches before this date were only counted, never saved.
+- The workspace home shows **Continue research** (the five latest sessions) and **Recent searches** under the question box. Suggested questions appear only when there is no history. The launch cards and counters were removed.
+- The sidebar keeps the **Recent** list visible on short screens. Routines, Batch import, DOI & PDF ingestion and Team & usage are grouped under a collapsible **Tools**.
+
 ## Storage
 
 The sample data already committed under `data/` stays tracked. New runtime files are git-ignored: `data/structure-cache.json`, `data/ai.properties` and `data/openrouter-key.dpapi`.
 
 | Path | Content |
 |---|---|
-| `data/workspace.json` | Library, reports, reviews, routines, sessions, members, counters |
+| `data/workspace.json` | Library, reports, reviews, routines, sessions, members, counters, and the paper search history (`searchHistory`) |
 | `data/pdfs/<paper-id>.pdf` | Source PDFs |
 | `data/agent-runs/<id>/` | `sources.json` and any `rejected-answer.md` |
 | `data/extraction-runs/` | Raw model extraction output |
@@ -313,7 +344,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `/pricing`, `/resources`, `/customer-stories`, `/ai-for-pharma` | Public pages |
 | `/workspace`, `/search?q=`, `/library`, `/reports`, `/reviews`, `/routines`, `/admin` | Workspace |
 | `/app/agent` (`/agent` redirects) | Research agent |
-| `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly |
+| `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly; add `&mode=mutations&variant=R175H` to open the mutation check on a human protein |
 | `/ingest`, `/imports` | Imports |
 
 ### JSON and download endpoints
@@ -335,6 +366,11 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `GET /api/structures/entry/{accession}` | One entry with its sequence, PDB cross-references and AlphaFold's confidence summary: 200, 404, 400 or 503 |
 | `GET /api/structures/pdb/{id}` | Title, method and resolution of a PDB entry |
 | `GET /api/structures/file/{pdb\|af}/{id}.pdb` | PDB text for the 3D viewer. AlphaFold files are fetched by the server, because AlphaFold's file host refuses generic clients. Only `files.rcsb.org` and `alphafold.ebi.ac.uk` are contacted |
+| `GET /api/mutations/{accession}` | Every AlphaMissense score of a human protein (`scores[i][j]`: residue i+1 changed to `aminoOrder[j]`, `-1` where none), per-position mean, count of harmful substitutions and AlphaFold's pLDDT: 200, 400, 404 (no scores, for example a non-human protein) or 503 |
+| `GET /api/mutations/{accession}/check?variant=R175H` | Verdict, reasons, caveats and the three least risky substitutions at that position. 400 says why a change is refused (wrong amino acid at that position, past the end, not a change) |
+| `GET /api/mutations/{accession}/evidence[?search=R175H]` | What papers in the library and saved sessions say about changes of this protein, as pins with quotes. `search` also runs a live literature search for that change first (slow) |
+| `POST /api/mutations/{accession}/propose` | Body `{"goal": "..."}`. The AI proposes, fixed rules judge, up to two rounds. 503 with a message when no model is configured |
+| `POST /search/history/remove`, `POST /search/history/clear` | Forget one past paper search or all of them |
 | `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 400 standard amino acids, FASTA header allowed). Sends the sequence to the ESM Atlas (ESMFold) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `GET /comparison.csv`, `GET /references.bib` | Library or last ingest batch |
@@ -415,6 +451,8 @@ Scope limits:
 - Many records have abstracts only.
 - No OCR, figure interpretation, dual independent review, clinical trial search, user accounts or slide generation.
 - AI output needs human review.
+- **Mutation check:** AlphaMissense predicts disease risk, not stability or improved function, and exists for human proteins only. Local AlphaFold confidence below 50 is reported as a limit. Paper readings come from keyword rules, so a sentence can be misread; the quote is always shown. Changes in papers are matched to the protein by name and by the amino acid at the position, so a different numbering (an isoform, a mature protein) can leave a mention unmatched.
+- **Paper searches** are remembered from 12 December 2026 onward (100 at most). Earlier ones were never saved, only counted.
 
 ## Troubleshooting
 

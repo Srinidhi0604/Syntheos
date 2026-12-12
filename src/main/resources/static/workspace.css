@@ -202,3 +202,34 @@ main.wide-page{max-width:1300px}
 .ai-summary{margin:16px 0}
 .ai-summary small{display:block;color:var(--muted);margin-bottom:8px}
 .ai-summary p{white-space:pre-line;color:var(--ink);margin:0}
+
+/* Search page: recent searches, newest first. Each row reopens the search; the cross removes just that one. */
+.sr-history{margin:0 0 28px}
+.sr-history-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.sr-history-head h2{margin:0;font-size:13px;font-weight:500;color:var(--muted)}
+.sr-history-clear{background:none;border:0;padding:4px 8px;border-radius:var(--r-sm);font:inherit;font-size:13px;color:var(--muted)}
+.sr-history-clear:hover{color:var(--ink);background:var(--raised)}
+.sr-history ul{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden}
+.sr-history li{display:flex;align-items:center;border-top:1px solid var(--hair)}
+.sr-history li:first-child{border-top:0}
+.sr-history li a{flex:1;min-width:0;display:flex;align-items:baseline;gap:12px;padding:11px 16px;text-decoration:none;color:var(--ink)}
+.sr-history li a:hover{background:var(--surface)}
+.sr-history .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sr-history small{flex:none;color:var(--muted);font-size:12px}
+.sr-history form{margin:0}
+.sr-history-x{display:grid;place-items:center;width:36px;height:36px;margin-right:6px;background:none;border:0;border-radius:var(--r-sm);color:var(--muted)}
+.sr-history-x:hover{color:var(--ink);background:var(--raised)}
+
+/* Workspace home: pick up where you left off. Shown only when there is something to resume. */
+.resume{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:8px}
+.resume h2{margin:0 0 8px;font-size:13px;font-weight:500;color:var(--muted)}
+.rs-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r-card);overflow:hidden;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.rs-list li{border-top:1px solid var(--hair)}
+.rs-list li:first-child{border-top:0}
+.rs-list a{display:flex;align-items:baseline;gap:12px;padding:11px 16px;text-decoration:none;color:var(--ink)}
+.rs-list a:hover{background:var(--surface)}
+.rs-list .q{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-list small{flex:none;color:var(--muted);font-size:12px}
+.rs-list .rs-fail{color:var(--risk)}
+.rs-more{display:inline-block;margin-top:8px;font-size:13px;color:var(--muted);text-decoration:none}
+.rs-more:hover{color:var(--ink)}
