@@ -35,3 +35,6 @@
   /* Names the older page stylesheets still use */
   --teal:var(--accent);--teal-2:var(--accent);--deep:var(--ink);--soft:var(--surface);
 }
+
+/* Display protein canvas (ribbon.js) fills whatever element it is mounted in */
+.ribbon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}

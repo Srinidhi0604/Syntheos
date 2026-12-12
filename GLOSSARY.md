@@ -16,4 +16,4 @@
 
 **Fold a sequence**: Predicting a structure for a pasted amino-acid sequence with ESMFold, a model from Meta that is similar to AlphaFold. The sequence is sent to the ESM Atlas service.
 
-**Section colour**: The one accent colour a section of the app uses (teal for the agent, blue for reports, purple for reviews, brown for pharma, green for proteins). It marks the primary button, the focus ring and the active sidebar tab, and appears nowhere else.
+**Accent**: The one warm colour (amber) the app uses to mark focus, the active item and the thing to look at. Proteins use violet ribbons; amber is kept for the site of interest. Primary buttons are light pills. All colours live in `static/tokens.css`, and `/design.html` shows every component.

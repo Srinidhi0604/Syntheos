@@ -30,6 +30,9 @@ mvn -q -DskipTests package && python3 tools/run_regressions.py
 
 Never put an API key in a file, commit or chat.
 
+## Design (December 2026)
+UI rebuilt as a dark, calm system with the DeepMind AlphaFold page as the structural reference (large quiet type, pill controls, sticky pill nav, horizontal timeline) and our own colours, fonts, copy and live-rendered proteins. Cmd+K opens a jump palette in every app page. The product name shown everywhere is Syntheos; internal ids such as the `evidencelab-*` Keychain entries and `evidencelab.*` browser storage keys keep their old names so saved keys and settings still work. The mutation loop from the pitch deck is not built and no page claims it.
+
 ## Main pages
 | URL | What it shows |
 |---|---|
@@ -57,7 +60,7 @@ Never put an API key in a file, commit or chat.
 | `web/*Controller` | Routes |
 | `model/Paper` | Includes `venue`, `citedBy`, `openAccessUrl` |
 
-Front end: `templates/` and `static/` (`marketing.css` for public pages, `workspace.css` for the app).
+Front end: `templates/` and `static/`. The design is one dark system: `tokens.css` holds every colour, size and font role (values checked for WCAG AA in `replica/design/tokens.json`), `app.css` is the app shell and shared components, `marketing.css` the public pages, page stylesheets add layout only, and `/design.html` shows every component. `ribbon.js` (with three.js in `vendor/three/`) draws the display proteins on the landing page and workspace home; iCn3D stays the scientific viewer. Fonts are self-hosted in `static/fonts/`. `replica/` holds the recon notes and tokens from the redesign; its `screens/` folder is git-ignored.
 
 ## AI settings
 Provider order: Gemini, then OpenRouter, then an OpenAI-compatible or local (Ollama) endpoint.
