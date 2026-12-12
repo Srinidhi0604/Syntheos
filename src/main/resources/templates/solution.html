@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="|${feature.name} — EvidenceLab|"></title><link rel="stylesheet" href="/marketing.css?v=20261207-5"></head><body>
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="|${feature.name} — EvidenceLab|"></title><link rel="stylesheet" href="/marketing.css?v=20261212-1"></head><body>
 <header th:replace="~{fragments/marketing-nav :: navigation}"></header>
 <main><section class="solution-hero"><span class="section-label" th:text="|${feature.number} / ${feature.name.toUpperCase()}|"></span><h1 th:text="${feature.title}"></h1><p th:text="${feature.description}"></p><a class="hero-cta" th:href="${destination}"><span th:text="${feature.action}"></span><span>→</span></a></section>
 <section class="product-experience" th:switch="${feature.slug}">

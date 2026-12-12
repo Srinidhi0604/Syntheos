@@ -46,7 +46,7 @@ function create(host,options={}){
     gl?.getExtension('WEBGL_lose_context')?.loseContext();w.document.getElementById('viewer').replaceChildren();ui=null;
   }
   async function applyLook(i,look){
-    await i.setOptionCls.setOption('background','white');
+    await i.setOptionCls.setOption('background','transparent');
     await i.setOptionCls.setOption('color',COLOURS[look.colour]||'secondary structure');
     const s=STYLES[look.style]||STYLES.cartoon;
     await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface);
@@ -154,7 +154,10 @@ function create(host,options={}){
     image(){
       const w=frame?.contentWindow,i=icn();if(!i||!w)return null;
       i.drawCls.draw(); // the canvas keeps its picture only right after a draw
-      return w.document.querySelector('canvas')?.toDataURL('image/png')||null;
+      const canvas=w.document.querySelector('canvas');if(!canvas)return null;
+      const flat=document.createElement('canvas');flat.width=canvas.width;flat.height=canvas.height;
+      const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#0e0f13';c.fillRect(0,0,flat.width,flat.height);c.drawImage(canvas,0,0);
+      return flat.toDataURL('image/png');
     },
     free(){token++;if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
   };
