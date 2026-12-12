@@ -1,4 +1,24 @@
-<!doctype html><html xmlns:th="http://www.thymeleaf.org"><body><aside class="side" th:fragment="sidebar"><a class="logo" href="/"><i></i>EvidenceLab</a>
-<a class="nav-new" th:classappend="${view=='workspace'}?'active'" href="/workspace"><b>＋</b><span>New</span></a><a th:classappend="${view=='search'}?'active'" href="/search"><b>⌕</b><span>Search</span></a><a th:classappend="${view=='agent'}?'active'" href="/agent"><b>✦</b><span>Research agent</span></a><a th:classappend="${view=='library'}?'active'" href="/library"><b>▤</b><span>Library</span></a><a th:classappend="${view=='reports'}?'active'" href="/reports"><b>▣</b><span>Reports</span></a><a th:classappend="${view=='reviews'}?'active'" href="/reviews"><b>☷</b><span>Systematic reviews</span></a><a th:classappend="${view=='routines'}?'active'" href="/routines"><b>◷</b><span>Routines</span></a>
-<div class="side-label">Tools</div><a th:classappend="${tool=='imports'}?'active'" href="/imports"><b>↥</b><span>Batch import</span></a><a th:classappend="${tool=='ingest'}?'active'" href="/ingest"><b>⇪</b><span>DOI &amp; PDF ingestion</span></a><a th:classappend="${view=='admin'}?'active'" href="/admin"><b>⚙</b><span>Team &amp; usage</span></a>
-<div class="side-bottom"><a class="upgrade" href="/resources">★ Guides</a><div class="me"><span>SR</span>Local workspace</div></div></aside></body></html>
+<!doctype html><html xmlns:th="http://www.thymeleaf.org"><body>
+<!-- The one sidebar for every app page. Callers set `nav` (new, search, library, agent, reports, reviews, pharma, proteins, routines, imports, ingest, admin)
+     and, on the agent pages, `recents` to show the saved sessions list that agent-workspace.js fills. -->
+<aside class="side" th:fragment="sidebar" aria-label="Workspace navigation">
+<div class="side-brand"><a class="logo" href="/workspace"><i class="mark"></i><span class="t">EvidenceLab</span></a><button type="button" id="sideToggle" class="icon" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="i"><use href="/icons.svg#panel"/></svg></button></div>
+<nav class="side-nav" aria-label="Primary">
+<a id="newSessionLink" th:classappend="${nav=='new'}?'active'" th:attr="aria-current=${nav=='new'}?'page':null" href="/workspace" title="New"><svg class="i"><use href="/icons.svg#plus"/></svg><span class="t">New</span></a>
+<a th:classappend="${nav=='search'}?'active'" th:attr="aria-current=${nav=='search'}?'page':null" href="/search" title="Search"><svg class="i"><use href="/icons.svg#search"/></svg><span class="t">Search</span></a>
+<a th:classappend="${nav=='library'}?'active'" th:attr="aria-current=${nav=='library'}?'page':null" href="/app/library" title="Library"><svg class="i"><use href="/icons.svg#library"/></svg><span class="t">Library</span></a>
+<div class="side-label">Research</div>
+<a data-section="agent" th:classappend="${nav=='agent'}?'active'" th:attr="aria-current=${nav=='agent'}?'page':null" href="/app/agent" title="Research agent"><svg class="i"><use href="/icons.svg#agent"/></svg><span class="t">Research agent</span></a>
+<a data-section="reports" th:classappend="${nav=='reports'}?'active'" th:attr="aria-current=${nav=='reports'}?'page':null" href="/app/reports" title="Reports"><svg class="i"><use href="/icons.svg#report"/></svg><span class="t">Reports</span></a>
+<a data-section="reviews" th:classappend="${nav=='reviews'}?'active'" th:attr="aria-current=${nav=='reviews'}?'page':null" href="/app/reviews" title="Systematic reviews"><svg class="i"><use href="/icons.svg#review"/></svg><span class="t">Systematic reviews</span></a>
+<a data-section="pharma" th:classappend="${nav=='pharma'}?'active'" th:attr="aria-current=${nav=='pharma'}?'page':null" href="/app/pharma" title="Pharma"><svg class="i"><use href="/icons.svg#pharma"/></svg><span class="t">Pharma</span></a>
+<a data-section="proteins" th:classappend="${nav=='proteins'}?'active'" th:attr="aria-current=${nav=='proteins'}?'page':null" href="/app/proteins" title="Protein structures"><svg class="i"><use href="/icons.svg#protein"/></svg><span class="t">Protein structures</span></a>
+<div class="side-label">Workspace</div>
+<a th:classappend="${nav=='routines'}?'active'" th:attr="aria-current=${nav=='routines'}?'page':null" href="/routines" title="Routines"><svg class="i"><use href="/icons.svg#routine"/></svg><span class="t">Routines</span></a>
+<a th:classappend="${nav=='imports'}?'active'" th:attr="aria-current=${nav=='imports'}?'page':null" href="/imports" title="Batch import"><svg class="i"><use href="/icons.svg#import"/></svg><span class="t">Batch import</span></a>
+<a th:classappend="${nav=='ingest'}?'active'" th:attr="aria-current=${nav=='ingest'}?'page':null" href="/ingest" title="DOI &amp; PDF ingestion"><svg class="i"><use href="/icons.svg#ingest"/></svg><span class="t">DOI &amp; PDF ingestion</span></a>
+<a th:classappend="${nav=='admin'}?'active'" th:attr="aria-current=${nav=='admin'}?'page':null" href="/admin" title="Team &amp; usage"><svg class="i"><use href="/icons.svg#team"/></svg><span class="t">Team &amp; usage</span></a>
+</nav>
+<div class="side-recents" th:if="${recents}"><div class="side-label" id="recents">Recent</div><div id="sessionList" class="session-list" aria-label="Saved research sessions"></div></div>
+<div class="side-foot"><a href="/resources" title="Guides"><svg class="i"><use href="/icons.svg#guide"/></svg><span class="t">Guides</span></a><div class="me"><svg class="i"><use href="/icons.svg#user"/></svg><span class="t">Local workspace</span></div></div>
+</aside></body></html>

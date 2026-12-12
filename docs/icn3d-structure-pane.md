@@ -51,7 +51,7 @@ Why: the final product, Syntheos, is a protein variant screening workbench (Evid
 | D8 | Names | Report canvas, run rail, structure pane, experimental structure, predicted model, structure catalog (see `GLOSSARY.md`). |
 | D9 | Chips | Catalog protein names plus explicit IDs written as "PDB 1ABC" or "UniProt P02754". Gene-symbol chips are Phase 3. |
 | D10 | Resolver | `GET /api/structures/resolve?q=` built now. Called **only** on user action (search in the picker, or a chip not in the catalog). Never during report generation. 4 s budget, file cache. |
-| D11 | Viewer instance | One iCn3D instance, reused. If in-place reload does not work in the vendored build, free the old WebGL context before creating a new one. |
+| D11 | Viewer instance | **Decided 12 December 2026: one instance, reused, loaded in place.** `static/structure-viewer.js` calls `init()`, `resetConfig()` and `pdbParserCls.loadPdbData(text)` on the live instance, then sets the camera distance to 3 x `maxD` (`cam.position.setLength`; not `setCamera()`, which builds new mouse controls each time). `structure-viewer.html` frees iCn3D's two throwaway probe canvases on creation. Measured: 42 switches, no new WebGL contexts, no context warnings. Older plan, kept for the record: One iCn3D instance, reused. If in-place reload does not work in the vendored build, free the old WebGL context before creating a new one. |
 | D12 | Warm-up | On idle, in report mode only, add `<link rel="prefetch">` for the iCn3D files so first open is instant. |
 | D13 | Memory | Pane open/closed and last structure are remembered in `localStorage` (browser only). Nothing is saved to the server or the run. |
 | D14 | Narrow screens | Below 1150 px the pane opens as a drawer over the right of the report canvas; below 760 px full screen. Premium feel is a goal (section 5.3). |
@@ -157,7 +157,7 @@ Open width: `clamp(360px, 32vw, 520px)`. The report canvas keeps `minmax(0, 1fr)
 | `src/main/resources/templates/agent-workspace.html` | Pane markup (research/pharma only), one CSS link, one `defer` script. |
 | `src/main/resources/static/agent-workspace.js` | **One line** after `renderWritten()` builds the report (see 10.2). |
 | `src/main/resources/static/agent-workspace.css` | Print rule only (D7). |
-| `src/main/java/dev/litreview/service/StructureService.java` | New. Resolver + cache (Phase 2). |
+| `src/main/java/dev/litreview/service/StructureService.java` | New. Resolver + cache (Phase 2). Since 12 December 2026 it sits on `ProteinSources` (UniProt, AlphaFold DB and RCSB behind one interface), and folding is in `FoldService`. |
 | `src/main/java/dev/litreview/web/StructureController.java` | New. `GET /api/structures/resolve`. |
 | `tools/StructureCheck.java`, `tools/run_regressions.py` | New check and its registration. |
 | `THIRD_PARTY_NOTICES.md` | iCn3D, Three.js, jQuery, jQuery UI, PDB/AlphaFold/UniProt data attribution. |

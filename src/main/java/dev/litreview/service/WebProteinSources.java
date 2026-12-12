@@ -1,0 +1,115 @@
+package dev.litreview.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+
+/** {@link ProteinSources} over the public web services (UniProt, AlphaFold DB, RCSB). */
+@Service
+public class WebProteinSources implements ProteinSources {
+    static final long BUDGET_MS=4000,MODEL_BUDGET_MS=25_000;
+    static final int MAX_MODEL_CHARS=30_000_000;
+    private static final String UNIPROT_FIELDS="accession,protein_name,gene_names,organism_name,length,xref_pdb";
+    private static final String ALPHAFOLD_FILES="https://alphafold.ebi.ac.uk/files/";
+
+    private final Function<String,String> http; // URL -> body, or null on 404
+    private final ObjectMapper mapper=new ObjectMapper();
+    // Own threads: blocking lookups that outlive the budget must not starve the common pool the literature search uses.
+    private final ExecutorService lookups=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"structure-lookup");t.setDaemon(true);return t;});
+
+    @Autowired
+    public WebProteinSources(){this(webFetcher());}
+    public WebProteinSources(Function<String,String> http){this.http=http;}
+
+    private static Function<String,String> webFetcher(){
+        RestClient client=HttpClients.bounded();
+        return url->{try{return client.get().uri(URI.create(url)).retrieve().body(String.class);}catch(HttpClientErrorException.NotFound e){return null;}};
+    }
+
+    @Override public List<Match> search(String raw){
+        String q=raw==null?"":raw.trim();
+        if(!SAFE_QUERY.matcher(q).matches())throw new IllegalArgumentException("Use 1-64 letters, numbers, spaces and . , ' ( ) -");
+        String body=within("https://rest.uniprot.org/uniprotkb/search?query="+URLEncoder.encode(q,StandardCharsets.UTF_8)+"+AND+reviewed:true&fields="+UNIPROT_FIELDS+"&format=json&size=8",BUDGET_MS);
+        List<Match> out=new ArrayList<>();
+        if(body==null)return out;
+        for(JsonNode e:read(body).path("results")){
+            String acc=e.path("primaryAccession").asText("");
+            if(acc.isEmpty())continue;
+            out.add(new Match(acc,nameOf(e,acc),geneOf(e),e.path("organism").path("scientificName").asText(""),e.path("sequence").path("length").asInt(),pdbIdsOf(e).size()));
+        }
+        return out;
+    }
+
+    @Override public Optional<Details> details(String accession){
+        if(accession==null||!ACCESSION.matcher(accession).matches())throw new IllegalArgumentException("Not a UniProt accession");
+        String body=within("https://rest.uniprot.org/uniprotkb/"+accession+"?fields="+UNIPROT_FIELDS+",sequence&format=json",BUDGET_MS);
+        if(body==null)return Optional.empty();
+        JsonNode e=read(body);
+        String acc=e.path("primaryAccession").asText("");
+        if(acc.isEmpty())return Optional.empty();
+        return Optional.of(new Details(acc,nameOf(e,acc),geneOf(e),e.path("organism").path("scientificName").asText(""),e.path("sequence").path("length").asInt(),e.path("sequence").path("value").asText(""),pdbIdsOf(e),alphaFoldModel(acc).map(WebProteinSources::summary).orElse(null)));
+    }
+
+    @Override public Optional<PdbInfo> pdb(String id){
+        if(id==null||!PDB_ID.matcher(id).matches())throw new IllegalArgumentException("Not a PDB ID");
+        String body=within("https://data.rcsb.org/rest/v1/core/entry/"+id.toUpperCase(),BUDGET_MS);
+        if(body==null)return Optional.empty();
+        JsonNode e=read(body),res=e.path("rcsb_entry_info").path("resolution_combined").path(0);
+        return Optional.of(new PdbInfo(id.toUpperCase(),e.path("struct").path("title").asText(""),e.path("exptl").path(0).path("method").asText(""),res.isNumber()?res.asDouble():null));
+    }
+
+    @Override public Optional<String> model(String source,String id){
+        String body;
+        if("pdb".equals(source)){
+            if(id==null||!PDB_ID.matcher(id).matches())throw new IllegalArgumentException("Not a PDB ID");
+            body=within("https://files.rcsb.org/download/"+id.toUpperCase()+".pdb",MODEL_BUDGET_MS);
+        }else if("af".equals(source)){
+            if(id==null||!ACCESSION.matcher(id).matches())throw new IllegalArgumentException("Not a UniProt accession");
+            // Only AlphaFold's own file host is ever contacted, whatever its API says.
+            String url=alphaFoldModel(id).map(m->m.path("pdbUrl").asText("")).filter(u->u.startsWith(ALPHAFOLD_FILES)).orElse(null);
+            body=url==null?null:within(url,MODEL_BUDGET_MS);
+        }else throw new IllegalArgumentException("Unknown source");
+        return Optional.ofNullable(body).filter(b->b.length()<=MAX_MODEL_CHARS);
+    }
+
+    /** AlphaFold DB also lists isoforms and other providers' models; only its own model of exactly this entry counts. */
+    private Optional<JsonNode> alphaFoldModel(String accession){
+        String api=within("https://alphafold.ebi.ac.uk/api/prediction/"+accession,BUDGET_MS);
+        if(api==null)return Optional.empty();
+        for(JsonNode m:read(api))if(accession.equals(m.path("uniprotAccession").asText())&&"GDM".equals(m.path("providerId").asText()))return Optional.of(m);
+        return Optional.empty();
+    }
+    private static Af summary(JsonNode m){
+        return new Af(m.path("globalMetricValue").asDouble(),m.path("fractionPlddtVeryHigh").asDouble(),m.path("fractionPlddtConfident").asDouble(),m.path("fractionPlddtLow").asDouble(),m.path("fractionPlddtVeryLow").asDouble());
+    }
+
+    private static String nameOf(JsonNode e,String fallback){
+        JsonNode d=e.path("proteinDescription");
+        return d.path("recommendedName").path("fullName").path("value").asText(d.path("submissionNames").path(0).path("fullName").path("value").asText(fallback));
+    }
+    private static String geneOf(JsonNode e){return e.path("genes").path(0).path("geneName").path("value").asText("");}
+    private static List<String> pdbIdsOf(JsonNode e){
+        List<String> ids=new ArrayList<>();
+        for(JsonNode x:e.path("uniProtKBCrossReferences"))if("PDB".equals(x.path("database").asText()))ids.add(x.path("id").asText());
+        return ids;
+    }
+    private String within(String url,long ms){
+        try{return CompletableFuture.supplyAsync(()->http.apply(url),lookups).orTimeout(ms,TimeUnit.MILLISECONDS).join();}
+        catch(Exception e){throw new Unavailable(e);}
+    }
+    private JsonNode read(String body){try{return mapper.readTree(body);}catch(Exception e){throw new IllegalStateException("Unreadable response",e);}}
+}

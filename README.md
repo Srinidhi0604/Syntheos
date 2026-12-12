@@ -202,7 +202,11 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/LlmExtractionService` | Five-field extraction with quote checks |
 | `service/CorpusImportService` | `.xlsx` parsing and retrieval workers |
 | `service/BibService`, `HttpClients` | BibTeX handling, shared HTTP client |
-| `service/StructureService`, `web/StructureController` | Protein structure resolver (UniProt, RCSB, AlphaFold) with a file cache |
+| `service/ProteinSources`, `service/WebProteinSources` | Where protein facts come from: search, entry details, PDB facts and model files. The interface is the seam; the web adapter talks to UniProt, AlphaFold DB and RCSB, and tests use an in-memory adapter |
+| `service/StructureService` | Resolves a name, PDB ID or UniProt accession to a structure, with a file cache |
+| `service/FoldService` | Folds a pasted sequence with ESMFold (one at a time, confidence rescaled to 0-100) |
+| `web/StructureController`, `web/StructureErrors` | Structure endpoints, and the one mapping from failures to HTTP statuses |
+| `web/ProteinPageController` | The Protein structures page (`/app/proteins`) |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
 Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)).
@@ -309,6 +313,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `/pricing`, `/resources`, `/customer-stories`, `/ai-for-pharma` | Public pages |
 | `/workspace`, `/search?q=`, `/library`, `/reports`, `/reviews`, `/routines`, `/admin` | Workspace |
 | `/app/agent` (`/agent` redirects) | Research agent |
+| `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly |
 | `/ingest`, `/imports` | Imports |
 
 ### JSON and download endpoints
@@ -326,6 +331,11 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `GET /api/agent/sessions/{id}/references.bib` | Session citations |
 | `GET /api/papers` | Whole library, including full text |
 | `GET /api/import-status` | Per-paper retrieval status |
+| `GET /api/structures/search?q=` | Up to 8 reviewed UniProt matches (accession, name, gene, organism, length, lab structure count): 200, 400 or 503 |
+| `GET /api/structures/entry/{accession}` | One entry with its sequence, PDB cross-references and AlphaFold's confidence summary: 200, 404, 400 or 503 |
+| `GET /api/structures/pdb/{id}` | Title, method and resolution of a PDB entry |
+| `GET /api/structures/file/{pdb\|af}/{id}.pdb` | PDB text for the 3D viewer. AlphaFold files are fetched by the server, because AlphaFold's file host refuses generic clients. Only `files.rcsb.org` and `alphafold.ebi.ac.uk` are contacted |
+| `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 400 standard amino acids, FASTA header allowed). Sends the sequence to the ESM Atlas (ESMFold) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `GET /comparison.csv`, `GET /references.bib` | Library or last ingest batch |
 | `GET /reports/{id}/download` | Report as Markdown |
