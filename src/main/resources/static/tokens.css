@@ -1,0 +1,37 @@
+/* Syntheos design tokens. Roles, not colours: every page stylesheet reads these and carries no colour, font or radius of its own.
+   Source of truth for the values: replica/design/tokens.json (contrast checked, 0 AA failures). Fonts are self-hosted (OFL, see THIRD_PARTY_NOTICES.md). */
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations'),url('/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:Newsreader;font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations'),url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:Newsreader;font-style:italic;font-weight:200 800;font-display:swap;src:url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2-variations'),url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2')}
+
+:root{
+  color-scheme:dark;
+  /* Type */
+  --font:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --serif:Newsreader,Georgia,serif;                 /* written reports and large quotes only */
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* Ground and surfaces (near-black, barely raised) */
+  --bg:#0e0f13;--surface:#15161b;--raised:#1d1e25;--hover:#24252e;
+  --line:#2a2b34;--hair:rgba(236,232,245,.08);--line-input:#7b7886;
+  /* Text */
+  --ink:#f6f4f9;--ink-2:#c9c6d2;--muted:#a19eac;
+  /* Accent: amber marks focus, the active item and the one thing to look at. Ribbon violet is for proteins and quiet decoration. */
+  --accent:#f2b04a;--accent-deep:#d99a38;--on-accent:#14110a;--accent-soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --ribbon:#a58bf5;--ribbon-soft:color-mix(in srgb,var(--ribbon) 14%,transparent);
+  /* Primary buttons are light pills on the dark ground */
+  --btn:#f6f4f9;--btn-hover:#ffffff;--on-btn:#0e0f13;
+  /* Status */
+  --risk:#ff9582;--risk-soft:color-mix(in srgb,#ff9582 12%,transparent);--risk-line:color-mix(in srgb,#ff9582 35%,transparent);
+  --ok:#79d9a8;--ok-soft:color-mix(in srgb,#79d9a8 12%,transparent);
+  --warn:#f2b04a;--warn-soft:color-mix(in srgb,#f2b04a 12%,transparent);--warn-line:color-mix(in srgb,#f2b04a 32%,transparent);
+  /* AlphaFold's own confidence bands: scientific colours, kept as published and always labelled in words */
+  --conf-vh:#0053d6;--conf-c:#65cbf3;--conf-l:#ffdb13;--conf-vl:#ff7d45;
+  /* Shape: 4 px spacing scale, radii 6 / 10 / 16 / 36 / pill */
+  --r-sm:6px;--r-control:10px;--r-card:16px;--r-xl:36px;--r-pill:999px;
+  --h-control:40px;--h-sm:32px;--head-h:60px;--side-w:248px;
+  /* Depth and motion */
+  --scrim:rgba(6,6,9,.66);--shadow-pop:0 16px 48px rgba(0,0,0,.5),0 0 0 1px var(--hair);--shadow-soft:0 1px 2px rgba(0,0,0,.4);
+  --ease:cubic-bezier(.22,1,.36,1);--t-fast:.12s;--t-base:.22s;
+  /* Names the older page stylesheets still use */
+  --teal:var(--accent);--teal-2:var(--accent);--deep:var(--ink);--soft:var(--surface);
+}
