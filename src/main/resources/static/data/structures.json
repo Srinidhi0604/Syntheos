@@ -1,0 +1,10 @@
+[
+  { "id": "1CRN", "source": "pdb", "kind": "experimental", "category": "Plant",  "name": "Crambin",                   "file": "/data/pdb/1CRN.pdb", "note": "Small plant seed protein, quick to load." },
+  { "id": "1BEB", "source": "pdb", "kind": "experimental", "category": "Milk",   "name": "Beta-lactoglobulin",        "file": "/data/pdb/1BEB.pdb", "note": "Major whey protein of cow's milk.", "aliases": ["β-lactoglobulin", "beta lactoglobulin"] },
+  { "id": "P02754", "source": "af", "kind": "predicted",  "category": "Milk",   "name": "Beta-lactoglobulin (AlphaFold model)", "file": "/data/pdb/AF-P02754.pdb", "note": "Predicted model. Estimate for researcher review." },
+  { "id": "1UBQ", "source": "pdb", "kind": "experimental", "category": "Common", "name": "Ubiquitin",                 "file": "/data/pdb/1UBQ.pdb", "note": "Small, well-studied regulatory protein." },
+  { "id": "1LYZ", "source": "pdb", "kind": "experimental", "category": "Common", "name": "Hen egg-white lysozyme",    "file": "/data/pdb/1LYZ.pdb", "note": "Classic enzyme structure." },
+  { "id": "1EMA", "source": "pdb", "kind": "experimental", "category": "Common", "name": "Green fluorescent protein", "file": "/data/pdb/1EMA.pdb", "note": "Beta-barrel fluorescent protein.", "aliases": ["GFP"] },
+  { "id": "4INS", "source": "pdb", "kind": "experimental", "category": "Common", "name": "Insulin",                   "file": "/data/pdb/4INS.pdb", "note": "Hormone; multi-chain structure." },
+  { "id": "1MBN", "source": "pdb", "kind": "experimental", "category": "Common", "name": "Myoglobin",                 "file": "/data/pdb/1MBN.pdb", "note": "Oxygen-binding protein with a heme group." }
+]

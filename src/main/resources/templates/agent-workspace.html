@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="|${title} · EvidenceLab|">EvidenceLab</title><link rel="stylesheet" href="/agent-workspace.css?v=5"><script src="/vendor/vega.min.js" defer></script><script src="/vendor/vega-lite.min.js" defer></script><script src="/charts.js?v=5" defer></script><script src="/agent-workspace.js?v=5" defer></script></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="|${title} · EvidenceLab|">EvidenceLab</title><link rel="stylesheet" href="/agent-workspace.css?v=6"><link rel="stylesheet" href="/structure-pane.css?v=1"><script src="/vendor/vega.min.js" defer></script><script src="/vendor/vega-lite.min.js" defer></script><script src="/charts.js?v=5" defer></script><script src="/agent-workspace.js?v=6" defer></script><script src="/structure-pane.js?v=1" defer></script></head>
 <body>
 <div class="agent-app" id="agentApp" th:attr="data-feature=${feature},data-title=${title},data-placeholder=${placeholder}">
   <aside class="agent-sidebar" aria-label="Workspace navigation">
@@ -13,6 +13,25 @@
     <div id="threadScroll" class="thread-scroll"><div id="threadContent" class="thread-content"></div></div>
     <button id="jumpLatest" type="button" class="jump-latest" hidden>↓ &nbsp;Jump to latest</button>
     <div class="composer-wrap"><div id="composerNotice" class="composer-notice" hidden></div><form id="agentForm" class="composer"><textarea id="questionInput" name="question" rows="2" placeholder="Ask a research question about the evidence…" required></textarea><div id="attachments" class="attachments" hidden></div><div class="composer-extra" th:if="${feature=='report'}"><label><input type="checkbox" id="useLibrary"> Use my library instead of searching</label></div><details class="composer-extra" th:if="${feature=='review'}"><summary>Inclusion criteria and extraction columns (optional)</summary><textarea id="userCriteria" rows="3" aria-label="Inclusion criteria" placeholder="One criterion per line, for example&#10;Population: Are participants adults?"></textarea><textarea id="userColumns" rows="3" aria-label="Extraction columns" placeholder="One column per line, for example&#10;Relapse rate: Percentage of participants who relapsed"></textarea></details><div class="composer-controls"><div><button type="button" id="attachButton" class="composer-icon" aria-label="Attach PDF or BibTeX" title="Attach PDF or BibTeX">＋</button><input type="file" id="fileInput" name="files" accept=".pdf,.bib,application/pdf,application/x-bibtex" multiple hidden></div><div class="composer-right"><label class="mode-control" title="Fast shows evidence excerpts; Balanced screens the top 50 and reports on up to 12 sources; Deep screens 80 and reports on up to 24"><span>♧</span><select id="modeSelect" name="mode" aria-label="Research mode"><option value="balanced">Balanced</option><option value="deep">Deep</option><option value="fast">Fast</option></select></label><button type="button" id="micButton" class="composer-icon mic-button" aria-label="Dictate question" title="Dictate question">♩</button><button type="submit" class="submit-button" aria-label="Start research">↑</button></div></div></form><p class="composer-hint" id="composerHint">Verified sources and exact supporting passages stay visible. PDF and BibTeX attachments are saved to your library.</p></div>
+  </section>
+  <section class="structure-pane collapsed" id="structurePane" aria-label="3D structure viewer" th:if="${feature=='research' or feature=='pharma'}" hidden>
+    <button type="button" id="structureStrip" class="structure-strip" aria-controls="structureBody" aria-expanded="false" title="Open 3D structure viewer"><span aria-hidden="true">◈</span><span class="strip-label">3D</span><i class="strip-dot" hidden></i></button>
+    <div class="structure-body" id="structureBody">
+      <header class="pane-header structure-header">
+        <button type="button" id="structureBack" class="structure-back">← Back to report</button>
+        <div class="structure-combo" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-owns="structureList">
+          <input id="structureSearch" type="search" placeholder="Protein, PDB or UniProt ID" aria-label="Find a structure" aria-controls="structureList" aria-autocomplete="list" autocomplete="off">
+          <ul id="structureList" role="listbox" hidden></ul>
+        </div>
+        <button type="button" id="structureClose" class="icon-button" aria-label="Close 3D viewer" title="Close">×</button>
+      </header>
+      <div class="structure-stage" id="structureStage">
+        <div id="icn3dViewer" class="structure-canvas"></div>
+        <div class="structure-tools" hidden><button type="button" class="icon-button" data-tool="reset" title="Reset view" aria-label="Reset view">⟲</button><button type="button" class="icon-button" data-tool="rotate" title="Pause rotation" aria-label="Pause rotation">❚❚</button><button type="button" class="icon-button" data-tool="wide" title="Full width" aria-label="Full width" aria-pressed="false">⤢</button></div>
+        <div id="structureState" class="structure-state" role="status" aria-live="polite"></div>
+      </div>
+      <footer class="structure-meta" id="structureMeta"></footer>
+    </div>
   </section>
   <section class="canvas-pane" id="canvasPane" aria-label="Artifact canvas"><header class="pane-header canvas-header"><div class="canvas-heading"><span id="canvasIcon">▤</span><h2 id="canvasTitle">Artifacts</h2></div><div class="canvas-actions"><button id="downloadArtifact" class="icon-button" type="button" title="Download artifact" aria-label="Download artifact">↓</button><div class="more-wrap"><button id="moreButton" class="icon-button" type="button" title="More export options" aria-label="More export options">⋯</button><div id="moreMenu" class="more-menu" hidden></div></div><span class="toolbar-divider"></span><button id="expandCanvas" class="icon-button" type="button" title="Expand canvas" aria-label="Expand canvas">⤢</button><button id="closeCanvas" class="icon-button" type="button" title="Close canvas" aria-label="Close canvas">×</button></div></header><div id="canvasBody" class="canvas-body"></div><div id="canvasFooter" class="canvas-footer"><span id="canvasFootnote">Select an artifact from the thread</span></div></section>
 </div>
