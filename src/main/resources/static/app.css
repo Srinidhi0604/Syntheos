@@ -4,7 +4,6 @@
 
 *{box-sizing:border-box}
 html,body{margin:0}
-html{background:var(--bg)}
 html.side-collapsed{--side-w:68px}
 @media(max-width:900px){:root{--side-w:68px}}
 body{background:var(--bg);color:var(--ink);font:400 14px/1.5 var(--font);letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
