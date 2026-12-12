@@ -1,19 +1,19 @@
 feature,area,priority,original,clone,notes
-Dark calm ground and hairline surfaces,system,must,yes,no,tokens.css
-Display and section type scale,system,must,yes,no,
-Pill buttons and nav,system,must,yes,no,
-Sticky pill section nav,landing,must,yes,no,landing.js
-Hero with live protein,landing,must,yes,no,ribbon.js; original uses video
-Horizontal timeline,landing,should,yes,no,agent steps not history
-Full-bleed statement section,landing,should,yes,no,no testimonial
-Featured plus list layout,landing,could,yes,no,bundled structures
-Closing statement and action,landing,must,yes,no,
-Responsive 390 px,system,must,yes,no,
-Reduced motion respected,system,must,yes,no,
-Dark app shell and sidebar,app,must,no,no,
-Protein stage full bleed,app,must,no,no,
-Command palette,app,should,no,no,Cmd+K
-Dark charts and tables,app,must,no,no,
-Printable report stays light,app,must,no,no,
-Visible name Syntheos,brand,must,no,no,
-Visual identity from deck colours,brand,must,no,no,
+Dark calm ground and hairline surfaces,system,must,yes,yes,tokens.css
+Display and section type scale,system,must,yes,yes,
+Pill buttons and nav,system,must,yes,yes,
+Sticky pill section nav,landing,must,yes,yes,landing.js
+Hero with live protein,landing,must,yes,yes,ribbon.js; original uses video
+Horizontal timeline,landing,should,yes,yes,agent steps not history
+Full-bleed statement section,landing,should,yes,yes,no testimonial
+Featured plus list layout,landing,could,yes,yes,bundled structures
+Closing statement and action,landing,must,yes,yes,
+Responsive 390 px,system,must,yes,yes,
+Reduced motion respected,system,must,yes,yes,
+Dark app shell and sidebar,app,must,no,yes,
+Protein stage full bleed,app,must,no,partial,Stage fills the area beside the find panel with a floating confidence legend; it is not edge to edge
+Command palette,app,should,no,yes,Cmd+K
+Dark charts and tables,app,must,no,yes,
+Printable report stays light,app,must,no,yes,
+Visible name Syntheos,brand,must,no,yes,
+Visual identity from deck colours,brand,must,no,yes,
