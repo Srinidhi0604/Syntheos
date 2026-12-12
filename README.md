@@ -120,6 +120,8 @@ Request behaviour:
 - If a provider rejects a JSON schema (HTTP 400), the request is repeated in `json_object` mode.
 - An endpoint on port 11434 (Ollama) uses a separate extraction path that summarizes one field excerpt at a time and rejects numbers absent from the excerpt.
 
+To use another OpenAI-compatible service, such as an Agnes endpoint if it offers that format, set `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `OPENAI_MODEL` and leave the Gemini and OpenRouter keys unset. Nothing else changes: the research agent and the AI round of the mutation check both go through `AiProvider`.
+
 ### Gemini usage cap
 
 `AiUsageGuard` checks `data/ai-usage.json` before every Gemini request and refuses once the daily request count or the estimated monthly spend is reached. It applies to Gemini only. Spend is estimated from the configured token prices, so keep them matched to your model.
@@ -205,7 +207,11 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/ProteinSources`, `service/WebProteinSources` | Where protein facts come from: search, entry details, PDB facts and model files. The interface is the seam; the web adapter talks to UniProt, AlphaFold DB and RCSB, and tests use an in-memory adapter |
 | `service/StructureService` | Resolves a name, PDB ID or UniProt accession to a structure, with a file cache |
 | `service/FoldService` | Folds a pasted sequence with ESMFold (one at a time, confidence rescaled to 0-100) |
-| `web/StructureController`, `web/StructureErrors` | Structure endpoints, and the one mapping from failures to HTTP statuses |
+| `service/VariantNotation` | Reads how people write an amino-acid change (`R175H`, `p.R175H`, `Arg175His`), typed or found in paper text |
+| `service/MutationService` | The fixed rules: AlphaMissense score, class, how many substitutions at the position are harmful, and AlphaFold's local confidence give a verdict (Passed, Flagged, Rejected) with written reasons |
+| `service/MutationEvidence` | Finds changes of one protein in the library and saved sessions, and sets each paper's reading (keyword rules) against the prediction. A pin needs a word-for-word quote, a paper that names the protein, and the right amino acid at that position |
+| `service/MutationProposer` | The AI loop: the model proposes five changes, `MutationService` judges each, and the reasons go back for a second round when three or more fail. The model never decides a verdict |
+| `web/StructureController`, `web/MutationController`, `web/StructureErrors` | Structure and mutation endpoints, and the one mapping from failures to HTTP statuses |
 | `web/ProteinPageController` | The Protein structures page (`/app/proteins`) |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
@@ -313,7 +319,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `/pricing`, `/resources`, `/customer-stories`, `/ai-for-pharma` | Public pages |
 | `/workspace`, `/search?q=`, `/library`, `/reports`, `/reviews`, `/routines`, `/admin` | Workspace |
 | `/app/agent` (`/agent` redirects) | Research agent |
-| `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly |
+| `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly; add `&mode=mutations&variant=R175H` to open the mutation check on a human protein |
 | `/ingest`, `/imports` | Imports |
 
 ### JSON and download endpoints
@@ -335,6 +341,11 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `GET /api/structures/entry/{accession}` | One entry with its sequence, PDB cross-references and AlphaFold's confidence summary: 200, 404, 400 or 503 |
 | `GET /api/structures/pdb/{id}` | Title, method and resolution of a PDB entry |
 | `GET /api/structures/file/{pdb\|af}/{id}.pdb` | PDB text for the 3D viewer. AlphaFold files are fetched by the server, because AlphaFold's file host refuses generic clients. Only `files.rcsb.org` and `alphafold.ebi.ac.uk` are contacted |
+| `GET /api/mutations/{accession}` | Every AlphaMissense score of a human protein (`scores[i][j]`: residue i+1 changed to `aminoOrder[j]`, `-1` where none), per-position mean, count of harmful substitutions and AlphaFold's pLDDT: 200, 400, 404 (no scores, for example a non-human protein) or 503 |
+| `GET /api/mutations/{accession}/check?variant=R175H` | Verdict, reasons, caveats and the three least risky substitutions at that position. 400 says why a change is refused (wrong amino acid at that position, past the end, not a change) |
+| `GET /api/mutations/{accession}/evidence[?search=R175H]` | What papers in the library and saved sessions say about changes of this protein, as pins with quotes. `search` also runs a live literature search for that change first (slow) |
+| `POST /api/mutations/{accession}/propose` | Body `{"goal": "..."}`. The AI proposes, fixed rules judge, up to two rounds. 503 with a message when no model is configured |
+| `POST /search/history/remove`, `POST /search/history/clear` | Forget one past paper search or all of them |
 | `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 400 standard amino acids, FASTA header allowed). Sends the sequence to the ESM Atlas (ESMFold) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `GET /comparison.csv`, `GET /references.bib` | Library or last ingest batch |
@@ -415,6 +426,8 @@ Scope limits:
 - Many records have abstracts only.
 - No OCR, figure interpretation, dual independent review, clinical trial search, user accounts or slide generation.
 - AI output needs human review.
+- **Mutation check:** AlphaMissense predicts disease risk, not stability or improved function, and exists for human proteins only. Local AlphaFold confidence below 50 is reported as a limit. Paper readings come from keyword rules, so a sentence can be misread; the quote is always shown. Changes in papers are matched to the protein by name and by the amino acid at the position, so a different numbering (an isoform, a mature protein) can leave a mention unmatched.
+- **Paper searches** are remembered from 12 December 2026 onward (100 at most). Earlier ones were never saved, only counted.
 
 ## Troubleshooting
 

@@ -35,4 +35,6 @@ public interface ProteinSources {
     Optional<PdbInfo> pdb(String id);
     /** The PDB-format text of a structure, for the 3D viewer: source "pdb" (a PDB ID) or "af" (a UniProt accession). Empty when there is none. */
     Optional<String> model(String source,String id);
+    /** AlphaMissense's score for every single amino-acid change of a human protein, as AlphaFold DB's CSV ("R175H,0.9857,LPath" per line). Empty when there is none, as for every non-human protein. */
+    default Optional<String> substitutions(String accession){return Optional.empty();}
 }

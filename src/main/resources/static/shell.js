@@ -11,6 +11,8 @@
   };
   try{if(localStorage.getItem(KEY)==='collapsed')root.classList.add('side-collapsed')}catch{}
   document.addEventListener('DOMContentLoaded',()=>{
+    const tools=document.getElementById('toolsToggle');
+    if(tools)tools.addEventListener('click',()=>{const g=tools.closest('.side-group');tools.setAttribute('aria-expanded',String(g.classList.toggle('open')))});
     const toggle=document.getElementById('sideToggle');if(!toggle)return;
     const sync=()=>{const collapsed=root.classList.contains('side-collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.title=toggle.ariaLabel=collapsed?'Expand sidebar':'Collapse sidebar'};
     toggle.addEventListener('click',()=>{root.classList.toggle('side-collapsed');try{localStorage.setItem(KEY,root.classList.contains('side-collapsed')?'collapsed':'open')}catch{}sync()});

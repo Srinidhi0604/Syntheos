@@ -26,15 +26,23 @@ button{cursor:pointer}
 .side-brand{height:var(--head-h);flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 20px}
 .side .logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:17px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .side .mark{width:14px;height:14px;border-radius:50%;background:conic-gradient(from 210deg,var(--ribbon),var(--accent),var(--ribbon));flex:none;box-shadow:0 0 18px color-mix(in srgb,var(--ribbon) 55%,transparent)}
-.side-nav{flex:none;display:flex;flex-direction:column;gap:2px;padding:0 10px 8px}
+.side-nav{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px;padding:0 10px 8px;overflow-y:auto;scrollbar-width:thin}
 .side a,.side .me{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:var(--r-pill);color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 .side-nav a .i,.side-foot .i{color:var(--muted)}
 .side-nav a:hover{background:var(--raised);color:var(--ink)}
 .side-nav a.active{background:var(--raised);color:var(--ink);font-weight:500}
 .side-nav a.active .i{color:var(--accent)}
-.side-label{padding:24px 14px 8px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
-.side-recents{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 10px}
+.side-label{padding:20px 14px 8px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
+.side-recents{flex:1 0 132px;min-height:132px;display:flex;flex-direction:column;padding:0 10px}
 .side-recents .side-label{flex:none}
+/* Tools group: the rarely used pages fold away so the list of recent work keeps room. */
+.side-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:16px 14px 8px;background:none;border:0;font:inherit;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em;text-align:left}
+.side-toggle:hover{color:var(--ink)}
+.side-toggle .i{transition:transform var(--t-fast) var(--ease)}
+.side-group.open .side-toggle .i{transform:rotate(180deg)}
+.side-sub{display:none;flex-direction:column;gap:2px}
+.side-group.open .side-sub{display:flex}
+html.side-collapsed .side-sub{display:flex}
 .session-list{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:2px}
 .side .session-link{height:34px;font-size:13px;flex:none;overflow:hidden}
 .side .session-link:hover{background:var(--raised)}.side .session-link.active{background:var(--raised);color:var(--ink)}
@@ -45,12 +53,12 @@ button{cursor:pointer}
 .side-cmd{display:flex;align-items:center;gap:12px;height:38px;margin:0 10px 8px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;color:var(--muted);font-size:13px;text-align:left;white-space:nowrap}
 .side-cmd:hover{background:var(--raised);color:var(--ink)}
 .side-cmd kbd{margin-left:auto;font:500 11px var(--font);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-.side-nav,.side-foot{overflow:hidden}
+.side-foot{overflow:hidden}
 html.side-collapsed .side .t,html.side-collapsed .side-label,html.side-collapsed .side-recents,html.side-collapsed .side-cmd kbd{display:none}
-html.side-collapsed .side-brand{justify-content:center;padding:0}
-html.side-collapsed .side .logo{display:none}
+html.side-collapsed .side-brand{flex-direction:column;justify-content:center;gap:2px;height:88px;padding:0}
+html.side-collapsed .side .logo{padding:0;justify-content:center;width:100%}
 html.side-collapsed .side a,html.side-collapsed .side .me,html.side-collapsed .side-cmd{justify-content:center;padding:0}
-@media(max-width:900px){.side .t,.side-label,.side-recents,.side .logo,.side-cmd kbd{display:none}.side-brand{justify-content:center;padding:0}.side a,.side .me,.side-cmd{justify-content:center;padding:0}#sideToggle{display:none}}
+@media(max-width:900px){.side-sub{display:flex}.side .t,.side-label,.side-recents,.side-cmd kbd{display:none}.side-brand{justify-content:center;padding:0}.side a,.side .me,.side-cmd{justify-content:center;padding:0}#sideToggle{display:none}}
 
 /* Page frame and header bar: 60px tall, title on the left, actions on the right. */
 .app-main{margin-left:var(--side-w);min-height:100vh;transition:margin-left var(--t-base) var(--ease)}
