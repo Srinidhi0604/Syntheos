@@ -10,6 +10,1133 @@
   "reviews" : [ ],
   "routines" : [ ],
   "sessions" : [ {
+    "id" : "70312afb-6b7c-41f9-bb50-54dd56e54de0",
+    "question" : "What is know about sleep and immune response??",
+    "response" : "AI synthesis was unavailable: no AI model configured. These are the highest-ranked source excerpts for review.\n\n## Sleep and the Immune Response\nDOI: 10.1002/0471751723.ch100\nSource excerpt: This chapter contains sections titled: Introduction Encephalitis Lethargica and Sleep Microbial Challenge—What Does It Do To Sleep? Sleep Loss and Effects On Immune System Parameters Molecular Networks: Sleep and Immune Response Modifiers Does Sleep Help In Combating Infectious Disease? Acknowledgments References\n\n## Sleep triggered by an immune response in Drosophila is regulated by the circadian clock and requires the NFκB Relish\nDOI: 10.1186/1471-2202-11-17\nSource excerpt: BACKGROUND: Immune challenge impacts behavior in many species. In mammals, this adaptive behavior is often manifested as an increase in sleep. Sleep has therefore been proposed to benefit the host by enhancing immune function and thereby overcome the challenge. To facilitate genetic studies on the relationship between sleep and immune function, we characterized the effect of the immune response on sleep in Drosophila melanogaster. Behavioral features of sleep as well as the innate immune response signaling pathways are well characterized in flies and are highly conserved in mammals. RESULTS: An immune response induced by infection with Gram-negative bacteria or by aseptic injury increased sl\n\n## The reciprocal link between sleep and immune responses\nDOI: 10.12871/000298292014234\nSource excerpt: Good sleep is necessary for both physical and mental health; sleep and immune responses are reciprocally and closely linked. Sleep loss impairs the immune response, while, on the other hand, the immune response, activated for instance by an infection, alters sleep. Sleep alterations induced by immune activation are mediated by cytokines such as interleukin-1. In the past, it was thought that cytokines were produced only by the immune system, and active only there as signaling molecules. Today it is clear that IL-1 and other cytokines are present and active in the healthy brain, where they physiologically interact with the brain circuits and the neurotransmitter systems (for instance the sero\n\n## Sleep Deprivation And The Immune Response To Pathogenic And Non-Pathogenic Antigens\nDOI: 10.1201/9780429260445-14\nSource excerpt: In folklore there exists the belief that one of the best remedies for ailments, especially of an infectious nature, is bed rest and the sleep which accompanies it. This chapter reviews the evidence for a role for sleep, in particular slow-wave sleep, in the progression of infection and the subsequent immune response. Feelings of sleepiness and lethargy have long been associated with infectious disease states. The brain and body fluids of sleep-deprived animals including man accrue substances which, when extracted and purified, act as potent somnogens. Since the first demonstration of the sleep-inducing properties of cerebrospinal fluid extracted from sleep-deprived dogs, many putative somnog\n\n## Innate immune mechanisms of infection: what we know and potential conserved mechanisms affecting sleep during infection\nDOI: 10.1016/j.nbscr.2025.100121\nSource excerpt: Evidence indicates relationships between sleep and the innate immune system during homeostatic sleep and sleep responses after infection. The innate immune system and sleep-like states are highly conserved between simple species and more complex species such as humans. A wide variety of bacteria, viruses, and parasites change sleep patterns in the host during infection. The effects of infection on sleep can occur, in part, due to the bolus and route of infection, prior exposure, immune status of the individual/organism, and the type of pathogen. In addition, elements of circadian patterns and sleep prior to and after infection can modulate the infection pathology and resolution. Innate immun\n\n## The Sleeping Beauty: How Reproductive Diapause Affects Hormone Signaling, Metabolism, Immune Response and Somatic Maintenance in Drosophila melanogaster\nDOI: 10.1371/journal.pone.0113051\nSource excerpt: Some organisms can adapt to seasonal and other environmental challenges by entering a state of dormancy, diapause. Thus, insects exposed to decreased temperature and short photoperiod enter a state of arrested development, lowered metabolism, and increased stress resistance. Drosophila melanogaster females can enter a shallow reproductive diapause in the adult stage, which drastically reduces organismal senescence, but little is known about the physiology and endocrinology associated with this dormancy, and the genes involved in its regulation. We induced diapause in D. melanogaster and monitored effects over 12 weeks on dynamics of ovary development, carbohydrate and lipid metabolism, as we\n\n## Sleep and Immune System Crosstalk: Implications for Inflammatory Homeostasis and Disease Pathogenesis\nDOI: 10.1177/09727531241275347\nSource excerpt: Background: Sleep and immune function are interconnected aspects of health that mutually impact each other in disease development and inflammatory homeostasis. Different aspects of immunology are regulated by different sleep characteristics, impacting on specific aspects of immune function including cytokine production and T-cell activity. Ongoing disruptions of sleep have been linked to heightened inflammation and are suspected in the pathogenesis and disease course of a range of life-style-related illnesses, including diabetes and neurodegenerative diseases. Summary: This review provides a comprehensive overview of knowledge on the interaction of sleep with the immune system, its modulatio\n\n## Relationships Between Sleep and Immune Function\nDOI: 10.1201/9781420001211-18\nSource excerpt: Almost everyone is aware of the almost irresistible desire to sleep that occurs at the onset of “the flu.” Indeed, most loving parents or grandparents recommend sleep as a preventive measure and as an aid for recuperation from infection. Hippocrates dispensed similar advice; nevertheless, the investigation of relation­ ships between sleep and host defense systems had to wait 2100 years before being addressed scientifically. Within the past 10 years sleep responses to microbial challenge have been characterized as one component of the acute-phase response. These microbial-induced sleep responses may, in fact, contribute to host defense though this issue has yet to be satisfactorily resolved. \n\n",
+    "created" : "2026-12-12T18:34:50.786481200",
+    "phase" : "complete",
+    "mode" : "balanced",
+    "retrievalSummary" : "0 matching papers in your library; OpenAlex semantic search: 44 candidate papers; OpenAlex text search: scanned 1000 candidates across 10 pages; Semantic Scholar unavailable (HTTP 429); PubMed: 17 records; Europe PMC unavailable (TimeoutException); Screened 903 distinct candidates; results ordered by title/abstract/full-text relevance; keyword screening only (no AI model configured) (criteria screening unavailable: no AI model configured); selected 12 for source-grounded synthesis",
+    "candidatesRetrieved" : 903,
+    "sourcesScreened" : 50,
+    "sourcesSelected" : 12,
+    "viewOnly" : false,
+    "sources" : [ {
+      "id" : "c52090d1-a2ef-447a-ac09-354c25f55fcf",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1002/0471751723.ch100",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "Wiley eBooks",
+      "openAccessUrl" : "",
+      "citedBy" : 4,
+      "title" : "Sleep and the Immune Response",
+      "authors" : "James M. Krueger and Jeannine A. Majde",
+      "year" : "2005",
+      "doi" : "10.1002/0471751723.ch100",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): This chapter contains sections titled: Introduction Encephalitis Lethargica and Sleep Microbial Challenge—What Does It Do To Sleep? Sleep Loss and Effects On Immune System Parameters Molecular Networks: Sleep and Immune Response Modifiers Does Sleep Help In Combating Infectious Disease? Acknowledgments References",
+        "evidence" : "This chapter contains sections titled: Introduction Encephalitis Lethargica and Sleep Microbial Challenge—What Does It Do To Sleep? Sleep Loss and Effects On Immune System Parameters Molecular Networks: Sleep and Immune Response Modifiers Does Sleep Help In Combating Infectious Disease? Acknowledgments References",
+        "doi" : "10.1002/0471751723.ch100"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1002/0471751723.ch100"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1002/0471751723.ch100"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1002/0471751723.ch100"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1002/0471751723.ch100"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "This chapter contains sections titled: Introduction Encephalitis Lethargica and Sleep Microbial Challenge—What Does It Do To Sleep? Sleep Loss and Effects On Immune System Parameters Molecular Networks: Sleep and Immune Response Modifiers Does Sleep Help In Combating Infectious Disease? Acknowledgments References",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1002/0471751723.ch100"
+    }, {
+      "id" : "29243d19-6396-4f7a-9441-2825fa2e6df3",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1186/1471-2202-11-17",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "BMC Neuroscience",
+      "openAccessUrl" : "https://bmcneurosci.biomedcentral.com/counter/pdf/10.1186/1471-2202-11-17",
+      "citedBy" : 119,
+      "title" : "Sleep triggered by an immune response in Drosophila is regulated by the circadian clock and requires the NFκB Relish",
+      "authors" : "Tzu‐Hsing Kuo and Douglas H. Pike and Zahra Beizaeipour and Julie A. Williams",
+      "year" : "2010",
+      "doi" : "10.1186/1471-2202-11-17",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): BACKGROUND: Immune challenge impacts behavior in many species. In mammals, this adaptive behavior is often manifested as an increase in sleep. Sleep has therefore been proposed to benefit the host by enhancing immune function and thereby overcome the challenge. To facilitate genetic studies on the relationship between sleep and immune function, we characterized the effect of the immune response on sleep in Drosophila melanogaster. Behavioral features of sleep as well as the innate immune response signaling pathways are well characterized in flies and are highly conserved in mammals.",
+        "evidence" : "BACKGROUND: Immune challenge impacts behavior in many species. In mammals, this adaptive behavior is often manifested as an increase in sleep. Sleep has therefore been proposed to benefit the host by enhancing immune function and thereby overcome the challenge. To facilitate genetic studies on the relationship between sleep and immune function, we characterized the effect of the immune response on sleep in Drosophila melanogaster. Behavioral features of sleep as well as the innate immune response signaling pathways are well characterized in flies and are highly conserved in mammals.",
+        "doi" : "10.1186/1471-2202-11-17"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1186/1471-2202-11-17"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1186/1471-2202-11-17"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1186/1471-2202-11-17"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1186/1471-2202-11-17"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "BACKGROUND: Immune challenge impacts behavior in many species. In mammals, this adaptive behavior is often manifested as an increase in sleep. Sleep has therefore been proposed to benefit the host by enhancing immune function and thereby overcome the challenge. To facilitate genetic studies on the relationship between sleep and immune function, we characterized the effect of the immune response on sleep in Drosophila melanogaster. Behavioral features of sleep as well as the innate immune response signaling pathways are well characterized in flies and are highly conserved in mammals. RESULTS: An immune response induced by infection with Gram-negative bacteria or by aseptic injury increased sleep in flies. The increase in sleep occurred during the morning hours after treatment and the magnitude of the effect was dependent on the time-of-day of inoculation or injury such that night-time treatment had a stronger effect than that during the daytime. This pattern persisted in constant darkness, indicating a role of the circadian clock. Mutants of the circadian clock gene, period, eliminated the increase in sleep observed in the morning, but instead showed enhanced sleep immediately after injury or infection. Null mutants of the Nuclear Factor kappaB (NFkappaB) Relish, which is central to the innate immune response, do not increase sleep in response to injury or infection at any time of day. Instead, they maintain a normal sleep pattern until they die. Expression of a full-length Relish transgene in the fat bodies of Relish mutants restored the morning increase in sleep during an immune response. Fat bodies are a major site of immune signalling in flies and have a key role in host defense. CONCLUSIONS: These data demonstrate that an immune response increases sleep in flies in a manner that is gated by the circadian clock and that requires the NFkappaB Relish. These findings support a role of sleep in a recovery process and demonstrate a conserved feature of the Drosophila model of sleep.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1186/1471-2202-11-17"
+    }, {
+      "id" : "c3370133-45bb-4db5-8f7b-5c7b58e04299",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.12871/000298292014234",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "ARCHIVES ITALIENNES DE BIOLOGIE",
+      "openAccessUrl" : "",
+      "citedBy" : 26,
+      "title" : "The reciprocal link between sleep and immune responses",
+      "authors" : "Federico Del Gallo and Mark R. Opp and Luca Imeri",
+      "year" : "2015",
+      "doi" : "10.12871/000298292014234",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Good sleep is necessary for both physical and mental health; sleep and immune responses are reciprocally and closely linked. Sleep loss impairs the immune response, while, on the other hand, the immune response, activated for instance by an infection, alters sleep. Sleep alterations induced by immune activation are mediated by cytokines such as interleukin-1. In the past, it was thought that cytokines were produced only by the immune system, and active only there as signaling molecules.",
+        "evidence" : "Good sleep is necessary for both physical and mental health; sleep and immune responses are reciprocally and closely linked. Sleep loss impairs the immune response, while, on the other hand, the immune response, activated for instance by an infection, alters sleep. Sleep alterations induced by immune activation are mediated by cytokines such as interleukin-1. In the past, it was thought that cytokines were produced only by the immune system, and active only there as signaling molecules.",
+        "doi" : "10.12871/000298292014234"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.12871/000298292014234"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.12871/000298292014234"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.12871/000298292014234"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.12871/000298292014234"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Good sleep is necessary for both physical and mental health; sleep and immune responses are reciprocally and closely linked. Sleep loss impairs the immune response, while, on the other hand, the immune response, activated for instance by an infection, alters sleep. Sleep alterations induced by immune activation are mediated by cytokines such as interleukin-1. In the past, it was thought that cytokines were produced only by the immune system, and active only there as signaling molecules. Today it is clear that IL-1 and other cytokines are present and active in the healthy brain, where they physiologically interact with the brain circuits and the neurotransmitter systems (for instance the serotonergic, GABAergic, and cholinergic systems) that control sleep. These interactions are altered by immune response, and, as a result, non-rapid eye movement (NREM) sleep is increased and fragmented, whereas rapid eye movements (REM) sleep is inhibited.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.12871/000298292014234"
+    }, {
+      "id" : "fe19f2a5-a6a3-4bd3-89b9-ad70dd9b82d3",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1201/9780429260445-14",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "CRC Press eBooks",
+      "openAccessUrl" : "",
+      "citedBy" : 4,
+      "title" : "Sleep Deprivation And The Immune Response To Pathogenic And Non-Pathogenic Antigens",
+      "authors" : "Richard Brown and Gerald Pang and Alan J. Husband and Maurice G. King and Diane F. Bull",
+      "year" : "2019",
+      "doi" : "10.1201/9780429260445-14",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): In folklore there exists the belief that one of the best remedies for ailments, especially of an infectious nature, is bed rest and the sleep which accompanies it. This chapter reviews the evidence for a role for sleep, in particular slow-wave sleep, in the progression of infection and the subsequent immune response. Feelings of sleepiness and lethargy have long been associated with infectious disease states. The brain and body fluids of sleep-deprived animals including man accrue substances which, when extracted and purified, act as potent somnogens.",
+        "evidence" : "In folklore there exists the belief that one of the best remedies for ailments, especially of an infectious nature, is bed rest and the sleep which accompanies it. This chapter reviews the evidence for a role for sleep, in particular slow-wave sleep, in the progression of infection and the subsequent immune response. Feelings of sleepiness and lethargy have long been associated with infectious disease states. The brain and body fluids of sleep-deprived animals including man accrue substances which, when extracted and purified, act as potent somnogens.",
+        "doi" : "10.1201/9780429260445-14"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9780429260445-14"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9780429260445-14"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9780429260445-14"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9780429260445-14"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "In folklore there exists the belief that one of the best remedies for ailments, especially of an infectious nature, is bed rest and the sleep which accompanies it. This chapter reviews the evidence for a role for sleep, in particular slow-wave sleep, in the progression of infection and the subsequent immune response. Feelings of sleepiness and lethargy have long been associated with infectious disease states. The brain and body fluids of sleep-deprived animals including man accrue substances which, when extracted and purified, act as potent somnogens. Since the first demonstration of the sleep-inducing properties of cerebrospinal fluid extracted from sleep-deprived dogs, many putative somnogenic substances or \"sleep factors\" have been proposed. During the course of an immune response various cytokines are released which target cells both within the immune system and within other systems including nervous system. The veracity of a sleep-immunity relationship may be tested under conditions where the immune-related function of sleep is subtracted from ongoing immune response.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1201/9780429260445-14"
+    }, {
+      "id" : "167477fd-4171-4017-8847-84c2f96ff9c3",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1016/j.nbscr.2025.100121",
+      "retrievalStatus" : "OpenAlex text + PubMed candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "Neurobiology of Sleep and Circadian Rhythms",
+      "openAccessUrl" : "https://doi.org/10.1016/j.nbscr.2025.100121",
+      "citedBy" : 3,
+      "title" : "Innate immune mechanisms of infection: what we know and potential conserved mechanisms affecting sleep during infection",
+      "authors" : "Mark R. Zielinski and Sean D. Carey and John A. Craig",
+      "year" : "2025",
+      "doi" : "10.1016/j.nbscr.2025.100121",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Evidence indicates relationships between sleep and the innate immune system during homeostatic sleep and sleep responses after infection. The innate immune system and sleep-like states are highly conserved between simple species and more complex species such as humans. A wide variety of bacteria, viruses, and parasites change sleep patterns in the host during infection. The effects of infection on sleep can occur, in part, due to the bolus and route of infection, prior exposure, immune status of the individual/organism, and the type of pathogen.",
+        "evidence" : "Evidence indicates relationships between sleep and the innate immune system during homeostatic sleep and sleep responses after infection. The innate immune system and sleep-like states are highly conserved between simple species and more complex species such as humans. A wide variety of bacteria, viruses, and parasites change sleep patterns in the host during infection. The effects of infection on sleep can occur, in part, due to the bolus and route of infection, prior exposure, immune status of the individual/organism, and the type of pathogen.",
+        "doi" : "10.1016/j.nbscr.2025.100121"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1016/j.nbscr.2025.100121"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1016/j.nbscr.2025.100121"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1016/j.nbscr.2025.100121"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1016/j.nbscr.2025.100121"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Evidence indicates relationships between sleep and the innate immune system during homeostatic sleep and sleep responses after infection. The innate immune system and sleep-like states are highly conserved between simple species and more complex species such as humans. A wide variety of bacteria, viruses, and parasites change sleep patterns in the host during infection. The effects of infection on sleep can occur, in part, due to the bolus and route of infection, prior exposure, immune status of the individual/organism, and the type of pathogen. In addition, elements of circadian patterns and sleep prior to and after infection can modulate the infection pathology and resolution. Innate immune molecules, such as the cytokines interleukin-1 beta and tumor necrosis factor-alpha, fluctuate with the time of day of increased activity and sleep propensity, increase in response to increased waking activity from sleep loss, and are altered from infection by bacteria and viruses to alter sleep and the electroencephalogram. This review focuses innate immune mechanisms of how pathogen recognition receptors, pathogen-associated molecular patterns and danger-associated molecular patterns, energy-related molecules, oxidative stress, and inflammasomes are activated with infection to potentially affect sleep.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1016/j.nbscr.2025.100121"
+    }, {
+      "id" : "be1b5e60-b665-4465-9c69-bd46807a88df",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1371/journal.pone.0113051",
+      "retrievalStatus" : "OpenAlex text candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "PLoS ONE",
+      "openAccessUrl" : "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0113051&type=printable",
+      "citedBy" : 171,
+      "title" : "The Sleeping Beauty: How Reproductive Diapause Affects Hormone Signaling, Metabolism, Immune Response and Somatic Maintenance in Drosophila melanogaster",
+      "authors" : "Olga I. Kubrak and Lucie Kučerová and Ulrich Theopold and Dick R. Nässel",
+      "year" : "2014",
+      "doi" : "10.1371/journal.pone.0113051",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Some organisms can adapt to seasonal and other environmental challenges by entering a state of dormancy, diapause. Thus, insects exposed to decreased temperature and short photoperiod enter a state of arrested development, lowered metabolism, and increased stress resistance. Drosophila melanogaster females can enter a shallow reproductive diapause in the adult stage, which drastically reduces organismal senescence, but little is known about the physiology and endocrinology associated with this dormancy, and the genes involved in its regulation. We induced diapause in D.",
+        "evidence" : "Some organisms can adapt to seasonal and other environmental challenges by entering a state of dormancy, diapause. Thus, insects exposed to decreased temperature and short photoperiod enter a state of arrested development, lowered metabolism, and increased stress resistance. Drosophila melanogaster females can enter a shallow reproductive diapause in the adult stage, which drastically reduces organismal senescence, but little is known about the physiology and endocrinology associated with this dormancy, and the genes involved in its regulation. We induced diapause in D.",
+        "doi" : "10.1371/journal.pone.0113051"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1371/journal.pone.0113051"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1371/journal.pone.0113051"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1371/journal.pone.0113051"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1371/journal.pone.0113051"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Some organisms can adapt to seasonal and other environmental challenges by entering a state of dormancy, diapause. Thus, insects exposed to decreased temperature and short photoperiod enter a state of arrested development, lowered metabolism, and increased stress resistance. Drosophila melanogaster females can enter a shallow reproductive diapause in the adult stage, which drastically reduces organismal senescence, but little is known about the physiology and endocrinology associated with this dormancy, and the genes involved in its regulation. We induced diapause in D. melanogaster and monitored effects over 12 weeks on dynamics of ovary development, carbohydrate and lipid metabolism, as well as expression of genes involved in endocrine signaling, metabolism and innate immunity. During diapause food intake diminishes drastically, but circulating and stored carbohydrates and lipids are elevated. Gene transcripts of glucagon- and insulin-like peptides increase, and expression of several target genes of these peptides also change. Four key genes in innate immunity can be induced by infection in diapausing flies, and two of these, drosomycin and cecropin A1, are upregulated by diapause independently of infection. Diapausing flies display very low mortality, extended lifespan and decreased aging of the intestinal epithelium. Many phenotypes induced by diapause are reversed after one week of recovery from diapause conditions. Furthermore, mutant flies lacking specific insulin-like peptides (dilp5 and dilp2-3) display increased diapause incidence. Our study provides a first comprehensive characterization of reproductive diapause in D. melanogaster, and evidence that glucagon- and insulin-like signaling are among the key regulators of the altered physiology during this dormancy.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1371/journal.pone.0113051"
+    }, {
+      "id" : "e1a64991-db3d-488a-8817-4f66282a38e3",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1177/09727531241275347",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "Annals of Neurosciences",
+      "openAccessUrl" : "https://doi.org/10.1177/09727531241275347",
+      "citedBy" : 92,
+      "title" : "Sleep and Immune System Crosstalk: Implications for Inflammatory Homeostasis and Disease Pathogenesis",
+      "authors" : "Krishna Kumar Singh and Shampa Ghosh and Anisha Bhola and Prashant Verma and Aparajita Dasgupta Amist and Hitaishi Sharma and Punya Sachdeva and Jitendra Kumar Sinha",
+      "year" : "2024",
+      "doi" : "10.1177/09727531241275347",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Background: Sleep and immune function are interconnected aspects of health that mutually impact each other in disease development and inflammatory homeostasis. Different aspects of immunology are regulated by different sleep characteristics, impacting on specific aspects of immune function including cytokine production and T-cell activity. Ongoing disruptions of sleep have been linked to heightened inflammation and are suspected in the pathogenesis and disease course of a range of life-style-related illnesses, including diabetes and neurodegenerative diseases.",
+        "evidence" : "Background: Sleep and immune function are interconnected aspects of health that mutually impact each other in disease development and inflammatory homeostasis. Different aspects of immunology are regulated by different sleep characteristics, impacting on specific aspects of immune function including cytokine production and T-cell activity. Ongoing disruptions of sleep have been linked to heightened inflammation and are suspected in the pathogenesis and disease course of a range of life-style-related illnesses, including diabetes and neurodegenerative diseases.",
+        "doi" : "10.1177/09727531241275347"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1177/09727531241275347"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1177/09727531241275347"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1177/09727531241275347"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1177/09727531241275347"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Background: Sleep and immune function are interconnected aspects of health that mutually impact each other in disease development and inflammatory homeostasis. Different aspects of immunology are regulated by different sleep characteristics, impacting on specific aspects of immune function including cytokine production and T-cell activity. Ongoing disruptions of sleep have been linked to heightened inflammation and are suspected in the pathogenesis and disease course of a range of life-style-related illnesses, including diabetes and neurodegenerative diseases. Summary: This review provides a comprehensive overview of knowledge on the interaction of sleep with the immune system, its modulation of inflammatory balance, and the pathogenesis of many diseases. It emphasizes how sleep deficiency compromises immune function by means of a systemic, low-grade inflammatory response, while adequate sleep promotes intense immune responses and thus enables efficient pathogen clearance and the maintenance of immune memory. The mutual influence of sleep on the immune system underlines its critical involvement in health preservation and the course of disease. Key Message: Sleep plays an indispensable role in immune health, mediating the efficiency of immune responses and the course of the regulation of inflammation. Chronic sleep deprivation can result in a low-grade inflammation that substantially contributes to the onset and exacerbation of metabolic and neurodegenerative disorders. The intimate linkage between sleep and immune function can be one strategic approach to therapy, improving health outcomes by leveraging this sleep-immune connection.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1177/09727531241275347"
+    }, {
+      "id" : "f210c451-6464-45dd-9d4c-8eb64994201d",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1201/9781420001211-18",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "CRC Press eBooks",
+      "openAccessUrl" : "",
+      "citedBy" : 0,
+      "title" : "Relationships Between Sleep and Immune Function",
+      "authors" : "",
+      "year" : "1999",
+      "doi" : "10.1201/9781420001211-18",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Almost everyone is aware of the almost irresistible desire to sleep that occurs at the onset of “the flu.” Indeed, most loving parents or grandparents recommend sleep as a preventive measure and as an aid for recuperation from infection. Hippocrates dispensed similar advice; nevertheless, the investigation of relation­ ships between sleep and host defense systems had to wait 2100 years before being addressed scientifically. Within the past 10 years sleep responses to microbial challenge have been characterized as one component of the acute-phase response.",
+        "evidence" : "Almost everyone is aware of the almost irresistible desire to sleep that occurs at the onset of “the flu.” Indeed, most loving parents or grandparents recommend sleep as a preventive measure and as an aid for recuperation from infection. Hippocrates dispensed similar advice; nevertheless, the investigation of relation­ ships between sleep and host defense systems had to wait 2100 years before being addressed scientifically. Within the past 10 years sleep responses to microbial challenge have been characterized as one component of the acute-phase response.",
+        "doi" : "10.1201/9781420001211-18"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9781420001211-18"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9781420001211-18"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9781420001211-18"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1201/9781420001211-18"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Almost everyone is aware of the almost irresistible desire to sleep that occurs at the onset of “the flu.” Indeed, most loving parents or grandparents recommend sleep as a preventive measure and as an aid for recuperation from infection. Hippocrates dispensed similar advice; nevertheless, the investigation of relation­ ships between sleep and host defense systems had to wait 2100 years before being addressed scientifically. Within the past 10 years sleep responses to microbial challenge have been characterized as one component of the acute-phase response. These microbial-induced sleep responses may, in fact, contribute to host defense though this issue has yet to be satisfactorily resolved. Conversely, sleep loss is associated with changes in a variety of immune parameters and prolonged sleep loss with septicemia. The excess sleep associated with infectious challenge results from the amplification of physiological sleep mechanisms. Physiological sleep mechanisms include molecules that have traditionally been thought of as immune response modifiers but are now known to be constituitively expressed in brain and involved in several physiological regulations including sleep. This review will focus on some of the data that form the basis for these statements; it ends with a JAMES M. KRUEGER and JIDONG FANG short discussion of the theoretical implications these data have on sleep, function and brain organization as it applies to sleep.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1201/9781420001211-18"
+    }, {
+      "id" : "1aab7883-8a38-472a-aac3-4128be4e6bf0",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.3390/ijms23073476",
+      "retrievalStatus" : "OpenAlex text candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "International Journal of Molecular Sciences",
+      "openAccessUrl" : "https://www.mdpi.com/1422-0067/23/7/3476/pdf?version=1648028423",
+      "citedBy" : 12,
+      "title" : "Immune Response Modifications in the Genetic Forms of Parkinson’s Disease: What Do We Know?",
+      "authors" : "Luca Magistrelli and Elena Contaldi and Francesca Vignaroli and Silvia Gallo and Federico Colombatto and Roberto M. Cantello and Cristoforo Comi",
+      "year" : "2022",
+      "doi" : "10.3390/ijms23073476",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Parkinson's disease (PD) is a common neurodegenerative disease characterized by loss of dopaminergic neurons in the pars compacta of the midbrain substantia nigra. PD pathophysiology is complex, multifactorial, and not fully understood yet. Nonetheless, recent data show that immune system hyperactivation with concomitant production of pro-inflammatory cytokines, both in the central nervous system (CNS) and the periphery, is a signature of idiopathic PD. About 5% of PD patients present an early onset with a determined genetic cause, with either autosomal dominant or recessive inheritance.",
+        "evidence" : "Parkinson's disease (PD) is a common neurodegenerative disease characterized by loss of dopaminergic neurons in the pars compacta of the midbrain substantia nigra. PD pathophysiology is complex, multifactorial, and not fully understood yet. Nonetheless, recent data show that immune system hyperactivation with concomitant production of pro-inflammatory cytokines, both in the central nervous system (CNS) and the periphery, is a signature of idiopathic PD. About 5% of PD patients present an early onset with a determined genetic cause, with either autosomal dominant or recessive inheritance.",
+        "doi" : "10.3390/ijms23073476"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.3390/ijms23073476"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.3390/ijms23073476"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.3390/ijms23073476"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.3390/ijms23073476"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Parkinson's disease (PD) is a common neurodegenerative disease characterized by loss of dopaminergic neurons in the pars compacta of the midbrain substantia nigra. PD pathophysiology is complex, multifactorial, and not fully understood yet. Nonetheless, recent data show that immune system hyperactivation with concomitant production of pro-inflammatory cytokines, both in the central nervous system (CNS) and the periphery, is a signature of idiopathic PD. About 5% of PD patients present an early onset with a determined genetic cause, with either autosomal dominant or recessive inheritance. The involvement of immunity in the genetic forms of PD has been a matter of interest in several recent studies. In this review, we will summarize the main findings of this new and promising field of research.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.3390/ijms23073476"
+    }, {
+      "id" : "31f9c954-7d53-47b4-b06e-477b4b4145e0",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.1152/physrev.00010.2018",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "Physiological Reviews",
+      "openAccessUrl" : "https://journals.physiology.org/doi/pdf/10.1152/physrev.00010.2018",
+      "citedBy" : 1773,
+      "title" : "The Sleep-Immune Crosstalk in Health and Disease",
+      "authors" : "Luciana Besedovsky and Tanja Lange and Monika Haack",
+      "year" : "2019",
+      "doi" : "10.1152/physrev.00010.2018",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Sleep and immunity are bidirectionally linked. Immune system activation alters sleep, and sleep in turn affects the innate and adaptive arm of our body's defense system. Stimulation of the immune system by microbial challenges triggers an inflammatory response, which, depending on its magnitude and time course, can induce an increase in sleep duration and intensity, but also a disruption of sleep. Enhancement of sleep during an infection is assumed to feedback to the immune system to promote host defense.",
+        "evidence" : "Sleep and immunity are bidirectionally linked. Immune system activation alters sleep, and sleep in turn affects the innate and adaptive arm of our body's defense system. Stimulation of the immune system by microbial challenges triggers an inflammatory response, which, depending on its magnitude and time course, can induce an increase in sleep duration and intensity, but also a disruption of sleep. Enhancement of sleep during an infection is assumed to feedback to the immune system to promote host defense.",
+        "doi" : "10.1152/physrev.00010.2018"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1152/physrev.00010.2018"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1152/physrev.00010.2018"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1152/physrev.00010.2018"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.1152/physrev.00010.2018"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Sleep and immunity are bidirectionally linked. Immune system activation alters sleep, and sleep in turn affects the innate and adaptive arm of our body's defense system. Stimulation of the immune system by microbial challenges triggers an inflammatory response, which, depending on its magnitude and time course, can induce an increase in sleep duration and intensity, but also a disruption of sleep. Enhancement of sleep during an infection is assumed to feedback to the immune system to promote host defense. Indeed, sleep affects various immune parameters, is associated with a reduced infection risk, and can improve infection outcome and vaccination responses. The induction of a hormonal constellation that supports immune functions is one likely mechanism underlying the immune-supporting effects of sleep. In the absence of an infectious challenge, sleep appears to promote inflammatory homeostasis through effects on several inflammatory mediators, such as cytokines. This notion is supported by findings that prolonged sleep deficiency (e.g., short sleep duration, sleep disturbance) can lead to chronic, systemic low-grade inflammation and is associated with various diseases that have an inflammatory component, like diabetes, atherosclerosis, and neurodegeneration. Here, we review available data on this regulatory sleep-immune crosstalk, point out methodological challenges, and suggest questions open for future research.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.1152/physrev.00010.2018"
+    }, {
+      "id" : "2f494d97-5822-4ebf-8eaf-055224bb135f",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.2741/1061",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "Frontiers in bioscience",
+      "openAccessUrl" : "https://article.imrpress.com/bri/Landmark/articles/pdf/Landmark1061.pdf",
+      "citedBy" : 98,
+      "title" : "Neural-immune interactions in the regulation of sleep",
+      "authors" : "Mark R. Opp and Linda A Toth",
+      "year" : "2003",
+      "doi" : "10.2741/1061",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Interactions between sleep and the immune system have been recognized for millennia. The lethargy and increased desire to sleep that accompany mild infections such as colds or \"the flu\" are common experiences. These experiences have fostered the belief that sleep promotes recovery from infectious challenge. Another common belief is that the lack of sleep increases susceptibility to infectious disease. However, despite these age-old and widespread beliefs, surprisingly little empirical evidence supports the hypotheses that increased sleep aids recovery from, and lack of sleep increases susceptibility to, infections.",
+        "evidence" : "Interactions between sleep and the immune system have been recognized for millennia. The lethargy and increased desire to sleep that accompany mild infections such as colds or \"the flu\" are common experiences. These experiences have fostered the belief that sleep promotes recovery from infectious challenge. Another common belief is that the lack of sleep increases susceptibility to infectious disease. However, despite these age-old and widespread beliefs, surprisingly little empirical evidence supports the hypotheses that increased sleep aids recovery from, and lack of sleep increases susceptibility to, infections.",
+        "doi" : "10.2741/1061"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.2741/1061"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.2741/1061"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.2741/1061"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.2741/1061"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Interactions between sleep and the immune system have been recognized for millennia. The lethargy and increased desire to sleep that accompany mild infections such as colds or \"the flu\" are common experiences. These experiences have fostered the belief that sleep promotes recovery from infectious challenge. Another common belief is that the lack of sleep increases susceptibility to infectious disease. However, despite these age-old and widespread beliefs, surprisingly little empirical evidence supports the hypotheses that increased sleep aids recovery from, and lack of sleep increases susceptibility to, infections. Although research conducted over the last 30 years has clearly demonstrated that sleep is altered during the course of infection, few experiments have directly tested the functional impact of sleep on responses to immune challenge. We will review relevant literature documenting that sleep patterns do indeed change during states of infectious disease, discuss potential mediators of these alterations in behavior, and finally address the issue of whether sleep or sleep loss impacts the ability of the host to mount an appropriate immune response.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.2741/1061"
+    }, {
+      "id" : "ffd06f99-643d-400c-af75-e2ee5423aef3",
+      "fullText" : "",
+      "sourceUrl" : "https://doi.org/10.21430/m3u2f0hwal",
+      "retrievalStatus" : "OpenAlex semantic candidate",
+      "extractionMode" : "Source excerpts (no AI model configured)",
+      "originalBibtex" : "",
+      "metadataVerified" : true,
+      "requestedTitle" : "",
+      "citationWarning" : "",
+      "requestedDoi" : "",
+      "zoteroKey" : "",
+      "venue" : "ImmPort",
+      "openAccessUrl" : "https://doi.org/10.21430/m3u2f0hwal",
+      "citedBy" : 0,
+      "title" : "Sleepiness is associated with antibody response to influenza vaccination",
+      "authors" : "Rick Kennedy",
+      "year" : "2025",
+      "doi" : "10.21430/m3u2f0hwal",
+      "insights" : [ {
+        "field" : "Abstract Focus",
+        "value" : "Source excerpt (not an AI summary): Evaluation of potential effect of poor sleep health on immune responses to influenza vaccination.",
+        "evidence" : "Evaluation of potential effect of poor sleep health on immune responses to influenza vaccination.",
+        "doi" : "10.21430/m3u2f0hwal"
+      }, {
+        "field" : "Conclusion",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.21430/m3u2f0hwal"
+      }, {
+        "field" : "Key Contributions (with metrics)",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.21430/m3u2f0hwal"
+      }, {
+        "field" : "Drawbacks / Gaps",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.21430/m3u2f0hwal"
+      }, {
+        "field" : "Future Work",
+        "value" : "Not explicitly found in available source text.",
+        "evidence" : "",
+        "doi" : "10.21430/m3u2f0hwal"
+      } ],
+      "tags" : [ ],
+      "sourceFile" : "",
+      "abstractText" : "Evaluation of potential effect of poor sleep health on immune responses to influenza vaccination.",
+      "conclusionText" : "",
+      "conclusionLabel" : "Paper Conclusion",
+      "citeKey" : "10.21430/m3u2f0hwal"
+    } ],
+    "analysis" : {
+      "abstractFocus" : [ {
+        "text" : "Sleep and the Immune Response: Source excerpt (not an AI summary): This chapter contains sections titled: Introduction Encephalitis Lethargica and Sleep Microbial Challenge—What Does It Do To Sleep? Sleep Loss and Effects On Immune System Parameters Molecular Networks: Sleep and Immune Response Modifiers Does Sleep Help In Combating Infectious Disease? Acknowledgments References",
+        "dois" : [ "10.1002/0471751723.ch100" ]
+      }, {
+        "text" : "Sleep triggered by an immune response in Drosophila is regulated by the circadian clock and requires the NFκB Relish: Source excerpt (not an AI summary): BACKGROUND: Immune challenge impacts behavior in many species. In mammals, this adaptive behavior is often manifested as an increase in sleep. Sleep has therefore been proposed to benefit the host by enhancing immune function and thereby overcome the challenge. To facilitate genetic studies on the relationship between sleep and immune function, we characterized the effect of the immune response on sleep in Drosophila melanogaster. Behavioral features of sleep as well as the innate immune response signaling pathways are well characterized in flies and are highly conserved in mammals.",
+        "dois" : [ "10.1186/1471-2202-11-17" ]
+      }, {
+        "text" : "The reciprocal link between sleep and immune responses: Source excerpt (not an AI summary): Good sleep is necessary for both physical and mental health; sleep and immune responses are reciprocally and closely linked. Sleep loss impairs the immune response, while, on the other hand, the immune response, activated for instance by an infection, alters sleep. Sleep alterations induced by immune activation are mediated by cytokines such as interleukin-1. In the past, it was thought that cytokines were produced only by the immune system, and active only there as signaling molecules.",
+        "dois" : [ "10.12871/000298292014234" ]
+      }, {
+        "text" : "Sleep Deprivation And The Immune Response To Pathogenic And Non-Pathogenic Antigens: Source excerpt (not an AI summary): In folklore there exists the belief that one of the best remedies for ailments, especially of an infectious nature, is bed rest and the sleep which accompanies it. This chapter reviews the evidence for a role for sleep, in particular slow-wave sleep, in the progression of infection and the subsequent immune response. Feelings of sleepiness and lethargy have long been associated with infectious disease states. The brain and body fluids of sleep-deprived animals including man accrue substances which, when extracted and purified, act as potent somnogens.",
+        "dois" : [ "10.1201/9780429260445-14" ]
+      }, {
+        "text" : "Innate immune mechanisms of infection: what we know and potential conserved mechanisms affecting sleep during infection: Source excerpt (not an AI summary): Evidence indicates relationships between sleep and the innate immune system during homeostatic sleep and sleep responses after infection. The innate immune system and sleep-like states are highly conserved between simple species and more complex species such as humans. A wide variety of bacteria, viruses, and parasites change sleep patterns in the host during infection. The effects of infection on sleep can occur, in part, due to the bolus and route of infection, prior exposure, immune status of the individual/organism, and the type of pathogen.",
+        "dois" : [ "10.1016/j.nbscr.2025.100121" ]
+      }, {
+        "text" : "The Sleeping Beauty: How Reproductive Diapause Affects Hormone Signaling, Metabolism, Immune Response and Somatic Maintenance in Drosophila melanogaster: Source excerpt (not an AI summary): Some organisms can adapt to seasonal and other environmental challenges by entering a state of dormancy, diapause. Thus, insects exposed to decreased temperature and short photoperiod enter a state of arrested development, lowered metabolism, and increased stress resistance. Drosophila melanogaster females can enter a shallow reproductive diapause in the adult stage, which drastically reduces organismal senescence, but little is known about the physiology and endocrinology associated with this dormancy, and the genes involved in its regulation. We induced diapause in D.",
+        "dois" : [ "10.1371/journal.pone.0113051" ]
+      }, {
+        "text" : "Sleep and Immune System Crosstalk: Implications for Inflammatory Homeostasis and Disease Pathogenesis: Source excerpt (not an AI summary): Background: Sleep and immune function are interconnected aspects of health that mutually impact each other in disease development and inflammatory homeostasis. Different aspects of immunology are regulated by different sleep characteristics, impacting on specific aspects of immune function including cytokine production and T-cell activity. Ongoing disruptions of sleep have been linked to heightened inflammation and are suspected in the pathogenesis and disease course of a range of life-style-related illnesses, including diabetes and neurodegenerative diseases.",
+        "dois" : [ "10.1177/09727531241275347" ]
+      }, {
+        "text" : "Relationships Between Sleep and Immune Function: Source excerpt (not an AI summary): Almost everyone is aware of the almost irresistible desire to sleep that occurs at the onset of “the flu.” Indeed, most loving parents or grandparents recommend sleep as a preventive measure and as an aid for recuperation from infection. Hippocrates dispensed similar advice; nevertheless, the investigation of relation­ ships between sleep and host defense systems had to wait 2100 years before being addressed scientifically. Within the past 10 years sleep responses to microbial challenge have been characterized as one component of the acute-phase response.",
+        "dois" : [ "10.1201/9781420001211-18" ]
+      }, {
+        "text" : "Immune Response Modifications in the Genetic Forms of Parkinson’s Disease: What Do We Know?: Source excerpt (not an AI summary): Parkinson's disease (PD) is a common neurodegenerative disease characterized by loss of dopaminergic neurons in the pars compacta of the midbrain substantia nigra. PD pathophysiology is complex, multifactorial, and not fully understood yet. Nonetheless, recent data show that immune system hyperactivation with concomitant production of pro-inflammatory cytokines, both in the central nervous system (CNS) and the periphery, is a signature of idiopathic PD. About 5% of PD patients present an early onset with a determined genetic cause, with either autosomal dominant or recessive inheritance.",
+        "dois" : [ "10.3390/ijms23073476" ]
+      }, {
+        "text" : "The Sleep-Immune Crosstalk in Health and Disease: Source excerpt (not an AI summary): Sleep and immunity are bidirectionally linked. Immune system activation alters sleep, and sleep in turn affects the innate and adaptive arm of our body's defense system. Stimulation of the immune system by microbial challenges triggers an inflammatory response, which, depending on its magnitude and time course, can induce an increase in sleep duration and intensity, but also a disruption of sleep. Enhancement of sleep during an infection is assumed to feedback to the immune system to promote host defense.",
+        "dois" : [ "10.1152/physrev.00010.2018" ]
+      }, {
+        "text" : "Neural-immune interactions in the regulation of sleep: Source excerpt (not an AI summary): Interactions between sleep and the immune system have been recognized for millennia. The lethargy and increased desire to sleep that accompany mild infections such as colds or \"the flu\" are common experiences. These experiences have fostered the belief that sleep promotes recovery from infectious challenge. Another common belief is that the lack of sleep increases susceptibility to infectious disease. However, despite these age-old and widespread beliefs, surprisingly little empirical evidence supports the hypotheses that increased sleep aids recovery from, and lack of sleep increases susceptibility to, infections.",
+        "dois" : [ "10.2741/1061" ]
+      }, {
+        "text" : "Sleepiness is associated with antibody response to influenza vaccination: Source excerpt (not an AI summary): Evaluation of potential effect of poor sleep health on immune responses to influenza vaccination.",
+        "dois" : [ "10.21430/m3u2f0hwal" ]
+      } ],
+      "conclusion" : [ ],
+      "contributions" : [ ],
+      "gaps" : [ ],
+      "futureWork" : [ ],
+      "note" : "Per-paper findings only; cross-paper analysis unavailable (no AI model configured)",
+      "papersAnalysed" : 12
+    },
+    "gapStatus" : "none",
+    "gapNote" : "",
+    "gaps" : [ ],
+    "steps" : [ {
+      "key" : "gather",
+      "label" : "Gather sources",
+      "status" : "done",
+      "detail" : "50 sources found"
+    }, {
+      "key" : "screen",
+      "label" : "Screen sources",
+      "status" : "done",
+      "detail" : "12 sources included"
+    }, {
+      "key" : "extract",
+      "label" : "Extract data",
+      "status" : "done",
+      "detail" : "12 data points extracted"
+    }, {
+      "key" : "report",
+      "label" : "Generate report",
+      "status" : "done",
+      "detail" : "Short brief only: no AI model configured"
+    } ],
+    "candidates" : [ {
+      "title" : "Sleep and the Immune Response",
+      "authors" : "James M. Krueger and Jeannine A. Majde",
+      "year" : "2005",
+      "venue" : "Wiley eBooks",
+      "doi" : "10.1002/0471751723.ch100",
+      "abstractText" : "This chapter contains sections titled: Introduction Encephalitis Lethargica and Sleep Microbial Challenge—What Does It Do To Sleep? Sleep Loss and Effects On Immune System Parameters Molecular Networks: Sleep and Immune Response Modifiers Does Sleep Help In Combating Infectious Disease? Acknowledgments References",
+      "citedBy" : 4
+    }, {
+      "title" : "Sleep triggered by an immune response in Drosophila is regulated by the circadian clock and requires the NFκB Relish",
+      "authors" : "Tzu‐Hsing Kuo and Douglas H. Pike and Zahra Beizaeipour and Julie A. Williams",
+      "year" : "2010",
+      "venue" : "BMC Neuroscience",
+      "doi" : "10.1186/1471-2202-11-17",
+      "abstractText" : "BACKGROUND: Immune challenge impacts behavior in many species. In mammals, this adaptive behavior is often manifested as an increase in sleep. Sleep has therefore been proposed to benefit the host by enhancing immune function and thereby overcome the challenge. To facilitate genetic studies on the relationship between sleep and immune function, we characterized the effect of the immune response on sleep in Drosophila melanogaster. Behavioral features of sleep as well as the innate immune response signaling pathways are well characterized in flies and are highly conserved in mammals. RESULTS: An immune response induced by infection with Gram-negative bacteria or by aseptic injury increased sleep in flies. The increase in sleep occurred during the morning hours after treatment and the magnitude of the effect was dependent on the time-of-day of inoculation or injury such that night-time treatment had a stronger effect than that during the daytime. This pattern persisted in constant darkness, indicating a role of the circadian clock. Mutants of the circadian clock gene, period, eliminated the increase in sleep observed in the morning, but instead showed enhanced sleep immediately after",
+      "citedBy" : 119
+    }, {
+      "title" : "The reciprocal link between sleep and immune responses",
+      "authors" : "Federico Del Gallo and Mark R. Opp and Luca Imeri",
+      "year" : "2015",
+      "venue" : "ARCHIVES ITALIENNES DE BIOLOGIE",
+      "doi" : "10.12871/000298292014234",
+      "abstractText" : "Good sleep is necessary for both physical and mental health; sleep and immune responses are reciprocally and closely linked. Sleep loss impairs the immune response, while, on the other hand, the immune response, activated for instance by an infection, alters sleep. Sleep alterations induced by immune activation are mediated by cytokines such as interleukin-1. In the past, it was thought that cytokines were produced only by the immune system, and active only there as signaling molecules. Today it is clear that IL-1 and other cytokines are present and active in the healthy brain, where they physiologically interact with the brain circuits and the neurotransmitter systems (for instance the serotonergic, GABAergic, and cholinergic systems) that control sleep. These interactions are altered by immune response, and, as a result, non-rapid eye movement (NREM) sleep is increased and fragmented, whereas rapid eye movements (REM) sleep is inhibited.",
+      "citedBy" : 26
+    }, {
+      "title" : "Sleep Deprivation And The Immune Response To Pathogenic And Non-Pathogenic Antigens",
+      "authors" : "Richard Brown and Gerald Pang and Alan J. Husband and Maurice G. King and Diane F. Bull",
+      "year" : "2019",
+      "venue" : "CRC Press eBooks",
+      "doi" : "10.1201/9780429260445-14",
+      "abstractText" : "In folklore there exists the belief that one of the best remedies for ailments, especially of an infectious nature, is bed rest and the sleep which accompanies it. This chapter reviews the evidence for a role for sleep, in particular slow-wave sleep, in the progression of infection and the subsequent immune response. Feelings of sleepiness and lethargy have long been associated with infectious disease states. The brain and body fluids of sleep-deprived animals including man accrue substances which, when extracted and purified, act as potent somnogens. Since the first demonstration of the sleep-inducing properties of cerebrospinal fluid extracted from sleep-deprived dogs, many putative somnogenic substances or \"sleep factors\" have been proposed. During the course of an immune response various cytokines are released which target cells both within the immune system and within other systems including nervous system. The veracity of a sleep-immunity relationship may be tested under conditions where the immune-related function of sleep is subtracted from ongoing immune response.",
+      "citedBy" : 4
+    }, {
+      "title" : "Innate immune mechanisms of infection: what we know and potential conserved mechanisms affecting sleep during infection",
+      "authors" : "Mark R. Zielinski and Sean D. Carey and John A. Craig",
+      "year" : "2025",
+      "venue" : "Neurobiology of Sleep and Circadian Rhythms",
+      "doi" : "10.1016/j.nbscr.2025.100121",
+      "abstractText" : "Evidence indicates relationships between sleep and the innate immune system during homeostatic sleep and sleep responses after infection. The innate immune system and sleep-like states are highly conserved between simple species and more complex species such as humans. A wide variety of bacteria, viruses, and parasites change sleep patterns in the host during infection. The effects of infection on sleep can occur, in part, due to the bolus and route of infection, prior exposure, immune status of the individual/organism, and the type of pathogen. In addition, elements of circadian patterns and sleep prior to and after infection can modulate the infection pathology and resolution. Innate immune molecules, such as the cytokines interleukin-1 beta and tumor necrosis factor-alpha, fluctuate with the time of day of increased activity and sleep propensity, increase in response to increased waking activity from sleep loss, and are altered from infection by bacteria and viruses to alter sleep and the electroencephalogram. This review focuses innate immune mechanisms of how pathogen recognition receptors, pathogen-associated molecular patterns and danger-associated molecular patterns, energy",
+      "citedBy" : 3
+    }, {
+      "title" : "The Sleeping Beauty: How Reproductive Diapause Affects Hormone Signaling, Metabolism, Immune Response and Somatic Maintenance in Drosophila melanogaster",
+      "authors" : "Olga I. Kubrak and Lucie Kučerová and Ulrich Theopold and Dick R. Nässel",
+      "year" : "2014",
+      "venue" : "PLoS ONE",
+      "doi" : "10.1371/journal.pone.0113051",
+      "abstractText" : "Some organisms can adapt to seasonal and other environmental challenges by entering a state of dormancy, diapause. Thus, insects exposed to decreased temperature and short photoperiod enter a state of arrested development, lowered metabolism, and increased stress resistance. Drosophila melanogaster females can enter a shallow reproductive diapause in the adult stage, which drastically reduces organismal senescence, but little is known about the physiology and endocrinology associated with this dormancy, and the genes involved in its regulation. We induced diapause in D. melanogaster and monitored effects over 12 weeks on dynamics of ovary development, carbohydrate and lipid metabolism, as well as expression of genes involved in endocrine signaling, metabolism and innate immunity. During diapause food intake diminishes drastically, but circulating and stored carbohydrates and lipids are elevated. Gene transcripts of glucagon- and insulin-like peptides increase, and expression of several target genes of these peptides also change. Four key genes in innate immunity can be induced by infection in diapausing flies, and two of these, drosomycin and cecropin A1, are upregulated by diapaus",
+      "citedBy" : 171
+    }, {
+      "title" : "Sleep and Immune System Crosstalk: Implications for Inflammatory Homeostasis and Disease Pathogenesis",
+      "authors" : "Krishna Kumar Singh and Shampa Ghosh and Anisha Bhola and Prashant Verma and Aparajita Dasgupta Amist and Hitaishi Sharma and Punya Sachdeva and Jitendra Kumar Sinha",
+      "year" : "2024",
+      "venue" : "Annals of Neurosciences",
+      "doi" : "10.1177/09727531241275347",
+      "abstractText" : "Background: Sleep and immune function are interconnected aspects of health that mutually impact each other in disease development and inflammatory homeostasis. Different aspects of immunology are regulated by different sleep characteristics, impacting on specific aspects of immune function including cytokine production and T-cell activity. Ongoing disruptions of sleep have been linked to heightened inflammation and are suspected in the pathogenesis and disease course of a range of life-style-related illnesses, including diabetes and neurodegenerative diseases. Summary: This review provides a comprehensive overview of knowledge on the interaction of sleep with the immune system, its modulation of inflammatory balance, and the pathogenesis of many diseases. It emphasizes how sleep deficiency compromises immune function by means of a systemic, low-grade inflammatory response, while adequate sleep promotes intense immune responses and thus enables efficient pathogen clearance and the maintenance of immune memory. The mutual influence of sleep on the immune system underlines its critical involvement in health preservation and the course of disease. Key Message: Sleep plays an indispensa",
+      "citedBy" : 92
+    }, {
+      "title" : "Relationships Between Sleep and Immune Function",
+      "authors" : "",
+      "year" : "1999",
+      "venue" : "CRC Press eBooks",
+      "doi" : "10.1201/9781420001211-18",
+      "abstractText" : "Almost everyone is aware of the almost irresistible desire to sleep that occurs at the onset of “the flu.” Indeed, most loving parents or grandparents recommend sleep as a preventive measure and as an aid for recuperation from infection. Hippocrates dispensed similar advice; nevertheless, the investigation of relation­ ships between sleep and host defense systems had to wait 2100 years before being addressed scientifically. Within the past 10 years sleep responses to microbial challenge have been characterized as one component of the acute-phase response. These microbial-induced sleep responses may, in fact, contribute to host defense though this issue has yet to be satisfactorily resolved. Conversely, sleep loss is associated with changes in a variety of immune parameters and prolonged sleep loss with septicemia. The excess sleep associated with infectious challenge results from the amplification of physiological sleep mechanisms. Physiological sleep mechanisms include molecules that have traditionally been thought of as immune response modifiers but are now known to be constituitively expressed in brain and involved in several physiological regulations including sleep. This revie",
+      "citedBy" : 0
+    }, {
+      "title" : "Immune Response Modifications in the Genetic Forms of Parkinson’s Disease: What Do We Know?",
+      "authors" : "Luca Magistrelli and Elena Contaldi and Francesca Vignaroli and Silvia Gallo and Federico Colombatto and Roberto M. Cantello and Cristoforo Comi",
+      "year" : "2022",
+      "venue" : "International Journal of Molecular Sciences",
+      "doi" : "10.3390/ijms23073476",
+      "abstractText" : "Parkinson's disease (PD) is a common neurodegenerative disease characterized by loss of dopaminergic neurons in the pars compacta of the midbrain substantia nigra. PD pathophysiology is complex, multifactorial, and not fully understood yet. Nonetheless, recent data show that immune system hyperactivation with concomitant production of pro-inflammatory cytokines, both in the central nervous system (CNS) and the periphery, is a signature of idiopathic PD. About 5% of PD patients present an early onset with a determined genetic cause, with either autosomal dominant or recessive inheritance. The involvement of immunity in the genetic forms of PD has been a matter of interest in several recent studies. In this review, we will summarize the main findings of this new and promising field of research.",
+      "citedBy" : 12
+    }, {
+      "title" : "The Sleep-Immune Crosstalk in Health and Disease",
+      "authors" : "Luciana Besedovsky and Tanja Lange and Monika Haack",
+      "year" : "2019",
+      "venue" : "Physiological Reviews",
+      "doi" : "10.1152/physrev.00010.2018",
+      "abstractText" : "Sleep and immunity are bidirectionally linked. Immune system activation alters sleep, and sleep in turn affects the innate and adaptive arm of our body's defense system. Stimulation of the immune system by microbial challenges triggers an inflammatory response, which, depending on its magnitude and time course, can induce an increase in sleep duration and intensity, but also a disruption of sleep. Enhancement of sleep during an infection is assumed to feedback to the immune system to promote host defense. Indeed, sleep affects various immune parameters, is associated with a reduced infection risk, and can improve infection outcome and vaccination responses. The induction of a hormonal constellation that supports immune functions is one likely mechanism underlying the immune-supporting effects of sleep. In the absence of an infectious challenge, sleep appears to promote inflammatory homeostasis through effects on several inflammatory mediators, such as cytokines. This notion is supported by findings that prolonged sleep deficiency (e.g., short sleep duration, sleep disturbance) can lead to chronic, systemic low-grade inflammation and is associated with various diseases that have an ",
+      "citedBy" : 1773
+    }, {
+      "title" : "Neural-immune interactions in the regulation of sleep",
+      "authors" : "Mark R. Opp and Linda A Toth",
+      "year" : "2003",
+      "venue" : "Frontiers in bioscience",
+      "doi" : "10.2741/1061",
+      "abstractText" : "Interactions between sleep and the immune system have been recognized for millennia. The lethargy and increased desire to sleep that accompany mild infections such as colds or \"the flu\" are common experiences. These experiences have fostered the belief that sleep promotes recovery from infectious challenge. Another common belief is that the lack of sleep increases susceptibility to infectious disease. However, despite these age-old and widespread beliefs, surprisingly little empirical evidence supports the hypotheses that increased sleep aids recovery from, and lack of sleep increases susceptibility to, infections. Although research conducted over the last 30 years has clearly demonstrated that sleep is altered during the course of infection, few experiments have directly tested the functional impact of sleep on responses to immune challenge. We will review relevant literature documenting that sleep patterns do indeed change during states of infectious disease, discuss potential mediators of these alterations in behavior, and finally address the issue of whether sleep or sleep loss impacts the ability of the host to mount an appropriate immune response.",
+      "citedBy" : 98
+    }, {
+      "title" : "Sleepiness is associated with antibody response to influenza vaccination",
+      "authors" : "Rick Kennedy",
+      "year" : "2025",
+      "venue" : "ImmPort",
+      "doi" : "10.21430/m3u2f0hwal",
+      "abstractText" : "Evaluation of potential effect of poor sleep health on immune responses to influenza vaccination.",
+      "citedBy" : 0
+    }, {
+      "title" : "Sleeping to fuel the immune system: mammalian sleep and resistance to parasites",
+      "authors" : "Mark R. Opp",
+      "year" : "2009",
+      "venue" : "BMC Evolutionary Biology",
+      "doi" : "10.1186/1471-2148-9-8",
+      "abstractText" : "Sleep is an enigma. Why animals forgo eating and reproducing, while potentially increasing their risk of predation remains unknown. Although some may question whether all animals sleep, it is clear that all living organisms possess defenses against attack by pathogens. Immune responses of humans and animals are impaired by sleep loss, and responses to immune challenge include altered sleep. Thus, sleep is hypothesized to be a component of the acute phase response to infection and to function in host defense. Examining phylogenetic relationships among sleep parameters, components of the mammalian immune system and resistance to infection may provide insight into the evolution of sleep and lead to a greater appreciation for the role of sleep in host defense.",
+      "citedBy" : 133
+    }, {
+      "title" : "Sleep, Immunity, and Circadian Clocks: A Mechanistic Model",
+      "authors" : "Thomas Bollinger and Annalena Bollinger and Henrik Oster and Werner Solbach",
+      "year" : "2010",
+      "venue" : "Gerontology",
+      "doi" : "10.1159/000281827",
+      "abstractText" : "The lack of sufficient amounts of sleep is a hallmark of modern living, and it is commonly perceived that in the long run this makes us sick. An increasing amount of scientific data indicate that sleep deprivation has detrimental effects on immune function. Conversely, immune responses feedback on sleep phase and architecture. Several studies have investigated the impact of short-term sleep deprivation on different immune parameters, whereas only a few studies have addressed the influence of sleep restriction on the immune system. In many cases, sleep deprivation and restriction impair immune responses by disrupting circadian rhythms at the level of immune cells, which might be a consequence of disrupted endocrine and physiological circadian rhythms. Little is known about the mechanisms underlying the circadian regulation of immunity, but recent studies have suggested that local as well as central circadian clocks drive the rhythms of immune function. In this review, we present a mechanistic model which proposes that sleep (through soluble factors and body temperature) primes immune cells on the one hand, and, on the other hand, provides a timing signal for hematopoietic circadian ",
+      "citedBy" : 164
+    }, {
+      "title" : "Sleep and immune function",
+      "authors" : "Luciana Besedovsky and Tanja Lange and Jan Born",
+      "year" : "2011",
+      "venue" : "Pflügers Archiv - European Journal of Physiology",
+      "doi" : "10.1007/s00424-011-1044-0",
+      "abstractText" : "Sleep and the circadian system exert a strong regulatory influence on immune functions. Investigations of the normal sleep-wake cycle showed that immune parameters like numbers of undifferentiated naïve T cells and the production of pro-inflammatory cytokines exhibit peaks during early nocturnal sleep whereas circulating numbers of immune cells with immediate effector functions, like cytotoxic natural killer cells, as well as anti-inflammatory cytokine activity peak during daytime wakefulness. Although it is difficult to entirely dissect the influence of sleep from that of the circadian rhythm, comparisons of the effects of nocturnal sleep with those of 24-h periods of wakefulness suggest that sleep facilitates the extravasation of T cells and their possible redistribution to lymph nodes. Moreover, such studies revealed a selectively enhancing influence of sleep on cytokines promoting the interaction between antigen presenting cells and T helper cells, like interleukin-12. Sleep on the night after experimental vaccinations against hepatitis A produced a strong and persistent increase in the number of antigen-specific Th cells and antibody titres. Together these findings indicate a ",
+      "citedBy" : 1419
+    }, {
+      "title" : "The immune system in Parkinson's disease: what we know so far",
+      "authors" : "Cintia Roodveldt and Liliana Inácio Bernardino and Özgür Öztop Çakmak and Milorad Dragić and Kari Espolin Fladmark and Sibel Ertan and Büşra Aktaş and Carlos Pita and Lucia Ciglar and Gaëtan Garraux and Caroline H. Williams‐Gray and Rodrigo Pacheco and Marina Romero‐Ramos",
+      "year" : "2024",
+      "venue" : "Brain",
+      "doi" : "10.1093/brain/awae177",
+      "abstractText" : "Parkinson's disease is characterized neuropathologically by the degeneration of dopaminergic neurons in the ventral midbrain, the accumulation of α-synuclein (α-syn) aggregates in neurons and chronic neuroinflammation. In the past two decades, in vitro, ex vivo and in vivo studies have consistently shown the involvement of inflammatory responses mediated by microglia and astrocytes, which may be elicited by pathological α-syn or signals from affected neurons and other cell types, and are directly linked to neurodegeneration and disease development. Apart from the prominent immune alterations seen in the CNS, including the infiltration of T cells into the brain, more recent studies have demonstrated important changes in the peripheral immune profile within both the innate and adaptive compartments, particularly involving monocytes, CD4+ and CD8+ T cells. This review aims to integrate the consolidated understanding of immune-related processes underlying the pathogenesis of Parkinson's disease, focusing on both central and peripheral immune cells, neuron-glia crosstalk as well as the central-peripheral immune interaction during the development of Parkinson's disease. Our analysis seek",
+      "citedBy" : 189
+    }, {
+      "title" : "Sleep as a behavioral model of neuro-immune interactions",
+      "authors" : "Mark R. Opp and Luca Imeri",
+      "year" : "1999",
+      "venue" : "Acta Neurobiologiae Experimentalis",
+      "doi" : "10.55782/ane-1999-1295",
+      "abstractText" : "The central nervous system, by a variety of mechanisms engages in constant surveillance of the peripheral immune system. Alterations in the status of the peripheral immune system induced by an invading pathogen for example, are quickly detected by the central nervous system, which then responds by altering physiological processes and behavior in an attempt to support the immune system in its efforts to eliminate the pathogen. Sleep is one of several behaviors that are dramatically altered in response to infection. Immune-active substances such as the pro-inflammatory cytokines interleukin-1 and tumor necrosis factor, either directly or indirectly via interactions with neurotransmitters or neurohormones are involved in the regulation of sleep. Because these cytokines increase during infection, they are likely candidates for mediating the profound alterations in sleep that occur during infection. Since regulation of behavior is the function of the central nervous system, infection-induced alterations in behavior provide a unique model for the study of neuro-immune interactions.",
+      "citedBy" : 38
+    }, {
+      "title" : "Exploring the Complex Relationship Between Sleep, Depression and the Immune System",
+      "authors" : "Feyza Arıcıoğlu and Mesut Çetin",
+      "year" : "2020",
+      "venue" : "Psychiatry and Clinical Psychopharmacology",
+      "doi" : "10.5455/pcp.20201207094228",
+      "abstractText" : "Sleeping has a critical function to promote health. Studies over the past ten years has documented that sleeping disorders has a strong influence on the risk of infectious diseases and in particular occurrence and progression associated with several major health issues including depression. Recent studies have focused on elucidating the underlying mechanisms that play a role in this situation. This article has been written to review the dynamics of sleep disturbance, sleep restriction, and insomnia on depression and the immune system. Also aimed to discuss the multi-faceted relationship that connect sleep disorder and immunity in terms of the neurobiology of sleep, inflammation and depression. In this context, what is known about the role of sleep on the immune system and the relationship between sleep disorder and depression and the immune system of depression will be reviewed. To cite this article: Aricioglu F, Cetin M. Exploring the Complex Relationship Between Sleep, Depression and the Immune System. Psychiatry and Clinical Psychopharmacology 2020;30(4):449-457",
+      "citedBy" : 4
+    }, {
+      "title" : "Exosomes for Regulation of Immune Responses and Immunotherapy",
+      "authors" : "Md Walid Akram Hussain and Sarah R. T. Jahangir and Bikona Ghosh and Farjana Yesmin and Afnan Anis and Sabikun Nahar Satil and Faizan Anwar and Mohammad H. Rashid",
+      "year" : "2022",
+      "venue" : "Journal of Nanotheranostics",
+      "doi" : "10.3390/jnt3010005",
+      "abstractText" : "Exosomes are membrane-enveloped nanosized (30–150 nm) extracellular vesicles of endosomal origin produced by almost all cell types and encompass a multitude of functioning biomolecules. Exosomes have been considered crucial players of cell-to-cell communication in physiological and pathological conditions. Accumulating evidence suggests that exosomes can modulate the immune system by delivering a plethora of signals that can either stimulate or suppress immune responses, which have potential applications as immunotherapies for cancer and autoimmune diseases. Here, we discuss the current knowledge about the active biomolecular components of exosomes that contribute to exosomal function in modulating different immune cells and also how these immune cell-derived exosomes play critical roles in immune responses. We further discuss the translational potential of engineered exosomes as immunotherapeutic agents with their advantages over conventional nanocarriers for drug delivery and ongoing clinical trials.",
+      "citedBy" : 76
+    }, {
+      "title" : "The Recoverable Agent: Immune-like defence, sleep-like maintenance and bounded autonomy",
+      "authors" : "B. Fischer",
+      "year" : "2026",
+      "venue" : "Zenodo (CERN European Organization for Nuclear Research)",
+      "doi" : "10.5281/zenodo.24061024",
+      "abstractText" : "AI agents can execute consequential actions faster than organisations can investigate and approve a response. This paper proposes a conceptual architecture in which compartmentalised agents operate alongside two complementary processes: continuous, immune-like protection and periodic or event-triggered, sleep-like maintenance. The protective process enforces delegated authority, detects selected deviations and isolates affected compartments. The maintenance process suspends external action, examines memory provenance, removes disposable state, restores trustworthy records, rebuilds suspect components and tests readiness before reactivation. Both are supervised by a protected control plane outside the working agent's authority. Essential work may transfer to clean reserve compartments, but potentially compromised agent state does not migrate by default. The proposal connects technical controls with GCTI's proposed Red-Team Assessor (RTA) and AI Security Operator (AISO) roles. Its central claim is conditional: pre-authorised containment can remove a human approval step from the immediate response path, but cannot eliminate detection uncertainty, guarantee instantaneous repair or reve",
+      "citedBy" : 0
+    }, {
+      "title" : "Adrenergic Signaling: A Targetable Checkpoint Limiting Development of the Antitumor Immune Response",
+      "authors" : "Guanxi Qiao and Minhui Chen and Mark J. Bucsek and Elizabeth A. Repasky and Bonnie Lee Hylander",
+      "year" : "2018",
+      "venue" : "Frontiers in Immunology",
+      "doi" : "10.3389/fimmu.2018.00164",
+      "abstractText" : "An immune response must be tightly controlled so that it will be commensurate with the level of response needed to protect the organism without damaging normal tissue. The roles of cytokines and chemokines in orchestrating these processes are well known, but although stress has long been thought to also affect immune responses, the underlying mechanisms were not as well understood. Recently, the role of nerves and, specifically, the sympathetic nervous system, in regulating immune responses is being revealed. Generally, an acute stress response is beneficial but chronic stress is detrimental because it suppresses the activities of effector immune cells while increasing the activities of immunosuppressive cells. In this review, we first discuss the underlying biology of adrenergic signaling in cells of both the innate and adaptive immune system. We then focus on the effects of chronic adrenergic stress in promoting tumor growth, giving examples of effects on tumor cells and immune cells, explaining the methods commonly used to induce stress in preclinical mouse models. We highlight how this relates to our observations that mandated housing conditions impose baseline chronic stress o",
+      "citedBy" : 184
+    }, {
+      "title" : "What about the parents? : Sleep quality, mood, saliva cortisol response and sense of coherence in parents with a child admitted to pediatric care",
+      "authors" : "Charlotte Angelhoff",
+      "year" : "2017",
+      "venue" : "Linköping University medical dissertations",
+      "doi" : "10.3384/diss.diva-136442",
+      "abstractText" : "Parents experience many stressful situations when their child is ill and needs medical care, irrespective of the child's age, diagnosis or the severity of the illness. Poor sleep quality and negative mood decrease the parents' ability to sustain attention and focus, to care for their ill child, and to cope with the challenges they face. The overall aim of this thesis was to evaluate sleep, mood, cortisol response, and sense of coherence (SOC) in parents caring for children in need of medical care, and to identify factors that may influence parents' sleep. This thesis includes four original studies; two of these are quantitative, prospective, descriptive and comparative studies including parents (n=82) accommodated in six pediatric wards with their ill child, using questionnaires and sleep logs to measure sleep, mood and SOC, and saliva cortisol to measure cortisol response.A follow-up was performed four weeks later at home, after hospital discharge. The other two studies are qualitative, inductive and explorative interview studies, including parents (n=12) staying overnight with their preterm and/or ill infant in three neonatal intensive care units, and parents (n=15) with a child ",
+      "citedBy" : 2
+    }, {
+      "title" : "To stress or not to stress: Brain-behavior-immune interaction may weaken or promote the immune response to SARS-CoV-2",
+      "authors" : "Eva M.J. Peters and Manfred Schedlowski and Carsten Watzl and Ulrike Gimsa",
+      "year" : "2021",
+      "venue" : "Neurobiology of Stress",
+      "doi" : "10.1016/j.ynstr.2021.100296",
+      "abstractText" : "The COVID-19 pandemic continues to strongly affect people with health disadvantages, creating a heavy burden on medical systems and societies worldwide. Research is growing rapidly and recently revealed that stress-related factors such as socio-economic status, may also play a pivotal role. However, stress research investigating the underlying psychoneuroimmune interactions is missing. Here we address the question whether stress-associated neuroendocrine-immune mechanisms can possibly contribute to an increase in SARS-CoV-2 infections and influence the course of COVID-19 disease. Additionally, we discuss that not all forms of stress (e.g. acute versus chronic) are detrimental and that some types of stress could attenuate infection-risk and -progression. The overall aim of this review is to motivate future research efforts to clarify whether psychosocial interventions have the potential to optimize neuroendocrine-immune responses against respiratory viral infections during and beyond the COVID-19 pandemic. The current state of research on different types of stress is summarized in a comprehensive narrative review to promote a psychoneuroimmune understanding of how stress and its med",
+      "citedBy" : 70
+    }, {
+      "title" : "Update on the aetiopathogenesis of obstructive sleep apnea: Role of inflammatory and immune mediated mechanisms",
+      "authors" : "Deb Sanjay Nag and Varghese Koshy and Amlan Swain and Roushan Patel and Seelora Sahu and Merina Sam",
+      "year" : "2024",
+      "venue" : "World Journal of Clinical Cases",
+      "doi" : "10.12998/wjcc.v12.i35.6754",
+      "abstractText" : "Obstructive sleep apnea (OSA) is often a lifestyle disease associated with obesity, which is rapidly evolving as a major health concern with diverse multisystemic implications. To prevent and mitigate its adverse effects and reduce its burden on society, its aetiopathogeneses must be precisely understood. Numerous studies focusing on the range of diverse anatomic, functional, and lifestyle factors have already been carried out to determine the possible contributory roles of these factors in OSA. Recently, evidence to validate the role of inflammatory pathways and immune mechanisms in the aetiopathogeneses of OSA is being developed. This allows for further research and translation of such knowledge for targeted therapeutic and preventive interventions in patients with or who are at risk of developing OSA.",
+      "citedBy" : 7
+    }, {
+      "title" : "A review of the effect of COVID-19 on immune responses of the body",
+      "authors" : "Yasaman Hekmatnia and Faeze Rahmani and Zohreh Feili and Farnoosh Ebrahimzadeh",
+      "year" : "2022",
+      "venue" : "Journal of Family Medicine and Primary Care",
+      "doi" : "10.4103/jfmpc.jfmpc_677_21",
+      "abstractText" : "After the world faced the epidemic of COVID-19 caused by the novel coronavirus, severe acute respiratory syndrome coronavirus 2 (SARS-CoV-2), novel clinical evidence and genetics related to this virus are emerging. This virus presents a broad range of clinical manifestations that mainly include various asymptomatic infections and severe pneumonia that are followed by multiple organ failures which could lead to death. The immune system has a critical role in the protection of the body against viruses and diseases and the production of antibodies against pathogens. The present study aimed to investigate the effect of COVID-19 on immune responses of the body. A comprehensive collection of related clinical trials and reviews on the issue of COVID-19 were searched. The main focus of the reviewed studies was on immune response in COVID-19. In this regard, various databases of PubMed, EMBASE, Scopus, CINAHL Plus, Cochrane Library, and Google Scholar were reviewed and all related articles from 2010 to 2021 were investigated. All records were searched in the English language and finally records with the highest thematic relevance were included in the main criteria of the study. It is well-k",
+      "citedBy" : 11
+    }, {
+      "title" : "Circadian mechanism disruption is associated with dysregulation of inflammatory and immune responses: a systematic review",
+      "authors" : "Nazmin Fatima and Gyanendra Kumar Sonkar and Sangeeta Singh",
+      "year" : "2022",
+      "venue" : "Beni-Suef University Journal of Basic and Applied Sciences",
+      "doi" : "10.1186/s43088-022-00290-4",
+      "abstractText" : "The circadian rhythms are regulated by the circadian clock which is under the control of suprachiasmatic nucleus of hypothalamus. The central and peripheral clocks on different tissue together synchronize to form circadian system. Factors disrupt the circadian rhythm, such as irregular eating patterns, sleep/wake time, night shift work and temperature. Due to the misalignment of central clock components, it has been recognized as the pathophysiology of lifestyle-related diseases mediated by the inflammation such as diabetes, obesity, neurological disorder and hormonal imbalance. Also we discuss the therapeutic effect of time-restricted feeding over diabetes and obesity caused by miscommunication between central and peripheral clock. The genetic and epigenetic changes involve due to the deregulation of circadian system. The aim of the present review is to discuss the circadian mechanisms that are involved in the complex interaction between host and external factors and its disruption is associated with deregulation of inflammatory and immune responses. Hence, we need to understand the mechanism of functioning of our biological clocks so that it helps us treat health-related problems",
+      "citedBy" : 19
+    }, {
+      "title" : "Upper respiratory tract infections and the immune system response. A review.",
+      "authors" : "Antonio Cicchella",
+      "year" : "2020",
+      "venue" : "Research Square",
+      "doi" : "10.21203/rs.3.rs-46588/v1",
+      "abstractText" : "Purpose: the spreading of the COVID-19 epidemic raised a question on why very well trained, healthy, and young athletes have been infected. In this review, the emerging topic in the field of sport immunology has been studied with the aim to provide advice on how strengthening the immune system (IS) and how to help the recover after heavy effort and prevent upper respiratory tract infection (URTI) in athletes. Methods: a literature search was performed on available public scientific databases. Results: URTI, a common illness among heavy trained athletes, happens in the time frame of temporary depression of the IS following heavy training or competition. T cells has been identified as the main factor in the immune response to counteract the cascade mediators of inflammation. Life habits, environmental and psycho-social factors such as sleep loss and life stressors are the major causes of IS depression, and it emerge that there is an optimal training load exposure which reinforce the IS, while too low or too much training being detrimental. Conclusions: immunodepression in heavy trained athletes can be counteracted with a proper distribution of training loads, nutritional intervention",
+      "citedBy" : 1
+    }, {
+      "title" : "The effects of grounding (earthing) on inflammation, the immune response, wound healing, and prevention and treatment of chronic inflammatory and autoimmune diseases",
+      "authors" : "James L. Oschman and Gaétan Chevalier and Richard Brown",
+      "year" : "2015",
+      "venue" : "Journal of Inflammation Research",
+      "doi" : "10.2147/jir.s69656",
+      "abstractText" : "Multi-disciplinary research has revealed that electrically conductive contact of the human body with the surface of the Earth (grounding or earthing) produces intriguing effects on physiology and health. Such effects relate to inflammation, immune responses, wound healing, and prevention and treatment of chronic inflammatory and autoimmune diseases. The purpose of this report is two-fold: to 1) inform researchers about what appears to be a new perspective to the study of inflammation, and 2) alert researchers that the length of time and degree (resistance to ground) of grounding of experimental animals is an important but usually overlooked factor that can influence outcomes of studies of inflammation, wound healing, and tumorigenesis. Specifically, grounding an organism produces measurable differences in the concentrations of white blood cells, cytokines, and other molecules involved in the inflammatory response. We present several hypotheses to explain observed effects, based on current research results and our understanding of the electronic aspects of cell and tissue physiology, cell biology, biophysics, and biochemistry. An experimental injury to muscles, known as delayed onse",
+      "citedBy" : 112
+    }, {
+      "title" : "The Tsetse Fly Displays an Attenuated Immune Response to Its Secondary Symbiont, Sodalis glossinidius",
+      "authors" : "Katrien Trappeniers and Irina Matetovici and Jan Van Den Abbeele and Linda De Vooght",
+      "year" : "2019",
+      "venue" : "Frontiers in Microbiology",
+      "doi" : "10.3389/fmicb.2019.01650",
+      "abstractText" : "Sodalis glossinidius, a vertically transmitted facultative symbiont of the tsetse fly, is a bacterium in the early/intermediate state of its transition toward symbiosis, representing an important model for investigating how the insect host immune defense response is regulated to allow endosymbionts to establish a chronic infection within their hosts without being eliminated. In this study, we report on the establishment of a tsetse fly line devoid of S. glossinidius only, allowing us to experimentally investigate (i) the complex immunological interactions between a single bacterial species and its host, (ii) how the symbiont population is kept under control, and (iii) the impact of the symbiont on the vector competence of the tsetse fly to transmit the sleeping sickness parasite. Comparative transcriptome analysis showed no difference in the expression of genes involved in innate immune processes between symbiont-harboring (Gmm Sod+ ) and S. glossinidius-free (Gmm Sod-) flies. Re-exposure of (Gmm Sod-) flies to the endosymbiotic bacterium resulted in a moderate immune response, whereas exposure to pathogenic E. coli or to a close non-insect associated relative of S. glossinidius, i",
+      "citedBy" : 23
+    }, {
+      "title" : "Review article: the role of epigenetics as an underlying regulator of the immune responses in Parkinson’s disease",
+      "authors" : "Maria Georgoula and Panagiotis Ntavaroukas and Barry James Campbell and Stamatia Papoutsopoulou",
+      "year" : "2024",
+      "venue" : "Epigenetics Reports",
+      "doi" : "10.1080/28361512.2024.2401340",
+      "abstractText" : "Immune cells play a critical role in the development of Parkinson’s disease, a neurodegenerative condition whose aetiology and disease progression are characterized by both neuroinflammation and peripheral inflammation. Although neurodegenerative diseases have been studied extensively, little is known about the molecular and genetic mechanisms that regulate the function of the specialized immune cells of the central nervous system and/or in the peripheral tissues, contributing to Parkinson’s disease. In part, this may be due to a lack of suitable experimental models for Parkinson’s disease and limitations in isolating immune cell populations from human central nervous system. This review focuses on the approaches that are utilized by researchers to investigate epigenetic modifications, our current understanding on those epigenetic changes that underlie the function of the immune cells and immune response seen in Parkinson’s disease, as well as highlighting the future development of pharmaceutical treatments of this multifaceted disease through modulating these epigenetic changes.",
+      "citedBy" : 2
+    }, {
+      "title" : "Selection along the HIV-1 genome through the CTL mediated immune response",
+      "authors" : "Duncan S. Palmer",
+      "year" : "2014",
+      "venue" : "Oxford University Research Archive (ORA) (University of Oxford)",
+      "doi" : "10.5287/ora-wvgrvkook",
+      "abstractText" : "During human immunodeficiency virus 1 (HIV-1) infection, the viral population is in constant battle with the host immune system. The cytotoxic T-lymphocyte (CTL) response, a branch of the adaptive immune response, is implicated in viral control and can drive viral evolution in the infected host population. Endogenous viral peptides, or ‘epitopes’, are presented to CTLs by human leukocyte antigen (HLA) class I molecules on the surface of infected cells where they may be identified as non-self. Mutations in or proximal to a viral epitope can result in ‘escape’ from CTLs targeting that epitope. The repertoire of epitopes which may be presented is dependent upon host class I HLA types. As such, reversion may occur after transmission due to changes in viral fitness and selection in the context of a new HLA background. Thus, parameters describing the dynamics of CTL escape and reversion are key to understanding how CTL responses within individuals relate to HIV-1 sequence evolution in the infected host population. Escape and reversion can be studied directly using biological assays and longitudinal viral sequence data, or indirectly by considering viral sequences across multiple hosts. I",
+      "citedBy" : 0
+    }, {
+      "title" : "Stress in healthy young women : psychophysiological stress response and sleep in the context of adverse childhood experiences and daily stress",
+      "authors" : "Katja Winzeler",
+      "year" : "2014",
+      "venue" : "edoc (University of Basel)",
+      "doi" : "10.5451/unibas-006361533",
+      "abstractText" : "The aim of the present dissertation is to contribute to the knowledge about different aspects of stress and their impact on healthy young women. The relationship between daily stress, presleep arousal, and sleep was investigated and additionally, the association between adverse childhood experiences (ACEs) and psychophysiological stress response was analysed. Daily stress and prelseep arousal are well-known factors in the development of sleep disturbances and insomnia. The article daily stress, presleep arousal, and sleep in healthy young women: a daily life computerized sleep diary and actigraphy study aimed to further elucidate the mediating role of presleep arousal in the relationship between daily stress and sleep. Subjective sleep quality and actigraphic sleep efficiency were investigated both within- and between-participants. Multilevel modelling was applied on electronically assessed data comprising 14 consecutive nights in 145 healthy young women. The relationship between daily stress and worsened subjective sleep quality was mediated by somatic arousal on the between-participant level, and by cognitive arousal on the within-participants level. Unexpectedly, healthy young w",
+      "citedBy" : 0
+    }, {
+      "title" : "In-depth characterization of the immune response upon COVID-19 vaccination in cancer patients",
+      "authors" : "Yana Debie",
+      "year" : "2025",
+      "venue" : "",
+      "doi" : "10.63028/10067/2187130151162165141",
+      "abstractText" : "Cancer patients face an increased risk of severe COVID-19 due to disease- and treatment-related immunosuppression. Yet, they were excluded from pivotal COVID-19 vaccine trials, leaving critical knowledge gaps regarding vaccine safety, immunogenicity, and long-term outcomes in this vulnerable population. This thesis addresses these gaps by investigating humoral and cellular immune responses, breakthrough infections, booster effects and long-term consequences of COVID-19 in cancer patients receiving active anti-neoplastic therapy. It integrates data from three prospective clinical trials, B-VOICE, Tri-VOICE plus, and REAL-V, comprising a cohort of 760 patients followed longitudinally across up to four vaccine doses and multiple sampling time points. In conclusion, this work supports personalized vaccination strategies prioritizing mRNA vaccines, systematic booster administration, and combined monitoring of humoral and cellular immunity, while emphasizing the long-term supportive needs of cancer patients in the evolving COVID-19 landscape.",
+      "citedBy" : 0
+    }, {
+      "title" : "Thirty Minutes of Hypobaric Hypoxia Provokes Alterations of Immune Response, Haemostasis, and Metabolism Proteins in Human Serum",
+      "authors" : "Jochen Hinkelbein and Stefanie Jansen and Ivan Zefiro Iovino and Sylvia Kruse and Moritz Friedo Meyer and Fabrizio Cirillo and Hendrik Drinhaus and Andreas Höhn and Corinna Klein and Edoardo DE ROBERTIS and Dirk Beutner",
+      "year" : "2017",
+      "venue" : "International Journal of Molecular Sciences",
+      "doi" : "10.3390/ijms18091882",
+      "abstractText" : "Hypobaric hypoxia (HH) during airline travel induces several (patho-) physiological reactions in the human body. Whereas severe hypoxia is investigated thoroughly, very little is known about effects of moderate or short-term hypoxia, e.g. during airline flights. The aim of the present study was to analyse changes in serum protein expression and activation of signalling cascades in human volunteers staying for 30 min in a simulated altitude equivalent to airline travel. After approval of the local ethics committee, 10 participants were exposed to moderate hypoxia (simulation of 2400 m or 8000 ft for 30 min) in a hypobaric pressure chamber. Before and after hypobaric hypoxia, serum was drawn, centrifuged, and analysed by two-dimensional gel electrophoresis (2-DIGE) and matrix-assisted laser desorption/ionization followed by time-of-flight mass spectrometry (MALDI-TOF). Biological functions of regulated proteins were identified using functional network analysis (GeneMania®, STRING®, and Perseus® software). In participants, oxygen saturation decreased from 98.1 ± 1.3% to 89.2 ± 1.8% during HH. Expression of 14 spots (i.e., 10 proteins: ALB, PGK1, APOE, GAPDH, C1QA, C1QB, CAT, CA1, F2, ",
+      "citedBy" : 29
+    }, {
+      "title" : "Glia-mediated gut-brain cytokine signaling couples sleep to intestinal inflammatory responses induced by oxidative stress.",
+      "authors" : "Alina Malita and Anne H Skakkebaek and Olga Kubrak and Xiaokang Chen and Takashi Koyama and Elizabeth C Connolly and Nadja Ahrentloev and Ditte S Andersen and Michael J Texada and Kenneth Halberg and Kim Rewitz",
+      "year" : "2025",
+      "venue" : "eLife",
+      "doi" : "10.7554/eLife.99999",
+      "abstractText" : "Sickness-induced sleep is a behavior conserved across species that promotes recovery from illness, yet the underlying mechanisms are poorly understood. Here, we show that interleukin-6-like cytokine signaling from the Drosophila gut to brain glial cells regulates sleep. Under healthy conditions, this pathway promotes wakefulness. However, elevated gut cytokine signaling in response to oxidative stress - triggered by immune and inflammatory responses in the intestine - induces sleep. The cytokines Unpaired 2 and -3 are upregulated by oxidative stress in enteroendocrine cells and activate JAK-STAT signaling in glial cells, including those of the blood-brain barrier (BBB). This activity maintains elevated sleep during oxidative-stress-induced intestinal disturbances, suggesting that the JAK-STAT pathway in glia inhibits wake-promoting signaling to facilitate sleep-dependent restoration under these conditions. We find that the enteric peptide Allatostatin A (AstA) enhances wakefulness, and during intestinal oxidative stress, gut-derived Unpaired 2/3 inhibits AstA receptor expression in BBB glia, thereby sustaining an elevated sleep state during gut inflammation or illness. Taken togeth",
+      "citedBy" : 0
+    }, {
+      "title" : "Application of Immune Checkpoint Inhibitors in Gynecological Cancers: What Do Gynecologists Need to Know before Using Immune Checkpoint Inhibitors?",
+      "authors" : "Seon‐Mi Lee and Sanghoon Lee and Hyun‐Woong Cho and Kyung‐Jin Min and Jin Hwa Hong and Jae Yun Song and Jae Kwan Lee and Nak Woo Lee",
+      "year" : "2023",
+      "venue" : "International Journal of Molecular Sciences",
+      "doi" : "10.3390/ijms24020974",
+      "abstractText" : "Standard treatments for gynecological cancers include surgery, chemotherapy, and radiation therapy. However, there are limitations associated with the chemotherapeutic drugs used to treat advanced and recurrent gynecological cancers, and it is difficult to identify additional treatments. Therefore, immune checkpoint inhibitor (ICI) therapy products, including PD-1/PD-L1 inhibitors and CTLA-4 inhibitors, are in the spotlight as alternatives for the treatment of advanced gynecological cancers. Although the ICI monotherapy response rate in gynecological cancers is lower than that in melanoma or non-small cell lung cancer, the response rates are approximately 13-52%, 7-22%, and 4-17% for endometrial, ovarian, and cervical cancers, respectively. Several studies are being conducted to compare the outcomes of combining ICI therapy with chemotherapy, radiation therapy, and antiangiogenesis agents. Therefore, it is critical to determine the mechanism underlying ICI therapy-mediated anti-tumor activity and its application in gynecological cancers. Additionally, understanding the possible immune-related adverse events induced post-immunotherapy, as well as the appropriate management of diagno",
+      "citedBy" : 22
+    }, {
+      "title" : "The interplay between sleep and ecophysiology, behaviour and responses to environmental change in fish",
+      "authors" : "Helena Norman and Amelia A. Munson and Daphne Cortese and Barbara Koeck and Shaun S. Killen",
+      "year" : "2024",
+      "venue" : "Journal of Experimental Biology",
+      "doi" : "10.1242/jeb.247138",
+      "abstractText" : "Evidence of behavioural sleep has been observed in every animal species studied to date, but current knowledge of the behaviour, neurophysiology and ecophysiology associated with sleep is concentrated on mammals and birds. Fish are a hugely diverse group that can offer novel insights into a variety of sleep-related behaviours across environments, but the ecophysiological relevance of sleep in fish has been largely overlooked. Here, we systematically reviewed the literature to assess the current breadth of knowledge on fish sleep, and surveyed the diverse physiological effects and behaviours associated with sleep. We also discuss possible ways in which unstudied external factors may alter sleep behaviours. For example, predation risk may alter sleep patterns, as has been shown in mammalian, avian and reptilian species. Other environmental factors - such as water temperature and oxygen availability - have the potential to alter sleep patterns in fish differently than for terrestrial endotherms. Understanding the ecological influences on sleep in fish is vital, as sleep deprivation has the potential to affect waking behaviour and fitness owing to cognitive and physiological impairment",
+      "citedBy" : 12
+    }, {
+      "title" : "Immune responses across a women's soccer season: an exploratory study",
+      "authors" : "Brady Justin Wright",
+      "year" : "2011",
+      "venue" : "Carolina Digital Repository (University of North Carolina at Chapel Hill)",
+      "doi" : "10.17615/452q-6q37",
+      "abstractText" : "It is important for coaches and strength training professionals to know at what times during the season, athletes are most susceptible to infection. As a result, the immune system was tracked every two weeks throughout a women's soccer season to see if a relationship existed between C-reactive protein (CRP), the incidence of infection and the level of soccer activity. CRP levels were paired with a questionnaire regarding soccer, physical activity, total exercise levels and self-reported upper respiratory tract infections. The results of the study indicate that soccer levels were highest at the beginning of the season when physical conditioning took place. The two weeks following the high levels of soccer activity demonstrated the largest increase in the number of infections reported. However, CRP exhibited no trend with either the incidence of infection or soccer/exercise levels. The early stages of the season may leave athletes most susceptible to infection.",
+      "citedBy" : 0
+    }, {
+      "title" : "Associations between Coronavirus and Immune Response, Cardiorespiratory Fitness Rehabilitation and Physical Activity: A Brief Report",
+      "authors" : "Sandra Silva-Santos and António M. Monteiro and Tiago M. Barbosa and José E. Teixeira and Luís Branquinho and Ricardo Manuel Pires Ferraz and Pedro Miguel Forte",
+      "year" : "2023",
+      "venue" : "International Journal of Environmental Research and Public Health",
+      "doi" : "10.3390/ijerph20054651",
+      "abstractText" : "COVID-19 has serious effects on cardiorespiratory capacity. In this sense, physical activity has been identified as beneficial in the treatment of cardiorespiratory diseases due to its anti-inflammatory and immunosuppressive benefits. To date, no study has been found on cardiorespiratory capacity and rehabilitation in patients cured after COVID-19. Thus, this brief report aims to relate the benefits of physical activity to cardiorespiratory function after COVID-19. It is important to know how different levels of physical activity can be related to the different symptoms of COVID-19. In view of this, the objectives of this brief report were to: (1) explore the theoretical associations between COVID-19 symptoms and physical activity; (2) compare the cardiorespiratory function of non-COVID-19 participants and post-COVID-19 patients; and (3) propose a physical activity program to improve the cardiorespiratory fitness of post-COVID-19 patients. Thus, we note that moderate-intensity physical activity (i.e., walking) has a greater beneficial effect on immune function, whereas vigorous activity (i.e., marathon running) tends to temporarily reduce immune function through an imbalance of cyt",
+      "citedBy" : 5
+    }, {
+      "title" : "Covid-19 and Immune Response on Our Lifestyle",
+      "authors" : "Smriti Khare and Richa Khare and Upasana Yadav and Shruti Maurya",
+      "year" : "2022",
+      "venue" : "International Journal for Research in Applied Science and Engineering Technology",
+      "doi" : "10.22214/ijraset.2022.40697",
+      "abstractText" : "Covid-19 (Pandemic) not only agitated physical health, but mental health has also taken a toll in last 2 years however, it impacts on our lifestyle . The aim of this review is to disclose about the lifestyle changes due to the disruption of Covid-19 and how humans are approaching this global pandemic. A survey was conducted online, in which we prepared a questioner chart asking about different lifestyles problems including increased screen-time, lack of body movement, eating disorder, dietary health, depression, sleeping pattern, in lockdown period due to coronaviruses. Total 138 people were involved, aged 16- 50 in this survey about 70% respondent in elevation of screen-time, and about 30 % people increased their fruit & vegetable intake after the outbreak of covid19. Keywords: Covid-19, lifestyle, health, obesity, pandemic",
+      "citedBy" : 0
+    }, {
+      "title" : "Studies on the humoral immune response to feline coronavirus",
+      "authors" : "Diane Addie",
+      "year" : "1991",
+      "venue" : "Enlighten: Theses (The University of Glasgow)",
+      "doi" : "10.5525/gla.thesis.77087",
+      "abstractText" : "The first objective of this research was to evaluate the use of the immunofluorescent antibody (IFA) test in feline coronavirus (FCoV) infection. As a result of this work, guidelines for veterinary practitioners were established for the use of this test. Some differences between the reality of FCoV infection in the field and much of the present wisdom based on the extrapolation of experimental infections were found. The second aim was to determine the fate of seropositive cats. Long-term observation of seropositive cats has never previously been attempted, so that whether these cats develop disease, become carriers, remain seropositive or become seronegative was unknown. We were also curious to discover what happened to kittens born to seropositive cats. Chapter 1 is a review of the relevant literature to be cited later in the thesis and gives the reader an idea of the state of the art prior to this work. In Chapter 2 the materials and methods which were used in the experiments described in this thesis are given. Additional materials and methods relevant to each chapter are to be found at the beginning of the chapter concerned. In Chapter 3 an epidemiological survey is described. T",
+      "citedBy" : 0
+    }, {
+      "title" : "COVID‐19, adaptative immune response and metabolic‐associated liver disease",
+      "authors" : "Luca Miele and Cecilia Napodano and Alfredo Cesario and Antonio De Magistris and Krizia Pocino and Umberto Basile and Gian Lodovico Rapaccini and Antonio Gasbarrini and Antonio Grieco",
+      "year" : "2021",
+      "venue" : "Liver International",
+      "doi" : "10.1111/liv.15061",
+      "abstractText" : "Metabolic diseases are associated with a higher risk of a severer coronavirus disease 2019 (COVID-19) course, since fatty liver is commonly associated with metabolic disorders, fatty liver itself is considered as a major contributor to low-grade inflammation in obesity and diabetes. Recently a comprehensive term, metabolic (dysfunction) associated fatty liver disease (MAFLD), has been proposed. The hepatic inflammatory status observed in MAFLD patients is amplified in presence of severe acute respiratory syndrome coronavirus 2 infection. Intestinal dysbiosis is a powerful activator of inflammatory mediator production of liver macrophages. The intestinal microbiome plays a key role in MAFLD progression, which results in non-alcoholic steatohepatitis and liver fibrosis. Therefore, patients with metabolic disorders and COVID-19 can have a worse outcome of COVID-19. This literature review attempts to disentangle the mechanistic link of MAFLD from COVID-19 complexity and to improve knowledge on its pathophysiology.",
+      "citedBy" : 11
+    }, {
+      "title" : "The Bidirectional Relationship between Sleep and Immunity against Infections",
+      "authors" : "Elizabeth Ibarra‐Coronado and Ana Ma. Pantaleón-Martínez and Javier Velázquez‐Moctezuma and Oscar E. Prospero-Garcia and Mónica Méndez‐Díaz and Mayra Pérez-Tapia and Lenin Pavón and Jorge Morales‐Montor",
+      "year" : "2015",
+      "venue" : "Journal of Immunology Research",
+      "doi" : "10.1155/2015/678164",
+      "abstractText" : "Sleep is considered an important modulator of the immune response. Thus, a lack of sleep can weaken immunity, increasing organism susceptibility to infection. For instance, shorter sleep durations are associated with a rise in suffering from the common cold. The function of sleep in altering immune responses must be determined to understand how sleep deprivation increases the susceptibility to viral, bacterial, and parasitic infections. There are several explanations for greater susceptibility to infections after reduced sleep, such as impaired mitogenic proliferation of lymphocytes, decreased HLA-DR expression, the upregulation of CD14+, and variations in CD4+ and CD8+ T lymphocytes, which have been observed during partial sleep deprivation. Also, steroid hormones, in addition to regulating sexual behavior, influence sleep. Thus, we hypothesize that sleep and the immune-endocrine system have a bidirectional relationship in governing various physiological processes, including immunity to infections. This review discusses the evidence on the bidirectional effects of the immune response against viral, bacterial, and parasitic infections on sleep patterns and how the lack of sleep aff",
+      "citedBy" : 238
+    }, {
+      "title" : "Sleep, Microbes and Cytokines",
+      "authors" : "James M. Krueger and Linda A Toth and Rachael A. Floyd and Jidong Fang and Levente Kapás and Sebastian Bredow and Ferenc Obál",
+      "year" : "1994",
+      "venue" : "NeuroImmunoModulation",
+      "doi" : "10.1159/000097142",
+      "abstractText" : "Dynamic changes in sleep in response to infectious challenge are a facet of the acute phase response. Changes in sleep induced by infection seem to be of recuperative value to the host. Furthermore, loss of sleep is associated with changes in immune function. Specific components of microbes such as muramyl peptides or endotoxin from bacteria or double-stranded RNA from virus induce sleep responses. These microbial-induced responses are mediated via enhanced cytokine and hormone production. Interleukin-1, tumor necrosis factor and interferon-alpha are somnogenic. Interleukin-1-enhanced sleep involves growth hormone-releasing hormone. Microbial-cytokine-altered sleep results from an amplification of physiological sleep mechanisms.",
+      "citedBy" : 55
+    }, {
+      "title" : "The relationship between sleep and innate immunity",
+      "authors" : "Yoonkyung Lee and Kyung‐Il Park",
+      "year" : "2024",
+      "venue" : "encephalitis",
+      "doi" : "10.47936/encephalitis.2024.00017",
+      "abstractText" : "Sleep regulates inflammatory responses, and the innate immune system affects sleep. Interleukin-1 beta, tumor necrosis factor alpha, growth hormone-releasing hormone, prolactin, and nitric oxide are somnogenic substances. Sleep deprivation, such as chronic insomnia or obstructive sleep apnea, affects cytokine production, glial function, natural killer cell activity, and inflammasome function. This review will discuss the relationship between sleep and innate immunity.",
+      "citedBy" : 22
+    }, {
+      "title" : "Mechanisms linking sleep, innate immunity, and neuroinflammation",
+      "authors" : "Mark R. Opp and Rachel K. Rowe and James M. Krueger",
+      "year" : "2026",
+      "venue" : "Brain Behavior and Immunity",
+      "doi" : "10.1016/j.bbi.2026.106803",
+      "abstractText" : "This narrative review discusses mechanisms underlying bidirectional communication between sleep and the immune system with a focus on innate immune signaling and neuroinflammatory processes. Decades of mechanistic research demonstrate that sleep and immune function are tightly integrated across molecular, cellular, and systems levels. Seminal experiments from the late 1960 s through the early 1980 s established that microbial products, such as muramyl peptides and lipopolysaccharide, along with cytokines including IL-1 and TNF, alter sleep and participate in its physiological regulation. These findings launched contemporary investigations into how innate immune receptors, PAMP recognition, and downstream inflammatory signaling shape sleep-wake architecture. More recent work demonstrates that acute or chronic sleep disruption-including deprivation, restriction, and fragmentation-activates inflammatory signaling pathways, alters cytokine expression, and induces neuroinflammatory responses within the brain. At the cellular level, glial cells play central roles in mediating these effects and linking immune activation to neuronal circuits regulating sleep-wake behavior. Together, these ",
+      "citedBy" : 6
+    }, {
+      "title" : "Sleep essentialism",
+      "authors" : "Matthew P. Walker",
+      "year" : "2021",
+      "venue" : "Brain",
+      "doi" : "10.1093/brain/awab026",
+      "abstractText" : "Sleep is the most idiotic of all behaviours. When you are asleep, you cannot forage for food or eat. You cannot find a mate. You cannot reproduce. You cannot care for your offspring. Worse still, you are vulnerable to predation. On any one of these grounds, but especially all of them as a collective, there ought to have been a powerful evolutionary pressure to block the emergence of sleep or anything remotely like it. But sleep did emerge. And it persisted. Indeed, it has been said that if sleep does not serve an absolutely vital function, then it is the biggest mistake the evolutionary process has ever made. Prior to the discovery of non-rapid eye movement (NREM) and rapid eye movement (REM) sleep stages some 70 years ago, we still wondered whether evolution had made such an error. Science and medicine remained perplexed by the simplest of questions, ‘Why do we sleep?’ One crass response at the time was that we sleep to cure sleepiness. That is the fatuous equivalent of saying that we eat to cure hunger. It tells us little about the biological benefits of nutrition. Now, 70 years later, we recognize that Mother Nature did not commit a spectacular blunder in creating this thing cal",
+      "citedBy" : 32
+    }, {
+      "title" : "Anti-IgLON5 Disease 10 Years Later: What We Know and What We Do Not Know",
+      "authors" : "Francesc Graus and Lídia Sabater and Carles Gaig and Ellen Gelpí and Álex Iranzo and Josep O. Dalmau and Joan Santamaría",
+      "year" : "2024",
+      "venue" : "Neurology Neuroimmunology & Neuroinflammation",
+      "doi" : "10.1212/nxi.0000000000200353",
+      "abstractText" : "Anti-IgLON5 disease was identified 10 years ago, thanks to the discovery of IgLON5 antibodies and the joint effort of specialists in sleep medicine, neuroimmunology, and neuropathology. Without this collaboration, it would have been impossible to untangle fundamental aspects of this disease. After the seminal description in 2014, today there is growing evidence that most patients present a chronic progressive course with gait instability, abnormal movements, bulbar dysfunction, and a sleep disorder characterized by nonrapid eye movement and REM parasomnias, and obstructive sleep apnea with stridor. Unlike other autoimmune encephalitides, the response to immunotherapy is suboptimal. Neuropathologic studies in patients with a prolonged clinical course showed a novel 3-repeat and 4-repeat neuronal tauopathy mainly involving the hypothalamus and tegmentum of the brainstem. The absence of tau deposits in the brain of patients who died early, the demonstration that IgLON5 antibodies cause an irreversible decrease in cell-surface levels of IgLON5, and a disorganization of the neuronal cytoskeleton suggest that the disease is primarily autoimmune and the tauopathy a secondary event. After ",
+      "citedBy" : 48
+    }, {
+      "title" : "Biomarkers of sleep and insomnia—challenges and opportunities",
+      "authors" : "Aric A. Prather",
+      "year" : "2022",
+      "venue" : "SLEEP",
+      "doi" : "10.1093/sleep/zsac240",
+      "abstractText" : "Accumulating evidence support links between poor sleep health, including insomnia, and increased risk for negative age-related health conditions, such as cardiovascular and cardiometabolic disorders, among others. While the underlying biological mechanisms remain to be fully elucidated, many have turned to the biomarkers of the immune system, particularly markers of inflammation, as prime candidates. A meta-analytic review of 72 studies supports a fairly consistent association between sleep disturbances, including insomnia symptoms, with elevated circulating levels of inflammatory markers interleukin (IL)-6 and C-reactive protein (CRP) [1]. However, sleep disturbances and acute sleep loss have also been associated with alterations in other aspects of the innate and adaptive immune system ranging from a downregulation in natural killer (NK) cell cytotoxicity [2] to impairment in antigen-specific antibody production in response to vaccination [3]. To date, most studies that have integrated biomarkers into sleep research have been limited in scope, relying on a handful of usual suspects (e.g. IL-6, CRP). Such an approach, while practical and straightforward, likely obscures important ",
+      "citedBy" : 8
+    }, {
+      "title" : "Perspective: sleep regularity—where do we go from here?",
+      "authors" : "Andrew J. K. Phillips and Dorothee Steven",
+      "year" : "2026",
+      "venue" : "SLEEP",
+      "doi" : "10.1093/sleep/zsag114",
+      "abstractText" : "In our opinion, sleep duration has long been considered the most essential sleep index for predicting disease. Over time, this has led to a duration-centric approach to public health messaging and strategies to improve sleep health. However, this common wisdom is now being called into question. Recent findings have revealed that sleep regularity is a stronger predictor than sleep duration for several health outcomes, including mortality and cardiometabolic disease. A study in the Multi-Ethnic Study of Atherosclerosis found that higher sleep regularity was associated with lower risk on several markers of cardiometabolic disease risk, independent of sleep duration [1]. In this study, irregular sleep was associated with an increased risk to develop atherosclerotic cardiovascular disease over the next decade (partial correlation adjusting for age, sex, and race/ethnicity: r = −0.133, p < 10−8), whereas no such relationship was observed with total sleep time (r = 0.032, p = .16). A recent large-scale prospective study of the UK Biobank also found that higher sleep regularity was associated with a 20%–48% lower risk of all-cause mortality, being a stronger predictor than sleep duration i",
+      "citedBy" : 4
+    } ],
+    "criteria" : [ ],
+    "decisions" : [ ],
+    "columns" : [ {
+      "name" : "Abstract Focus",
+      "instruction" : "What the paper studies.",
+      "group" : ""
+    }, {
+      "name" : "Conclusion",
+      "instruction" : "What the authors conclude.",
+      "group" : ""
+    }, {
+      "name" : "Key Contributions (with metrics)",
+      "instruction" : "Main contributions, with numbers only when the paper states them.",
+      "group" : ""
+    }, {
+      "name" : "Drawbacks / Gaps",
+      "instruction" : "Limitations the authors state.",
+      "group" : ""
+    }, {
+      "name" : "Future Work",
+      "instruction" : "Directions the authors propose.",
+      "group" : ""
+    } ],
+    "dataPoints" : 12,
+    "queries" : [ "What is know about sleep and immune response??" ],
+    "report" : null,
+    "grid" : null,
+    "chart" : [ ],
+    "kind" : "research",
+    "userCriteria" : "",
+    "userColumns" : "",
+    "useLibrary" : false
+  }, {
     "id" : "565a0702-7938-4c2a-b8f6-7ad30dc04e00",
     "question" : "Is intermittent fasting better than calorie restriction for weight loss in adults?",
     "response" : "AI synthesis was unavailable: Gemini daily cap reached (200 of 200 requests today). These are the highest-ranked source excerpts for review.\n\n## Is intermittent fasting more effective than daily calorie restriction for weight loss in otherwise healthy overweight adults?\nDOI: 10.1097/ebp.0000000000001108\nSource excerpt: Smith, Meagan MD; Beard, Rebecca MBBS; Gray, Harrison MD; Hughes, Jonathan PharmD; Wininger, Brittany PharmD Author Information\n\n## Intermittent Fasting versus Continuous Calorie Restriction: Which Is Better for Weight Loss?\nDOI: 10.3390/nu14091781\nSource excerpt: We conducted a systematic review and meta-analysis of randomized clinical trials and pilot trial studies to compare the effectiveness of intermittent fasting (IF) and continuous calorie restriction (CCR) in overweight and obese people. The parameters included body mass index (BMI), body weight, and other metabolism-related indicators. A systematic search in PubMed, Embase, Cochrane Library, and Web of Science was conducted up to January 2022. Standardized mean differences (SMDs) with 95% confidence intervals (CIs) were used to measure the effectiveness. Publication bias was assessed using Egger's test. The stability of the results was evaluated using sensitivity analyses. The significance of\n\n## Is Intermittent Fasting Better Than Continuous Energy Restriction for Adults with Overweight and Obesity?\nDOI: 10.2147/dmso.s376409\nSource excerpt: As a popular weight management intervention, intermittent fasting (IF) has been widely applied to the treatment of overweight and obesity in adults. This review describes the different forms and implementation protocols of IF and their effects on body weight, body composition, cardiometabolic risk factors and other diseases. The existing evidence suggests that IF is as effective as continuous energy restriction and may be a feasible and effective approach to weight loss.\n\n## Impact of Achieved Weight Loss by Intermittent Fasting Plus Early Time‐Restricted Eating and Calorie Restriction on Systemic and Adipose Tissue Markers of Inflammation in Adults at Risk of Type 2 Diabetes: An Exploratory Sub‐Study\nDOI: 10.1111/jhn.70137\nSource excerpt: BACKGROUND: Intermittent fasting (IF) and calorie restriction (CR) may reduce inflammation, though it is unclear which is more effective in adults at risk of type 2 diabetes. OBJECTIVE: This exploratory sub-study compared the effects of achieved weight loss by IF plus early time-restricted eating (iTRE) or CR versus standard care (SC) on systemic and adipose tissue markers of inflammation. METHODS: Adults (N = 209, 34.8 ± 4.7 kg/m2) were randomised into three groups (2:2:1): iTRE (30% energy requirements between 0800 and 1200 on 3 days/week); CR (30% energy restriction); or SC for 6 months. Body weight and plasma C-reactive protein (CRP), tumour necrosis factor α (TNF-α), interleukin-6 (IL-6\n\n## Comparison of Different Intermittent Fasting Patterns or Different Extents of Calorie Restriction for Weight Loss and Metabolic Improvement in Adults: A Systematic Review and Network Meta-Analysis of Randomized Controlled Trials\nDOI: 10.1093/nutrit/nuaf056\nSource excerpt: CONTEXT: Continuous energy restriction (CER) and intermittent fasting (IF) are both prevalent diet regimens recommended for weight loss and metabolic improvement. OBJECTIVE: The objective of this study was to evaluate the efficacy of CER and IF on weight loss and metabolic improvement in adults with overweight, obesity, or metabolic abnormalities. DATA SOURCES: PubMed, Embase, and the Cochrane Library (CENTRAL) were searched for randomized controlled trials of 3 degrees of CER diet regimens and 4 categories of IF diet regimens, from inception of the databases to December 2022. DATA EXTRACTION: Two reviewers independently extracted demographic information, the intervention duration, details o\n\n## Differential weight loss with intermittent fasting or daily calorie restriction in low‐ and high‐fitness phenotypes\nDOI: 10.1113/ep089434\nSource excerpt: NEW FINDINGS: What is the central question of this study? How does intrinsic aerobic capacity impact weight loss with 50% daily caloric restriction and alternate-day fasting? What is the main finding and its importance? Intermittent fasting is effective for weight loss in rats with low fitness, which highlights the importance of how intermittent fasting interacts with aerobic fitness. ABSTRACT: Recent interest has focused on the benefits of time-restricted feeding strategies, including intermittent fasting, for weight loss. It is not yet known whether intermittent fasting is more effective than daily caloric restriction at stimulating weight loss and how each is subject to individual differe\n\n## Effectiveness Of Intermittent Fasting Versus Calorie Restriction For Weight Loss -A Comprehensive Meta-Analysis\nDOI: 10.5281/zenodo.19657994\nSource excerpt: This is the published version of the article \"Effectiveness Of Intermittent Fasting Versus Calorie Restriction For Weight Loss -A Comprehensive Meta-Analysis \" by Aswathy H V , Rahul R K and Shanthy L The article was published in the International Journal of Creative Research Thoughts (IJCRT), Volume 13, Issue 11, November 2025 (ISSN: 2320-2882).\n\n## Effects of intermittent fasting and calorie-restricted diet combined with moderate exercise in adults with overweight and obesity\nDOI: 10.1016/j.nut.2025.112904\nSource excerpt: BACKGROUND: Various weight management practices may have different impacts on weight loss at different time points. The aim of this study was to compare the temporal effectiveness of intermittent fasting (IF) versus calorie-restricted diet (CRD), both combined with exercise, for weight management in overweight and obese adults. METHODS: Ninety-six overweight/obese adults were voluntarily assigned to either a 5:2 IF combined with moderate exercise (IF group, n = 50) or a CRD combined with moderate exercise (CRD group, n = 46). The intervention timeline included a 4-wk weight loss phase, a 4-wk weight maintenance phase, and follow-up assessments at 6 and 12 mo. Changes in body weight, body com\n\n",
@@ -15181,6 +16308,6 @@
     "useLibrary" : false
   } ],
   "teamMembers" : [ ],
-  "searches" : 45,
+  "searches" : 46,
   "extractions" : 0
 }

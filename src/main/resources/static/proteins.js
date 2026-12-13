@@ -290,6 +290,10 @@ $('imageBtn').onclick=()=>{
   const url=viewer.image();if(!url)return;
   const a=el('a');a.href=url;a.download=(state.accession||state.pdbId||'structure')+'.png';a.click();
 };
+$('projectBtn').onclick=()=>{
+  const params=new URLSearchParams(location.search);
+  location.href='/app/protein-research?'+new URLSearchParams({protein:params.get('id')||state.accession||'',source:params.get('source')||''});
+};
 $('researchBtn').onclick=()=>{
   if(!state.accession)return;
   const d=state.details;

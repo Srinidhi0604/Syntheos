@@ -1,0 +1,78 @@
+body[data-section="protein-research"] .app-head{height:auto;min-height:var(--head-h);padding-block:12px;flex-wrap:wrap}
+.app-head .actions,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#projects{max-width:min(280px,70vw)}
+#bench{max-width:1320px;margin:auto;padding:22px 32px 64px}
+#bench [hidden]{display:none}
+#bench :is(h2,h3,p){margin:0 0 12px;overflow-wrap:anywhere}
+#bench h2{font-size:clamp(21px,2.2vw,30px);font-weight:550;letter-spacing:-.035em;line-height:1.2}
+#bench h3{font-size:18px;font-weight:550}
+#bench small,#bench label span{font-size:12px;color:var(--muted);font-weight:400}
+#bench section>small,#revision{display:block;color:var(--accent);letter-spacing:.12em;font-weight:600;margin-bottom:8px}
+#bench p{color:var(--ink-2);white-space:pre-line}
+#bench a,.text-action{color:var(--accent);font-weight:550;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.text-action{background:none;border:none;padding:4px 0;text-align:left}
+#brief{padding:4px 0 20px}
+.line{justify-content:space-between}
+.line>div{min-width:0}
+#summary a{margin-right:16px}
+#bench form,#inputs,#bench label{display:grid;gap:12px;min-width:0}
+#bench label{font-size:13px;font-weight:550;gap:5px}
+#bench :is(input,textarea,select),#projects{min-width:0;width:100%;background:var(--surface);color:var(--ink);font:400 14px/1.45 var(--font);border:1px solid var(--line-input);border-radius:var(--r-field,10px);padding:9px 12px;resize:vertical}
+#projects{width:auto}
+#bench .pair,#work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#work{grid-template-columns:minmax(0,1.85fr) minmax(265px,1fr);align-items:start}
+#work aside{display:grid;gap:16px;min-width:0}
+#path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:20px}
+#path button,.paper,#projectForm{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card,16px);padding:22px;min-width:0}
+#path button{display:grid;align-content:space-between;gap:9px;text-align:left;color:var(--ink);padding:14px;font-size:14px;line-height:1.25}
+#path button:hover{background:var(--raised)}
+#path button[aria-current]{background:var(--accent-deep);color:var(--on-accent)}
+#path [aria-current] small,#path [aria-current] svg{color:var(--lime)}
+#path svg{width:44px;height:34px;color:var(--accent)}
+#path strong{font-weight:550}
+#path small{display:flex;justify-content:space-between;gap:4px}
+#entry,#records article,#papers details{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+#records article,#papers,#viz,#gaps{overflow-wrap:anywhere}
+#papers{max-height:530px;overflow-y:auto}
+#papers summary{cursor:pointer;font-weight:500;margin-bottom:8px}
+#papers p,#records p{max-height:190px;overflow:auto;margin:8px 0}
+#viz{background:var(--raised);border-radius:var(--r-field,10px);padding:16px;margin:20px 0}
+#viz .line{padding:6px 0;gap:4px}
+#viz .line span{max-width:100%}
+#viz .line b{font-weight:500;color:var(--accent)}
+#viz .track{height:8px;background:var(--surface);border-radius:8px;overflow:hidden}
+#viz .track i{display:block;background:var(--accent);height:100%}
+#gaps button{display:block;margin-bottom:6px}
+#notice:not(:empty){position:sticky;top:8px;z-index:3;padding:12px;background:var(--warn-soft);color:var(--warn);margin-bottom:12px}
+#bench form button:disabled{opacity:.6}
+@media(max-width:1050px){#work{grid-template-columns:1fr}#bench{padding:20px}#path{overflow:auto;grid-template-columns:repeat(5,minmax(138px,1fr))}}
+@media(max-width:620px){#bench{padding:12px}#bench .pair{grid-template-columns:1fr}.paper,#projectForm{padding:14px}#path{grid-template-columns:repeat(5,136px)}.app-head .actions{max-width:100%}#projects{max-width:100%}}
+#trace{margin-bottom:16px}
+#trace small{color:var(--accent);letter-spacing:.08em}
+#bench #observation{width:auto;max-width:100%}
+#chain{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:12px 0}
+#chain>div{display:grid;gap:6px;align-content:start;position:relative;min-width:0}
+#chain>div:not(:last-child)::after{content:"";position:absolute;top:47px;left:100%;width:12px;border-top:1px solid var(--line-input)}
+#chain button,#chain span{padding:12px 6px;text-align:center;border-radius:var(--r-field,10px);border:1px solid var(--line);background:var(--raised);font-size:13px;overflow-wrap:anywhere;color:var(--ink)}
+#chain span{background:transparent;border-style:dashed;color:var(--muted)}
+#chain button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+#chain button:hover{border-color:var(--accent)}
+#detail{padding:14px;background:var(--raised);border-radius:var(--r-field,10px);overflow-wrap:anywhere}
+#detail a,#records a,#records button{margin-right:12px}
+#detail small,#records small{display:block;margin:8px 0}
+#links{min-width:0;border:1px solid var(--line);border-radius:var(--r-field,10px)}
+#bench #materials label{display:flex;align-items:center;gap:10px;padding:6px 0;overflow-wrap:anywhere}
+#bench #materials input{width:auto;accent-color:var(--accent)}
+#history{margin-top:12px;max-width:760px;overflow-wrap:anywhere}
+#history summary{cursor:pointer;color:var(--accent);font-weight:550}
+#history label,#changes{margin-top:10px}
+#alerts button{color:var(--warn)}
+#bench :is(.paper,#projectForm) {overflow-wrap:anywhere}
+@media(min-width:760px) and (max-width:1050px){#path{grid-template-columns:repeat(5,minmax(0,1fr))}#path button{padding:10px}#path strong{overflow-wrap:anywhere}}
+@media(max-width:660px){#chain{display:flex;overflow:auto}#chain>div{flex:0 0 110px}}
+#stageAgent{padding:14px;border:1px solid var(--line);border-radius:var(--r-field,10px);margin:16px 0}
+#stageAgent p{margin:10px 0}
+#bench #savedRuns{flex:1;min-width:130px}
+#runs .line{padding:10px 0;border-top:1px solid var(--line)}
+#runs a{flex-basis:100%}
+#paperSet{margin-bottom:10px}

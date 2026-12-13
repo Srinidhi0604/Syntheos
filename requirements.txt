@@ -1,0 +1,6 @@
+biopython>=1.83
+freesasa>=2.2
+fastapi>=0.110
+uvicorn>=0.29
+requests>=2.31
+numpy>=1.26

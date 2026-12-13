@@ -1,0 +1,263 @@
+import numpy as np
+import freesasa
+from Bio.Align import substitution_matrices
+from Bio.PDB import NeighborSearch, PDBParser
+from Bio.PDB.vectors import Vector, calc_dihedral
+
+BLOSUM62 = substitution_matrices.load("BLOSUM62")
+
+AA_VOLUME = {
+    "GLY": 60.1, "ALA": 88.6, "SER": 89.0, "CYS": 108.5, "ASP": 111.1,
+    "PRO": 112.7, "ASN": 114.1, "THR": 116.1, "GLU": 138.4, "VAL": 140.0,
+    "GLN": 143.8, "HIS": 153.2, "MET": 162.9, "ILE": 166.7, "LEU": 166.7,
+    "LYS": 168.6, "ARG": 173.4, "PHE": 189.9, "TYR": 193.6, "TRP": 227.8,
+}
+THREE_TO_ONE = {
+    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C",
+    "GLN": "Q", "GLU": "E", "GLY": "G", "HIS": "H", "ILE": "I",
+    "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F", "PRO": "P",
+    "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
+}
+CHARGED_OR_POLAR = {"ASP", "GLU", "LYS", "ARG", "HIS", "ASN", "GLN"}
+HYDROPHOBIC = {"VAL", "ILE", "LEU", "MET", "PHE", "TRP", "TYR"}
+POSITIVE_RESIDUES = {"LYS", "ARG", "HIS"}
+NEGATIVE_RESIDUES = {"ASP", "GLU"}
+HELIX_BREAKERS = {"PRO", "GLY"}
+BETA_BRANCHED = {"VAL", "ILE", "THR"}
+MAX_SASA = {
+    "ALA": 129.0, "ARG": 274.0, "ASN": 195.0, "ASP": 193.0, "CYS": 167.0,
+    "GLN": 225.0, "GLU": 223.0, "GLY": 104.0, "HIS": 224.0, "ILE": 197.0,
+    "LEU": 201.0, "LYS": 236.0, "MET": 224.0, "PHE": 240.0, "PRO": 159.0,
+    "SER": 155.0, "THR": 172.0, "TRP": 285.0, "TYR": 263.0, "VAL": 174.0,
+}
+KYTE_DOOLITTLE = {
+    "ALA": 1.8, "ARG": -4.5, "ASN": -3.5, "ASP": -3.5, "CYS": 2.5,
+    "GLN": -3.5, "GLU": -3.5, "GLY": -0.4, "HIS": -3.2, "ILE": 4.5,
+    "LEU": 3.8, "LYS": -3.9, "MET": 1.9, "PHE": 2.8, "PRO": -1.6,
+    "SER": -0.8, "THR": -0.7, "TRP": -0.9, "TYR": -1.3, "VAL": 4.2,
+}
+
+
+def delta_volume(wt_res3, mut_res3):
+    return AA_VOLUME.get(mut_res3, 140.0) - AA_VOLUME.get(wt_res3, 140.0)
+
+
+def charge_of(res3):
+    if res3 in POSITIVE_RESIDUES:
+        return 1
+    if res3 in NEGATIVE_RESIDUES:
+        return -1
+    return 0
+
+
+def composite_score(metrics):
+    value = 70 - metrics["ddG_kcal_mol"] * 15 + metrics["blosum62_score"] * 4
+    return int(min(100, max(0, value)))
+
+
+class StabilityBenchmarkEngine:
+    def __init__(self, pdb_path):
+        self.parser = PDBParser(QUIET=True)
+        self.structure = self.parser.get_structure("protein", pdb_path)
+        self.model = self.structure[0]
+        self.atoms = [a for a in self.model.get_atoms() if a.parent.id[0] == " "]
+        self.ns = NeighborSearch(self.atoms)
+        fs_struct = freesasa.Structure(pdb_path)
+        self.residue_areas = freesasa.calc(fs_struct).residueAreas()
+        self._ss_map = self._build_secondary_structure_map()
+
+    def _build_secondary_structure_map(self):
+        ss_map = {}
+        for chain in self.model:
+            residues = [r for r in chain if r.id[0] == " " and {"N", "CA", "C"} <= {a.get_name() for a in r}]
+            for index, residue in enumerate(residues):
+                phi, psi = None, None
+                if index > 0:
+                    previous = residues[index - 1]
+                    if "C" in previous:
+                        phi = float(np.degrees(calc_dihedral(
+                            previous["C"].get_vector(),
+                            residue["N"].get_vector(),
+                            residue["CA"].get_vector(),
+                            residue["C"].get_vector(),
+                        )))
+                if index + 1 < len(residues):
+                    following = residues[index + 1]
+                    if "N" in following:
+                        psi = float(np.degrees(calc_dihedral(
+                            residue["N"].get_vector(),
+                            residue["CA"].get_vector(),
+                            residue["C"].get_vector(),
+                            following["N"].get_vector(),
+                        )))
+                ss_map[(chain.id, residue.id[1])] = (phi, psi, self._classify(phi, psi))
+        return ss_map
+
+    @staticmethod
+    def _classify(phi, psi):
+        if phi is None or psi is None:
+            return "C"
+        if -90 <= phi <= -30 and -70 <= psi <= -10:
+            return "H"
+        if -180 <= phi <= -90 and 60 <= psi <= 180:
+            return "E"
+        return "C"
+
+    def residue(self, chain_id, res_num):
+        return self.model[chain_id][res_num]
+
+    def rsa(self, chain_id, res_num, res3):
+        chain_areas = self.residue_areas.get(chain_id)
+        if not chain_areas:
+            return None
+        area = chain_areas.get(str(res_num))
+        if area is None:
+            return None
+        return area.total / MAX_SASA.get(res3, 180.0)
+
+    def neighbor_count(self, residue, radius=4.5):
+        center = residue["CB"] if "CB" in residue else residue["CA"]
+        return len([a for a in self.ns.search(center.coord, radius) if a.get_parent() is not residue])
+
+    def side_chain_centroid(self, residue):
+        coords = [a.coord for a in residue if a.get_name() not in ("N", "CA", "C", "O")]
+        if not coords:
+            coords = [residue["CA"].coord]
+        return np.mean(coords, axis=0)
+
+    def interface_contacts(self, chain_id, res_num, radius=4.5):
+        residue = self.model[chain_id][res_num]
+        contacts = set()
+        for atom in residue:
+            for other in self.ns.search(atom.coord, radius):
+                parent = other.get_parent()
+                if parent is residue:
+                    continue
+                other_chain = parent.get_parent()
+                if other_chain.id != chain_id:
+                    contacts.add((other_chain.id, parent.id[1]))
+        return len(contacts)
+
+    def benchmark_ddg(self, residue, rsa, mut_res3):
+        wt_res3 = residue.get_resname()
+        dv = delta_volume(wt_res3, mut_res3)
+        if rsa is None:
+            return 0.0
+        if rsa < 0.25:
+            if mut_res3 in HYDROPHOBIC and 0 < dv <= 35:
+                return -1.1
+            if mut_res3 in CHARGED_OR_POLAR:
+                return 2.8
+            return 0.0
+        if rsa >= 0.35 and mut_res3 in CHARGED_OR_POLAR:
+            return -0.7
+        return 0.0
+
+    def benchmark_tm(self, residue, rsa, mut_res3):
+        wt_res3 = residue.get_resname()
+        dv = delta_volume(wt_res3, mut_res3)
+        rsa = rsa if rsa is not None else 0.0
+        neighbors = self.neighbor_count(residue)
+        delta_tm = 0.0
+        if wt_res3 == "GLY" and rsa > 0.35 and mut_res3 in {"ALA", "PRO"}:
+            delta_tm += 1.8
+        if mut_res3 in HYDROPHOBIC and rsa < 0.35 and 0 < dv <= 35:
+            density = min(1.0, neighbors / 12.0)
+            packing = 0.5 + density * (dv / 35.0)
+            delta_tm += min(1.5, max(0.5, packing))
+        if 12 <= neighbors < 15 and dv > 35:
+            delta_tm -= 1.5
+        return round(delta_tm, 2)
+
+    def benchmark_salt_bridge(self, residue, rsa, mut_res3):
+        wt_res3 = residue.get_resname()
+        wt_charge = charge_of(wt_res3)
+        mut_charge = charge_of(mut_res3)
+        rsa = rsa if rsa is not None else 0.0
+        centroid = self.side_chain_centroid(residue)
+
+        def charged_neighbors(radius, target_charge):
+            found = set()
+            for atom in self.ns.search(centroid, radius):
+                parent = atom.get_parent()
+                if parent is residue or parent.id[0] != " ":
+                    continue
+                if charge_of(parent.get_resname()) == target_charge:
+                    found.add((parent.get_parent().id, parent.id[1]))
+            return found
+
+        if wt_charge == 0 and mut_charge != 0 and rsa > 0.25:
+            if charged_neighbors(4.5, -mut_charge):
+                return 1
+            return 0
+
+        if wt_charge != 0 and mut_charge != wt_charge and charged_neighbors(4.0, -wt_charge):
+            return -1
+        return 0
+
+    def benchmark_solubility(self, residue, rsa, mut_res3):
+        wt_res3 = residue.get_resname()
+        rsa = rsa if rsa is not None else 0.0
+        hydrophobic_shift = KYTE_DOOLITTLE.get(mut_res3, 0.0) - KYTE_DOOLITTLE.get(wt_res3, 0.0)
+        risk = max(0.0, rsa * hydrophobic_shift)
+        score = 100.0 - risk * 50.0
+        return int(round(min(100.0, max(0.0, score))))
+
+    def benchmark_evolution(self, residue, mut_res3):
+        wt_res3 = residue.get_resname()
+        wt_1 = THREE_TO_ONE.get(wt_res3, "X")
+        mut_1 = THREE_TO_ONE.get(mut_res3, "X")
+        blosum62_score = int(BLOSUM62[wt_1][mut_1])
+        phi, psi, ss_type = self._ss_map.get((residue.get_parent().id, residue.id[1]), (None, None, "C"))
+        compatible = not (ss_type == "H" and mut_res3 in HELIX_BREAKERS)
+        return {
+            "blosum62_score": blosum62_score,
+            "secondary_structure": ss_type,
+            "secondary_structure_compatible": bool(compatible),
+            "conservative_swap": blosum62_score >= 0,
+            "caution_flag": blosum62_score <= -2,
+            "beta_sheet_reward": ss_type == "E" and mut_res3 in BETA_BRANCHED,
+            "phi_deg": None if phi is None else round(phi, 1),
+            "psi_deg": None if psi is None else round(psi, 1),
+        }
+
+    def score(self, chain_id, res_num, mut_res3, active_site_dist_A=None):
+        residue = self.residue(chain_id, res_num)
+        wt_res3 = residue.get_resname()
+        rsa = self.rsa(chain_id, res_num, wt_res3)
+        ddg = self.benchmark_ddg(residue, rsa, mut_res3)
+        delta_tm = self.benchmark_tm(residue, rsa, mut_res3)
+        salt_bridge = self.benchmark_salt_bridge(residue, rsa, mut_res3)
+        solubility = self.benchmark_solubility(residue, rsa, mut_res3)
+        evolution = self.benchmark_evolution(residue, mut_res3)
+        neighbors = self.neighbor_count(residue)
+        dv = delta_volume(wt_res3, mut_res3)
+        metrics = {
+            "ddG_kcal_mol": round(ddg, 2),
+            "predicted_dTm_C": delta_tm,
+            "salt_bridge_delta": int(salt_bridge),
+            "solubility_score": solubility,
+            "blosum62_score": evolution["blosum62_score"],
+            "secondary_structure_compatible": evolution["secondary_structure_compatible"],
+            "active_site_clearance_A": None if active_site_dist_A is None else round(float(active_site_dist_A), 1),
+        }
+        return {
+            "mutation": f"{wt_res3}{res_num}->{mut_res3}",
+            "chain": chain_id,
+            "res_num": res_num,
+            "wt_res3": wt_res3,
+            "mut_res3": mut_res3,
+            "metrics": metrics,
+            "composite_score_100": composite_score(metrics),
+            "diagnostics": {
+                "rsa": None if rsa is None else round(rsa, 2),
+                "neighbor_count": neighbors,
+                "delta_vol_A3": round(dv, 1),
+                "secondary_structure": evolution["secondary_structure"],
+                "conservative_swap": evolution["conservative_swap"],
+                "caution_flag": evolution["caution_flag"],
+                "beta_sheet_reward": evolution["beta_sheet_reward"],
+                "phi_deg": evolution["phi_deg"],
+                "psi_deg": evolution["psi_deg"],
+            },
+        }

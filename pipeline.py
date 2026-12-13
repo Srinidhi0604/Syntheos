@@ -1,0 +1,508 @@
+import json
+import os
+import tempfile
+import time
+import uuid
+
+import freesasa
+import numpy as np
+import requests
+from Bio.PDB import NeighborSearch, PDBParser
+
+from agnes_judge import evaluate_with_agnes_reasoning
+from benchmarks import (
+    AA_VOLUME,
+    CHARGED_OR_POLAR,
+    HYDROPHOBIC,
+    MAX_SASA,
+    StabilityBenchmarkEngine,
+)
+from compute_benchmark_pipeline import ComputeBenchmarkPipeline
+
+RCSB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
+AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
+
+
+class InputProcessor:
+    @staticmethod
+    def fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites, cache_dir=None):
+        pdb_id = pdb_id.upper()
+        cache_dir = cache_dir or os.path.join(tempfile.gettempdir(), "syntheos-pdb")
+        os.makedirs(cache_dir, exist_ok=True)
+        pdb_file = os.path.join(cache_dir, f"{pdb_id}.pdb")
+        resp = requests.get(RCSB_URL.format(pdb_id=pdb_id), timeout=60)
+        resp.raise_for_status()
+        with open(pdb_file, "w") as handle:
+            handle.write(resp.text)
+
+        parser = PDBParser(QUIET=True)
+        structure = parser.get_structure(pdb_id, pdb_file)
+        model = structure[0]
+        if chain_id not in model:
+            chain_id = next(
+                chain.id for chain in model
+                if any(res.id[0] == " " for res in chain)
+            )
+        chain = model[chain_id]
+
+        sequence = {}
+        for res in chain:
+            if res.id[0] == " ":
+                sequence[res.id[1]] = res.get_resname()
+
+        return {
+            "pdb_id": pdb_id,
+            "pdb_file": pdb_file,
+            "chain_id": chain_id,
+            "goal": goal,
+            "catalytic_sites": catalytic_sites,
+            "residue_map": sequence,
+            "total_residues": len(sequence),
+        }
+
+
+class LocalPhysicsEngine:
+    def __init__(self, pdb_path):
+        self.parser = PDBParser(QUIET=True)
+        self.structure = self.parser.get_structure("protein", pdb_path)
+        self.model = self.structure[0]
+        self.atoms = [a for a in self.model.get_atoms() if a.parent.id[0] == " "]
+        self.ns = NeighborSearch(self.atoms)
+
+        fs_struct = freesasa.Structure(pdb_path)
+        self.residue_areas = freesasa.calc(fs_struct).residueAreas()
+
+    def evaluate(self, chain_id, res_num, mut_res3, catalytic_sites):
+        mut_res3 = mut_res3.upper().strip()
+        if mut_res3 not in AA_VOLUME:
+            return {
+                "mutation": f"?{res_num}->{mut_res3}",
+                "status": "REJECTED",
+                "reasons": [f"Invalid amino acid code '{mut_res3}'. Must be a standard 3-letter code like ALA, VAL, LEU."],
+            }
+
+        chain = self.model[chain_id]
+        if res_num not in chain:
+            return {"status": "REJECTED", "reasons": [f"Residue {res_num} not found."]}
+
+        target_res = chain[res_num]
+        wt_res3 = target_res.get_resname()
+        ca_coord = target_res["CA"].coord.tolist()
+        reasons = []
+
+        min_cat_dist = float("inf")
+        for cat_num in catalytic_sites:
+            if cat_num in chain:
+                for a1 in target_res:
+                    for a2 in chain[cat_num]:
+                        d = np.linalg.norm(a1.coord - a2.coord)
+                        if d < min_cat_dist:
+                            min_cat_dist = d
+        if min_cat_dist <= 6.0:
+            reasons.append(f"Active-site breach: {min_cat_dist:.2f} Å from catalytic site (limit > 6.0 Å)")
+
+        if wt_res3 == "CYS" and "SG" in target_res:
+            sg_coord = target_res["SG"].coord
+            for n_atom in self.ns.search(sg_coord, 3.0):
+                if n_atom.get_name() == "SG" and n_atom.get_parent().id[1] != res_num:
+                    reasons.append(f"Disulfide bond broken with Cys{n_atom.get_parent().id[1]}")
+
+        center_atom = target_res["CB"] if "CB" in target_res else target_res["CA"]
+        neighbors = [a for a in self.ns.search(center_atom.coord, 4.5) if a.get_parent().id[1] != res_num]
+        delta_vol = AA_VOLUME.get(mut_res3, 140) - AA_VOLUME.get(wt_res3, 140)
+        if len(neighbors) >= 15 and delta_vol > 40.0:
+            reasons.append(f"Steric clash: {len(neighbors)} atoms within 4.5 Å cannot fit +{delta_vol:.1f} Å³ volume")
+
+        sasa_val = self.residue_areas[chain_id][str(res_num)].total
+        rsa = sasa_val / MAX_SASA.get(wt_res3, 180.0)
+        ddg_estimate = 0.0
+
+        if rsa < 0.20 and mut_res3 in CHARGED_OR_POLAR:
+            reasons.append(f"Core destabilization: polar/charged {mut_res3} buried at RSA {rsa:.2f}")
+            ddg_estimate += 2.8
+        elif rsa > 0.50 and mut_res3 in HYDROPHOBIC:
+            reasons.append(f"Surface aggregation: hydrophobic {mut_res3} exposed at RSA {rsa:.2f}")
+            ddg_estimate += 1.6
+        else:
+            if rsa < 0.25 and mut_res3 in HYDROPHOBIC and 0 < delta_vol <= 35:
+                ddg_estimate -= 1.1
+            elif rsa >= 0.35 and mut_res3 in CHARGED_OR_POLAR:
+                ddg_estimate -= 0.7
+
+        return {
+            "mutation": f"{wt_res3}{res_num}->{mut_res3}",
+            "wt_res3": wt_res3,
+            "res_num": res_num,
+            "mut_res3": mut_res3,
+            "chain": chain_id,
+            "ca_coord": [round(x, 2) for x in ca_coord],
+            "status": "REJECTED" if reasons else "PASSED",
+            "estimated_ddG_kcal_mol": round(ddg_estimate, 2),
+            "metrics": {
+                "active_site_dist_A": round(float(min_cat_dist), 2),
+                "rsa": round(float(rsa), 2),
+                "neighbor_count": len(neighbors),
+                "delta_vol_A3": round(float(delta_vol), 1),
+            },
+            "reasons": reasons,
+        }
+
+
+class LiveAgnesAIAgent:
+    def __init__(self, api_key=None, provider=None, model=None):
+        self.provider = provider or os.environ.get("SYNTHEOS_AI_PROVIDER", "openai_compatible")
+        if self.provider == "gemini":
+            self.model = model or os.environ.get("SYNTHEOS_AI_MODEL", "gemini-3.1-flash-lite")
+            self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
+        else:
+            self.model = model or os.environ.get("SYNTHEOS_AI_MODEL", "agnes-3.0-flash")
+            self.api_key = api_key or os.environ.get("AGNES_AI_API_KEY")
+        if not self.api_key:
+            raise ValueError("No API key configured for provider " + self.provider)
+
+    def poll_proposals(self, context, round_num, rejection_logs):
+        prompt = f"""
+You are Agnes AI, an expert computational protein engineering agent.
+Target Protein: PDB {context['pdb_id']} (Chain {context['chain_id']})
+Engineering Goal: {context['goal']}
+Known Catalytic Residues (DO NOT MUTATE OR CROWD): {context['catalytic_sites']}
+Available Residues in Chain {context['chain_id']}: {context.get('sequence_preview') or ', '.join(f'{v}{k}' for k, v in context['residue_map'].items())}
+
+Previous Physics Engine Rejection Logs (LEARN FROM THESE AND DO NOT REPEAT THEM):
+{json.dumps(rejection_logs, indent=2) if rejection_logs else "None yet (Round 1)"}
+
+Task:
+Propose exactly 5 targeted point mutations to achieve the goal.
+Return ONLY valid JSON matching this exact schema:
+{{
+  "proposals": [
+    {{
+      "chain": "{context['chain_id']}",
+      "res_num": 101,
+      "mut_res3": "SER",
+      "rationale": "Short biophysical reason"
+    }}
+  ]
+}}
+Rules:
+- `mut_res3` MUST be an uppercase 3-letter amino acid code (e.g., ALA, VAL, LEU, ILE, PHE, TRP, SER, THR, ASN, GLN, ASP, GLU, LYS, ARG, HIS, GLY, PRO, CYS, MET, TYR).
+- `res_num` MUST match an actual residue number from the sequence list above.
+"""
+        if self.provider == "gemini":
+            from google import genai
+            from google.genai import types
+            client = genai.Client(api_key=self.api_key)
+            response = client.models.generate_content(
+                model=self.model,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    temperature=0.4,
+                ),
+            )
+            raw_text = response.text
+        else:
+            headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+            payload = {
+                "model": self.model,
+                "messages": [{"role": "user", "content": prompt}],
+                "response_format": {"type": "json_object"},
+                "temperature": 0.4,
+            }
+            resp = requests.post(AGNES_CHAT_ENDPOINT, headers=headers, json=payload, timeout=60)
+            resp.raise_for_status()
+            raw_text = resp.json()["choices"][0]["message"]["content"]
+
+        data = json.loads(raw_text)
+        return data.get("proposals", [])
+
+
+def build_viewer_payload(protein_ctx, all_history, final_ranked):
+    highlights = []
+    for cat_res in protein_ctx["catalytic_sites"]:
+        highlights.append({"res_num": cat_res, "color": "#FFD700", "label": "Catalytic Site"})
+
+    for item in all_history:
+        if "ca_coord" in item:
+            color = "#22C55E" if item["status"] == "PASSED" else "#EF4444"
+            highlights.append({
+                "res_num": item["res_num"],
+                "mutation": item["mutation"],
+                "coord": item["ca_coord"],
+                "color": color,
+                "status": item["status"],
+            })
+
+    return {
+        "pdb_id": protein_ctx["pdb_id"],
+        "pdb_url": RCSB_URL.format(pdb_id=protein_ctx["pdb_id"]),
+        "viewer_highlights": highlights,
+        "ranked_candidates": final_ranked,
+    }
+
+
+def _safety_rate(results):
+    scored = [r for r in results if r.get("metrics", {}).get("active_site_dist_A") is not None]
+    if not scored:
+        return None
+    safe = [
+        r for r in scored
+        if r["metrics"]["active_site_dist_A"] > 6.0 and r.get("interface_contacts") == 0
+    ]
+    return round(100.0 * len(safe) / len(scored), 1)
+
+
+def _pass_rate(results):
+    if not results:
+        return None
+    passed = [r for r in results if r.get("status") == "PASSED"]
+    return round(100.0 * len(passed) / len(results), 1)
+
+
+def _behavioral_candidate(card, physics_by_mutation):
+    """Merges a scorecard with its physics-gate result into the ComputeBenchmarkPipeline input contract."""
+    phys = physics_by_mutation.get(card["mutation"], {})
+    phys_metrics = phys.get("metrics", {})
+    metrics = card.get("metrics", {})
+    diagnostics = card.get("diagnostics", {})
+    active_site = phys_metrics.get("active_site_dist_A")
+    if active_site is None:
+        active_site = metrics.get("active_site_clearance_A")
+    ddg = card.get("estimated_ddG_kcal_mol")
+    if ddg is None:
+        ddg = phys.get("estimated_ddG_kcal_mol")
+    return {
+        "mutation": card["mutation"],
+        "chain": card.get("chain"),
+        "res_num": card.get("res_num"),
+        "wt_res3": card.get("wt_res3"),
+        "mut_res3": card.get("mut_res3"),
+        "ca_coord": phys.get("ca_coord"),
+        "estimated_ddG_kcal_mol": 0.0 if ddg is None else ddg,
+        "metrics": {
+            "active_site_dist_A": active_site,
+            "rsa": diagnostics.get("rsa"),
+            "neighbor_count": diagnostics.get("neighbor_count"),
+            "delta_vol_A3": diagnostics.get("delta_vol_A3"),
+        },
+        "stability_benchmarks": {
+            "ddG_kcal_mol": metrics.get("ddG_kcal_mol"),
+            "predicted_dTm_C": metrics.get("predicted_dTm_C"),
+            "salt_bridge_delta": metrics.get("salt_bridge_delta"),
+            "solubility_score": metrics.get("solubility_score"),
+            "blosum62_score": metrics.get("blosum62_score"),
+            "secondary_structure_compatible": metrics.get("secondary_structure_compatible"),
+        },
+    }
+
+
+def _run_behavioral_pipeline(ctx, passing, scorecards, limit=5):
+    """Post-scoring step: micro-environment extraction plus Agnes Stage A/B on the top K candidates."""
+    behavioral = {"error": None, "candidates": []}
+    if not scorecards:
+        return behavioral
+    try:
+        runner = ComputeBenchmarkPipeline(os.environ.get("AGNES_AI_API_KEY"), ctx["pdb_file"])
+    except Exception as exc:
+        behavioral["error"] = str(exc)
+        return behavioral
+
+    physics_by_mutation = {r["mutation"]: r for r in passing if r.get("mutation")}
+    for card in scorecards[:limit]:
+        candidate = _behavioral_candidate(card, physics_by_mutation)
+        try:
+            behavioral["candidates"].append(runner.run_candidate_pipeline(ctx, candidate))
+        except Exception as exc:
+            behavioral["candidates"].append({
+                "mutation": candidate["mutation"],
+                "status": "ANALYSIS_FAILED",
+                "reason": str(exc),
+            })
+    return behavioral
+
+
+def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True):
+    started = time.perf_counter()
+    ctx = InputProcessor.fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites)
+    physics = LocalPhysicsEngine(ctx["pdb_file"])
+    engine = StabilityBenchmarkEngine(ctx["pdb_file"])
+
+    evaluated = []
+    rejection_logs = []
+    passing = []
+    seen = set()
+    ai_error = None
+    rounds_run = 0
+
+    try:
+        agent = LiveAgnesAIAgent()
+    except ValueError as exc:
+        agent = None
+        ai_error = str(exc)
+
+    if agent is not None:
+        for round_num in range(1, rounds + 1):
+            rounds_run = round_num
+            try:
+                proposals = agent.poll_proposals(ctx, round_num, rejection_logs)
+            except Exception as exc:
+                ai_error = f"Round {round_num} failed: {exc}"
+                break
+            if not proposals:
+                break
+
+            for proposal in proposals:
+                chain = proposal.get("chain") or ctx["chain_id"]
+                res_num = proposal.get("res_num")
+                mut_res3 = proposal.get("mut_res3")
+                try:
+                    result = physics.evaluate(chain, res_num, mut_res3, ctx["catalytic_sites"])
+                except Exception as exc:
+                    result = {
+                        "mutation": f"?{res_num}->{mut_res3}",
+                        "status": "REJECTED",
+                        "reasons": [str(exc)],
+                    }
+                result["round"] = round_num
+                result["ai_rationale"] = proposal.get("rationale", "")
+                evaluated.append(result)
+
+                if result.get("status") == "PASSED":
+                    if result["mutation"] not in seen:
+                        seen.add(result["mutation"])
+                        passing.append(result)
+                else:
+                    rejection_logs.append({"mutation": result["mutation"], "reasons": result["reasons"]})
+
+            if len(passing) >= min_candidates:
+                break
+
+    for result in evaluated:
+        if "res_num" in result and "chain" in result:
+            try:
+                result["interface_contacts"] = engine.interface_contacts(result["chain"], result["res_num"])
+            except Exception:
+                result["interface_contacts"] = None
+
+    scorecards = []
+    for candidate in passing:
+        try:
+            card = engine.score(
+                candidate["chain"],
+                candidate["res_num"],
+                candidate["mut_res3"],
+                candidate["metrics"]["active_site_dist_A"],
+            )
+        except Exception:
+            continue
+        card["ai_rationale"] = candidate.get("ai_rationale", "")
+        card["estimated_ddG_kcal_mol"] = candidate.get("estimated_ddG_kcal_mol")
+        scorecards.append(card)
+
+    scorecards.sort(key=lambda c: c["composite_score_100"], reverse=True)
+
+    verdicts = {"status": "unavailable", "reason": ai_error or "no passing candidates"}
+    if use_judge and scorecards:
+        try:
+            verdicts = evaluate_with_agnes_reasoning(ctx["pdb_id"], ctx["goal"], scorecards)
+        except Exception as exc:
+            verdicts = {"status": "unavailable", "reason": str(exc)}
+
+    round1 = [r for r in evaluated if r["round"] == 1]
+    later = [r for r in evaluated if r["round"] > 1]
+    latency = round(time.perf_counter() - started, 2)
+
+    behavioral_started = time.perf_counter()
+    behavioral_pipeline = _run_behavioral_pipeline(ctx, passing, scorecards)
+    behavioral_pipeline["elapsed_s"] = round(time.perf_counter() - behavioral_started, 2)
+
+    ddg_values = [c["metrics"]["ddG_kcal_mol"] for c in scorecards]
+    tm_values = [c["metrics"]["predicted_dTm_C"] for c in scorecards]
+    salt_values = [c["metrics"]["salt_bridge_delta"] for c in scorecards]
+    sol_values = [c["metrics"]["solubility_score"] for c in scorecards]
+    blosum_values = [c["metrics"]["blosum62_score"] for c in scorecards]
+
+    benchmarks = {
+        "benchmark_1_active_site_safety_rate": {
+            "round_1_raw_llm_pct": _safety_rate(round1),
+            "final_syntheos_pct": _safety_rate([r for r in evaluated if r.get("status") == "PASSED"]),
+            "total_proposed": len(evaluated),
+        },
+        "benchmark_2_qc_pass_rate": {
+            "round_1_pct": _pass_rate(round1),
+            "round_2_plus_pct": _pass_rate(later),
+            "rounds_with_proposals": sorted({r["round"] for r in evaluated}),
+        },
+        "benchmark_3_end_to_end_latency_s": {
+            "seconds": latency,
+            "target_seconds": 30,
+            "rounds_run": rounds_run,
+        },
+        "benchmark_4_ddG_proxy": {
+            "stabilizing_count": len([v for v in ddg_values if v <= 0.0]),
+            "destabilizing_count": len([v for v in ddg_values if v > 0.0]),
+            "mean_kcal_mol": round(sum(ddg_values) / len(ddg_values), 2) if ddg_values else None,
+            "best_kcal_mol": min(ddg_values) if ddg_values else None,
+        },
+        "benchmark_5_delta_tm_C": {
+            "mean": round(sum(tm_values) / len(tm_values), 2) if tm_values else None,
+            "best": max(tm_values) if tm_values else None,
+            "rigidification_count": len([v for v in tm_values if v > 0]),
+        },
+        "benchmark_6_salt_bridge_network": {
+            "gains": len([v for v in salt_values if v > 0]),
+            "losses": len([v for v in salt_values if v < 0]),
+            "net_delta": sum(salt_values),
+        },
+        "benchmark_7_surface_solubility": {
+            "mean_score": round(sum(sol_values) / len(sol_values), 1) if sol_values else None,
+            "below_60_count": len([v for v in sol_values if v < 60]),
+            "min_score": min(sol_values) if sol_values else None,
+        },
+        "benchmark_8_evolution_and_structure": {
+            "conservative_count": len([c for c in scorecards if c["diagnostics"]["conservative_swap"]]),
+            "caution_count": len([c for c in scorecards if c["diagnostics"]["caution_flag"]]),
+            "secondary_structure_incompatible_count": len(
+                [c for c in scorecards if not c["metrics"]["secondary_structure_compatible"]]
+            ),
+            "mean_blosum62": round(sum(blosum_values) / len(blosum_values), 2) if blosum_values else None,
+        },
+    }
+
+    ranked_candidates = [
+        {
+            "rank": index,
+            "mutation": card["mutation"],
+            "composite_score_100": card["composite_score_100"],
+            "metrics": card["metrics"],
+        }
+        for index, card in enumerate(scorecards, start=1)
+    ]
+
+    return {
+        "run_id": uuid.uuid4().hex,
+        "protein": {
+            "pdb_id": ctx["pdb_id"],
+            "chain_id": ctx["chain_id"],
+            "goal": ctx["goal"],
+            "catalytic_sites": ctx["catalytic_sites"],
+            "total_residues": ctx["total_residues"],
+        },
+        "ai": {
+            "provider": agent.provider if agent else None,
+            "model": agent.model if agent else None,
+            "rounds_run": rounds_run,
+            "error": ai_error,
+        },
+        "benchmarks": benchmarks,
+        "behavioral_pipeline": behavioral_pipeline,
+        "ranked_verdicts": verdicts.get("ranked_verdicts", []),
+        "executive_recommendation": verdicts.get("executive_recommendation", ""),
+        "judge": {k: v for k, v in verdicts.items() if k not in ("ranked_verdicts", "executive_recommendation", "ranked_candidates")},
+        "scorecards": scorecards,
+        "ranked_candidates": ranked_candidates,
+        "viewer": build_viewer_payload(ctx, evaluated, ranked_candidates),
+        "evaluated": evaluated,
+        "latency_s": latency,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }

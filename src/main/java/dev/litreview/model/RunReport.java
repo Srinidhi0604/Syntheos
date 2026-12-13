@@ -19,6 +19,11 @@ public class RunReport {
     }
     public static class Criterion { public String name = "", question = ""; }
     public static class Decision {
+        public String method="Existing screening", override="";
+        public List<String> passages=new ArrayList<>();
+        public List<Double> confidence=new ArrayList<>();
+        public int inputTokens;
+        public boolean selected(){return override.isBlank()?excludedBy.isBlank():override.equals("include");}
         /** missed names the one criterion a near match was kept despite. */
         public String title = "", doi = "", excludedBy = "", missed = "";
         public List<String> verdicts = new ArrayList<>();

@@ -1,10 +1,11 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protein structures · Syntheos</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=1"><link rel="stylesheet" href="/mutations.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=2" defer></script><script src="/proteins.js?v=2" defer></script><script src="/mutations.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=1"><link rel="stylesheet" href="/mutations.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=2" defer></script><script src="/proteins.js?v=3" defer></script><script src="/mutations.js?v=1" defer></script></head>
 <body th:with="nav='proteins'" data-section="proteins">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main protein-app">
 <header class="app-head"><h1>Protein structures</h1>
 <div class="actions">
+<button class="btn" id="projectBtn" type="button">Protein Lab</button>
 <button type="button" class="btn" id="researchBtn" disabled title="Research this protein" aria-label="Research this protein"><svg class="i"><use href="/icons.svg#agent"/></svg><span class="t">Research this protein</span></button>
 <button type="button" class="btn" id="imageBtn" disabled title="Save image" aria-label="Save image"><svg class="i"><use href="/icons.svg#camera"/></svg><span class="t">Save image</span></button>
 <a class="btn" id="pdbBtn" aria-disabled="true" tabindex="-1" title="Download PDB" aria-label="Download PDB"><svg class="i"><use href="/icons.svg#download"/></svg><span class="t">Download PDB</span></a>

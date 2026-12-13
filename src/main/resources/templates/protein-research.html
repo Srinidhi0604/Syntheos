@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Protein Lab · Syntheos</title>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/protein-research.css">
+<script src="/shell.js"></script><script src="/protein-research.js" defer></script>
+</head>
+<body th:with="nav='protein-research'" data-section="protein-research">
+<aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
+<div class="app-main">
+<header class="app-head"><h1>Protein Lab</h1><div class="actions">
+<select id="projects" aria-label="Open project"></select><button class="btn" id="newProject">New project</button>
+<button class="primary" id="export">Export dossier ↓</button></div></header>
+<main id="bench">
+<div id="notice" role="status"></div>
+<section id="brief">
+<div class="line"><div><small id="revision">PROJECT BRIEF</small><h2 id="projectName">Start a protein project</h2></div>
+<button id="edit" class="btn">Edit brief</button></div>
+<div id="summary"></div>
+<details id="history" hidden><summary>Revision history</summary>
+<label>Compare with an earlier save<select id="versions"></select></label><div id="changes"></div></details>
+<form id="projectForm">
+<div class="pair"><label>Project name<input name="title" required maxlength="160" placeholder="Name this research question"></label>
+<label>Protein or structure ID<input name="protein" maxlength="64" placeholder="UniProt or PDB accession"></label></div>
+<label>Research question<textarea name="question" rows="2" maxlength="3000" placeholder="What would you like to establish from the evidence?"></textarea></label>
+<label>Link a literature review<select name="report"><option value="">No report linked</option></select></label>
+<div class="line"><button class="primary">Save brief</button><button type="button" id="cancelBrief" class="btn">Cancel</button></div>
+</form></section>
+<nav id="path" aria-label="Protein Lab stages"></nav>
+<section id="trace" class="paper" hidden>
+<div class="line"><div><small>RECORD CONNECTIONS</small><h3>Trace an observation</h3></div>
+<select id="observation" aria-label="Observation to trace"></select></div>
+<div id="chain"></div><div id="detail"></div>
+</section>
+<div id="work">
+<section class="paper"><small id="number"></small><h2 id="stageTitle"></h2><p id="description"></p>
+<div id="stageAgent" hidden><div class="line"><strong>Research agent</strong><a class="btn" id="askStage">Review literature ↗</a></div>
+<p id="focus"></p><div id="runs"></div>
+<div class="line"><select id="savedRuns" aria-label="Choose existing research"></select><button class="btn" id="attachRun">Link run</button></div></div>
+<div id="viz"></div><div id="records"></div>
+<form id="entry">
+<h3 id="formTitle">Add record</h3>
+<div id="inputs"></div>
+<fieldset id="links" hidden><legend>Related antibody and lot records</legend><div id="materials"></div></fieldset>
+<label>Supporting source<input name="source" maxlength="1000" placeholder="DOI, document ID or URL"></label>
+<label>Evidence note<textarea rows="3" name="note" maxlength="5000" placeholder="Record the observation and any limitations"></textarea></label>
+<label>Fingerprint a source file <span>Optional · only the name and SHA-256 hash are saved</span><input type="file" name="document"></label>
+<div class="line"><button class="primary" id="saveRecord">Add record</button><button class="btn" type="button" id="cancelRecord" hidden>Cancel</button></div>
+</form></section>
+<aside>
+<section class="paper"><small>PROJECT REVIEW</small><h3 id="coverage"></h3><div id="gaps"></div><div id="alerts"></div>
+<p>Coverage tracks documentation only. Clinical readiness requires separate expert review.</p></section>
+<section class="paper"><small>FROM YOUR REVIEW</small><h3>Evidence shelf</h3>
+<select id="paperSet" aria-label="Evidence source"></select><input id="search" placeholder="Filter by title or abstract" aria-label="Filter sources"><div id="papers"></div></section>
+</aside>
+</div>
+</main></div></body></html>

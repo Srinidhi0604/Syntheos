@@ -1,0 +1,74 @@
+/* Stability benchmarks page. Tokens, header bar, buttons and inputs come from app.css. */
+.bench-app{height:100vh;display:flex;flex-direction:column}
+.bench-layout{flex:1;min-height:0;display:grid;grid-template-columns:320px minmax(0,1fr)}
+.bench-side{border-right:1px solid var(--line);overflow:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+.bench-side form{display:flex;flex-direction:column;gap:8px}
+.bench-side label{font-size:13px;font-weight:500}
+.bench-side .check{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:400;color:var(--ink-2);margin-top:4px}
+.bench-side .wide{width:100%;margin-top:4px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0;min-height:16px}
+.hint.error{color:var(--risk)}
+.bench-side h2{font-size:12px;font-weight:500;color:var(--muted);margin:16px 0 8px}
+.rows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.rows button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;border-radius:var(--r-control);background:transparent;color:var(--ink)}
+.rows button:hover{background:var(--raised)}
+.rows button[aria-current=true]{background:var(--raised);box-shadow:inset 3px 0 0 var(--accent)}
+.rows .n{display:block;font-size:14px;font-weight:500}
+.rows .m{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+
+.bench-main{min-width:0;min-height:0;overflow:auto;padding:24px}
+.bench-stage{display:grid;place-items:center;min-height:60vh;text-align:center}
+.state{max-width:560px}
+.state .glyph{width:32px;height:32px;color:var(--muted)}
+.state h2{font-size:18px;margin:12px 0 8px}
+.state p{margin:0 0 12px;color:var(--ink-2)}
+.state ol{margin:0;padding:0 0 0 18px;text-align:left;color:var(--ink-2);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.state b{color:var(--ink)}
+.state .hint{text-align:center}
+
+.bench-result{display:flex;flex-direction:column;max-width:1100px}
+.bench-h{font-size:12px;font-weight:500;color:var(--muted);margin:20px 0 8px}
+.bench-summary{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:20px;padding:16px 20px}
+.sum-main h2{font-size:16px;margin:8px 0 4px}
+.sum-main .meta{margin:0;font-size:13px;color:var(--muted)}
+.sum-judge{border-left:1px solid var(--line);padding-left:20px}
+.sum-judge p{margin:6px 0 0;font-size:13px}
+.sum-judge .rec{color:var(--ink-2)}
+
+.bench-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.bcard{border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);padding:14px 16px}
+.bcard h4{margin:0 0 10px;font-size:13px;font-weight:600}
+.bcard dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:0;font-size:13px}
+.bcard dt{color:var(--muted)}
+.bcard dd{margin:0;text-align:right;font-weight:500;font-variant-numeric:tabular-nums}
+.bcard .note{margin:8px 0 0;font-size:12px;color:var(--muted)}
+
+.bench-tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r-card)}
+.bench-table th small{font-weight:400;color:var(--muted)}
+.bench-table td{white-space:nowrap;font-variant-numeric:tabular-nums}
+.bench-table td.mut{font-weight:600}
+.bench-table .good{color:var(--ok)}
+.bench-table .bad{color:var(--risk)}
+.bench-table tr.top td{background:var(--accent-soft)}
+
+.verdicts{display:flex;flex-direction:column;gap:12px}
+.vcard{border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);padding:14px 16px}
+.vhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.vhead .rank{font-size:13px;font-weight:600;color:var(--muted)}
+.vhead .mut{font-weight:600}
+.vhead .conf{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vcard p{margin:8px 0 0;font-size:14px}
+.vcard .trade{font-size:13px;color:var(--ink-2)}
+
+.highlights{display:flex;flex-wrap:wrap;gap:8px}
+.hl{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);font-size:12px}
+.hl i{width:10px;height:10px;border-radius:3px;flex:none}
+
+@media(max-width:900px){
+  .bench-app{height:auto;min-height:100vh}
+  .bench-layout{grid-template-columns:1fr}
+  .bench-main{order:-1}
+  .bench-side{border-right:0;border-top:1px solid var(--line)}
+  .bench-summary{grid-template-columns:1fr}
+  .sum-judge{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
+}

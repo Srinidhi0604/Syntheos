@@ -24,7 +24,8 @@ public class AgentWorkspaceController {
     private final BibService bib;
     private final DoiService dois;
     private final ResearchRun research;
-    public AgentWorkspaceController(WorkspaceService workspace,PdfExtractionService pdf,BibService bib,DoiService dois,ResearchRun research){this.workspace=workspace;this.pdf=pdf;this.bib=bib;this.dois=dois;this.research=research;}
+    private final ProteinProjectController projects;
+    public AgentWorkspaceController(WorkspaceService workspace,PdfExtractionService pdf,BibService bib,DoiService dois,ResearchRun research,ProteinProjectController projects){this.projects=projects;this.workspace=workspace;this.pdf=pdf;this.bib=bib;this.dois=dois;this.research=research;}
 
     /** One shell, four pages. The feature name decides the title, composer fields and which runs are listed. */
     @GetMapping({"/app/agent","/app/reports","/app/reviews","/app/pharma"}) public String page(jakarta.servlet.http.HttpServletRequest request,org.springframework.ui.Model model){
@@ -50,10 +51,24 @@ public class AgentWorkspaceController {
     @GetMapping("/app/agent/{id}/report") public String print(@PathVariable String id,org.springframework.ui.Model model){var s=find(id);if(s.report==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"This run has no report to print");model.addAttribute("run",s);model.addAttribute("back",PAGES.getOrDefault(s.kind,"/app/agent"));return "agent-report";}
 
     @GetMapping("/api/agent/sessions") @ResponseBody
-    public List<Map<String,Object>> sessions(){return workspace.state().sessions.stream().map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);return item;}).toList();}
+    public List<Map<String,Object>> sessions(){return workspace.state().sessions.stream().map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);item.put("labLinks",s.labLinks);return item;}).toList();}
 
     @GetMapping("/api/agent/sessions/{id}") @ResponseBody
     public WorkspaceState.AgentSession session(@PathVariable String id){return find(id);}
+
+
+
+    @PostMapping("/api/agent/sessions/{id}/lab") @ResponseBody
+    public Map<String,Boolean> lab(@PathVariable String id,@RequestParam java.util.UUID project,
+                                    @RequestParam int stage,@RequestParam(defaultValue="true") boolean attach)
+                                    throws java.io.IOException {
+        if(stage<0||stage>4)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        projects.read(project);
+        String link=project+"/"+stage;
+        if(!workspace.updateSession(id,s->{if(attach)s.labLinks.add(link);else s.labLinks.remove(link);}))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return Map.of("linked",attach);
+    }
 
     @PostMapping(value="/api/agent/ask",consumes=MediaType.MULTIPART_FORM_DATA_VALUE) @ResponseBody
     public Map<String,String> ask(@RequestParam String question,@RequestParam(defaultValue="balanced") String mode,@RequestParam(defaultValue="research") String kind,@RequestParam(defaultValue="false") boolean useLibrary,@RequestParam(defaultValue="") String criteria,@RequestParam(defaultValue="") String columns,@RequestParam(name="files",required=false) List<MultipartFile> files){
@@ -119,6 +134,34 @@ public class AgentWorkspaceController {
 
     @GetMapping("/api/agent/sessions/{id}/references.bib") @ResponseBody
     public ResponseEntity<String> references(@PathVariable String id){var s=find(id);return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"references.bib\"").contentType(MediaType.parseMediaType("application/x-bibtex;charset=UTF-8")).body(bib.create(s.sources));}
+
+    @PostMapping("/api/agent/sessions/{id}/decision")
+    @ResponseBody public Object decide(@PathVariable String id,@RequestParam int index,@RequestParam String choice){
+        var s=find(id);
+        if(s.screenedPapers.isEmpty() && s.candidates.size()==s.decisions.size()){
+            for(int i=0;i<s.candidates.size();i++){
+                var candidate=s.candidates.get(i);
+                if(!Objects.equals(candidate.title,s.decisions.get(i).title))throw new ResponseStatusException(HttpStatus.CONFLICT);
+                Paper snapshot=s.sources.stream().filter(p->p.getTitle().equals(candidate.title)&&Objects.equals(p.getDoi(),candidate.doi)).findFirst().orElseGet(()->{
+                    Paper p=new Paper(candidate.title,candidate.authors,candidate.year,candidate.doi);
+                    p.setAbstractText(candidate.abstractText);p.setVenue(candidate.venue);p.setCitedBy(candidate.citedBy);return p;
+                });
+                s.screenedPapers.add(snapshot);
+            }
+        }
+        if(index<0||index>=s.decisions.size()||s.screenedPapers.size()!=s.decisions.size()||
+           !List.of("include","exclude","").contains(choice))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        workspace.updateSession(id,x->{if(x.screenedPapers.isEmpty())x.screenedPapers=s.screenedPapers;
+            x.decisions.get(index).override=choice;
+            x.reportStale=x.decisions.stream().anyMatch(d->!d.override.isBlank());});
+        return find(id);
+    }
+    @PostMapping("/api/agent/sessions/{id}/regenerate")
+    @ResponseBody public Object regenerate(@PathVariable String id){
+        find(id);
+        try{return Map.of("id",research.regenerate(id).id);}
+        catch(IllegalStateException e){throw new ResponseStatusException(HttpStatus.CONFLICT,"Select papers first");}
+    }
 
     private WorkspaceState.AgentSession find(String id){return workspace.state().sessions.stream().filter(s->s.id.equals(id)).findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Session not found"));}
     private static String csv(String value){return "\""+(value==null?"":value.replace("\"","\"\"").replaceAll("[\\r\\n]+"," "))+"\"";}

@@ -51,6 +51,10 @@ public class WorkspaceState {
     public static class AgentSession {
         public String id=UUID.randomUUID().toString(), question="", response="", created=java.time.LocalDateTime.now().toString();
         public String phase="queued", mode="balanced", retrievalSummary="";
+        public List<Paper> screenedPapers=new ArrayList<>();
+        public Set<String> labLinks=new LinkedHashSet<>();
+        public List<Map<String,Object>> visuals=new ArrayList<>();
+        public boolean reportStale, allPapers;
         public int candidatesRetrieved, sourcesScreened, sourcesSelected;
         public boolean viewOnly=false;
         public List<Paper> sources=new ArrayList<>();

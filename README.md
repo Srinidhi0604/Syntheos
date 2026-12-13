@@ -9,18 +9,19 @@ It is a single Spring Boot application that serves both the UI and the API. It i
 1. [Stack](#stack)
 2. [Quick start](#quick-start)
 3. [AI providers](#ai-providers)
-4. [Configuration](#configuration)
-5. [Architecture](#architecture)
-6. [End-to-end data flows](#end-to-end-data-flows)
-7. [Mutation check and search history](#mutation-check-and-search-history)
-8. [Storage](#storage)
-9. [Routes](#routes)
-10. [Build and test](#build-and-test)
-11. [Security and privacy](#security-and-privacy)
-12. [Known issues and limits](#known-issues-and-limits)
-13. [Troubleshooting](#troubleshooting)
+4. [Stability benchmarks](#stability-benchmarks)
+5. [Configuration](#configuration)
+6. [Architecture](#architecture)
+7. [End-to-end data flows](#end-to-end-data-flows)
+8. [Mutation check and search history](#mutation-check-and-search-history)
+9. [Storage](#storage)
+10. [Routes](#routes)
+11. [Build and test](#build-and-test)
+12. [Security and privacy](#security-and-privacy)
+13. [Known issues and limits](#known-issues-and-limits)
+14. [Troubleshooting](#troubleshooting)
 
-Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.md) · [Glossary](GLOSSARY.md)
+Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.md) · [Stability benchmarks](BENCHMARKS.md) · [Glossary](GLOSSARY.md)
 
 ## Stack
 
@@ -34,6 +35,7 @@ Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.
 | HTML parsing | jsoup 1.18.3 |
 | Front end | Thymeleaf templates, plain CSS and JavaScript (no bundler) |
 | Storage | JSON files under `data/`, no database |
+| Stability benchmarks | Python 3.10+, Biopython, FreeSASA, FastAPI, uvicorn (separate process, port 8000) |
 
 External services: OpenAlex, Crossref, doi.org, Europe PMC, selected publisher sites and, optionally, an LLM provider.
 
@@ -103,6 +105,17 @@ powershell -ExecutionPolicy Bypass -File tools/start-local.ps1
 
 The 0.6B model is small and meant to validate the pipeline, so review its output closely. For a stronger one, run `tools/ollama/ollama.exe pull qwen3:4b` while the server is up, then start with `-Model qwen3:4b`.
 
+### Stability benchmarks (Python)
+
+The `/app/benchmarks` tab needs a second, Python process next to the Spring Boot app:
+
+```bash
+python -m pip install -r requirements.txt
+python -m uvicorn main:app --port 8000
+```
+
+Full instructions, API endpoints and environment variables are in [Stability benchmarks](#stability-benchmarks).
+
 ## AI providers
 
 `AiProvider` picks the first configured provider. All are called through the OpenAI-compatible `/chat/completions` format.
@@ -127,6 +140,90 @@ To use another OpenAI-compatible service, such as an Agnes endpoint if it offers
 
 `AiUsageGuard` checks `data/ai-usage.json` before every Gemini request and refuses once the daily request count or the estimated monthly spend is reached. It applies to Gemini only. Spend is estimated from the configured token prices, so keep them matched to your model.
 
+## Stability benchmarks
+
+`/app/benchmarks` is the post-screening validation tab. A run fetches a PDB structure, proposes point mutations with an AI agent, rejects the ones that fail the 3D geometry gate (active-site clearance above 6.0 Å, steric clash check, disulfide protection), then scores every survivor and asks Agnes AI to rank them against your engineering goal.
+
+| Benchmarks | What they measure |
+|---|---|
+| 1–3, system level | Active-site and oligomer interface safety rate (raw round-1 LLM proposals versus the gated Syntheos output), 3D clash-free and biophysical QC pass rate, end-to-end design latency (target under 30 s per protein) |
+| 4–8, candidate level | ΔΔG proxy (FreeSASA relative solvent accessibility against Tien et al. maxima, plus side-chain volume change), ΔTm proxy (loop rigidification, cavity filling, crowding penalty), salt-bridge gain or loss, surface aggregation and solubility from Kyte-Doolittle, BLOSUM62 and secondary-structure compatibility |
+
+Benchmarks 1–3 run across five proteins: `1LYZ`, `2LZM`, `1BNI`, `1PGA`, `1UBQ`. Benchmarks 4–8 produce a five-metric scorecard per candidate, which is sent to Agnes AI (`agnes-2.5-pro`, failing over to `agnes-3.0-flash`) through `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode. The answer contains ranked verdicts with a tier, a composite confidence, a biophysical summary, a trade-off note and an executive recommendation.
+
+The top five scored candidates then run through a post-screening behavioral pipeline: exact micro-environment numbers from the PDB coordinates (10 Å neighbour chemistry, ±15-residue B-factor and strain window, elastic-network hinge centrality), a decision model (`agnes-sys1-1.0`) that approves or rejects the site and assigns a stress scenario, and a reasoning model (`agnes-2.5-pro`) that writes an operating behaviour profile with a final disposition. Both stages fail over to `agnes-3.0-flash`. The result is stored as `behavioral_pipeline` in the run and returned by both API endpoints; without `AGNES_AI_API_KEY` the micro-environment is still extracted and each candidate is marked `SKIPPED_NO_API_KEY`. Details: [Stability benchmarks](BENCHMARKS.md#post-screening-behavioral-pipeline).
+
+The benchmark code is Python and runs as a separate process. The Spring Boot app only serves the page and reads its results over HTTP.
+
+| File | Role |
+|---|---|
+| `benchmarks.py` | `StabilityBenchmarkEngine`: benchmarks 4–8 as separate methods |
+| `agnes_judge.py` | `evaluate_with_agnes_reasoning()`: the Agnes AI judge and its JSON contract |
+| `compute_benchmark_pipeline.py` | `ComputeBenchmarkPipeline`: deterministic micro-environment extraction plus the Stage A triage and Stage B behavioral synthesis models |
+| `pipeline.py` | Structure fetch, 3D physics gate, AI proposal rounds, run assembly |
+| `run_benchmark_suite.py` | The five-protein suite, writes `benchmark_summary_report.json` |
+| `main.py` | FastAPI service: `POST` and `GET /api/v1/design` |
+| `requirements.txt` | Python dependencies |
+
+Benchmark definitions, formulas and limits: [BENCHMARKS.md](BENCHMARKS.md).
+
+### Run the benchmark service
+
+Install the dependencies, set the key, then start the service from the project root:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+```bash
+# macOS / Linux
+export AGNES_AI_API_KEY=sk-...
+python -m uvicorn main:app --port 8000
+```
+
+```powershell
+# Windows PowerShell
+$env:AGNES_AI_API_KEY='sk-...'
+python -m uvicorn main:app --port 8000
+```
+
+To keep the key across terminals, set it once at user scope instead of per session:
+
+```powershell
+[Environment]::SetEnvironmentVariable("AGNES_AI_API_KEY","sk-...","User")
+```
+
+Then start `mvn spring-boot:run` as usual and open http://localhost:8080/app/benchmarks. The page calls `http://localhost:8000`; point it elsewhere with `SYNTHEOS_BENCHMARK_API`.
+
+Without `AGNES_AI_API_KEY` the service still starts and the endpoints work, but no proposals are generated, so a run comes back with zero candidates and the page reports the reason. A rejected or expired key shows as `401 Invalid token` from the judge line.
+
+Run the whole five-protein suite from the project root:
+
+```bash
+python run_benchmark_suite.py --output benchmark_summary_report.json
+python run_benchmark_suite.py --skip-judge
+```
+
+The report is rewritten after each protein, so a stopped run keeps what it finished. It is git-ignored.
+
+### Benchmark service endpoints
+
+| Method and path | Description |
+|---|---|
+| `POST /api/v1/design` | Body `{"pdb_id", "chain_id", "goal", "protected_sites", "rounds", "use_judge"}`. Runs the pipeline, stores it under `data/design-runs/` and returns `run_id`, verdicts, the eight benchmarks, the behavioral pipeline and viewer highlights |
+| `GET /api/v1/design/{run_id}` | One saved run: protein, AI settings, all eight benchmarks, scorecards, ranked verdicts, the behavioral pipeline, structure highlights and latency |
+| `GET /api/v1/design` | List of saved `run_id`s |
+
+Example:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/design \
+  -H "Content-Type: application/json" \
+  -d '{"pdb_id":"1LYZ","chain_id":"A","goal":"Enhance thermostability without losing catalytic activity","protected_sites":[35,52],"use_judge":true}'
+```
+
+The browser page on port 8080 calls the service on port 8000, so CORS is enabled with an allow-list of `SYNTHEOS_BENCHMARK_ORIGINS` (default `*`). uvicorn binds to `127.0.0.1` by default, so the service is not reachable from other machines unless you pass `--host`.
+
 ## Configuration
 
 ### Environment variables
@@ -150,6 +247,19 @@ To use another OpenAI-compatible service, such as an Agnes endpoint if it offers
 | `OPENALEX_API_KEY_FALLBACK` | none | Used when the first key gets 429, 401 or 403; Keychain item `evidencelab-openalex-fallback` |
 | `S2_API_KEY` | none | Semantic Scholar. Without it, requests are often rate-limited and skipped; Keychain `evidencelab-s2` |
 | `NCBI_API_KEY`, `NCBI_EMAIL` | none | PubMed works without them at a lower rate; Keychain `evidencelab-ncbi`, `evidencelab-ncbi-email` |
+| `AGNES_AI_API_KEY` | none | Agnes AI key for the Python benchmark service: proposal rounds and the ranking judge |
+| `SYNTHEOS_AI_PROVIDER` | `openai_compatible` | Benchmark proposal agent: `openai_compatible` (Agnes gateway) or `gemini` |
+| `SYNTHEOS_AI_MODEL` | `agnes-3.0-flash` | Model for the proposal rounds (`gemini-3.1-flash-lite` when the provider is `gemini`) |
+| `AGNES_JUDGE_MODEL` | `agnes-2.5-pro` | Judge primary model |
+| `AGNES_JUDGE_FALLBACK_MODEL` | `agnes-3.0-flash` | Judge failover model |
+| `AGNES_DECISION_MODEL` | `agnes-sys1-1.0` | Behavioral pipeline Stage A (site triage) model |
+| `AGNES_BEHAVIORAL_MODEL` | `agnes-2.5-pro` | Behavioral pipeline Stage B (behavioral synthesis) model |
+| `AGNES_PIPELINE_FALLBACK_MODEL` | `agnes-3.0-flash` | Failover model for both behavioral pipeline stages |
+| `AGNES_ENDPOINT_URL` | `https://apihub.agnes-ai.com/v1/chat/completions` | Agnes gateway URL |
+| `SYNTHEOS_BENCHMARK_API` | `http://localhost:8000` | Where the `/app/benchmarks` page looks for the Python service |
+| `SYNTHEOS_BENCHMARK_ORIGINS` | `*` | CORS allow-list of the benchmark service |
+
+`AGNES_*` and `SYNTHEOS_*` are read by the Python benchmark service and the benchmark page, not by the research agent. Set them in the terminal that runs uvicorn (`SYNTHEOS_BENCHMARK_API` in the one that runs the Java app). See [Stability benchmarks](#stability-benchmarks).
 
 `data/ai.properties` can supply `provider`, `model` and `baseUrl` when the matching `OPENROUTER_*` or `OPENAI_*` variable is unset.
 
@@ -214,9 +324,10 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/MutationProposer` | The AI loop: the model proposes five changes, `MutationService` judges each, and the reasons go back for a second round when three or more fail. The model never decides a verdict |
 | `web/StructureController`, `web/MutationController`, `web/StructureErrors` | Structure and mutation endpoints, and the one mapping from failures to HTTP statuses |
 | `web/ProteinPageController` | The Protein structures page (`/app/proteins`) |
+| `web/BenchmarkPageController` | The Stability benchmarks page (`/app/benchmarks`); passes `SYNTHEOS_BENCHMARK_API` to the template |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
-Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)).
+Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)). `benchmarks.js` drives the benchmark page (`benchmark-workspace.html`, `benchmarks.css`) and calls the Python service.
 
 ### Concurrency
 
@@ -318,7 +429,7 @@ Code: `VariantNotation`, `MutationService`, `MutationEvidence`, `MutationPropose
 
 ## Storage
 
-The sample data already committed under `data/` stays tracked. New runtime files are git-ignored: `data/structure-cache.json`, `data/ai.properties` and `data/openrouter-key.dpapi`.
+The sample data already committed under `data/` stays tracked. New runtime files are git-ignored: `data/structure-cache.json`, `data/ai.properties`, `data/openrouter-key.dpapi`, `data/design-runs/`, `benchmark_summary_report.json` and `__pycache__/`.
 
 | Path | Content |
 |---|---|
@@ -329,6 +440,8 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `data/ai-usage.json` | Gemini request and spend counters |
 | `data/ai.properties` | Optional provider settings |
 | `data/structure-cache.json` | Structure resolver cache (500 entries; hits kept 30 days, misses 24 hours) |
+| `data/design-runs/<id>.json` | Saved benchmark runs (written by the Python service) |
+| `benchmark_summary_report.json` | Output of `run_benchmark_suite.py` at the project root |
 
 `workspace.json` is written to a temporary file and then moved into place. If it cannot be parsed at startup, the app stops and leaves the file for you to repair. Back up `data/` to back up the whole workspace.
 
@@ -345,6 +458,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `/workspace`, `/search?q=`, `/library`, `/reports`, `/reviews`, `/routines`, `/admin` | Workspace |
 | `/app/agent` (`/agent` redirects) | Research agent |
 | `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly; add `&mode=mutations&variant=R175H` to open the mutation check on a human protein |
+| `/app/benchmarks` | Stability benchmarks: run the design pipeline for a PDB chain, then see the eight benchmark cards, candidate scorecards, Agnes AI verdicts, the behavioral analysis and structure highlights |
 | `/ingest`, `/imports` | Imports |
 
 ### JSON and download endpoints
@@ -375,6 +489,8 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `GET /comparison.csv`, `GET /references.bib` | Library or last ingest batch |
 | `GET /reports/{id}/download` | Report as Markdown |
+
+The Python benchmark service on port 8000 has its own endpoints (`POST`, `GET /api/v1/design`); they are listed under [Stability benchmarks](#stability-benchmarks).
 
 Example:
 
@@ -432,6 +548,7 @@ Two further checks need a running app holding the 101-paper corpus: `tools/valid
 
 - With a hosted provider, questions and paper excerpts, including uploaded PDFs, are sent to that provider.
 - Search queries and DOIs are sent to the scholarly services listed above.
+- The Python benchmark service has no authentication either. uvicorn binds to `127.0.0.1` by default; with a key set, mutation proposals and scorecards are sent to the Agnes AI gateway.
 - Keep API keys out of files and commits. Use environment variables or the Keychain.
 
 Do not expose this app to the internet as it stands.
@@ -466,6 +583,10 @@ Scope limits:
 | "This file needs OCR" | Run OCR on the PDF and upload it again |
 | Gemini check fails in `start-gemini.sh` | 400/401/403 means a bad key; 404 means set `GEMINI_MODEL` |
 | Port 8080 in use | Add `--server.port=8081` to the `java -jar` command |
+| Benchmark page says the service could not be reached | Start it: `python -m uvicorn main:app --port 8000`, or point `SYNTHEOS_BENCHMARK_API` at the right host and port |
+| `ModuleNotFoundError` when starting uvicorn | Install dependencies from the project root: `python -m pip install -r requirements.txt` |
+| Benchmark judge line shows `401 Invalid token` | `AGNES_AI_API_KEY` is missing or rejected by the gateway; set a fresh key in the uvicorn terminal |
+| Benchmark run returns zero candidates | No AI key for the proposal rounds, or the structure fetch failed — the page shows the reason |
 
 ## Related documents
 
@@ -481,3 +602,39 @@ The library workspace is at `/app/library` and the pharma use cases are at `/ind
 ## Agent pages
 
 `/app/agent`, `/app/reports`, `/app/reviews` and `/app/pharma` share one shell and each lists only its own runs. Reviews and pharma runs produce a structured report: study characteristics, one table per outcome with counted findings, comparison and summary. Search covers your library, OpenAlex, Semantic Scholar, PubMed, Europe PMC and, as a fallback, Crossref. Pharma runs also search ClinicalTrials.gov. Charts plot only numbers found in a quote from their source.
+
+## Research agent, Agnes and Protein Lab
+
+This session adds an evidence review workflow, scientific report visuals and a protein project workspace. Start the app using the existing [Quick start](#quick-start), or launch Agnes on Windows with `tools/start-agnes.ps1`. Set `AGNES_API_KEY` in the environment or provision the Windows DPAPI credential at `data/agnes-key.dpapi`. Never commit the credential. Agnes API requests are made by the backend. The application keeps saved runs and projects in local JSON files and is a single-user prototype without login or per-project access control.
+
+### Evidence review
+
+Balanced and Deep research runs use Agnes Sys1 for criterion based paper decisions when configured. The review records the decision, confidence and a selected passage from the indexed source. Syntheos validates the response keys and maps the selected sentence back to the paper text. Researchers can inspect screening decisions next to the sources, override them, explore criteria and regenerate a report using saved papers. Runs continue to the report without pausing for review. A held decision without direct support stays visible for researcher review. If Sys1 is unavailable, the existing screening path is used. Some older runs only retain abstract excerpts. A passage match verifies text provenance, not the scientific interpretation. The researcher remains responsible for validating eligibility and conclusions.
+
+### Report exploration and visuals
+
+Reports have tools for tracing citations to findings, exploring publication years, comparing two studies and collecting excerpts in a browser-local Markdown notebook. Select a cited finding or section and choose Illustration, Storyboard or Short video. Saved figures carry the finding and source references. Illustrations are conceptual. Storyboards are three panel images.
+
+Video service choices are Automatic, Free LTX only and Local only. Automatic submits the video job to Agnes Video Flash. On submission error, a failed job, three consecutive polling errors or a job still pending after ten minutes, it sends the editable video prompt to the public Lightricks [LTX Video Fast Space](https://huggingface.co/spaces/Lightricks/ltx-video-distilled). The result is saved as an MP4 in `data/visuals`. **The prompt goes to a public hosted service on fallback.** Review and edit it before use. Free service capacity and queue availability can change. Provider jobs are polled and saved with the report so they can resume when it is reopened. The user interface names the created output Video. `File details` records its generator.
+
+The optional local Wan 2.1 1.3B route runs on a Windows x64 Vulkan GPU. Run `tools/install-wan.ps1` once from PowerShell. The script checks downloads and installs the pinned Vulkan runtime, quantized model weights and FFmpeg under ignored `data/wan`. This requires network access and several gigabytes of disk space. On this laptop the first generation took several minutes. If the local model cannot render, FFmpeg creates a moving citation card with the finding and references. FFmpeg can also encode a storyboard as a six second MP4. Generated visuals illustrate selected text. They do not validate a structure, experiment, scientific finding, safety, efficacy or readiness for clinical trials.
+
+### Protein Lab
+
+Open `/app/protein-research`, then create a named project brief. A project can link a protein accession or PDB ID, a research question and a saved literature review. Use Protein Lab in the navigation, from a structure, or from a report. Each of its five stages offers a distinct research question and links to the Research agent.
+
+| Stage | Workspace tools | Researcher records |
+|---|---|---|
+| Cell lysis & extraction | Sample lineage and custody record prompts | Coded sample ID, parent specimen and custody source |
+| Protein purification | Batch to sample links and a reported purity preview | Batch, sample and recorded purity |
+| Antibodies | Antibody evidence matrix | Antibody or RRID, recorded application and validation document |
+| Enzymes & reagents | Lot register with recorded dates | Material, lot and expiry date |
+| Protein labels & detection | Link observations to sample, batch, antibody and lot | Observation, batch and reported result with units |
+
+Each stage can open the agent with an editable stage specific question, link or unlink existing runs, view run results and select which review supplies the paper shelf. Citing a paper copies its DOI or title into the record. Agent runs link back to the relevant project and stage. The observation trace shows linked records and missing connections. The review panel flags unrecorded links and past recorded lot dates. These checks reflect documentation only. They do not judge experimental quality, protein stability, binding or clinical readiness.
+
+Project revisions are saved under `data/protein-projects`, with earlier snapshots available in Revision history. The compare view shows changed brief fields, records and record links. A stale concurrent save returns HTTP 409 rather than silently replacing a newer revision. **Evidence note:** this local prototype has no user accounts, per project authorization, encrypted storage or shared team controls. Use coded identifiers. File selection is processed in the browser to record a filename and SHA 256 digest. The file itself is not uploaded or saved, and can be reselected later for a hash comparison. Export dossier downloads the current saved project as Markdown, with source fields, record links, missing fields and warnings for past dates. Keep original source documents separately.
+
+### Related reports and project data
+
+See [Agent pages](#agent-pages) for literature search and existing report outputs. The existing workspace uses JSON under `data/`; keep local workspace data and generated media out of source commits. Check [Security and privacy](#security-and-privacy) before exposing the application to a network.

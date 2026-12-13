@@ -50,6 +50,10 @@ class Screening {
         }
         if (criteria.isEmpty()) throw new IllegalStateException("no screening criteria returned");
 
+        if (AgnesScreen.enabled()) {
+            try { return AgnesScreen.evaluate(question,candidates,criteria,max); }
+            catch (Exception unavailable) { /* Continue with the existing batch screener. */ }
+        }
         StringBuilder rules = new StringBuilder();
         for (int i = 0; i < criteria.size(); i++) rules.append(i + 1).append(". ").append(criteria.get(i).name).append(": ").append(criteria.get(i).question).append('\n');
         Map<String, Object> schema = Json.object("papers", Json.array(Json.object("index", Map.of("type", "integer"), "verdicts", Json.array(Map.of("type", "string", "enum", List.of("yes", "no", "maybe"))))));

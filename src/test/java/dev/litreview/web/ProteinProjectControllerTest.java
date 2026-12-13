@@ -1,0 +1,49 @@
+package dev.litreview.web;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.litreview.web.ProteinProjectController.Entry;
+import dev.litreview.web.ProteinProjectController.Project;
+import java.nio.file.Path;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.web.server.ResponseStatusException;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ProteinProjectControllerTest {
+    @TempDir Path dir;
+    private ProteinProjectController api;
+    private final UUID id=UUID.randomUUID();
+    @BeforeEach void init(){api=new ProteinProjectController(new ObjectMapper(),dir);}
+    private Project project(int rev,Entry... entries){
+        return new Project(id,rev,"","Example","","","","",List.of(entries));
+    }
+    private Entry item(int stage,String name,String value,UUID... links){
+        return new Entry(UUID.randomUUID(),stage,List.of(name,"",value),"","","","","","",List.of(links));
+    }
+    @Test void savesSnapshotsAndRefusesStaleWrites()throws Exception{
+        var original=api.save(id,project(0));
+        var newer=api.save(id,project(1,item(0,"S","")));
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->api.save(id,original)).getStatusCode().value());
+        init();
+        assertEquals(newer,api.read(id));
+        assertEquals(original,api.revision(id,1));
+        assertEquals(List.of(1),api.revisions(id));
+        assertEquals(id,api.list().get(0).id());
+    }
+    @Test void validatesMaterialLinksWithinThisProject()throws Exception{
+        var antibody=item(2,"A","V");
+        var lot=item(3,"L","2025-01-01");
+        var observation=item(4,"R","example",antibody.id(),lot.id());
+        assertThrows(ResponseStatusException.class,()->api.save(id,project(0,antibody,observation)));
+        api.save(id,project(0,antibody,lot,observation));
+        assertEquals(observation,api.read(id).entries().get(2));
+    }
+    @Test void rejectsInvalidFieldsAndAmbiguousIdentifiers(){
+        for(var bad:List.of(project(0,item(1,"B","NaN")),project(0,item(1,"B","101")),
+                project(0,item(0,"S",""),item(0," s ","")),project(0,item(3,"L","2025-02-29")),
+                project(0,item(5,"unknown","")))){
+            assertEquals(400,assertThrows(ResponseStatusException.class,()->api.save(id,bad)).getStatusCode().value());
+        }
+    }
+}

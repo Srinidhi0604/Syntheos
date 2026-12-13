@@ -1,4 +1,6 @@
 target/
+data/agnes-key.dpapi
+data/visuals/
 .codex-review/
 tools/ollama/
 .env
@@ -6,6 +8,12 @@ tools/ollama/
 data/structure-cache.json*
 data/ai.properties
 data/openrouter-key.dpapi
+data/design-runs/
+benchmark_summary_report.json
+__pycache__/
+*.pyc
 
 # replica working files: reference screenshots are never shipped
 replica/screens/
+data/wan/
+data/protein-projects/
