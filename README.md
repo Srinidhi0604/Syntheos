@@ -148,12 +148,15 @@ Request behaviour:
 
 Benchmarks 1–3 run across five proteins: `1LYZ`, `2LZM`, `1BNI`, `1PGA`, `1UBQ`. Benchmarks 4–8 produce a five-metric scorecard per candidate, which is sent to Agnes AI (`agnes-2.5-pro`, failing over to `agnes-3.0-flash`) through `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode. The answer contains ranked verdicts with a tier, a composite confidence, a biophysical summary, a trade-off note and an executive recommendation.
 
+The top five scored candidates then run through a post-screening behavioral pipeline: exact micro-environment numbers from the PDB coordinates (10 Å neighbour chemistry, ±15-residue B-factor and strain window, elastic-network hinge centrality), a decision model (`agnes-sys1-1.0`) that approves or rejects the site and assigns a stress scenario, and a reasoning model (`agnes-2.5-pro`) that writes an operating behaviour profile with a final disposition. Both stages fail over to `agnes-3.0-flash`. The result is stored as `behavioral_pipeline` in the run and returned by both API endpoints; without `AGNES_AI_API_KEY` the micro-environment is still extracted and each candidate is marked `SKIPPED_NO_API_KEY`. Details: [Stability benchmarks](BENCHMARKS.md#post-screening-behavioral-pipeline).
+
 The benchmark code is Python and runs as a separate process. The Spring Boot app only serves the page and reads its results over HTTP.
 
 | File | Role |
 |---|---|
 | `benchmarks.py` | `StabilityBenchmarkEngine`: benchmarks 4–8 as separate methods |
 | `agnes_judge.py` | `evaluate_with_agnes_reasoning()`: the Agnes AI judge and its JSON contract |
+| `compute_benchmark_pipeline.py` | `ComputeBenchmarkPipeline`: deterministic micro-environment extraction plus the Stage A triage and Stage B behavioral synthesis models |
 | `pipeline.py` | Structure fetch, 3D physics gate, AI proposal rounds, run assembly |
 | `run_benchmark_suite.py` | The five-protein suite, writes `benchmark_summary_report.json` |
 | `main.py` | FastAPI service: `POST` and `GET /api/v1/design` |
@@ -204,8 +207,8 @@ The report is rewritten after each protein, so a stopped run keeps what it finis
 
 | Method and path | Description |
 |---|---|
-| `POST /api/v1/design` | Body `{"pdb_id", "chain_id", "goal", "protected_sites", "rounds", "use_judge"}`. Runs the pipeline, stores it under `data/design-runs/` and returns `run_id`, verdicts, the eight benchmarks and viewer highlights |
-| `GET /api/v1/design/{run_id}` | One saved run: protein, AI settings, all eight benchmarks, scorecards, ranked verdicts, structure highlights and latency |
+| `POST /api/v1/design` | Body `{"pdb_id", "chain_id", "goal", "protected_sites", "rounds", "use_judge"}`. Runs the pipeline, stores it under `data/design-runs/` and returns `run_id`, verdicts, the eight benchmarks, the behavioral pipeline and viewer highlights |
+| `GET /api/v1/design/{run_id}` | One saved run: protein, AI settings, all eight benchmarks, scorecards, ranked verdicts, the behavioral pipeline, structure highlights and latency |
 | `GET /api/v1/design` | List of saved `run_id`s |
 
 Example:
@@ -246,6 +249,9 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `SYNTHEOS_AI_MODEL` | `agnes-3.0-flash` | Model for the proposal rounds (`gemini-3.1-flash-lite` when the provider is `gemini`) |
 | `AGNES_JUDGE_MODEL` | `agnes-2.5-pro` | Judge primary model |
 | `AGNES_JUDGE_FALLBACK_MODEL` | `agnes-3.0-flash` | Judge failover model |
+| `AGNES_DECISION_MODEL` | `agnes-sys1-1.0` | Behavioral pipeline Stage A (site triage) model |
+| `AGNES_BEHAVIORAL_MODEL` | `agnes-2.5-pro` | Behavioral pipeline Stage B (behavioral synthesis) model |
+| `AGNES_PIPELINE_FALLBACK_MODEL` | `agnes-3.0-flash` | Failover model for both behavioral pipeline stages |
 | `AGNES_ENDPOINT_URL` | `https://apihub.agnes-ai.com/v1/chat/completions` | Agnes gateway URL |
 | `SYNTHEOS_BENCHMARK_API` | `http://localhost:8000` | Where the `/app/benchmarks` page looks for the Python service |
 | `SYNTHEOS_BENCHMARK_ORIGINS` | `*` | CORS allow-list of the benchmark service |
@@ -421,7 +427,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `/workspace`, `/search?q=`, `/library`, `/reports`, `/reviews`, `/routines`, `/admin` | Workspace |
 | `/app/agent` (`/agent` redirects) | Research agent |
 | `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly |
-| `/app/benchmarks` | Stability benchmarks: run the design pipeline for a PDB chain, then see the eight benchmark cards, candidate scorecards, Agnes AI verdicts and structure highlights |
+| `/app/benchmarks` | Stability benchmarks: run the design pipeline for a PDB chain, then see the eight benchmark cards, candidate scorecards, Agnes AI verdicts, the behavioral analysis and structure highlights |
 | `/ingest`, `/imports` | Imports |
 
 ### JSON and download endpoints

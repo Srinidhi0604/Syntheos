@@ -150,6 +150,49 @@ function renderVerdicts(run){
   });
 }
 
+function renderBehavioral(run){
+  const box=$('behavioral');box.replaceChildren();
+  const behavioral=run.behavioral_pipeline||{};
+  const entries=behavioral.candidates||[];
+  if(!entries.length){
+    box.append(el('p','hint',behavioral.error?('Behavioral analysis unavailable: '+behavioral.error):'No behavioral analysis was recorded for this run.'));
+    return;
+  }
+  entries.forEach(entry=>{
+    const synthesis=entry.stage_b_behavioral_profile||{};
+    const triage=entry.stage_a_triage||{};
+    const profile=synthesis.operating_behavior_profile||{};
+    const card=el('div','vcard'),head=el('div','vhead');
+    head.append(el('span','mut',entry.mutation||''));
+    if(synthesis.final_disposition)head.append(el('span','pill',String(synthesis.final_disposition).replace(/_/g,' ').toLowerCase()));
+    head.append(el('span','pill',String(entry.status||'').replace(/_/g,' ').toLowerCase()));
+    if(synthesis.behavioral_confidence_100!==undefined&&synthesis.behavioral_confidence_100!==null)
+      head.append(el('span','conf','confidence '+fmt(synthesis.behavioral_confidence_100,'n')));
+    card.append(head);
+    if(triage.stress_scenario)
+      card.append(el('p','trade','Stage A · '+triage.stress_scenario+(triage.target_stress_temp_C?' at '+triage.target_stress_temp_C+' °C':'')+(triage.triage_reason?' — '+triage.triage_reason:'')));
+    else if(triage.triage_reason)
+      card.append(el('p','trade','Stage A · '+triage.triage_reason));
+    if(profile.thermal_unfolding_behavior)card.append(el('p','trade','Thermal — '+profile.thermal_unfolding_behavior));
+    if(profile.ph_and_ionic_sensitivity)card.append(el('p','trade','pH & ionic — '+profile.ph_and_ionic_sensitivity));
+    if(profile.allosteric_and_catalytic_impact)card.append(el('p','trade','Allosteric & catalytic — '+profile.allosteric_and_catalytic_impact));
+    if(synthesis.key_risk_caveat)card.append(el('p','trade','Risk — '+synthesis.key_risk_caveat));
+    if(synthesis.synthesized_summary)card.append(el('p',null,synthesis.synthesized_summary));
+    if(entry.reason)card.append(el('p','trade',entry.reason));
+    const micro=entry.micro_environment||{};
+    const counts=(micro.radius_10A_neighbors||{}).counts||{};
+    const parts=[];
+    if(Object.keys(counts).length)parts.push('10 Å neighbours: '+counts.negative+' neg · '+counts.positive+' pos · '+counts.hydrophobic+' hyd · '+counts.polar_neutral+' polar');
+    if(micro.allosteric_centrality_percentile!==undefined&&micro.allosteric_centrality_percentile!==null)
+      parts.push('hinge centrality '+fmt(micro.allosteric_centrality_percentile,'n')+'%');
+    if(micro.site_wt_bfactor_A2!==null&&micro.site_wt_bfactor_A2!==undefined)
+      parts.push('site B-factor '+fmt(micro.site_wt_bfactor_A2,'num')+' Å²');
+    if(micro.adjacent_strain_propagation!==undefined)parts.push('strain propagation '+(micro.adjacent_strain_propagation?'yes':'no'));
+    if(parts.length)card.append(el('p','trade',parts.join(' · ')));
+    box.append(card);
+  });
+}
+
 function renderHighlights(run){
   const box=$('highlights');box.replaceChildren();
   const highlights=((run.viewer&&run.viewer.viewer_highlights)||[]);
@@ -187,6 +230,7 @@ function render(run){
   renderCards(run.benchmarks);
   renderTable(run);
   renderVerdicts(run);
+  renderBehavioral(run);
   renderHighlights(run);
   $('stage').hidden=true;
   $('result').hidden=false;

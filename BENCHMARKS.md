@@ -2,7 +2,7 @@
 
 Reference for the eight benchmarks behind the **Stability benchmarks** tab (`/app/benchmarks`). The page runs a mutation design pipeline and scores every candidate that survives the 3D geometry gate. This file describes what each benchmark measures and how it is computed. Run instructions, endpoints and environment variables are in the [README](README.md#stability-benchmarks).
 
-Code: `benchmarks.py` (benchmarks 4–8), `pipeline.py` (3D gate, rounds, benchmark 1–3 aggregation), `agnes_judge.py` (ranking), `run_benchmark_suite.py` (five-protein suite), `main.py` (FastAPI service).
+Code: `benchmarks.py` (benchmarks 4–8), `pipeline.py` (3D gate, rounds, benchmark 1–3 aggregation), `agnes_judge.py` (ranking), `compute_benchmark_pipeline.py` (post-screening micro-environment and behavioral analysis), `run_benchmark_suite.py` (five-protein suite), `main.py` (FastAPI service).
 
 ## Pipeline in brief
 
@@ -11,7 +11,8 @@ Code: `benchmarks.py` (benchmarks 4–8), `pipeline.py` (3D gate, rounds, benchm
 3. **Proposal rounds** (`LiveAgnesAIAgent`). The model proposes 5 point mutations per round, up to 3 rounds. Rejections are fed back so later rounds avoid them. The loop stops early once 4 candidates pass.
 4. **Scorecards** (`StabilityBenchmarkEngine`). Each survivor gets benchmarks 4–8, a seven-metric scorecard and a composite score.
 5. **Judge** (`evaluate_with_agnes_reasoning`). The scorecards are ranked by Agnes AI against the engineering goal.
-6. **Output.** The run is stored in `data/design-runs/<run_id>.json` with the eight benchmarks, ranked verdicts, viewer highlights and latency.
+6. **Behavioral analysis** (`ComputeBenchmarkPipeline`). The top ≤ 5 scored candidates get a deterministic micro-environment extraction and two Agnes AI stages (see below).
+7. **Output.** The run is stored in `data/design-runs/<run_id>.json` with the eight benchmarks, ranked verdicts, the behavioral analysis, viewer highlights and latency.
 
 ## Benchmark proteins
 
@@ -90,6 +91,31 @@ The answer contains:
 - `executive_recommendation` — which mutation to prioritise first and why.
 
 Missing fields are filled with defaults rather than failing the run. Without `AGNES_AI_API_KEY`, or if both models fail, the run keeps its scorecards and the judge block records the reason instead of verdicts.
+
+## Post-screening behavioral pipeline
+
+`compute_benchmark_pipeline.py` runs on the **top ≤ 5** scored candidates after the scorecards exist (after the judge, outside the benchmark 3 latency timer, so benchmarks 1–3 keep their meaning). Each candidate is merged with its physics-gate result into one input contract, then three steps run:
+
+1. **Deterministic micro-environment extraction** (no model). Straight from the `.pdb` coordinates:
+   - all `Cα` neighbours within 10.0 Å, classified as negative, positive, hydrophobic or polar-neutral with exact residue IDs, distances and counts;
+   - the ±15-residue crystallographic B-factor window with the estimated strain perturbation `ΔB(i) = (ΔV/10 − ΔΔG × 4) · exp(−(i − res_num)² / 2·2.5²)`: window mean, site B-factor, peak strain and whether strain propagates to residue `res_num ± 3`;
+   - elastic-network hinge centrality: a `Cα` contact graph (8.0 Å, sequence separation > 2), Brandes betweenness centrality, reported as the site's 0–100 percentile (above 85 marks a critical dynamic hinge).
+   - Terminal boundaries are safe: residue numbers outside the chain are skipped, so `res_num − 15 < 1` never raises.
+2. **Stage A — decision triage** (`agnes-sys1-1.0`, temperature 0.1, JSON mode). Evaluates the 8 benchmarks, the micro-environment and the input contract, then either rejects the candidate (`proceed_to_behavioral_analysis: false`; severe BLOSUM62 ≤ −3, hinge percentile > 85 or high aggregation risk) or assigns a `stress_scenario` (`THERMAL_LOAD_65C`, `ACIDIC_PH_SHIFT_4_5` or `OXIDATIVE_SOLVENT_STRESS`), a `target_stress_temp_C` and a `mechanistic_focus`.
+3. **Stage B — behavioral synthesis** (`agnes-2.5-pro`, temperature 0.2, JSON mode). Only for approved candidates. Writes the `operating_behavior_profile` (thermal unfolding behaviour, pH/ionic sensitivity, allosteric and catalytic impact), a `final_disposition` (`DEPLOYABLE_GOLD`, `CONDITIONAL_ACCEPT` or `HOLD_FOR_REFINEMENT`), a `behavioral_confidence_100`, a `key_risk_caveat` and a `synthesized_summary`.
+
+Both stages fail over to `agnes-3.0-flash` (`AGNES_PIPELINE_FALLBACK_MODEL`) when their own tier is unavailable, through the same gateway as the judge (`AGNES_ENDPOINT_URL`).
+
+The run stores everything under `behavioral_pipeline` (`error`, `elapsed_s`, `candidates[]`), both `/api/v1/design` responses include it, and the `/app/benchmarks` page renders it under **Behavioral analysis** (disposition, confidence, stress scenario, the three behaviour-profile fields and the micro-environment numbers per candidate). Per candidate `status` values:
+
+| Status | Meaning |
+|---|---|
+| `ANALYZED` | Both stages ran; `stage_a_triage` and `stage_b_behavioral_profile` are present |
+| `SKIPPED_AT_DECISION_GATE` | Stage A rejected it; only `stage_a_triage` is present |
+| `SKIPPED_NO_API_KEY` | Micro-environment extracted, no `AGNES_AI_API_KEY`, stages skipped |
+| `STAGE_A_FAILED` / `STAGE_B_FAILED` / `ANALYSIS_FAILED` | The stage or the extraction threw; `reason` says why |
+
+Without a key the deterministic extraction still runs, so every candidate keeps its `micro_environment` block. Stage outputs are model output: the schemas are requested strictly, but the numbers inside the profile are not machine-checked against the metrics.
 
 ## Suite and report
 

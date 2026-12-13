@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stability benchmarks · EvidenceLab</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/benchmarks.css?v=1"><script src="/shell.js"></script><script src="/benchmarks.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/benchmarks.css?v=1"><script src="/shell.js"></script><script src="/benchmarks.js?v=2" defer></script></head>
 <body th:with="nav='benchmarks'" data-section="benchmarks" th:attr="data-api=${benchmarkApi}">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main bench-app">
@@ -55,6 +55,9 @@
 
 <h3 class="bench-h">Agnes AI verdicts</h3>
 <div class="verdicts" id="verdicts"></div>
+
+<h3 class="bench-h">Behavioral analysis</h3>
+<div class="verdicts" id="behavioral"></div>
 
 <h3 class="bench-h">Structure highlights</h3>
 <div class="highlights" id="highlights"></div>

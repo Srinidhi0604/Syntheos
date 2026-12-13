@@ -69,6 +69,7 @@ def create_design(request: DesignRequest):
         "ranked_verdicts": run["ranked_verdicts"],
         "executive_recommendation": run["executive_recommendation"],
         "benchmarks": run["benchmarks"],
+        "behavioral_pipeline": run.get("behavioral_pipeline") or {"error": None, "candidates": []},
         "viewer": run["viewer"],
     }
 
@@ -86,6 +87,7 @@ def get_design(run_id: str):
         "judge": run["judge"],
         "scorecards": run["scorecards"],
         "ranked_candidates": run["ranked_candidates"],
+        "behavioral_pipeline": run.get("behavioral_pipeline") or {"error": None, "candidates": []},
         "viewer": run["viewer"],
         "latency_s": run["latency_s"],
         "generated_at": run["generated_at"],

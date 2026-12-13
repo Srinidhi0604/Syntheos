@@ -17,6 +17,7 @@ from benchmarks import (
     MAX_SASA,
     StabilityBenchmarkEngine,
 )
+from compute_benchmark_pipeline import ComputeBenchmarkPipeline
 
 RCSB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
 AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
@@ -258,6 +259,68 @@ def _pass_rate(results):
     return round(100.0 * len(passed) / len(results), 1)
 
 
+def _behavioral_candidate(card, physics_by_mutation):
+    """Merges a scorecard with its physics-gate result into the ComputeBenchmarkPipeline input contract."""
+    phys = physics_by_mutation.get(card["mutation"], {})
+    phys_metrics = phys.get("metrics", {})
+    metrics = card.get("metrics", {})
+    diagnostics = card.get("diagnostics", {})
+    active_site = phys_metrics.get("active_site_dist_A")
+    if active_site is None:
+        active_site = metrics.get("active_site_clearance_A")
+    ddg = card.get("estimated_ddG_kcal_mol")
+    if ddg is None:
+        ddg = phys.get("estimated_ddG_kcal_mol")
+    return {
+        "mutation": card["mutation"],
+        "chain": card.get("chain"),
+        "res_num": card.get("res_num"),
+        "wt_res3": card.get("wt_res3"),
+        "mut_res3": card.get("mut_res3"),
+        "ca_coord": phys.get("ca_coord"),
+        "estimated_ddG_kcal_mol": 0.0 if ddg is None else ddg,
+        "metrics": {
+            "active_site_dist_A": active_site,
+            "rsa": diagnostics.get("rsa"),
+            "neighbor_count": diagnostics.get("neighbor_count"),
+            "delta_vol_A3": diagnostics.get("delta_vol_A3"),
+        },
+        "stability_benchmarks": {
+            "ddG_kcal_mol": metrics.get("ddG_kcal_mol"),
+            "predicted_dTm_C": metrics.get("predicted_dTm_C"),
+            "salt_bridge_delta": metrics.get("salt_bridge_delta"),
+            "solubility_score": metrics.get("solubility_score"),
+            "blosum62_score": metrics.get("blosum62_score"),
+            "secondary_structure_compatible": metrics.get("secondary_structure_compatible"),
+        },
+    }
+
+
+def _run_behavioral_pipeline(ctx, passing, scorecards, limit=5):
+    """Post-scoring step: micro-environment extraction plus Agnes Stage A/B on the top K candidates."""
+    behavioral = {"error": None, "candidates": []}
+    if not scorecards:
+        return behavioral
+    try:
+        runner = ComputeBenchmarkPipeline(os.environ.get("AGNES_AI_API_KEY"), ctx["pdb_file"])
+    except Exception as exc:
+        behavioral["error"] = str(exc)
+        return behavioral
+
+    physics_by_mutation = {r["mutation"]: r for r in passing if r.get("mutation")}
+    for card in scorecards[:limit]:
+        candidate = _behavioral_candidate(card, physics_by_mutation)
+        try:
+            behavioral["candidates"].append(runner.run_candidate_pipeline(ctx, candidate))
+        except Exception as exc:
+            behavioral["candidates"].append({
+                "mutation": candidate["mutation"],
+                "status": "ANALYSIS_FAILED",
+                "reason": str(exc),
+            })
+    return behavioral
+
+
 def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True):
     started = time.perf_counter()
     ctx = InputProcessor.fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites)
@@ -349,6 +412,10 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     later = [r for r in evaluated if r["round"] > 1]
     latency = round(time.perf_counter() - started, 2)
 
+    behavioral_started = time.perf_counter()
+    behavioral_pipeline = _run_behavioral_pipeline(ctx, passing, scorecards)
+    behavioral_pipeline["elapsed_s"] = round(time.perf_counter() - behavioral_started, 2)
+
     ddg_values = [c["metrics"]["ddG_kcal_mol"] for c in scorecards]
     tm_values = [c["metrics"]["predicted_dTm_C"] for c in scorecards]
     salt_values = [c["metrics"]["salt_bridge_delta"] for c in scorecards]
@@ -428,6 +495,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             "error": ai_error,
         },
         "benchmarks": benchmarks,
+        "behavioral_pipeline": behavioral_pipeline,
         "ranked_verdicts": verdicts.get("ranked_verdicts", []),
         "executive_recommendation": verdicts.get("executive_recommendation", ""),
         "judge": {k: v for k, v in verdicts.items() if k not in ("ranked_verdicts", "executive_recommendation", "ranked_candidates")},

@@ -107,6 +107,7 @@ def run_suite(proteins=None, output_path="benchmark_summary_report.json", use_ju
             "latency_s": run["latency_s"],
             "benchmarks": run["benchmarks"],
             "scorecards": run["scorecards"],
+            "behavioral_pipeline": run.get("behavioral_pipeline"),
             "ranked_candidates": run["ranked_candidates"],
             "ranked_verdicts": run["ranked_verdicts"],
             "executive_recommendation": run["executive_recommendation"],
