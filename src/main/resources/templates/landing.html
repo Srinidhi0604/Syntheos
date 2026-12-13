@@ -1,29 +1,67 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvidenceLab — research grounded in evidence</title><link rel="stylesheet" href="/marketing.css?v=20261207-5"></head><body>
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Syntheos: research and protein structures together</title><meta name="description" content="Syntheos pairs a research agent that reads the literature with a 3D viewer for the protein structures behind it."><script>document.documentElement.classList.add('js')</script><link rel="stylesheet" href="/marketing.css?v=20261212-2"><link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin></head><body class="dn">
 <header th:replace="~{fragments/marketing-nav :: navigation}"></header>
 <main>
-<section class="hero"><h1>AI for evidence-based research</h1><p>EvidenceLab helps students move from a question to papers, evidence and a review they can check.</p><a class="hero-cta" href="/workspace">Try now <span>→</span></a>
-<div class="hero-stage"><form class="prompt-card" action="/agent/ask" method="post"><span class="chip">✦ Research agent</span><div class="box"><label class="mono" for="hero-q" style="position:absolute;left:-9999px">Research question</label><textarea id="hero-q" name="question" placeholder="What is known about sleep and immune response?" required></textarea><div class="row"><a href="/ingest">＋ Add PDFs</a><a href="/library">▤ Library</a><button class="send" aria-label="Ask the research agent">→</button></div></div></form>
-<div class="suggest"><a href="/reports">▣ Draft report</a><a href="/search">⌕ Find papers</a><a href="/reviews">☷ Systematic review</a><a href="/app/benchmarks">▦ Stability benchmark</a><a href="/routines">◷ Routine</a></div></div></section>
 
-<section class="trust"><div class="mono">Built for the way students research</div><div class="words"><span>Explore</span><span>Evaluate</span><span>Organize</span><span>Synthesize</span></div><a href="/customer-stories">See example workflows →</a></section>
+<section class="dn-hero" aria-labelledby="top">
+<div class="dn-helix" id="heroHelix"></div>
+<div class="dn-hero-copy">
+<span class="eyebrow" data-in>Research workspace</span>
+<h1 id="top"><span class="ln"><span>Research that starts</span></span> <span class="ln"><span>with the evidence</span></span></h1>
+<p data-in>A research agent that reads the papers, a library for your reviews, and a 3D viewer for the protein structures behind them. Every claim points to its source.</p>
+</div>
+<div class="dn-hero-foot">
+<div class="dn-hero-left"><p class="dn-trust" data-in>Built on OpenAlex, Crossref, RCSB PDB and AlphaFold <i></i></p>
+<div class="dn-actions" data-in><a class="pill" href="/workspace">Open workspace<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a class="pill lime" href="/app/proteins">Explore structures</a></div></div>
+<nav class="dn-chips" aria-label="Tools"><a href="/app/agent" data-in>Research agent</a><a href="/app/proteins" data-in>Protein structures</a><a href="/app/library" data-in>Library</a><a href="/app/reviews" data-in>Systematic review</a><a href="/app/pharma" data-in>Pharma trials</a><a href="/app/benchmarks" data-in>Stability benchmarks</a></nav>
+</div>
+</section>
 
-<section class="band"><h2>Build on what is already known</h2><p>Use EvidenceLab to see what the published literature says before you write, so you can spend your time on the open questions.</p></section>
+<section class="dn-intro" aria-labelledby="why">
+<span class="eyebrow reveal">Why Syntheos</span>
+<h2 id="why" class="reveal">One question, one record, every source behind you</h2>
+<p class="reveal">No copying between tabs and no lost PDFs. Search, screening, extraction and the structures share one workspace, and every value keeps the quote it came from.</p>
+<div class="dn-actions center reveal"><a class="pill" href="/app/agent">Ask a question<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a class="pill lime" href="#how">How it works</a></div>
+</section>
 
-<section class="section" id="features"><span class="pill-label">Features</span><h2>Research takes many forms</h2><p class="lede">A quick search can become a library, a structured review or a report. Your sources come with you at each step.</p>
-<div class="feature-rows"><div class="feature-row" th:each="f : ${features}"><div><h3 th:text="${f.name}"></h3><ul><li th:text="${f.subtitle}"></li><li th:text="${f.description}"></li></ul><a class="btn-outline" th:href="|/solutions/${f.slug}|">Learn more →</a></div>
-<div class="demo dots" th:switch="${f.slug}">
-<div th:case="'research-agent'" class="steps" style="position:relative"><span>Frame the question</span><span>Find relevant papers</span><span>Check each DOI</span><span>Compare the findings</span><span>Draft a short brief</span></div>
-<div th:case="'search'" class="demo-card"><div class="head">Papers found · sorted by relevance</div><div class="item">Sleep restriction and immune markers in adults<small>Example result · journal article</small><span class="tag">Abstract available</span></div><div class="item">Circadian timing and vaccine response<small>Example result · open access</small><span class="tag">PDF found</span></div><div class="item">Review of sleep quality and infection risk<small>Example result · review</small></div></div>
-<div th:case="'reports'" class="demo-card"><div class="head">Evidence brief</div><div class="item">Question<small>What does the saved literature say?</small></div><div class="item">Sources<small>Abstracts and conclusions with DOIs</small></div><div class="item">Findings<small>Extracted fields linked to the text</small></div></div>
-<div th:case="'systematic-review'" class="demo-card"><div class="head">Screening · 3 of 12</div><div class="item">Randomised trial, adult population<small>Meets criteria</small><span class="tag">Include</span></div><div class="item">Animal model only<small>Outside scope</small><span class="tag">Exclude</span></div><div class="item">Observational cohort<small>Needs a decision</small><span class="tag">Pending</span></div></div>
-<div th:case="'library'" class="demo-card"><div class="head">Library</div><div class="item">All papers<small>Saved by DOI from search and imports</small></div><div class="item">Uploaded PDFs<small>Full text for extraction</small></div><div class="item">references.bib<small>Export your citations</small></div></div>
-<div th:case="*" class="demo-card"><div class="head">Routine · every week</div><div class="item">Biomarkers for early detection<small>Next run on Monday</small></div><div class="item">Last run<small>New papers saved to your library</small><span class="tag">Running</span></div></div>
-</div></div></div></section>
+<section class="dn-services" id="what" aria-labelledby="tools">
+<div class="dn-services-head"><h2 id="tools" class="reveal">Everything your review needs, under one roof</h2><div class="reveal"><span class="eyebrow">What it does</span><p>From a single search to a full systematic review: five tools that share one library and one set of sources.</p></div></div>
+<div class="dn-rail-wrap"><div class="dn-rail" id="rail">
+<a class="svc teal" href="/app/agent"><span class="n">01</span><h3>Research agent</h3><p>Searches, screens, extracts and writes a report. Citation numbers are checked against the papers it used.</p><span class="go">Discover<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></i></span></a>
+<a class="svc art" href="/app/proteins"><div class="pic" data-snap="/data/pdb/1EMA.pdb" data-fit="1.15" data-ry="1.0" data-site="1"></div><span class="n">02</span><h3>Protein structures</h3><p>Open an AlphaFold model or a lab structure in 3D, coloured by confidence.</p><span class="go">Discover<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></i></span></a>
+<a class="svc lime" href="/app/library"><span class="n">03</span><h3>Library</h3><p>Keep papers together by DOI, attach PDFs and export your references as BibTeX.</p><span class="go">Discover<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></i></span></a>
+<a class="svc art deep" href="/app/reviews"><div class="pic" data-snap="/data/pdb/1UBQ.pdb" data-fit="1.05" data-ry="2.2"></div><span class="n">04</span><h3>Systematic review</h3><p>Screen against written criteria and keep a reason for every include and exclude.</p><span class="go">Discover<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></i></span></a>
+<a class="svc art" href="/app/pharma"><div class="pic" data-snap="/data/pdb/1MBN.pdb" data-fit="1.0" data-ry="1.1"></div><span class="n">05</span><h3>Pharma trials</h3><p>Pull trial evidence for a target or a drug into one table you can check.</p><span class="go">Discover<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></i></span></a>
+</div></div>
+</section>
 
-<section class="section"><span class="pill-label">Why EvidenceLab</span><h2>How we're different</h2><div class="diff"><div><h3>Local first</h3><p>Your library and reviews are stored on your own machine.</p></div><div><h3>Source-linked</h3><p>Each extracted field keeps the excerpt it came from.</p></div><div><h3>Checkable</h3><p>Evidence quotes are verified against the source text before saving.</p></div><div><h3>More than chat</h3><p>Search, screen, extract and export in structured workflows.</p></div></div></section>
+<div class="dn-stack">
+<section class="dn-block dn-photo" aria-labelledby="estimate"><div class="dn-photo-card"><div class="pic" data-snap="/data/pdb/1MBN.pdb" data-fit=".9" data-ry="1.1" aria-hidden="true"></div><blockquote id="estimate">A predicted model is an estimate, not a measurement.</blockquote><p>Every structure is labelled as a lab structure or an AlphaFold model, with AlphaFold's own confidence for each residue. Use it to decide what to test, not to replace the test.</p></div></section>
+<section class="dn-block dn-about" aria-labelledby="about"><span class="eyebrow" id="about">About Syntheos</span><p class="dn-words">Syntheos is a research workspace built around one idea: every answer should show where it came from. The agent reads the papers, the checks keep its citations honest, and the viewer shows the protein the evidence is about.</p></section>
+<section class="dn-block dn-how" id="how" aria-labelledby="howh"><div class="dn-how-head"><span class="eyebrow">How it works</span><h2 id="howh">One question, four steps. You can watch each one run.</h2></div>
+<ol class="dn-steps">
+<li><big>50</big><h3>Gather</h3><p>The agent turns your question into searches and collects candidate papers from your library, OpenAlex and Crossref.</p><small>papers in a Balanced run, 80 in Deep</small></li>
+<li><big>12</big><h3>Screen</h3><p>Each paper is judged against four to six written criteria, so you can see why it stayed or left.</p><small>papers kept, 24 in Deep</small></li>
+<li><big>Quotes</big><h3>Extract</h3><p>Values go into a table. A value is kept only if its supporting quote appears in the paper's text.</p><small>every value points to its passage</small></li>
+<li class="hl"><big>Cited</big><h3>Write</h3><p>The report cites the papers by number. Numbers inside sentences are not machine-checked, so read them against the sources.</p><small>checked against the source DOIs</small></li>
+</ol></section>
+</div>
 
-<section class="section"><span class="pill-label">Industries</span><h2>One workflow, many fields</h2><div class="industry-list"><div class="industry-card" th:each="i : ${industries}"><div class="top"><div><h3 th:text="${i.name}"></h3><p th:text="${i.subtitle}"></p></div><a class="btn" th:href="|/industries/${i.slug}|">Learn more <span>→</span></a></div><div class="uses"><span th:each="u,s : ${i.useCases}" th:if="${s.index < 4}" th:text="${u}"></span></div></div></div></section>
+<section class="dn-team" id="structures" aria-labelledby="structh">
+<div class="dn-team-card"><span class="eyebrow">Structures</span><h2 id="structh">The proteins you can open, even offline.</h2><p>Eight are built in. Search any other by name, UniProt or PDB ID.</p><a class="pill lime" href="/app/proteins">Search any protein</a></div>
+<div class="dn-team-rail" id="gallery" aria-label="Built-in structures"></div>
+</section>
 
-<section class="section"><span class="pill-label">New features</span><h2>Latest releases</h2><div class="release-grid"><a class="release" href="/blog.html#routines"><div class="art dots"></div><div class="mono">Routines</div><strong>Keep a topic up to date</strong><p>Rerun a literature search daily or weekly.</p><span class="go">→</span></a><a class="release" href="/blog.html#agent"><div class="art"></div><div class="mono">Research agent</div><strong>Briefs from checked sources</strong><p>Answers cite DOIs that are verified first.</p><span class="go">→</span></a><a class="release" href="/blog.html#imports"><div class="art"></div><div class="mono">Imports</div><strong>Bring your own papers</strong><p>Import a spreadsheet of DOIs with matching PDFs.</p><span class="go">→</span></a><a class="release" href="/app/benchmarks"><div class="art"></div><div class="mono">Stability benchmarks</div><strong>Rank mutants with Agnes AI</strong><p>Score passing mutations on eight biophysical benchmarks.</p><span class="go">→</span></a></div></section>
+<section class="dn-contact" id="start" aria-labelledby="ask">
+<div class="dn-helix" id="askHelix"></div>
+<div class="dn-contact-copy reveal"><span class="eyebrow">Get started</span><h2 id="ask">Not sure where to start? Ask a question.</h2><p>Write it the way you would ask a colleague. The agent plans the searches, and you can watch each step run.</p></div>
+<form class="dn-form reveal" action="/app/agent" method="get">
+<span class="mark-i" aria-hidden="true"></span><h3>Start a research run</h3>
+<label>Your question<textarea name="question" rows="3" required placeholder="Does early mobilisation shorten hospital stay after hip surgery?"></textarea></label>
+<label>Depth<select name="mode"><option value="balanced">Balanced, about 50 papers</option><option value="deep">Deep, about 80 papers</option><option value="fast">Fast</option></select></label>
+<p class="fine">Runs on the computer that hosts Syntheos. Read the report against its sources before you rely on it.</p>
+<button class="pill wide" type="submit">Start run<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></button>
+</form>
+</section>
 
-<div th:replace="~{fragments/marketing-bottom :: bottom}"></div></main></body></html>
+<div th:replace="~{fragments/marketing-bottom :: bottom}"></div>
+</main><script src="/vendor/gsap/gsap.min.js"></script><script src="/vendor/gsap/ScrollTrigger.min.js"></script><script src="/ribbon.js"></script><script src="/helix.js"></script><script src="/landing.js?v=2"></script></body></html>

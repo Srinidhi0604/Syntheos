@@ -28,6 +28,12 @@ public class WorkspaceState {
     public List<AgentSession> sessions = new ArrayList<>();
     public List<String> teamMembers = new ArrayList<>();
     public long searches, extractions;
+    /** Paper searches the user ran on the Search page, newest first, one entry per query. Older files have none. */
+    public List<SearchEntry> searchHistory = new ArrayList<>();
+    public static class SearchEntry {
+        public String query="", time=java.time.LocalDateTime.now().toString();
+        public int results;
+    }
     public static class ResearchReport {
         public String id=UUID.randomUUID().toString(), question="", created=java.time.LocalDateTime.now().toString(), content="";
         public List<String> dois=new ArrayList<>();
@@ -45,6 +51,10 @@ public class WorkspaceState {
     public static class AgentSession {
         public String id=UUID.randomUUID().toString(), question="", response="", created=java.time.LocalDateTime.now().toString();
         public String phase="queued", mode="balanced", retrievalSummary="";
+        public List<Paper> screenedPapers=new ArrayList<>();
+        public Set<String> labLinks=new LinkedHashSet<>();
+        public List<Map<String,Object>> visuals=new ArrayList<>();
+        public boolean reportStale, allPapers;
         public int candidatesRetrieved, sourcesScreened, sourcesSelected;
         public boolean viewOnly=false;
         public List<Paper> sources=new ArrayList<>();

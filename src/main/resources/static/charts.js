@@ -40,14 +40,15 @@ function uniqueRows(points){
   });
 }
 
+const tone=name=>getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 function forestSpec(points){
   const rows=uniqueRows(points.filter(p=>RATIOS.includes(p.measure))).map(p=>({...p,direction:p.value>1?'Above 1 (higher)':p.value<1?'Below 1 (lower)':'No difference'}));
   const all=rows.flatMap(p=>[p.value,p.ciLow,p.ciHigh]).filter(v=>v!=null).concat(1);
   const y={field:'row',type:'nominal',sort:null,title:null,axis:{labelLimit:300}};
   const x=field=>({field,type:'quantitative',scale:{type:'log',domain:[Math.min(...all)*0.9,Math.max(...all)*1.15],nice:false},title:'Ratio (log scale), line at 1 = no difference'});
-  const color={field:'direction',type:'nominal',title:'Effect direction',scale:{domain:['Above 1 (higher)','Below 1 (lower)','No difference'],range:['#b4533c','#3b8a90','#a3adb8']},legend:{orient:'bottom'}};
+  const color={field:'direction',type:'nominal',title:'Effect direction',scale:{domain:['Above 1 (higher)','Below 1 (lower)','No difference'],range:[tone('--risk'),tone('--ribbon'),tone('--muted')]},legend:{orient:'bottom'}};
   return {data:{values:rows},width:360,height:{step:34},layer:[
-    {data:{values:[{one:1}]},mark:{type:'rule',strokeDash:[4,4],color:'#8994a4'},encoding:{x:x('one')}},
+    {data:{values:[{one:1}]},mark:{type:'rule',strokeDash:[4,4],color:tone('--line-input')},encoding:{x:x('one')}},
     {transform:[{filter:'datum.ciLow != null'}],mark:{type:'rule',strokeWidth:2.5},encoding:{y,x:x('ciLow'),x2:{field:'ciHigh'},color}},
     {mark:{type:'point',filled:true,size:130,cursor:'pointer'},encoding:{y,x:x('value'),color}},
     {mark:{type:'text',dy:-11,fontSize:11},encoding:{y,x:x('value'),text:{field:'value'}}}
@@ -60,7 +61,7 @@ function barSpec(points){
   const charts=Object.entries(outcomes).sort((a,b)=>b[1].length-a[1].length).slice(0,6).map(([outcome,list])=>{
     const y={field:'row',type:'nominal',sort:null,title:null,axis:{labelLimit:300}};
     return {title:outcome,data:{values:uniqueRows(list.map(p=>({...p,outcome:''})))},width:360,height:{step:24},layer:[
-      {mark:{type:'bar',color:'#3b8a90',cursor:'pointer'},encoding:{y,x:{field:'value',type:'quantitative',scale:{domain:[0,100]},title:'%'}}},
+      {mark:{type:'bar',color:tone('--ribbon'),cursor:'pointer'},encoding:{y,x:{field:'value',type:'quantitative',scale:{domain:[0,100]},title:'%'}}},
       {mark:{type:'text',align:'left',dx:3},encoding:{y,x:{field:'value',type:'quantitative'},text:{field:'value'}}}
     ]};
   });
@@ -73,7 +74,7 @@ function designSpec(sources){
   const y={field:'design',type:'nominal',sort:'-x',title:null,axis:{labelLimit:240}};
   const x={field:'count',type:'quantitative',title:'Sources',axis:{tickMinStep:1}};
   return {data:{values:Object.entries(counts).map(([design,count])=>({design,count}))},width:360,height:{step:30},layer:[
-    {mark:{type:'bar',color:'#3b8a90'},encoding:{y,x}},{mark:{type:'text',align:'left',dx:4},encoding:{y,x,text:{field:'count'}}}]};
+    {mark:{type:'bar',color:tone('--ribbon')},encoding:{y,x}},{mark:{type:'text',align:'left',dx:4},encoding:{y,x,text:{field:'count'}}}]};
 }
 
 function renderChart(body,artifact){
@@ -83,7 +84,7 @@ function renderChart(body,artifact){
   const spec=kind==='chart-forest'?forestSpec(session.chart):kind==='chart-bars'?barSpec(session.chart):designSpec(session.sources);
   const holder=make('div','chart-wrap');
   body.append(make('h3','chart-title',artifact.title),holder,make('p','chart-note',kind==='chart-design'?'Counted from the extracted study design of each included source.':'Every number was found in a quote from its source. Click a mark to read it. Studies measure different things, so compare rows with care.'));
-  const view=new vega.View(vega.parse(vegaLite.compile({...spec,background:'white',config:{font:'Inter, Arial, sans-serif',view:{stroke:null}}}).spec),{renderer:'svg',container:holder,hover:true});
+  const view=new vega.View(vega.parse(vegaLite.compile({...spec,background:tone('--bg'),config:{font:'Hanken Grotesk, Arial, sans-serif',view:{stroke:null},axis:{labelColor:tone('--ink-2'),titleColor:tone('--muted'),domainColor:tone('--line-input'),gridColor:tone('--line'),tickColor:tone('--line-input')},legend:{labelColor:tone('--ink-2'),titleColor:tone('--muted')},text:{color:tone('--ink')},title:{color:tone('--ink')}}}).spec),{renderer:'svg',container:holder,hover:true});
   view.addEventListener('click',(event,item)=>{const p=item?.datum;if(p?.quote)inspect(sourceFor(p.doi),p.quote,[p.study,p.outcome].filter(Boolean).join(' · '))});
   view.runAsync();
   chartView=view;

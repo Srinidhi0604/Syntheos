@@ -22,7 +22,7 @@ import java.util.function.Function;
 @Service
 public class WebProteinSources implements ProteinSources {
     static final long BUDGET_MS=4000,MODEL_BUDGET_MS=25_000;
-    static final int MAX_MODEL_CHARS=30_000_000;
+    static final int MAX_MODEL_CHARS=30_000_000,MAX_SUBSTITUTION_CHARS=12_000_000;
     private static final String UNIPROT_FIELDS="accession,protein_name,gene_names,organism_name,length,xref_pdb";
     private static final String ALPHAFOLD_FILES="https://alphafold.ebi.ac.uk/files/";
 
@@ -84,6 +84,14 @@ public class WebProteinSources implements ProteinSources {
             body=url==null?null:within(url,MODEL_BUDGET_MS);
         }else throw new IllegalArgumentException("Unknown source");
         return Optional.ofNullable(body).filter(b->b.length()<=MAX_MODEL_CHARS);
+    }
+
+    @Override public Optional<String> substitutions(String accession){
+        if(accession==null||!ACCESSION.matcher(accession).matches())throw new IllegalArgumentException("Not a UniProt accession");
+        // Only AlphaFold's own file host is contacted, and only for the substitutions file.
+        String url=alphaFoldModel(accession).map(m->m.path("amAnnotationsUrl").asText("")).filter(u->u.startsWith(ALPHAFOLD_FILES)&&u.endsWith("-aa-substitutions.csv")).orElse(null);
+        String body=url==null?null:within(url,MODEL_BUDGET_MS);
+        return Optional.ofNullable(body).filter(b->b.length()<=MAX_SUBSTITUTION_CHARS);
     }
 
     /** AlphaFold DB also lists isoforms and other providers' models; only its own model of exactly this entry counts. */

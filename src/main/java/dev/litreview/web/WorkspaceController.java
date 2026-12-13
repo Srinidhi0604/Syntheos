@@ -22,12 +22,15 @@ public class WorkspaceController {
         if(path.equals("/library"))return "redirect:/app/library";
         model.addAttribute("view",view);model.addAttribute("state",workspace.state());model.addAttribute("query",q==null?"":q);
         List<Paper> results=path.equals("/search")&&q!=null&&!q.isBlank()?workspace.search(q):List.of();
+        if(path.equals("/search")&&q!=null&&!q.isBlank())workspace.recordSearch(q,results.size());
         model.addAttribute("total",results.size());
         model.addAttribute("results",results.subList(0,Math.min(100,results.size())));
         Set<String> saved=new HashSet<>();for(Paper p:workspace.state().library)saved.add(p.getDoi().toLowerCase(Locale.ROOT));
         model.addAttribute("savedDois",saved);
         model.addAttribute("searchMessages",workspace.searchMessages());return "workspace";
     }
+    @PostMapping("/search/history/remove") public String forgetSearch(@RequestParam String q){workspace.forgetSearch(q);return "redirect:/search";}
+    @PostMapping("/search/history/clear") public String clearSearches(){workspace.clearSearchHistory();return "redirect:/search";}
     @PostMapping("/library/add") public String add(jakarta.servlet.http.HttpServletRequest request){String[] dois=request.getParameterValues("doi");if(dois!=null)for(String d:dois)workspace.add(d);/* raw values: Spring's List binding would split DOIs containing commas */return "redirect:/library";}
     @PostMapping("/library/remove") public String remove(@RequestParam String doi){workspace.remove(doi);return "redirect:/library";}
     @PostMapping("/reports/create") public String report(@RequestParam String question){workspace.report(question);return "redirect:/reports?saved=1";}

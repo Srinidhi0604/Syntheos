@@ -3,9 +3,7 @@
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const NS='http://www.w3.org/2000/svg';
-const icon=name=>{const svg=document.createElementNS(NS,'svg'),use=document.createElementNS(NS,'use');svg.setAttribute('class','i');use.setAttribute('href','/icons.svg#'+name);svg.append(use);return svg};
-const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+const {icon,el}=Shell;
 // Keep identical to ACCESSION and PDB_ID in ProteinSources.
 const ACCESSION=/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/;
 const PDB_ID=/^[1-9][A-Za-z0-9]{3}$/;
@@ -44,6 +42,7 @@ const loading=text=>{const box=el('div');box.append(el('div','spin'),el('p',null
 const button=(text,fn,cls='btn')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
 // Nothing is shown, so nothing that acts on a model stays available.
 function hideModel(){
+  document.dispatchEvent(new CustomEvent('protein:hidden'));
   $('viewerHost').classList.remove('ready');$('tools').hidden=true;$('legend').hidden=true;$('colourCtl').hidden=true;$('styleCtl').hidden=true;
   $('imageBtn').disabled=true;$('researchBtn').disabled=true;
   const a=$('pdbBtn');a.setAttribute('aria-disabled','true');a.tabIndex=-1;a.removeAttribute('href');a.removeAttribute('download');
@@ -172,6 +171,8 @@ async function draw(mine,{entry,downloadName,retry}){
   renderLegend();renderFacts();renderStrip(state.residues.map(r=>({letter:ONE[r.resn]||'X',resi:r.resi,b:r.b,chain:r.chain})),predicted);$('info').hidden=false;
   enableActions(downloadName);
   viewer.resize();
+  // Other panels on the page (the mutation check) listen for this; they get the viewer and what is showing.
+  document.dispatchEvent(new CustomEvent('protein:shown',{detail:{viewer,kind:state.kind,source:state.source,accession:state.accession,name:state.name,details:state.details,residues:state.residues}}));
   return true;
 }
 
@@ -288,6 +289,10 @@ document.addEventListener('fullscreenchange',()=>viewer.resize());
 $('imageBtn').onclick=()=>{
   const url=viewer.image();if(!url)return;
   const a=el('a');a.href=url;a.download=(state.accession||state.pdbId||'structure')+'.png';a.click();
+};
+$('projectBtn').onclick=()=>{
+  const params=new URLSearchParams(location.search);
+  location.href='/app/protein-research?'+new URLSearchParams({protein:params.get('id')||state.accession||'',source:params.get('source')||''});
 };
 $('researchBtn').onclick=()=>{
   if(!state.accession)return;

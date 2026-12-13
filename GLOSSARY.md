@@ -16,4 +16,14 @@
 
 **Fold a sequence**: Predicting a structure for a pasted amino-acid sequence with ESMFold, a model from Meta that is similar to AlphaFold. The sequence is sent to the ESM Atlas service.
 
-**Section colour**: The one accent colour a section of the app uses (teal for the agent, blue for reports, purple for reviews, brown for pharma, green for proteins). It marks the primary button, the focus ring and the active sidebar tab, and appears nowhere else.
+**Accent**: The one warm colour (amber) the app uses to mark focus, the active item and the thing to look at. Proteins use violet ribbons; amber is kept for the site of interest. Primary buttons are light pills. All colours live in `static/tokens.css`, and `/design.html` shows every component.
+
+**AlphaMissense score**: A number from 0 to 1 from the AlphaFold team's model for how likely a single amino-acid change is to cause disease. Below 0.34 is likely benign, above 0.564 likely pathogenic, between them uncertain. It exists for human proteins only, and it is not a measure of stability or of whether a change improves the protein.
+
+**Mutation check**: Looking up one change, such as R175H, and giving a verdict with reasons from the AlphaMissense score and AlphaFold's local confidence. Fixed rules decide the verdict, never a language model, so the same change always gets the same answer.
+
+**Verdict**: The result of a mutation check. Passed (likely benign), Flagged (uncertain) or Rejected (likely pathogenic). Always an estimate for researcher review.
+
+**Evidence pin**: A change found in a paper's text, shown on the map with the paper's own sentence. It appears only when the paper names the protein and the amino acid it writes is the one at that position. A circle means the paper agrees with AlphaMissense, a diamond that it conflicts, a hollow circle that there is no clear call.
+
+**Candidate round**: One pass of the AI loop. The AI proposes five changes, the fixed rules judge them, and when three or more do not pass, the reasons go back to the AI for a second round.

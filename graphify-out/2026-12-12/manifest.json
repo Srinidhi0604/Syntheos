@@ -1,0 +1,410 @@
+{
+  "pom.xml": {
+    "mtime": 1796623136.139848,
+    "seen": 1796703621.6344929,
+    "ast_hash": "d5f82394197f8577e4eb1d3945e0896d",
+    "semantic_hash": "d5f82394197f8577e4eb1d3945e0896d"
+  },
+  "src/main/java/dev/litreview/LiteratureReviewApplication.java": {
+    "mtime": 1796623136.140153,
+    "seen": 1796703621.634496,
+    "ast_hash": "637d23196357b66216cc3fb1c40bbb5d",
+    "semantic_hash": "637d23196357b66216cc3fb1c40bbb5d"
+  },
+  "src/main/java/dev/litreview/model/Insight.java": {
+    "mtime": 1796623136.140267,
+    "seen": 1796703621.634497,
+    "ast_hash": "793ea95f56ebf63df3c4fb9c2b40cc5b",
+    "semantic_hash": "793ea95f56ebf63df3c4fb9c2b40cc5b"
+  },
+  "src/main/java/dev/litreview/model/Paper.java": {
+    "mtime": 1796636522.347702,
+    "seen": 1796703621.6344981,
+    "ast_hash": "766e6ae7f402b54f787a8d67baff9715",
+    "semantic_hash": "766e6ae7f402b54f787a8d67baff9715"
+  },
+  "src/main/java/dev/litreview/model/ResearchGap.java": {
+    "mtime": 1796703369.564763,
+    "seen": 1796703621.634499,
+    "ast_hash": "c612a249af1d3b2512dd40baa8e4575e",
+    "semantic_hash": "c612a249af1d3b2512dd40baa8e4575e"
+  },
+  "src/main/java/dev/litreview/model/RunAnalysis.java": {
+    "mtime": 1796703369.5617251,
+    "seen": 1796703621.634499,
+    "ast_hash": "5f553c32ea4108cf2181174a9926a679",
+    "semantic_hash": "5f553c32ea4108cf2181174a9926a679"
+  },
+  "src/main/java/dev/litreview/model/WorkspaceState.java": {
+    "mtime": 1796703369.584078,
+    "seen": 1796703621.6345,
+    "ast_hash": "19f5ebdf2cc25dac0d98066eebb3534c",
+    "semantic_hash": "19f5ebdf2cc25dac0d98066eebb3534c"
+  },
+  "src/main/java/dev/litreview/research/Citations.java": {
+    "mtime": 1796703384.356212,
+    "seen": 1796703621.6345,
+    "ast_hash": "b7c0661db36bc44255f3aee66a2fddee",
+    "semantic_hash": "b7c0661db36bc44255f3aee66a2fddee"
+  },
+  "src/main/java/dev/litreview/research/Model.java": {
+    "mtime": 1796703384.3509817,
+    "seen": 1796703621.6345012,
+    "ast_hash": "c1627c508adb0704ed691fce03d28980",
+    "semantic_hash": "c1627c508adb0704ed691fce03d28980"
+  },
+  "src/main/java/dev/litreview/research/PaperSearch.java": {
+    "mtime": 1796703384.3537939,
+    "seen": 1796703621.6345012,
+    "ast_hash": "e84c77005f410f379c7fda1caea77161",
+    "semantic_hash": "e84c77005f410f379c7fda1caea77161"
+  },
+  "src/main/java/dev/litreview/service/AiProvider.java": {
+    "mtime": 1796634634.8259065,
+    "seen": 1796703621.634502,
+    "ast_hash": "f968fd62c1c9caecddb050c859f74cd0",
+    "semantic_hash": "f968fd62c1c9caecddb050c859f74cd0"
+  },
+  "src/main/java/dev/litreview/service/AiUsageGuard.java": {
+    "mtime": 1796630492.5314908,
+    "seen": 1796703621.634502,
+    "ast_hash": "2609dd102b889374b778184a4ad97fe2",
+    "semantic_hash": "2609dd102b889374b778184a4ad97fe2"
+  },
+  "src/main/java/dev/litreview/service/BibService.java": {
+    "mtime": 1796623136.1405408,
+    "seen": 1796703621.634503,
+    "ast_hash": "297f95dbfb180ce1901b6d0240c2e24b",
+    "semantic_hash": "297f95dbfb180ce1901b6d0240c2e24b"
+  },
+  "src/main/java/dev/litreview/service/CorpusImportService.java": {
+    "mtime": 1796630579.9006145,
+    "seen": 1796703621.634503,
+    "ast_hash": "009723a0f2bbe62a4d72d11f341f53f1",
+    "semantic_hash": "009723a0f2bbe62a4d72d11f341f53f1"
+  },
+  "src/main/java/dev/litreview/service/DoiContentService.java": {
+    "mtime": 1796623136.1407812,
+    "seen": 1796703621.634503,
+    "ast_hash": "0521deee39309bd27efe9b6850187c44",
+    "semantic_hash": "0521deee39309bd27efe9b6850187c44"
+  },
+  "src/main/java/dev/litreview/service/DoiService.java": {
+    "mtime": 1796623136.140986,
+    "seen": 1796703621.6345038,
+    "ast_hash": "15307ff287cb9ae26f97b046ef9db3e7",
+    "semantic_hash": "15307ff287cb9ae26f97b046ef9db3e7"
+  },
+  "src/main/java/dev/litreview/service/HttpClients.java": {
+    "mtime": 1796623136.1412892,
+    "seen": 1796703621.6345038,
+    "ast_hash": "2324b76c442d932032d4c993dc33b814",
+    "semantic_hash": "2324b76c442d932032d4c993dc33b814"
+  },
+  "src/main/java/dev/litreview/service/LiteratureSearchService.java": {
+    "mtime": 1796636530.2157176,
+    "seen": 1796703621.634505,
+    "ast_hash": "16f39c861245a3f0c31a1117b8ad2ab6",
+    "semantic_hash": "16f39c861245a3f0c31a1117b8ad2ab6"
+  },
+  "src/main/java/dev/litreview/service/LlmExtractionService.java": {
+    "mtime": 1796630575.5679317,
+    "seen": 1796703621.634505,
+    "ast_hash": "98b76a3abd17b3013a41844ce72a6ddf",
+    "semantic_hash": "98b76a3abd17b3013a41844ce72a6ddf"
+  },
+  "src/main/java/dev/litreview/service/PdfExtractionService.java": {
+    "mtime": 1796623136.1417222,
+    "seen": 1796703621.634506,
+    "ast_hash": "91009f5b8c3c45f9ab26443f66d89722",
+    "semantic_hash": "91009f5b8c3c45f9ab26443f66d89722"
+  },
+  "src/main/java/dev/litreview/service/WorkspaceService.java": {
+    "mtime": 1796703469.1005476,
+    "seen": 1796703621.634506,
+    "ast_hash": "4d9552d0228b75b79374120abd9d7854",
+    "semantic_hash": "4d9552d0228b75b79374120abd9d7854"
+  },
+  "src/main/java/dev/litreview/web/AgentWorkspaceController.java": {
+    "mtime": 1796703521.937065,
+    "seen": 1796703621.634507,
+    "ast_hash": "621210e1076928422602ac77526735d3",
+    "semantic_hash": "621210e1076928422602ac77526735d3"
+  },
+  "src/main/java/dev/litreview/web/CorpusController.java": {
+    "mtime": 1796623136.1419551,
+    "seen": 1796703621.6345081,
+    "ast_hash": "e9ca8f0dcd10880964a80cf6325fee87",
+    "semantic_hash": "e9ca8f0dcd10880964a80cf6325fee87"
+  },
+  "src/main/java/dev/litreview/web/MarketingController.java": {
+    "mtime": 1796636679.2668126,
+    "seen": 1796703621.6345081,
+    "ast_hash": "8eb13fadeaae374187d8a41aa4f0d2ff",
+    "semantic_hash": "8eb13fadeaae374187d8a41aa4f0d2ff"
+  },
+  "src/main/java/dev/litreview/web/ReviewController.java": {
+    "mtime": 1796623136.1422417,
+    "seen": 1796703621.634509,
+    "ast_hash": "dad301ee0cd8f4a53fc318a3d7587f59",
+    "semantic_hash": "dad301ee0cd8f4a53fc318a3d7587f59"
+  },
+  "src/main/java/dev/litreview/web/WorkspaceController.java": {
+    "mtime": 1796703521.9375167,
+    "seen": 1796703621.634509,
+    "ast_hash": "eb4416b6c9ce16a85b257024fda5863b",
+    "semantic_hash": "eb4416b6c9ce16a85b257024fda5863b"
+  },
+  "src/main/resources/static/agent-workspace.css": {
+    "mtime": 1796703557.3283565,
+    "seen": 1796703621.634509,
+    "ast_hash": "78ae313d168fe947906ca6e788049c75",
+    "semantic_hash": "78ae313d168fe947906ca6e788049c75"
+  },
+  "src/main/resources/static/agent-workspace.js": {
+    "mtime": 1796703557.3228254,
+    "seen": 1796703621.63451,
+    "ast_hash": "e349d5c9e81f8baf81fc312214a2fccc",
+    "semantic_hash": "e349d5c9e81f8baf81fc312214a2fccc"
+  },
+  "src/main/resources/static/app.css": {
+    "mtime": 1796625148.6357796,
+    "seen": 1796703621.63451,
+    "ast_hash": "e1766e2cf0f06a7b47230d47cb232db0",
+    "semantic_hash": "e1766e2cf0f06a7b47230d47cb232db0"
+  },
+  "src/main/resources/static/marketing.css": {
+    "mtime": 1796636824.980885,
+    "seen": 1796703621.634511,
+    "ast_hash": "2267d54ea5c003dacce50926110d49d6",
+    "semantic_hash": "2267d54ea5c003dacce50926110d49d6"
+  },
+  "src/main/resources/static/research-text.js": {
+    "mtime": 1796623136.1427097,
+    "seen": 1796703621.634511,
+    "ast_hash": "72b61df6a6b1b34bc57f8e7f47ca37bd",
+    "semantic_hash": "72b61df6a6b1b34bc57f8e7f47ca37bd"
+  },
+  "src/main/resources/static/search.js": {
+    "mtime": 1796636719.346399,
+    "seen": 1796703621.634512,
+    "ast_hash": "3fe98bf94520d5d4bb59f6107429a889",
+    "semantic_hash": "3fe98bf94520d5d4bb59f6107429a889"
+  },
+  "src/main/resources/static/site.js": {
+    "mtime": 1796624983.61755,
+    "seen": 1796703621.634512,
+    "ast_hash": "1879ded548095f614ba6552fe727d218",
+    "semantic_hash": "1879ded548095f614ba6552fe727d218"
+  },
+  "src/main/resources/static/style.css": {
+    "mtime": 1796625282.8270366,
+    "seen": 1796703621.634513,
+    "ast_hash": "3b4d066c81d22fbe7f2f3e0796ea054b",
+    "semantic_hash": "3b4d066c81d22fbe7f2f3e0796ea054b"
+  },
+  "src/main/resources/static/workspace.css": {
+    "mtime": 1796636607.4885945,
+    "seen": 1796703621.634513,
+    "ast_hash": "9c045fa57eeccc89c7755d1629a16d19",
+    "semantic_hash": "9c045fa57eeccc89c7755d1629a16d19"
+  },
+  "tools/AiUsageGuardCheck.java": {
+    "mtime": 1796630658.0938935,
+    "seen": 1796703621.6345139,
+    "ast_hash": "21eff2c0210799366ce404dc084b3896",
+    "semantic_hash": "21eff2c0210799366ce404dc084b3896"
+  },
+  "tools/BibliographyCheck.java": {
+    "mtime": 1796623136.1444814,
+    "seen": 1796703621.6345139,
+    "ast_hash": "a1eea2b5fade7414546345ac9928cea6",
+    "semantic_hash": "a1eea2b5fade7414546345ac9928cea6"
+  },
+  "tools/EvidenceGuardCheck.java": {
+    "mtime": 1796623136.144552,
+    "seen": 1796703621.634515,
+    "ast_hash": "877fa09254a62e12aa2116797cccde00",
+    "semantic_hash": "877fa09254a62e12aa2116797cccde00"
+  },
+  "tools/RegressionCheck.java": {
+    "mtime": 1796637969.9449036,
+    "seen": 1796703621.634515,
+    "ast_hash": "76151e58e0c52ce3703660188af47a20",
+    "semantic_hash": "76151e58e0c52ce3703660188af47a20"
+  },
+  "tools/activate_local_model.py": {
+    "mtime": 1796623136.1447973,
+    "seen": 1796703621.634516,
+    "ast_hash": "742c24e938bc5c280ba45a45589e9cf9",
+    "semantic_hash": "742c24e938bc5c280ba45a45589e9cf9"
+  },
+  "tools/install_ollama_runtime.py": {
+    "mtime": 1796623136.1455128,
+    "seen": 1796703621.634516,
+    "ast_hash": "3c40db4f51af789227315666d6a3c077",
+    "semantic_hash": "3c40db4f51af789227315666d6a3c077"
+  },
+  "tools/run_regressions.py": {
+    "mtime": 1796703593.4796402,
+    "seen": 1796703621.634517,
+    "ast_hash": "c62fbd0c5f3985b240548e461bc01490",
+    "semantic_hash": "c62fbd0c5f3985b240548e461bc01490"
+  },
+  "tools/setup-local.ps1": {
+    "mtime": 1796630605.749991,
+    "seen": 1796703621.634517,
+    "ast_hash": "8257f1b4159fcd9c29b1d0b0d1bebda0",
+    "semantic_hash": "8257f1b4159fcd9c29b1d0b0d1bebda0"
+  },
+  "tools/start-gemini.sh": {
+    "mtime": 1796634634.8382134,
+    "seen": 1796703621.634518,
+    "ast_hash": "5140367d380023e8a1af9788c6e837ff",
+    "semantic_hash": "5140367d380023e8a1af9788c6e837ff"
+  },
+  "tools/start-local.ps1": {
+    "mtime": 1796630605.7522092,
+    "seen": 1796703621.634518,
+    "ast_hash": "59cec9de5cffea607f50b8656a7add9e",
+    "semantic_hash": "59cec9de5cffea607f50b8656a7add9e"
+  },
+  "tools/start-openrouter.ps1": {
+    "mtime": 1796630605.7548163,
+    "seen": 1796703621.634519,
+    "ast_hash": "b8df3753789596546acc471126b7e6db",
+    "semantic_hash": "b8df3753789596546acc471126b7e6db"
+  },
+  "tools/validate_corpus.py": {
+    "mtime": 1796623136.1459284,
+    "seen": 1796703621.634519,
+    "ast_hash": "363331fed4c158b9005704a533d31766",
+    "semantic_hash": "363331fed4c158b9005704a533d31766"
+  },
+  "CORPUS_VALIDATION.md": {
+    "mtime": 1796629907.664711,
+    "seen": 1796703621.63452,
+    "ast_hash": "6a74a3be087436f23bc47ce51fea26fc",
+    "semantic_hash": "6a74a3be087436f23bc47ce51fea26fc"
+  },
+  "ELICIT_AUDIT.md": {
+    "mtime": 1796630619.737445,
+    "seen": 1796703621.63452,
+    "ast_hash": "aa2c7f3281649eeba624f36e3fa64c27",
+    "semantic_hash": "aa2c7f3281649eeba624f36e3fa64c27"
+  },
+  "README.md": {
+    "mtime": 1796637748.1132896,
+    "seen": 1796703621.634521,
+    "ast_hash": "51623801e3f7d6a85201f70749c1cf2b",
+    "semantic_hash": "51623801e3f7d6a85201f70749c1cf2b"
+  },
+  "THIRD_PARTY_NOTICES.md": {
+    "mtime": 1796630605.756769,
+    "seen": 1796703621.634521,
+    "ast_hash": "d7084230317928d35662a3652ef5f5da",
+    "semantic_hash": "d7084230317928d35662a3652ef5f5da"
+  },
+  "context.md": {
+    "mtime": 1796637100.006365,
+    "seen": 1796703621.634521,
+    "ast_hash": "fb42c90494d47086221ec63ffcb632bb",
+    "semantic_hash": "fb42c90494d47086221ec63ffcb632bb"
+  },
+  "src/main/resources/static/blog.html": {
+    "mtime": 1796636763.623202,
+    "seen": 1796703621.6345222,
+    "ast_hash": "a153ee3998936564a5402a3a61d6069b",
+    "semantic_hash": "a153ee3998936564a5402a3a61d6069b"
+  },
+  "src/main/resources/static/privacy.html": {
+    "mtime": 1796636763.6237364,
+    "seen": 1796703621.6345222,
+    "ast_hash": "6bdf1cd22aab78fa77d4968c54a3777d",
+    "semantic_hash": "6bdf1cd22aab78fa77d4968c54a3777d"
+  },
+  "src/main/resources/static/team.html": {
+    "mtime": 1796636763.6240444,
+    "seen": 1796703621.634523,
+    "ast_hash": "7da2389c981076f410ce0be781d52e2a",
+    "semantic_hash": "7da2389c981076f410ce0be781d52e2a"
+  },
+  "src/main/resources/static/terms.html": {
+    "mtime": 1796636763.6244345,
+    "seen": 1796703621.634523,
+    "ast_hash": "c0324069c1bdb20661b70e6558b249bf",
+    "semantic_hash": "c0324069c1bdb20661b70e6558b249bf"
+  },
+  "src/main/resources/templates/agent-workspace.html": {
+    "mtime": 1796703593.4572458,
+    "seen": 1796703621.6345239,
+    "ast_hash": "16b74fb55cd4da4f65734211d95c2d61",
+    "semantic_hash": "16b74fb55cd4da4f65734211d95c2d61"
+  },
+  "src/main/resources/templates/fragments/app-sidebar.html": {
+    "mtime": 1796625156.0496874,
+    "seen": 1796703621.6345239,
+    "ast_hash": "bcefd5176728bc7034b342eeb940dfab",
+    "semantic_hash": "bcefd5176728bc7034b342eeb940dfab"
+  },
+  "src/main/resources/templates/fragments/marketing-bottom.html": {
+    "mtime": 1796636687.5676775,
+    "seen": 1796703621.6345248,
+    "ast_hash": "82f4620fd24a83eb4b115590ebf6658b",
+    "semantic_hash": "82f4620fd24a83eb4b115590ebf6658b"
+  },
+  "src/main/resources/templates/fragments/marketing-nav.html": {
+    "mtime": 1796624974.9073207,
+    "seen": 1796703621.6345248,
+    "ast_hash": "6cd88d86e4eecdb6aebf240194f13cbd",
+    "semantic_hash": "6cd88d86e4eecdb6aebf240194f13cbd"
+  },
+  "src/main/resources/templates/imports.html": {
+    "mtime": 1796625282.8293319,
+    "seen": 1796703621.634526,
+    "ast_hash": "08772a0e27ca4315840cd5c34dcfab6b",
+    "semantic_hash": "08772a0e27ca4315840cd5c34dcfab6b"
+  },
+  "src/main/resources/templates/index.html": {
+    "mtime": 1796625257.229343,
+    "seen": 1796703621.634526,
+    "ast_hash": "14c5dd9a2c710cc8b3366a43647636c3",
+    "semantic_hash": "14c5dd9a2c710cc8b3366a43647636c3"
+  },
+  "src/main/resources/templates/industry.html": {
+    "mtime": 1796636760.6369593,
+    "seen": 1796703621.634527,
+    "ast_hash": "9b75f641d0d081a5a28e0d26c515a8da",
+    "semantic_hash": "9b75f641d0d081a5a28e0d26c515a8da"
+  },
+  "src/main/resources/templates/public-page.html": {
+    "mtime": 1796636760.636715,
+    "seen": 1796703621.634527,
+    "ast_hash": "7462f204675c6c96c88a561dc4bf6ce2",
+    "semantic_hash": "7462f204675c6c96c88a561dc4bf6ce2"
+  },
+  "src/main/resources/templates/solution-search.html": {
+    "mtime": 1796636824.9771433,
+    "seen": 1796703621.634528,
+    "ast_hash": "6788c60c4db4b9906290f3c176d56c1b",
+    "semantic_hash": "6788c60c4db4b9906290f3c176d56c1b"
+  },
+  "src/main/resources/templates/solution.html": {
+    "mtime": 1796636760.6363075,
+    "seen": 1796703621.634528,
+    "ast_hash": "62f6910dd33ff455b190a1ccb9ed6f9c",
+    "semantic_hash": "62f6910dd33ff455b190a1ccb9ed6f9c"
+  },
+  "src/main/resources/templates/workspace.html": {
+    "mtime": 1796636812.5696836,
+    "seen": 1796703621.634529,
+    "ast_hash": "1b2938976d968e7ef1cfed67d2efea1b",
+    "semantic_hash": "1b2938976d968e7ef1cfed67d2efea1b"
+  },
+  "src/main/resources/templates/landing.html": {
+    "mtime": 1796636760.6358488,
+    "seen": 1796703621.634529,
+    "ast_hash": "40ab3151655ed301dba4ec7ee82cf9db",
+    "semantic_hash": "40ab3151655ed301dba4ec7ee82cf9db"
+  }
+}

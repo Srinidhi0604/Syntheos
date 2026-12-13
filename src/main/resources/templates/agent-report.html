@@ -33,7 +33,7 @@
 
   <th:block th:if="${!run.criteria.isEmpty()}">
     <h2>Screening</h2>
-    <p th:text="${run.decisions.?[missed != '' and excludedBy == ''].isEmpty()} ? 'Sources were screened on their abstracts against these criteria. A source failing any criterion was excluded; a maybe was kept.' : 'Sources were screened on their abstracts. Too few met every criterion, so some that missed exactly one were also included.'"></p>
+    <p>Sources were assessed against the following criteria.</p>
     <ul><li th:each="c : ${run.criteria}"><b th:text="${c.name}"></b>: <span th:text="${c.question}"></span></li></ul>
   </th:block>
 
@@ -63,6 +63,12 @@
       <a th:if="${!x.doi.startsWith('lib:')}" th:with="u=${#strings.isEmpty(x.url)} ? 'https://doi.org/' + ${x.doi} : ${x.url}" th:href="${u}" th:text="${u}"></a><span th:if="${x.doi.startsWith('lib:')}">(from your library)</span>
     </li>
   </ol>
+  <figure th:each="v : ${run.visuals}" th:if="${v['status']=='completed'}">
+    <img th:unless="${v['kind']=='video'}" th:src="${v['url']}" style="max-width:100%" th:alt="${v['finding']}">
+    <a th:if="${v['kind']=='video'}" th:href="${v['url']}">Watch video</a>
+    <figcaption>AI generated conceptual visual · <span th:text="${v['finding']}"></span>
+    <span th:each="n : ${v['cites']}" th:text="| [${n}]|"></span></figcaption>
+  </figure>
   <p class="disclaimer">AI-generated draft. Check every claim against the cited sources before use.</p>
 </main>
 </body>

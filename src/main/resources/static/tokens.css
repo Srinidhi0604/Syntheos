@@ -1,0 +1,49 @@
+/* Syntheos design tokens. Roles, not colours: every page stylesheet reads these and carries no colour, font or radius of its own.
+   Source of truth for the values: replica/design/tokens.json (contrast checked, 0 AA failures). Fonts are self-hosted (OFL, see THIRD_PARTY_NOTICES.md). */
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:100 900;font-display:swap;src:url('/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2-variations'),url('/fonts/hanken-grotesk-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:Newsreader;font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations'),url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2')}
+@font-face{font-family:Newsreader;font-style:italic;font-weight:200 800;font-display:swap;src:url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2-variations'),url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2')}
+
+:root{
+  color-scheme:light;
+  /* Type */
+  --font:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  --serif:Newsreader,Georgia,serif;                 /* written reports and large quotes only */
+  --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  /* Ground and surfaces: clinical mint-white, white cards, pale sage wells */
+  --bg:#f3f7f4;--surface:#ffffff;--raised:#e9f1ec;--hover:#dfe9e3;
+  --line:#d3e0d8;--hair:rgba(16,58,50,.10);--line-input:#7a8f87;
+  /* Text */
+  --ink:#0d1f1b;--ink-2:#354a43;--muted:#56695f;
+  /* Accent: deep teal marks focus, the active item and the one thing to look at. Lime is the soft highlight; leaf green is for proteins and quiet decoration. */
+  --accent:#14625c;--accent-deep:#0e4c47;--on-accent:#ffffff;--accent-soft:color-mix(in srgb,var(--accent) 10%,transparent);
+  --lime:#eef4a6;--lime-deep:#dfe98a;--on-lime:#0d1f1b;
+  --ribbon:#45721f;--ribbon-soft:color-mix(in srgb,var(--ribbon) 12%,transparent);
+  /* Primary buttons are teal pills with a lime arrow chip */
+  --btn:#14625c;--btn-hover:#0e4c47;--on-btn:#ffffff;
+  /* Status */
+  --risk:#b42318;--risk-soft:color-mix(in srgb,#b42318 9%,transparent);--risk-line:color-mix(in srgb,#b42318 30%,transparent);
+  --ok:#1b7348;--ok-soft:color-mix(in srgb,#1b7348 10%,transparent);
+  --warn:#8a5a00;--warn-soft:color-mix(in srgb,#c98a00 14%,transparent);--warn-line:color-mix(in srgb,#c98a00 40%,transparent);
+  /* AlphaFold's own confidence bands: scientific colours, kept as published and always labelled in words */
+  --conf-vh:#0053d6;--conf-c:#65cbf3;--conf-l:#ffdb13;--conf-vl:#ff7d45;
+  /* Shape: 4 px spacing scale, radii 6 / 10 / 16 / 36 / pill */
+  --r-sm:6px;--r-control:10px;--r-card:16px;--r-xl:28px;--r-pill:999px;
+  --h-control:40px;--h-sm:32px;--head-h:60px;--side-w:248px;
+  /* Depth and motion */
+  --scrim:rgba(13,31,27,.28);--shadow-pop:0 24px 60px rgba(13,40,34,.14),0 0 0 1px var(--hair);--shadow-soft:0 1px 2px rgba(13,40,34,.08);
+  --ease:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);--t-fast:.12s;--t-base:.22s;
+  /* Names the older page stylesheets still use */
+  --teal:var(--accent);--teal-2:var(--accent);--deep:var(--ink);--soft:var(--surface);
+}
+
+/* Page changes: the browser cross-fades between documents and lifts the new one in (cross-document view transitions; ignored where unsupported) */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .28s var(--ease-io) both}
+::view-transition-new(root){animation:vt-in .5s var(--ease) both}
+@keyframes vt-out{to{opacity:0;transform:scale(.985)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation-duration:.01s}}
+
+/* Display protein canvas (ribbon.js) fills whatever element it is mounted in */
+.ribbon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}

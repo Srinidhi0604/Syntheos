@@ -1,6 +1,5 @@
 const $=id=>document.getElementById(id);let data={papers:[],deleted:[],collections:[],duplicates:[]},view='all',selected=new Set(),query='';
-const el=(tag,cls,text)=>{let n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-const icon=name=>{const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),use=document.createElementNS(NS,'use');svg.setAttribute('class','i');use.setAttribute('href','/icons.svg#'+name);svg.append(use);return svg};
+const el=Shell.el,icon=Shell.icon;
 async function load(){let r=await fetch('/api/library');if(!r.ok)throw Error('Could not load library');data=await r.json();render()}
 async function action(operation,extra={}){let r=await fetch('/api/library/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operation,ids:[...selected],...extra})});let result=await r.json();if(!r.ok)throw Error(result.message||'Action failed');selected.clear();await load();if(result.redirect)location.href=result.redirect;return result}
 window.addEventListener('unhandledrejection',event=>{note(event.reason?.message||'The action failed. Please try again.');event.preventDefault()});

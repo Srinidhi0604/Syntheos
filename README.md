@@ -1,4 +1,4 @@
-# EvidenceLab
+# Syntheos
 
 A self-hosted literature review workspace. It searches scholarly sources, keeps a local library, extracts evidence from papers, records screening decisions and writes DOI-cited research answers.
 
@@ -13,12 +13,13 @@ It is a single Spring Boot application that serves both the UI and the API. It i
 5. [Configuration](#configuration)
 6. [Architecture](#architecture)
 7. [End-to-end data flows](#end-to-end-data-flows)
-8. [Storage](#storage)
-9. [Routes](#routes)
-10. [Build and test](#build-and-test)
-11. [Security and privacy](#security-and-privacy)
-12. [Known issues and limits](#known-issues-and-limits)
-13. [Troubleshooting](#troubleshooting)
+8. [Mutation check and search history](#mutation-check-and-search-history)
+9. [Storage](#storage)
+10. [Routes](#routes)
+11. [Build and test](#build-and-test)
+12. [Security and privacy](#security-and-privacy)
+13. [Known issues and limits](#known-issues-and-limits)
+14. [Troubleshooting](#troubleshooting)
 
 Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.md) · [Stability benchmarks](BENCHMARKS.md) · [Glossary](GLOSSARY.md)
 
@@ -132,6 +133,8 @@ Request behaviour:
 - A rejected key fails immediately.
 - If a provider rejects a JSON schema (HTTP 400), the request is repeated in `json_object` mode.
 - An endpoint on port 11434 (Ollama) uses a separate extraction path that summarizes one field excerpt at a time and rejects numbers absent from the excerpt.
+
+To use another OpenAI-compatible service, such as an Agnes endpoint if it offers that format, set `OPENAI_BASE_URL`, `OPENAI_API_KEY` and `OPENAI_MODEL` and leave the Gemini and OpenRouter keys unset. Nothing else changes: the research agent and the AI round of the mutation check both go through `AiProvider`.
 
 ### Gemini usage cap
 
@@ -315,12 +318,16 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/ProteinSources`, `service/WebProteinSources` | Where protein facts come from: search, entry details, PDB facts and model files. The interface is the seam; the web adapter talks to UniProt, AlphaFold DB and RCSB, and tests use an in-memory adapter |
 | `service/StructureService` | Resolves a name, PDB ID or UniProt accession to a structure, with a file cache |
 | `service/FoldService` | Folds a pasted sequence with ESMFold (one at a time, confidence rescaled to 0-100) |
-| `web/StructureController`, `web/StructureErrors` | Structure endpoints, and the one mapping from failures to HTTP statuses |
+| `service/VariantNotation` | Reads how people write an amino-acid change (`R175H`, `p.R175H`, `Arg175His`), typed or found in paper text |
+| `service/MutationService` | The fixed rules: AlphaMissense score, class, how many substitutions at the position are harmful, and AlphaFold's local confidence give a verdict (Passed, Flagged, Rejected) with written reasons |
+| `service/MutationEvidence` | Finds changes of one protein in the library and saved sessions, and sets each paper's reading (keyword rules) against the prediction. A pin needs a word-for-word quote, a paper that names the protein, and the right amino acid at that position |
+| `service/MutationProposer` | The AI loop: the model proposes five changes, `MutationService` judges each, and the reasons go back for a second round when three or more fail. The model never decides a verdict |
+| `web/StructureController`, `web/MutationController`, `web/StructureErrors` | Structure and mutation endpoints, and the one mapping from failures to HTTP statuses |
 | `web/ProteinPageController` | The Protein structures page (`/app/proteins`) |
 | `web/BenchmarkPageController` | The Stability benchmarks page (`/app/benchmarks`); passes `SYNTHEOS_BENCHMARK_API` to the template |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
-Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)). `benchmarks.js` drives the benchmark page (`benchmark-workspace.html`, `benchmarks.css`) and calls the Python service.
+Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)). `benchmarks.js` drives the benchmark page (`benchmark-workspace.html`, `benchmarks.css`) and calls the Python service.
 
 ### Concurrency
 
@@ -396,13 +403,37 @@ The page polls every 2.5 s through the phases `queued → searching → reading 
 - **Reports:** assemble abstracts, conclusions and findings from the whole library. No model call, and the question is only used as the title.
 - **Routines:** rerun a query daily or weekly while the server is running and save new papers to the library.
 
+## Mutation check and search history
+
+Added 12 December 2026. Everything here is an estimate for researcher review, never a measured result.
+
+### Mutation check (human proteins)
+
+Open **Protein structures**, find a human protein with an AlphaFold model (for example p53, `P04637`) and switch from **Structure** to **Mutations**. A link opens it directly: `/app/proteins?id=P04637&source=af&mode=mutations&variant=R175H`.
+
+- **3D landscape.** The model is coloured by the average AlphaMissense score of the 19 possible changes at each position: blue is likely tolerated, red is likely damaging.
+- **Map.** A heatmap of every change (rows are amino acids, columns are positions). Hover to read a square, click it to check that change, or use the arrow keys and Enter.
+- **Check.** Type a change in any common spelling (`R175H`, `p.R175H`, `Arg175His`). The answer is a verdict, its score and written reasons: **Passed** (likely benign, score below 0.34), **Flagged** (uncertain) or **Rejected** (likely pathogenic, above 0.564). The reasons count how many of the 19 changes at that position are harmful and say how sure AlphaFold is about the local structure. Below pLDDT 50 the check says the structure cannot support reasons for that position. It also lists the three least risky substitutions at that position.
+- **Paper pins.** Changes found in your library and saved research sessions appear above the map with the paper's own sentence. A circle means the paper agrees with AlphaMissense, a diamond means it conflicts, a hollow circle means no clear call. A pin appears only when the sentence is copied word for word, the paper names the protein, and the amino acid it writes is the one at that position, so a numbering mismatch or a cell line such as T47D never becomes a pin. **Search the literature for this change** runs a live search and adds those papers (it is slow and not saved). The paper's reading comes from keyword rules, so check the quote.
+- **Ask AI for candidate changes.** Give a goal. The model proposes five changes, the same fixed rules check each one, and when three or more do not pass, their reasons go back to the model for a second round. Results are ranked with the lowest risk first. The model writes only the proposals and the rationales (shown as "not checked"); it cannot change a verdict. It uses the provider chosen under [AI providers](#ai-providers). With no model configured the block says so and manual checking still works.
+
+Limits: scores exist only for human proteins, and other proteins show "No AlphaMissense scores for this protein". AlphaMissense predicts disease risk, not stability and not whether a change improves a protein. The data comes live from AlphaFold DB (CC BY 4.0, see `THIRD_PARTY_NOTICES.md`), so the first load of a protein needs the network and can take several seconds.
+
+Code: `VariantNotation`, `MutationService`, `MutationEvidence`, `MutationProposer` and `MutationController` (see the code map), `static/mutations.js` and `mutations.css`, and `tools/MutationCheck.java` (run by `tools/run_regressions.py`). Endpoints are listed under [Routes](#routes).
+
+### Search history and workspace home
+
+- Paper searches run on the **Search** page are saved in `data/workspace.json` (`searchHistory`): newest first, one entry per query, at most 100. They appear on `/search`, where each can be removed or the whole list cleared, and on the workspace home. Searches before this date were only counted, never saved.
+- The workspace home shows **Continue research** (the five latest sessions) and **Recent searches** under the question box. Suggested questions appear only when there is no history. The launch cards and counters were removed.
+- The sidebar keeps the **Recent** list visible on short screens. Routines, Batch import, DOI & PDF ingestion and Team & usage are grouped under a collapsible **Tools**.
+
 ## Storage
 
 The sample data already committed under `data/` stays tracked. New runtime files are git-ignored: `data/structure-cache.json`, `data/ai.properties`, `data/openrouter-key.dpapi`, `data/design-runs/`, `benchmark_summary_report.json` and `__pycache__/`.
 
 | Path | Content |
 |---|---|
-| `data/workspace.json` | Library, reports, reviews, routines, sessions, members, counters |
+| `data/workspace.json` | Library, reports, reviews, routines, sessions, members, counters, and the paper search history (`searchHistory`) |
 | `data/pdfs/<paper-id>.pdf` | Source PDFs |
 | `data/agent-runs/<id>/` | `sources.json` and any `rejected-answer.md` |
 | `data/extraction-runs/` | Raw model extraction output |
@@ -426,7 +457,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `/pricing`, `/resources`, `/customer-stories`, `/ai-for-pharma` | Public pages |
 | `/workspace`, `/search?q=`, `/library`, `/reports`, `/reviews`, `/routines`, `/admin` | Workspace |
 | `/app/agent` (`/agent` redirects) | Research agent |
-| `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly |
+| `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly; add `&mode=mutations&variant=R175H` to open the mutation check on a human protein |
 | `/app/benchmarks` | Stability benchmarks: run the design pipeline for a PDB chain, then see the eight benchmark cards, candidate scorecards, Agnes AI verdicts, the behavioral analysis and structure highlights |
 | `/ingest`, `/imports` | Imports |
 
@@ -449,6 +480,11 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `GET /api/structures/entry/{accession}` | One entry with its sequence, PDB cross-references and AlphaFold's confidence summary: 200, 404, 400 or 503 |
 | `GET /api/structures/pdb/{id}` | Title, method and resolution of a PDB entry |
 | `GET /api/structures/file/{pdb\|af}/{id}.pdb` | PDB text for the 3D viewer. AlphaFold files are fetched by the server, because AlphaFold's file host refuses generic clients. Only `files.rcsb.org` and `alphafold.ebi.ac.uk` are contacted |
+| `GET /api/mutations/{accession}` | Every AlphaMissense score of a human protein (`scores[i][j]`: residue i+1 changed to `aminoOrder[j]`, `-1` where none), per-position mean, count of harmful substitutions and AlphaFold's pLDDT: 200, 400, 404 (no scores, for example a non-human protein) or 503 |
+| `GET /api/mutations/{accession}/check?variant=R175H` | Verdict, reasons, caveats and the three least risky substitutions at that position. 400 says why a change is refused (wrong amino acid at that position, past the end, not a change) |
+| `GET /api/mutations/{accession}/evidence[?search=R175H]` | What papers in the library and saved sessions say about changes of this protein, as pins with quotes. `search` also runs a live literature search for that change first (slow) |
+| `POST /api/mutations/{accession}/propose` | Body `{"goal": "..."}`. The AI proposes, fixed rules judge, up to two rounds. 503 with a message when no model is configured |
+| `POST /search/history/remove`, `POST /search/history/clear` | Forget one past paper search or all of them |
 | `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 400 standard amino acids, FASTA header allowed). Sends the sequence to the ESM Atlas (ESMFold) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `GET /comparison.csv`, `GET /references.bib` | Library or last ingest batch |
@@ -532,6 +568,8 @@ Scope limits:
 - Many records have abstracts only.
 - No OCR, figure interpretation, dual independent review, clinical trial search, user accounts or slide generation.
 - AI output needs human review.
+- **Mutation check:** AlphaMissense predicts disease risk, not stability or improved function, and exists for human proteins only. Local AlphaFold confidence below 50 is reported as a limit. Paper readings come from keyword rules, so a sentence can be misread; the quote is always shown. Changes in papers are matched to the protein by name and by the amino acid at the position, so a different numbering (an isoform, a mature protein) can leave a mention unmatched.
+- **Paper searches** are remembered from 12 December 2026 onward (100 at most). Earlier ones were never saved, only counted.
 
 ## Troubleshooting
 
@@ -564,3 +602,39 @@ The library workspace is at `/app/library` and the pharma use cases are at `/ind
 ## Agent pages
 
 `/app/agent`, `/app/reports`, `/app/reviews` and `/app/pharma` share one shell and each lists only its own runs. Reviews and pharma runs produce a structured report: study characteristics, one table per outcome with counted findings, comparison and summary. Search covers your library, OpenAlex, Semantic Scholar, PubMed, Europe PMC and, as a fallback, Crossref. Pharma runs also search ClinicalTrials.gov. Charts plot only numbers found in a quote from their source.
+
+## Research agent, Agnes and Protein Lab
+
+This session adds an evidence review workflow, scientific report visuals and a protein project workspace. Start the app using the existing [Quick start](#quick-start), or launch Agnes on Windows with `tools/start-agnes.ps1`. Set `AGNES_API_KEY` in the environment or provision the Windows DPAPI credential at `data/agnes-key.dpapi`. Never commit the credential. Agnes API requests are made by the backend. The application keeps saved runs and projects in local JSON files and is a single-user prototype without login or per-project access control.
+
+### Evidence review
+
+Balanced and Deep research runs use Agnes Sys1 for criterion based paper decisions when configured. The review records the decision, confidence and a selected passage from the indexed source. Syntheos validates the response keys and maps the selected sentence back to the paper text. Researchers can inspect screening decisions next to the sources, override them, explore criteria and regenerate a report using saved papers. Runs continue to the report without pausing for review. A held decision without direct support stays visible for researcher review. If Sys1 is unavailable, the existing screening path is used. Some older runs only retain abstract excerpts. A passage match verifies text provenance, not the scientific interpretation. The researcher remains responsible for validating eligibility and conclusions.
+
+### Report exploration and visuals
+
+Reports have tools for tracing citations to findings, exploring publication years, comparing two studies and collecting excerpts in a browser-local Markdown notebook. Select a cited finding or section and choose Illustration, Storyboard or Short video. Saved figures carry the finding and source references. Illustrations are conceptual. Storyboards are three panel images.
+
+Video service choices are Automatic, Free LTX only and Local only. Automatic submits the video job to Agnes Video Flash. On submission error, a failed job, three consecutive polling errors or a job still pending after ten minutes, it sends the editable video prompt to the public Lightricks [LTX Video Fast Space](https://huggingface.co/spaces/Lightricks/ltx-video-distilled). The result is saved as an MP4 in `data/visuals`. **The prompt goes to a public hosted service on fallback.** Review and edit it before use. Free service capacity and queue availability can change. Provider jobs are polled and saved with the report so they can resume when it is reopened. The user interface names the created output Video. `File details` records its generator.
+
+The optional local Wan 2.1 1.3B route runs on a Windows x64 Vulkan GPU. Run `tools/install-wan.ps1` once from PowerShell. The script checks downloads and installs the pinned Vulkan runtime, quantized model weights and FFmpeg under ignored `data/wan`. This requires network access and several gigabytes of disk space. On this laptop the first generation took several minutes. If the local model cannot render, FFmpeg creates a moving citation card with the finding and references. FFmpeg can also encode a storyboard as a six second MP4. Generated visuals illustrate selected text. They do not validate a structure, experiment, scientific finding, safety, efficacy or readiness for clinical trials.
+
+### Protein Lab
+
+Open `/app/protein-research`, then create a named project brief. A project can link a protein accession or PDB ID, a research question and a saved literature review. Use Protein Lab in the navigation, from a structure, or from a report. Each of its five stages offers a distinct research question and links to the Research agent.
+
+| Stage | Workspace tools | Researcher records |
+|---|---|---|
+| Cell lysis & extraction | Sample lineage and custody record prompts | Coded sample ID, parent specimen and custody source |
+| Protein purification | Batch to sample links and a reported purity preview | Batch, sample and recorded purity |
+| Antibodies | Antibody evidence matrix | Antibody or RRID, recorded application and validation document |
+| Enzymes & reagents | Lot register with recorded dates | Material, lot and expiry date |
+| Protein labels & detection | Link observations to sample, batch, antibody and lot | Observation, batch and reported result with units |
+
+Each stage can open the agent with an editable stage specific question, link or unlink existing runs, view run results and select which review supplies the paper shelf. Citing a paper copies its DOI or title into the record. Agent runs link back to the relevant project and stage. The observation trace shows linked records and missing connections. The review panel flags unrecorded links and past recorded lot dates. These checks reflect documentation only. They do not judge experimental quality, protein stability, binding or clinical readiness.
+
+Project revisions are saved under `data/protein-projects`, with earlier snapshots available in Revision history. The compare view shows changed brief fields, records and record links. A stale concurrent save returns HTTP 409 rather than silently replacing a newer revision. **Evidence note:** this local prototype has no user accounts, per project authorization, encrypted storage or shared team controls. Use coded identifiers. File selection is processed in the browser to record a filename and SHA 256 digest. The file itself is not uploaded or saved, and can be reselected later for a hash comparison. Export dossier downloads the current saved project as Markdown, with source fields, record links, missing fields and warnings for past dates. Keep original source documents separately.
+
+### Related reports and project data
+
+See [Agent pages](#agent-pages) for literature search and existing report outputs. The existing workspace uses JSON under `data/`; keep local workspace data and generated media out of source commits. Check [Security and privacy](#security-and-privacy) before exposing the application to a network.

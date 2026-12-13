@@ -168,6 +168,14 @@ public class StructureCheck {
         String controller = Files.readString(root.resolve("src/main/java/dev/litreview/web/StructureController.java"));
         require(!controller.contains("catch(") && Files.readString(root.resolve("src/main/java/dev/litreview/web/StructureErrors.java")).contains("@RestControllerAdvice"), "Structure endpoints throw; StructureErrors maps failures to statuses");
 
+        // 7. One owner for the page helpers: shell.js defines icon and element builders, page scripts use them
+        require(Files.readString(statics.resolve("shell.js")).contains("window.Shell="), "shell.js exposes the shared helpers");
+        for (String script : List.of("agent-workspace.js", "library.js", "search.js", "proteins.js", "structure-pane.js")) {
+            String text = Files.readString(statics.resolve(script));
+            require(!text.contains("const icon=name") && !text.contains("const icon = name") && !text.contains("createElementNS(NS"), script + " uses Shell.icon instead of its own icon helper");
+            require(!text.contains("const make=(") && !text.contains("const el=(tag"), script + " uses Shell.el instead of its own element builder");
+        }
+
         System.out.println("PASS: structure catalog, ID patterns, resolver cache, timeout, input, search, details, model files, folding and viewer checks");
         System.exit(0); // the timed-out lookup is still sleeping on a pool thread
     }

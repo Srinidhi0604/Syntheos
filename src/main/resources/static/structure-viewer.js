@@ -30,12 +30,13 @@ let catalogLoad;
 const catalog=()=>catalogLoad||=fetch('/data/structures.json').then(r=>{if(!r.ok)throw new Error('catalog');return r.json()}).catch(e=>{catalogLoad=null;throw e});
 
 function create(host,options={}){
-  let frame=null,frameLoad=null,ui=null,token=0,queue=Promise.resolve(),paused=false,wanted=options.rotate!==false,blobUrl=null,resizeTimer;
+  let frame=null,frameLoad=null,ui=null,token=0,queue=Promise.resolve(),paused=false,wanted=options.rotate!==false,blobUrl=null,resizeTimer,saved=null; // saved: the B-factors that paint() replaced
   const icn=()=>ui?.icn3d;
   const rotating=()=>wanted&&!paused&&!reduced.matches&&!document.hidden;
 
   function loadFrame(){return frameLoad||=new Promise((resolve,reject)=>{
-    frame=document.createElement('iframe');frame.title='3D structure';frame.src='/structure-viewer.html';
+    frame=document.createElement('iframe');frame.title='3D structure';frame.style.mixBlendMode='multiply'; // the viewer draws on white; multiply blending lets the page's light ground show through
+    frame.src='/structure-viewer.html';
     frame.onload=()=>{const w=frame.contentWindow;if(w.icn3d){w.alert=msg=>console.warn('iCn3D:',msg);w.open=()=>null;resolve(w)}else{frameLoad=null;frame.remove();reject(fail('viewer','The 3D viewer could not start'))}};
     host.append(frame)})}
 
@@ -46,6 +47,7 @@ function create(host,options={}){
     gl?.getExtension('WEBGL_lose_context')?.loseContext();w.document.getElementById('viewer').replaceChildren();ui=null;
   }
   async function applyLook(i,look){
+    try{const c=i.icn3dui.parasCls.ssColors;c.helix.setHex(0xd2553a);c.sheet.setHex(0x14625c);c.coil.setHex(0x8fa39a)}catch{} // secondary-structure colours that read on the light ground
     await i.setOptionCls.setOption('background','white');
     await i.setOptionCls.setOption('color',COLOURS[look.colour]||'secondary structure');
     const s=STYLES[look.style]||STYLES.cartoon;
@@ -71,7 +73,7 @@ function create(host,options={}){
    *  Resolves with {text} (the whole file as downloaded) when drawn, or undefined if a newer call replaced this one.
    *  Rejects with an Error whose `code` is webgl, file, viewer, timeout, empty or load. */
   function load(entry){
-    const mine=++token;
+    const mine=++token;saved=null;
     queue=queue.then(()=>mine===token?render(entry,mine):undefined);
     return queue;
   }
@@ -143,6 +145,20 @@ function create(host,options={}){
       const seen=new Set();
       return Object.values(i.atoms).filter(a=>a.name==='CA'&&!a.het&&!seen.has(a.chain+':'+a.resi)&&seen.add(a.chain+':'+a.resi)).map(a=>({resi:a.resi,resn:a.resn,chain:a.chain,b:a.b})).sort((x,y)=>x.chain.localeCompare(y.chain)||Number(x.resi)-Number(y.resi));
     },
+    /** Colours each residue by a number from 0 to 100 on iCn3D's blue (0) to white to red (100) scale, which is its B-factor scale. `values` maps residue number to number;
+     *  residues it leaves out are white. The file's own B-factors (AlphaFold's confidence) are kept aside until unpaint(). */
+    async paint(values){
+      const i=icn();if(!i)return;
+      if(!saved){saved=new Map();for(const k in i.atoms)saved.set(k,i.atoms[k].b)}
+      for(const k in i.atoms){
+        const a=i.atoms[k],v=Math.min(99,Math.max(1,values[String(a.resi)]??50));
+        // iCn3D turns the scale around for structures it does not think are the main one; undo that so red always means high.
+        a.b=a.structure.substr(0,4)!==i.defaultPdbId&&a.structure.length>5?100-v:v;
+      }
+      await i.setOptionCls.setOption('color','b factor');
+    },
+    /** Puts the file's own B-factors back. The caller sets a colour afterwards. */
+    unpaint(){const i=icn();if(saved&&i)for(const [k,b] of saved)if(i.atoms[k])i.atoms[k].b=b;saved=null},
     /** Mark one residue in the 3D model; null clears the mark. */
     highlight(resi,chain){
       const i=icn();if(!i)return;
@@ -154,7 +170,10 @@ function create(host,options={}){
     image(){
       const w=frame?.contentWindow,i=icn();if(!i||!w)return null;
       i.drawCls.draw(); // the canvas keeps its picture only right after a draw
-      return w.document.querySelector('canvas')?.toDataURL('image/png')||null;
+      const canvas=w.document.querySelector('canvas');if(!canvas)return null;
+      const flat=document.createElement('canvas');flat.width=canvas.width;flat.height=canvas.height;
+      const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f3f7f4';c.fillRect(0,0,flat.width,flat.height);c.globalCompositeOperation='multiply';c.drawImage(canvas,0,0);
+      return flat.toDataURL('image/png');
     },
     free(){token++;if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
   };

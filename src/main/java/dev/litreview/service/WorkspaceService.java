@@ -29,6 +29,11 @@ public class WorkspaceService {
     private List<String> searchMessages=List.of();
     public synchronized List<String> searchMessages(){return searchMessages;}
     public List<Paper> search(String query){return searchDetailed(query).papers();}
+    private static final int HISTORY_LIMIT=100;
+    /** Remembers a search the user ran: newest first, one entry per query, at most 100. */
+    public synchronized void recordSearch(String query,int results){String q=query==null?"":query.trim();if(q.isEmpty())return;var list=state.searchHistory;list.removeIf(e->e.query.equalsIgnoreCase(q));var entry=new WorkspaceState.SearchEntry();entry.query=q;entry.results=results;list.add(0,entry);while(list.size()>HISTORY_LIMIT)list.remove(list.size()-1);save();}
+    public synchronized void forgetSearch(String query){if(state.searchHistory.removeIf(e->e.query.equals(query)))save();}
+    public synchronized void clearSearchHistory(){if(!state.searchHistory.isEmpty()){state.searchHistory.clear();save();}}
     public LiteratureSearchService.Result searchDetailed(String query){var result=searches.search(query,state().library);synchronized(this){searchMessages=result.messages();state.searches++;save();}return result;}
     public synchronized boolean add(String doi) {
         if(doi==null||doi.isBlank())return false;

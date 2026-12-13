@@ -10,3 +10,6 @@ document.addEventListener('click', e => {
   document.querySelectorAll('.dropdown.open').forEach(d => { if (!btn || d !== btn.parentElement) d.classList.remove('open'); });
   if (btn) btn.parentElement.classList.toggle('open');
 });
+
+// Top bar turns frosted once the page scrolls (every public page loads this file).
+{const nav=document.querySelector('.nav');if(nav){const f=()=>nav.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f()}}

@@ -45,7 +45,7 @@
 .paper-title:hover{color:var(--accent);text-decoration:underline}
 .doi{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 .availability{display:inline-flex;align-items:center;height:20px;border-radius:6px;background:var(--raised);color:var(--ink-2);padding:0 8px;white-space:nowrap;font-size:12px}
-.availability.full{background:#e6f4ec;color:var(--ok)}
+.availability.full{background:var(--ok-soft);color:var(--ok)}
 .tags{display:flex;gap:4px;flex-wrap:wrap}
 .tag{border:0;cursor:pointer}
 .row-menu{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:0;border-radius:var(--r-control);background:none;color:var(--muted)}
@@ -65,7 +65,7 @@
 .duplicate-source small{display:block;color:var(--muted);margin-top:4px}
 .duplicate-actions{display:flex;gap:8px;margin-top:12px}
 .duplicate-actions button{height:32px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);padding:0 12px;font-size:13px}
-.duplicate-actions .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.duplicate-actions .primary{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
 .duplicate-preview{margin-top:12px;padding:12px;border:1px solid var(--line);background:var(--accent-soft);border-radius:var(--r-control);font-size:13px}
 .duplicate-preview p{margin:8px 0}.duplicate-preview small{color:var(--muted)}
 .reviewed-pairs{margin:16px 0;border:1px solid var(--line);border-radius:var(--r-control);padding:12px}
@@ -85,7 +85,7 @@ dialog input:not([type=checkbox]),dialog select{width:100%}
 dialog textarea{width:100%;min-height:80px}
 dialog .modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 dialog .modal-actions button{height:var(--h-control);padding:0 14px;border:1px solid var(--line);background:var(--bg);border-radius:var(--r-control)}
-dialog .modal-actions .primary{background:var(--accent);border-color:var(--accent);color:#fff}
+dialog .modal-actions .primary{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
 .hint{color:var(--muted);font-size:12px}
 
 @media(max-width:1100px){.library-layout{grid-template-columns:208px minmax(0,1fr)}.toolbar-buttons input{width:152px}}

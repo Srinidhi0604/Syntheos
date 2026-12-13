@@ -4,7 +4,6 @@
   if (!table) return;
   const body = table.tBodies[0];
   const rows = [...body.rows];
-  const icon = name => '<svg class="i"><use href="/icons.svg#' + name + '"/></svg>';
   const $ = id => document.getElementById(id);
   const state = { sort: 'rank', find: '', oa: false, from: null, to: null, abs: false, fresh: false };
 
@@ -106,7 +105,7 @@
         r.querySelector('.sr-pick').checked = false;
         if (r.dataset.saved !== 'true') {
           r.dataset.saved = 'true';
-          r.querySelector('.c-source .sr-chips').insertAdjacentHTML('beforeend', '<span class="sr-chip saved">' + icon('check') + 'In library</span>');
+          const chip = Shell.el('span', 'sr-chip saved'); chip.append(Shell.icon('check'), 'In library'); r.querySelector('.c-source .sr-chips').append(chip);
         }
       }
     } catch {
@@ -122,7 +121,7 @@
   // Source details drawer
   const drawer = $('sr-drawer');
   let current = null;
-  function showSaved(saved) { $('d-save').innerHTML = saved ? icon('check') + 'In library' : icon('plus') + 'Save to library'; $('d-save').disabled = saved; }
+  function showSaved(saved) { $('d-save').replaceChildren(Shell.icon(saved ? 'check' : 'plus'), saved ? 'In library' : 'Save to library'); $('d-save').disabled = saved; }
   function open(row) {
     rows.forEach(r => r.classList.toggle('active', r === row));
     current = row;
