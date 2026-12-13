@@ -491,3 +491,19 @@ Balanced and Deep runs use Sys1 when enabled. Each criterion has a decision and 
 Open a cited report to trace citations, explore publication years, compare studies, or pin passages in this browser and download Markdown. Visualize a finding or section to save illustrations, three-panel storyboards or Flash video jobs with their citations. Returning to a report resumes pending jobs. Provider-hosted URLs may expire. Keep data/visuals with the local workspace and exclude research data from commits.
 
 Make storyboard video uses local FFmpeg to encode three equal-width panels into a six-second MP4. Install FFmpeg on PATH, set SYNTHEOS_FFMPEG to its executable, or install the optional Windows binary with python -m pip install --target target/visual-runtime imageio-ffmpeg. Local rendering is separate from Agnes Video Flash.
+
+## Automatic video fallback
+
+On Windows x64 with Python, curl and a Vulkan GPU, run `./tools/install-wan.ps1` once from PowerShell. Allow roughly 5 GB of disk space plus working space. The script retrieves the pinned [stable-diffusion.cpp](https://github.com/leejet/stable-diffusion.cpp) Vulkan build, [Wan 2.1](https://github.com/Wan-Video/Wan2.1) 1.3B quantized weights, matching VAE and text encoder, and FFmpeg. Model and runtime files stay under ignored `data/wan`.
+
+Choose Visualize on a cited passage and open Video service and prompt. Automatic tries Agnes Video Flash, then [LTX Video Fast](https://huggingface.co/spaces/Lightricks/ltx-video-distilled) after submission failure, a failed job, three consecutive polling errors or ten minutes pending. Free LTX only skips Agnes. The public Space receives the editable prompt, which defaults to an excerpt of the finding. Avoid confidential content. Anonymous generation is subject to queue and quota limits. Successful LTX clips are saved locally. Reopen a report to resume polling.
+
+Local only uses Wan without submitting the finding online. This option is experimental and can be slow. If generation fails, FFmpeg renders a citation card. Open File details to identify the generator. No generated visual establishes a scientific finding.
+
+## Protein Lab
+
+Open `/app/protein-research` or choose Protein Lab from a report or structure. Each saved project has five stages. Use Review literature to open the Research agent with an editable stage question. Submitted runs link back to that stage. Link or unlink existing runs, choose a run on the evidence shelf and cite a paper in a record. Stage links are saved on agent sessions independently of project revision history.
+
+Save a project brief, then record sample provenance, batch documentation, antibody references, lot dates and observed results. In Labels & detection, select related records to browse the trace. A blank field or missing link remains visible. Documentation coverage does not certify experimental results or suitability for clinical trials.
+
+Saved revisions and supporting metadata stay in `data/protein-projects`. Use coded records without personal identifiers. The local workspace has no per-user access controls. A file fingerprint stores only its name and SHA-256 digest and can be checked by selecting the file again. Keep original documents separately. Export dossier downloads the current saved revision as Markdown. Earlier versions can be compared under Revision history. Saving over a newer revision returns HTTP 409.

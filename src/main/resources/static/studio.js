@@ -142,6 +142,18 @@ const studio=(()=>{
         if(!active){b.setAttribute('aria-pressed','true');run()}
       }));
     }
+    nav.append(button('Protein Lab',async()=>{
+      content.replaceChildren();
+      const projects=await requestJson('/api/protein-projects');
+      content.append(button('Start a project from this report',()=>location.href='/app/protein-research?report='+encodeURIComponent(s.id)));
+      if(!projects.length)return;
+      const project=picker('Protein Lab project',projects.map(p=>p.title)),stage=picker('Protein Lab stage',labStages);
+      const row=el('div','','studio-nav');row.append(project,stage,button('Link to stage',async()=>{
+        const query=new URLSearchParams({project:projects[project.value].id,stage:stage.value});
+        await requestJson(endpoint(s)+'/lab?'+query,{method:'POST'});
+        location.href='/app/protein-research?'+query;
+      }));content.append(row);
+    }));
     deck.append(nav,content);view.prepend(deck);
   }
   function visualStudio(view,s){
@@ -149,7 +161,7 @@ const studio=(()=>{
     const gallery=el('div','','studio-gallery');
     function show(v){
       const card=el('figure'),caption=el('figcaption'),stage=el('div');
-      caption.append(el('small','AI generated conceptual visual · '+(v.origin||v.kind)),el('p',v.finding));
+      caption.append(el('small',v.kind==='video'?'Conceptual video':'AI generated conceptual visual · '+v.kind),el('p',v.finding));
       appendMarks(caption,v.cites);card.append(stage,caption);gallery.prepend(card);
       let attempts=0;
       function paint(data){
@@ -159,6 +171,9 @@ const studio=(()=>{
           media.src=data.url;
           const link=el('a','Open original');link.href=data.url;link.target='_blank';link.rel='noopener noreferrer';
           stage.replaceChildren(media,link);
+          if(data.origin){
+            const details=el('details');details.append(el('summary','File details'),el('small',data.origin));stage.append(details);
+          }
           if(v.kind==='storyboard'&&data.url.startsWith('/api/')){
             stage.append(button('Make storyboard video',async()=>{
               const film=await requestJson(endpoint(s)+'/visuals/'+v.id+'/film',{method:'POST'});
@@ -167,8 +182,14 @@ const studio=(()=>{
           }
           return;
         }
-        if(data.status==='failed'){stage.textContent='Video generation failed.';return}
-        stage.textContent='Video · '+data.status+' · '+(data.progress||0)+'%';
+        if(data.status==='failed'){
+          stage.replaceChildren(el('span','Video unavailable. Check the local renderer and FFmpeg.'),
+            button('Retry video',async()=>{
+              const next=await requestJson(endpoint(s)+'/visuals/'+v.id+'/retry',{method:'POST'});
+              attempts=0;Object.assign(v,next);paint(v);
+            }));return;
+        }
+        stage.textContent=data.status==='rendering'?'Rendering video…':'Video · '+data.status+' · '+(data.progress||0)+'%';
         const poll=async()=>{
           if(!card.isConnected)return;
           try{
@@ -176,7 +197,7 @@ const studio=(()=>{
             Object.assign(v,next);paint(v);
           }catch(e){stage.replaceChildren(el('span',e.message),button('Resume video',poll))}
         };
-        if(++attempts<=150)setTimeout(poll,2000);
+        if(++attempts<=600)setTimeout(poll,data.status==="rendering"?4000:2000);
         else stage.append(button('Check again',()=>{attempts=0;return poll()}));
       }
       paint(v);return card;
@@ -195,12 +216,28 @@ const studio=(()=>{
           head.append(el('b','Create a visual'),style,button('Close',()=>editor.remove()));
           const preview=el('p',text);appendMarks(preview,cites);
           const formats=el('div','','studio-formats'),status=el('small');status.role='status';
+          const video=el('details'),route=el('select'),scene=el('textarea');
+          route.setAttribute('aria-label','Video service');
+          for(const [label,value] of [['Automatic · Agnes then free LTX','auto'],['Free LTX only','free'],['Local only · Wan','local']])route.add(new Option(label,value));
+          scene.setAttribute('aria-label','Video prompt');scene.rows=3;scene.maxLength=600;
+          const suggest=()=>style.selectedOptions[0].text+' conceptual science illustration, slow camera movement, no text or charts. '+text.slice(0,470);
+          scene.value=suggest();style.onchange=()=>{if(!scene.dataset.edited)scene.value=suggest()};
+          scene.oninput=()=>scene.dataset.edited='yes';
+          route.onchange=()=>scene.hidden=route.value==='local';
+          video.append(el('summary','Video service and prompt'),route,scene);
+          const privacy=el('small','Automatic video sends the prompt to Agnes, then to the public LTX service if needed. Edit it first or choose local only for private material.');
+          route.addEventListener('change',()=>privacy.textContent=route.value==='local'?'Local generation can take several minutes.':route.value==='free'?'Only the video prompt is sent to the public LTX service. Free quota applies.':'Automatic video tries Agnes, then the public LTX service. Edit the prompt before sending private material.');
           for(const [kind,label,desc] of [['illustration','Illustration','One scene'],['storyboard','Storyboard','Three panels'],['video','Short video','5 seconds']]){
             const action=button(label,async()=>{
               status.textContent='Creating '+kind+'…';
               const query=new URLSearchParams({kind,section,block,style:style.selectedOptions[0].text});
               let v;
-              try{v=await requestJson(endpoint(s)+'/visuals?'+query,{method:'POST'})}
+              const body=new URLSearchParams();
+              if(kind==='video'){
+                if(route.value!=='local'&&!scene.value.trim()){status.textContent='Enter a video prompt.';video.open=true;return}
+                body.set('videoRoute',route.value);body.set('videoPrompt',route.value==='local'?'':scene.value.trim());
+              }
+              try{v=await requestJson(endpoint(s)+'/visuals?'+query,{method:'POST',body})}
               catch(e){status.textContent=e.message;return}
               if(state.session?.id!==s.id)return;
               s.visuals.push(v);editor.remove();
@@ -208,7 +245,7 @@ const studio=(()=>{
             });
             action.append(el('small',desc));formats.append(action);
           }
-          editor.append(head,preview,formats,status);node.after(editor);editor.scrollIntoView({block:'nearest'});
+          editor.append(head,preview,video,privacy,formats,status);node.after(editor);editor.scrollIntoView({block:'nearest'});
         }));
       };
       const paras=[...view.children].filter(n=>n.tagName==='P');

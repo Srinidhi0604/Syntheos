@@ -11,3 +11,5 @@ data/openrouter-key.dpapi
 
 # replica working files: reference screenshots are never shipped
 replica/screens/
+data/wan/
+data/protein-projects/

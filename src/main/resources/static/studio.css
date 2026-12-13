@@ -19,3 +19,7 @@
 .studio-gallery :is(img,video){width:100%;border-radius:var(--r-control)}.studio-gallery a{color:var(--accent);text-decoration:underline}
 .studio-focus{background:var(--lime)}.studio-error{color:var(--risk)}.studio-create p{max-height:160px;overflow:auto}
 @media(max-width:650px){.studio-pair{grid-template-columns:1fr}}
+#labContext:not([hidden]){display:flex;flex-wrap:wrap;gap:10px;padding:8px 0;color:var(--accent)}
+#labContext a{color:inherit;font-weight:550;text-decoration:underline}
+
+.studio-create textarea{display:block;width:100%;padding:10px;margin:10px 0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-input);border-radius:10px}.studio-create textarea[hidden]{display:none}

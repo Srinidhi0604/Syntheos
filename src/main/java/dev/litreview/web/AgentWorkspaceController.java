@@ -24,7 +24,8 @@ public class AgentWorkspaceController {
     private final BibService bib;
     private final DoiService dois;
     private final ResearchRun research;
-    public AgentWorkspaceController(WorkspaceService workspace,PdfExtractionService pdf,BibService bib,DoiService dois,ResearchRun research){this.workspace=workspace;this.pdf=pdf;this.bib=bib;this.dois=dois;this.research=research;}
+    private final ProteinProjectController projects;
+    public AgentWorkspaceController(WorkspaceService workspace,PdfExtractionService pdf,BibService bib,DoiService dois,ResearchRun research,ProteinProjectController projects){this.projects=projects;this.workspace=workspace;this.pdf=pdf;this.bib=bib;this.dois=dois;this.research=research;}
 
     /** One shell, four pages. The feature name decides the title, composer fields and which runs are listed. */
     @GetMapping({"/app/agent","/app/reports","/app/reviews","/app/pharma"}) public String page(jakarta.servlet.http.HttpServletRequest request,org.springframework.ui.Model model){
@@ -50,10 +51,24 @@ public class AgentWorkspaceController {
     @GetMapping("/app/agent/{id}/report") public String print(@PathVariable String id,org.springframework.ui.Model model){var s=find(id);if(s.report==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"This run has no report to print");model.addAttribute("run",s);model.addAttribute("back",PAGES.getOrDefault(s.kind,"/app/agent"));return "agent-report";}
 
     @GetMapping("/api/agent/sessions") @ResponseBody
-    public List<Map<String,Object>> sessions(){return workspace.state().sessions.stream().map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);return item;}).toList();}
+    public List<Map<String,Object>> sessions(){return workspace.state().sessions.stream().map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);item.put("labLinks",s.labLinks);return item;}).toList();}
 
     @GetMapping("/api/agent/sessions/{id}") @ResponseBody
     public WorkspaceState.AgentSession session(@PathVariable String id){return find(id);}
+
+
+
+    @PostMapping("/api/agent/sessions/{id}/lab") @ResponseBody
+    public Map<String,Boolean> lab(@PathVariable String id,@RequestParam java.util.UUID project,
+                                    @RequestParam int stage,@RequestParam(defaultValue="true") boolean attach)
+                                    throws java.io.IOException {
+        if(stage<0||stage>4)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        projects.read(project);
+        String link=project+"/"+stage;
+        if(!workspace.updateSession(id,s->{if(attach)s.labLinks.add(link);else s.labLinks.remove(link);}))
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return Map.of("linked",attach);
+    }
 
     @PostMapping(value="/api/agent/ask",consumes=MediaType.MULTIPART_FORM_DATA_VALUE) @ResponseBody
     public Map<String,String> ask(@RequestParam String question,@RequestParam(defaultValue="balanced") String mode,@RequestParam(defaultValue="research") String kind,@RequestParam(defaultValue="false") boolean useLibrary,@RequestParam(defaultValue="") String criteria,@RequestParam(defaultValue="") String columns,@RequestParam(name="files",required=false) List<MultipartFile> files){
