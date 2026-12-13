@@ -120,6 +120,34 @@ public class AgentWorkspaceController {
     @GetMapping("/api/agent/sessions/{id}/references.bib") @ResponseBody
     public ResponseEntity<String> references(@PathVariable String id){var s=find(id);return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION,"attachment; filename=\"references.bib\"").contentType(MediaType.parseMediaType("application/x-bibtex;charset=UTF-8")).body(bib.create(s.sources));}
 
+    @PostMapping("/api/agent/sessions/{id}/decision")
+    @ResponseBody public Object decide(@PathVariable String id,@RequestParam int index,@RequestParam String choice){
+        var s=find(id);
+        if(s.screenedPapers.isEmpty() && s.candidates.size()==s.decisions.size()){
+            for(int i=0;i<s.candidates.size();i++){
+                var candidate=s.candidates.get(i);
+                if(!Objects.equals(candidate.title,s.decisions.get(i).title))throw new ResponseStatusException(HttpStatus.CONFLICT);
+                Paper snapshot=s.sources.stream().filter(p->p.getTitle().equals(candidate.title)&&Objects.equals(p.getDoi(),candidate.doi)).findFirst().orElseGet(()->{
+                    Paper p=new Paper(candidate.title,candidate.authors,candidate.year,candidate.doi);
+                    p.setAbstractText(candidate.abstractText);p.setVenue(candidate.venue);p.setCitedBy(candidate.citedBy);return p;
+                });
+                s.screenedPapers.add(snapshot);
+            }
+        }
+        if(index<0||index>=s.decisions.size()||s.screenedPapers.size()!=s.decisions.size()||
+           !List.of("include","exclude","").contains(choice))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        workspace.updateSession(id,x->{if(x.screenedPapers.isEmpty())x.screenedPapers=s.screenedPapers;
+            x.decisions.get(index).override=choice;
+            x.reportStale=x.decisions.stream().anyMatch(d->!d.override.isBlank());});
+        return find(id);
+    }
+    @PostMapping("/api/agent/sessions/{id}/regenerate")
+    @ResponseBody public Object regenerate(@PathVariable String id){
+        find(id);
+        try{return Map.of("id",research.regenerate(id).id);}
+        catch(IllegalStateException e){throw new ResponseStatusException(HttpStatus.CONFLICT,"Select papers first");}
+    }
+
     private WorkspaceState.AgentSession find(String id){return workspace.state().sessions.stream().filter(s->s.id.equals(id)).findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Session not found"));}
     private static String csv(String value){return "\""+(value==null?"":value.replace("\"","\"\"").replaceAll("[\\r\\n]+"," "))+"\"";}
 }

@@ -1,0 +1,21 @@
+.studio,.studio-gallery figure{display:grid;gap:12px;padding:16px;border:1px solid var(--line);border-radius:var(--r-card);background:var(--bg);margin:12px 0;font:400 14px/1.5 var(--font);min-width:0;overflow-wrap:anywhere}
+.studio:empty,.studio-gallery:empty{display:none}
+.studio .studio{margin:0;background:var(--surface);max-height:50vh;overflow:auto}
+.studio-nav,.studio-formats{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.studio button.studio-action,.studio-action{font:600 13px/1.4 var(--font);color:var(--accent);background:var(--accent-soft);border:0;border-radius:var(--r-pill);padding:7px 12px;text-align:left;white-space:normal}
+.report-view :is(p,h2)>.studio-action{margin-left:8px;font-size:12px}
+.studio-action:hover,.studio-action[aria-pressed=true]{background:var(--accent);color:var(--surface)}
+.studio-action:disabled{opacity:.55}
+.studio-formats button.studio-action{flex:1;min-width:100px;border-radius:var(--r-control);padding:16px;background:var(--surface);border:1px solid var(--line);font-size:15px}
+.studio-formats button.studio-action:hover{background:var(--lime);color:var(--on-lime)}
+.studio small,.studio-gallery small,.studio-cell select,.studio details button{display:block;margin:6px 0}
+.studio select,.studio-cell select{max-width:100%;min-width:0;border:1px solid var(--line);border-radius:var(--r-control);padding:6px;background:var(--surface)}
+.studio select{width:100%}.studio-nav select{width:auto;margin-left:auto}
+.studio summary{cursor:pointer;padding:8px 0;color:var(--accent);font-weight:600}
+.studio label{display:inline-flex;gap:6px;margin:8px}.studio details> b{display:block}
+.studio meter{float:right;max-width:40%}.studio-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.studio-pair section{min-width:0}.studio-pair b,.studio-pair strong{display:block;margin:10px 0}
+.studio blockquote{margin:4px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg)}
+.studio-gallery :is(img,video){width:100%;border-radius:var(--r-control)}.studio-gallery a{color:var(--accent);text-decoration:underline}
+.studio-focus{background:var(--lime)}.studio-error{color:var(--risk)}.studio-create p{max-height:160px;overflow:auto}
+@media(max-width:650px){.studio-pair{grid-template-columns:1fr}}

@@ -1,4 +1,6 @@
 target/
+data/agnes-key.dpapi
+data/visuals/
 .codex-review/
 tools/ollama/
 .env

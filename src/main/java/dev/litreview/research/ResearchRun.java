@@ -134,6 +134,7 @@ public class ResearchRun {
                 s.candidatesRetrieved = results.size();
                 s.queries = new ArrayList<>(queries);
                 s.candidates = candidates(pool);
+                if(ai) s.screenedPapers=copy(pool);
             });
             step(id, "gather", "done", pool.size() + " sources found");
 
@@ -173,7 +174,17 @@ public class ResearchRun {
                 sources = copy(screened.papers());
                 note = screened.note() + " (criteria screening unavailable: " + e.getMessage() + ")";
             }
-            List<Paper> kept = sources;
+            if(decisions.isEmpty() && !pool.isEmpty()){
+                decisions=new ArrayList<>();
+                for(Paper p:pool){
+                    var d=new RunReport.Decision();
+                    d.title=p.getTitle(); d.doi=p.getDoi(); d.method="Relevance screening";
+                    if(sources.stream().noneMatch(x->x.getId().equals(p.getId()))) d.excludedBy="Relevance";
+                    decisions.add(d);
+                }
+            }
+            boolean all=sources.isEmpty() && !pool.isEmpty();
+            List<Paper> kept = all ? copy(pool) : sources;
             List<RunReport.Criterion> usedCriteria = criteria;
             List<RunReport.Decision> usedDecisions = decisions;
             String summary = searched + "; " + note + "; selected " + kept.size() + " for source-grounded synthesis";
@@ -183,10 +194,40 @@ public class ResearchRun {
                 s.retrievalSummary = summary;
                 s.criteria = usedCriteria;
                 s.decisions = usedDecisions;
+                s.allPapers=all;
                 s.sources = copy(kept);
             });
             step(id, "screen", "done", kept.size() + " sources included");
 
+            owner.allPapers=all;
+            synthesize(id,owner,kept,usedDecisions,results.size(),pool.size(),structured);
+        } catch(Exception e){ fail(id,e); }
+    }
+
+    public AgentSession regenerate(String sourceId) {
+        AgentSession s=workspace.session(sourceId).orElseThrow();
+        if(!"complete".equals(s.phase)||s.screenedPapers.size()!=s.decisions.size())throw new IllegalStateException();
+        List<Paper> selected=new ArrayList<>();
+        for(int i=0;i<s.decisions.size();i++) if(s.decisions.get(i).selected()) selected.add(s.screenedPapers.get(i));
+        if(selected.isEmpty())throw new IllegalStateException();
+        s.id=UUID.randomUUID().toString(); s.created=java.time.LocalDateTime.now().toString();
+        for(var d:s.decisions){if(!d.override.isBlank()){d.excludedBy=d.override.equals("include")?"":"Researcher";d.method+=" / researcher";d.override="";}}
+        s.sources=copy(selected); s.sourcesSelected=selected.size(); s.phase="reading";
+        s.report=null; s.grid=null; s.chart.clear(); s.analysis=null; s.gaps.clear(); s.gapStatus="none";
+        s.visuals.clear(); s.reportStale=false; s.allPapers=false; s.response="Rebuilding from reviewed papers";
+        s.retrievalSummary="Revised selection from saved screening";
+        for(var step:s.steps){
+            if(step.key.equals("screen"))step.detail=selected.size()+" sources selected";
+            if(List.of("extract","report").contains(step.key)){step.status="pending";step.detail="";}
+        }
+        workspace.addSession(s);
+        worker.submit(()->synthesize(s.id,s,selected,s.decisions,s.candidatesRetrieved,s.sourcesScreened,List.of("review","pharma").contains(s.kind)));
+        return s;
+    }
+
+    private void synthesize(String id,AgentSession owner,List<Paper> kept,List<RunReport.Decision> usedDecisions,int retrieved,int screened,boolean structured){
+        String question=owner.question;
+        try {
             step(id, "extract", "running", "Capturing key metrics and findings from every paper");
             List<RunReport.Column> columns = kept.isEmpty() ? List.of() : structured ? extraction.structuredColumns(question, owner.userColumns) : extraction.columns(question);
             int points = extraction.extract(question, kept, columns);
@@ -209,10 +250,10 @@ public class ResearchRun {
             try {
                 if (kept.isEmpty()) throw new IllegalStateException("no sources passed screening");
                 report = structured ? writer.writeStructured(question, kept, columns) : writer.write(question, kept, columns);
-                report.retrieved = results.size();
-                report.screened = pool.size();
+                report.retrieved = retrieved;
+                report.screened = screened;
                 report.included = kept.size();
-                for (RunReport.Decision d : usedDecisions) if (!d.excludedBy.isBlank()) report.excluded.merge(d.excludedBy, 1, Integer::sum);
+                for (RunReport.Decision d : usedDecisions) if (!owner.allPapers && !d.selected()) report.excluded.merge(d.override.isBlank()?d.excludedBy:"Researcher", 1, Integer::sum);
                 response = ResearchMarkdown.body(report);
             } catch (Exception e) {
                 response = agent.research(id, question, kept);
@@ -234,12 +275,15 @@ public class ResearchRun {
             step(id, "report", "done", detail);
             phase(id, "complete");
         } catch (Exception e) {
+            fail(id,e);
+        }
+    }
+    private void fail(String id,Exception e) {
             workspace.updateSession(id, s -> {
                 s.steps.stream().filter(x -> x.status.equals("running")).forEach(x -> x.status = "failed");
                 s.response = "Research failed: " + e.getMessage();
                 s.phase = "failed";
             });
-        }
     }
 
     private void step(String id, String key, String status, String detail) {

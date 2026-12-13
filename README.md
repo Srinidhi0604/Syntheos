@@ -481,3 +481,13 @@ The library workspace is at `/app/library` and the pharma use cases are at `/ind
 ## Agent pages
 
 `/app/agent`, `/app/reports`, `/app/reviews` and `/app/pharma` share one shell and each lists only its own runs. Reviews and pharma runs produce a structured report: study characteristics, one table per outcome with counted findings, comparison and summary. Search covers your library, OpenAlex, Semantic Scholar, PubMed, Europe PMC and, as a fallback, Crossref. Pharma runs also search ClinicalTrials.gov. Charts plot only numbers found in a quote from their source.
+
+## Agnes research workspace
+
+Package with Java 17 and Maven, then run tools/start-agnes.ps1 on Windows. Supply AGNES_API_KEY through the environment or a user-specific Windows DPAPI file at data/agnes-key.dpapi. The launcher sets SYNTHEOS_PROVIDER=agnes. With other launchers the original provider order applies.
+
+Balanced and Deep runs use Sys1 when enabled. Each criterion has a decision and a choice from indexed source sentences. Syntheos checks the returned keys and retrieves the original text. Matching a passage cannot establish whether the interpretation is scientifically correct. Provider errors revert to the existing screener. Open Screening to inspect passages, simulate criteria, or revise a selection. Regeneration creates a new session from saved papers. Older runs may only contain abstract excerpts.
+
+Open a cited report to trace citations, explore publication years, compare studies, or pin passages in this browser and download Markdown. Visualize a finding or section to save illustrations, three-panel storyboards or Flash video jobs with their citations. Returning to a report resumes pending jobs. Provider-hosted URLs may expire. Keep data/visuals with the local workspace and exclude research data from commits.
+
+Make storyboard video uses local FFmpeg to encode three equal-width panels into a six-second MP4. Install FFmpeg on PATH, set SYNTHEOS_FFMPEG to its executable, or install the optional Windows binary with python -m pip install --target target/visual-runtime imageio-ffmpeg. Local rendering is separate from Agnes Video Flash.
