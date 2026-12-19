@@ -1,0 +1,68 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workpad · EvidenceLab</title>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/workpad.css?v=1"><script src="/shell.js"></script><script src="/workpad-shapes.js?v=1" defer></script><script src="/workpad.js?v=1" defer></script></head>
+<body th:with="nav='workpad'" data-section="workpad">
+<aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
+<div class="app-main wp-app">
+<header class="app-head"><h1>Workpad</h1>
+<div class="actions">
+<button type="button" class="btn primary" id="analyzeBtn"><svg class="i"><use href="/icons.svg#search"/></svg><span class="t">Analyze sketch</span></button>
+</div></header>
+<div class="wp-layout">
+<section class="wp-board" aria-label="Sketch board">
+<div class="wp-tools" role="toolbar" aria-label="Drawing tools">
+<div class="wp-group" role="group" aria-label="Tool">
+<button type="button" class="wp-tool" id="toolPen" data-tool="pen" aria-pressed="true" title="Pen (P)">Pen</button>
+<button type="button" class="wp-tool" id="toolEraser" data-tool="eraser" aria-pressed="false" title="Eraser (E)">Eraser</button>
+<button type="button" class="wp-tool" id="toolText" data-tool="text" aria-pressed="false" title="Text label (T)">Text</button>
+</div>
+<div class="wp-group" role="group" aria-label="Colour" id="colorGroup">
+<button type="button" class="wp-swatch" data-color="#111827" aria-label="Black" aria-pressed="true" style="--c:#111827"></button>
+<button type="button" class="wp-swatch" data-color="#1d4ed8" aria-label="Blue" aria-pressed="false" style="--c:#1d4ed8"></button>
+<button type="button" class="wp-swatch" data-color="#dc2626" aria-label="Red" aria-pressed="false" style="--c:#dc2626"></button>
+<button type="button" class="wp-swatch" data-color="#15803d" aria-label="Green" aria-pressed="false" style="--c:#15803d"></button>
+</div>
+<div class="wp-group" role="group" aria-label="Stroke width" id="widthGroup">
+<button type="button" class="wp-width" data-width="2" aria-label="Thin" aria-pressed="false"><i style="--w:2px"></i></button>
+<button type="button" class="wp-width" data-width="4" aria-label="Medium" aria-pressed="true"><i style="--w:4px"></i></button>
+<button type="button" class="wp-width" data-width="8" aria-label="Thick" aria-pressed="false"><i style="--w:8px"></i></button>
+</div>
+<div class="wp-group" role="group" aria-label="History">
+<button type="button" class="wp-tool" id="undoBtn" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">Undo</button>
+<button type="button" class="wp-tool" id="redoBtn" aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)">Redo</button>
+<button type="button" class="wp-tool" id="clearBtn" aria-label="Clear the workpad" title="Clear">Clear</button>
+<button type="button" class="wp-tool" id="downloadBtn" aria-label="Download as PNG" title="Download PNG"><svg class="i"><use href="/icons.svg#download"/></svg></button>
+</div>
+</div>
+<div class="wp-canvas-wrap" id="canvasWrap">
+<canvas id="pad" aria-label="Drawing canvas. Sketch proteins and hypotheses with mouse, pen or touch." role="img"></canvas>
+<p class="wp-placeholder" id="padEmpty">Sketch a protein, write a UniProt or PDB ID, or note a hypothesis. Use Text (T) to type a label.</p>
+</div>
+<p class="hint" id="padNote" role="status"></p>
+</section>
+<aside class="wp-side" aria-label="Analysis">
+<h2>Recognized text</h2>
+<textarea id="recText" rows="7" aria-label="Recognized text, editable" placeholder="Analyze the sketch to fill this in, or type here directly."></textarea>
+<div class="wp-row"><button type="button" class="btn" id="reanalyzeBtn">Re-analyze</button><button type="button" class="btn" id="lookupSelBtn">Look up selection</button></div>
+<p class="hint" id="ocrNote" role="status"></p>
+<div id="chips" class="wp-chips" aria-label="Detected identifiers and variants"></div>
+<h2 id="structHead">Proposed structure</h2>
+<article class="wp-card card wp-struct" id="structCard">
+<p class="empty" id="structEmpty">Nothing recognized yet. Draw a coil for a helix, a straight arrow for a strand, and a closed blob for a domain, then press “Analyze sketch”.</p>
+<div id="structBody" hidden>
+<p class="wp-struct-summary" id="structSummary"></p>
+<p class="wp-topology" id="structTopology"></p>
+<p class="meta" id="structTopologyPlain"></p>
+<div class="wp-chips" id="structChips" aria-label="Recognized structure elements"></div>
+<ul class="wp-notes" id="structNotes"></ul>
+<div class="wp-actions"><button type="button" class="btn primary" id="runFullBtn">Run full analysis</button></div>
+</div>
+</article>
+<div id="steps" class="wp-steps" aria-live="polite" aria-label="Pre-wet-lab analysis steps"></div>
+<h2>Proteins</h2>
+<div id="proteins" class="wp-cards"><p class="empty">No proteins detected yet.</p></div>
+<h2>Hypotheses</h2>
+<div id="hypotheses" class="wp-cards"><p class="empty">No hypotheses detected yet. Lines with words like "hypothesis", "if … then", "increases" or "→" become cards.</p></div>
+</aside>
+</div>
+</div>
+</body></html>

@@ -1,5 +1,5 @@
 <!doctype html><html xmlns:th="http://www.thymeleaf.org"><body>
-<!-- The one sidebar for every app page. Callers set `nav` (new, search, library, agent, reports, reviews, pharma, proteins, benchmarks, routines, imports, ingest, admin)
+<!-- The one sidebar for every app page. Callers set `nav` (new, search, library, agent, reports, reviews, pharma, proteins, benchmarks, workpad, routines, imports, ingest, admin)
      and, on the agent pages, `recents` to show the saved sessions list that agent-workspace.js fills. -->
 <aside class="side" th:fragment="sidebar" aria-label="Workspace navigation">
 <div class="side-brand"><a class="logo" href="/" title="Syntheos home" aria-label="Syntheos home"><i class="mark"></i><span class="t">Syntheos</span></a><button type="button" id="sideToggle" class="icon" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="i"><use href="/icons.svg#panel"/></svg></button></div>
@@ -10,6 +10,7 @@
 <a th:classappend="${nav=='library'}?'active'" th:attr="aria-current=${nav=='library'}?'page':null" href="/app/library" title="Library"><svg class="i"><use href="/icons.svg#library"/></svg><span class="t">Library</span></a>
 <div class="side-label">Research</div>
 <a data-section="agent" th:classappend="${nav=='agent'}?'active'" th:attr="aria-current=${nav=='agent'}?'page':null" href="/app/agent" title="Research agent"><svg class="i"><use href="/icons.svg#agent"/></svg><span class="t">Research agent</span></a>
+<a data-section="workpad" th:classappend="${nav=='workpad'}?'active'" th:attr="aria-current=${nav=='workpad'}?'page':null" href="/app/workpad" title="Workpad"><svg class="i"><use href="/icons.svg#workpad"/></svg><span class="t">Workpad</span></a>
 <a data-section="reports" th:classappend="${nav=='reports'}?'active'" th:attr="aria-current=${nav=='reports'}?'page':null" href="/app/reports" title="Reports"><svg class="i"><use href="/icons.svg#report"/></svg><span class="t">Reports</span></a>
 <a data-section="reviews" th:classappend="${nav=='reviews'}?'active'" th:attr="aria-current=${nav=='reviews'}?'page':null" href="/app/reviews" title="Systematic reviews"><svg class="i"><use href="/icons.svg#review"/></svg><span class="t">Systematic reviews</span></a>
 <a data-section="pharma" th:classappend="${nav=='pharma'}?'active'" th:attr="aria-current=${nav=='pharma'}?'page':null" href="/app/pharma" title="Pharma"><svg class="i"><use href="/icons.svg#pharma"/></svg><span class="t">Pharma</span></a>
