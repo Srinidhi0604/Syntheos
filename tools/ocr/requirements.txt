@@ -1,0 +1,15 @@
+# DeepSeek-OCR sidecar (tools/ocr/deepseek_ocr_server.py).
+# Versions pinned by the model card (tested with Python 3.12.9 and CUDA 11.8):
+#   https://huggingface.co/deepseek-ai/DeepSeek-OCR
+# Install torch with a CUDA build first, e.g.
+#   pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu118
+# then flash-attn separately:
+#   pip install flash-attn==2.7.3 --no-build-isolation
+torch==2.6.0
+transformers==4.46.3
+tokenizers==0.20.3
+einops
+addict
+easydict
+fastapi
+uvicorn
