@@ -9,17 +9,18 @@ It is a single Spring Boot application that serves both the UI and the API. It i
 1. [Stack](#stack)
 2. [Quick start](#quick-start)
 3. [AI providers](#ai-providers)
-4. [Stability benchmarks](#stability-benchmarks)
-5. [Configuration](#configuration)
-6. [Architecture](#architecture)
-7. [End-to-end data flows](#end-to-end-data-flows)
-8. [Mutation check and search history](#mutation-check-and-search-history)
-9. [Storage](#storage)
-10. [Routes](#routes)
-11. [Build and test](#build-and-test)
-12. [Security and privacy](#security-and-privacy)
-13. [Known issues and limits](#known-issues-and-limits)
-14. [Troubleshooting](#troubleshooting)
+4. [Workpad](#workpad)
+5. [Stability benchmarks](#stability-benchmarks)
+6. [Configuration](#configuration)
+7. [Architecture](#architecture)
+8. [End-to-end data flows](#end-to-end-data-flows)
+9. [Mutation check and search history](#mutation-check-and-search-history)
+10. [Storage](#storage)
+11. [Routes](#routes)
+12. [Build and test](#build-and-test)
+13. [Security and privacy](#security-and-privacy)
+14. [Known issues and limits](#known-issues-and-limits)
+15. [Troubleshooting](#troubleshooting)
 
 Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.md) · [Stability benchmarks](BENCHMARKS.md) · [Glossary](GLOSSARY.md)
 
@@ -140,6 +141,140 @@ To use another OpenAI-compatible service, such as an Agnes endpoint if it offers
 
 `AiUsageGuard` checks `data/ai-usage.json` before every Gemini request and refuses once the daily request count or the estimated monthly spend is reached. It applies to Gemini only. Spend is estimated from the configured token prices, so keep them matched to your model.
 
+## Workpad
+
+`/app/workpad` is a blank canvas. Draw a protein the way you would on paper — a coil for a helix, a straight line or arrow for a strand, a blob for a domain — write the names, accessions, mutations and the hypothesis beside it, and ask Syntheos what is already known about the thing you just drew and what it would take to test it.
+
+Nothing on the page is invented. Every number is either computed from your own input by a formula written in the code, or fetched live from UniProt, AlphaFold DB or the RCSB PDB. A step that cannot be answered says why and reports no number at all.
+
+### The goal
+
+**Make the loop unlimited.** A researcher should be able to propose any structure, have Syntheos check whether it already exists in AlphaFold DB or the PDB, and then carry that same structure forward into every test that decides whether the hypothesis is any good: what the proposed changes do, what they buy, how thermal stability moves, whether the active site survives.
+
+That is the target. This table is what the target needs against what the code does today, so no part of this page is mistaken for a finished pipeline.
+
+| Step of the goal | State today | How |
+|---|---|---|
+| Propose a structure by drawing it | **Built** | Vector canvas plus a geometry reader that names helices, strands, loops and domains and orders them N-to-C |
+| Does it already exist in AlphaFold DB or the PDB? | **Built** | Live UniProt entry, AlphaFold mean pLDDT, PDB cross-references and the title, method and resolution of a named PDB entry |
+| Compare the proposed fold with the solved one | **Partly built** | Counts the `HELIX` and `SHEET` records in the real structure file and sets them against your drawn counts. There is no alignment and no per-residue correspondence |
+| Fold the proposed sequence de novo | **Unavailable upstream** | The public ESMFold endpoint this app folds with was retired; see [the fold step](#why-the-fold-step-is-unavailable) |
+| Effect of a proposed change | **Built, human proteins only** | AlphaMissense verdict, class and local AlphaFold confidence through `MutationService`. This is disease risk, not benefit and not stability |
+| Thermal stability (ΔTm proxy), ΔΔG proxy, salt bridges, aggregation | **Exists, not wired in** | The Python [stability benchmark suite](#stability-benchmarks) computes all of these. The Workpad links to it; it does not call it for you |
+| Active-site safety of a change | **Exists, not wired in** | Same suite: the 3D geometry gate (active-site clearance above 6.0 Å, steric clash check, disulfide protection) |
+| Wet-lab plan | **Built as links** | The five [Protein Lab](#protein-lab) stages, each opened at the right stage |
+| Literature test of the hypothesis | **Built** | Hands your hypothesis sentence to the research agent in Deep mode |
+| One score for "how good is this hypothesis" | **Not built, by choice** | Each step reports its own evidence and its own source. Collapsing live predictions, a proxy and a literature search into a single number would hide which one failed |
+
+### Drawing
+
+| Tool | Shortcut | Behaviour |
+|---|---|---|
+| Pen | `P` | Freehand stroke, kept as points rather than pixels, so the shape reader can measure it |
+| Eraser | `E` | Removes whole strokes; erased strokes never reach the shape reader |
+| Text label | `T` | Click, then type. **Typed labels skip OCR entirely**, so the whole page works with no GPU and no OCR server |
+| Undo / redo | `Ctrl+Z` / `Ctrl+Shift+Z` or `Ctrl+Y` | Stroke-level |
+| Clear | — | Asks first |
+| Download PNG | — | `workpad.png`, white background |
+
+The canvas uses pointer events, so a stylus or a touchscreen works as well as a mouse. It autosaves to `localStorage` under `syntheos.workpad.v1`, so a reload keeps the drawing. Nothing is sent to the server until you ask for it.
+
+### How a sketch is read
+
+`static/workpad-shapes.js` is pure geometry: no DOM, no network, no model. It measures each stroke (bounding box, path length, principal axis by a 2×2 PCA, and how the ink swings around that axis) and names it:
+
+| Element | Test |
+|---|---|
+| **Domain** | The stroke closes on itself — end-to-start gap under 18% of the path length — and the path is not more than 2.2 box-perimeters long, which rules out a scribble |
+| **Helix** | At least 4 sign changes of the perpendicular offset, with an evenness of spacing (standard deviation over mean) under 0.65. A dead zone of 22% of the amplitude keeps hand tremor from reading as a coil |
+| **Strand** | Path length over chord at most 1.25, and sideways sag at most 10% of the chord |
+| **Loop** | Curved but not coiled: straightness under 4 with at most 2 alternations |
+| **Arrow** | A short stroke within 22 px of a strand's end is folded into that strand and marks its direction, rather than counting as an element of its own |
+| **Unknown** | Anything fitting worse than 0.45 confidence is reported as unknown, not forced into the nearest class |
+
+Each element carries its own confidence. Reading order — left to right within a row, rows top to bottom — gives a topology string such as `β-α-β`, plus the plain form `strand-helix-strand`. A text label within 70 px of an element's box is attached to it. Strokes under 14 px are counted as noise and reported as ignored.
+
+### What one pass returns
+
+"Run full analysis" posts the sketch to `POST /api/workpad/structure` and gets back a checklist. Every step is independent and carries `done`, `unavailable` or `manual`, a detail line, the evidence behind it and its links — so one dead service never blanks the page.
+
+| Step | Status it can reach | Where the number comes from |
+|---|---|---|
+| **Sequence** | done / unavailable | `FoldService.cleanSequence`: 10–400 letters from the 20 standard amino acids. Reports length and composition |
+| **Sequence profile** | done / unavailable | Computed from your sequence alone: molecular weight from ExPASy average residue masses plus one water; net charge counting Lys and Arg as +1 and Asp and Glu as −1, His neutral at pH 7, termini excluded; GRAVY as the mean Kyte-Doolittle value |
+| **Predicted fold (ESMFold)** | unavailable | See [below](#why-the-fold-step-is-unavailable). It reports the real reason and no confidence number |
+| **Drawn topology** | done / unavailable | Echoes your own sketch, labelled as read from the canvas and *not* predicted |
+| **Sketch against the solved structure** | done / unavailable | Counts `HELIX` and `SHEET` records in the real structure file of the PDB id or accession you named, and says whether your sketch is simpler, richer or the same size. Secondary structure is never inferred from coordinates; for an AlphaFold model, which carries no such records, the step says so and points you at DSSP |
+| **Known structure** (one per id, up to 5) | done / unavailable | Live UniProt: name, gene, organism, length, AlphaFold mean pLDDT, PDB cross-references. For a PDB id: title, method, resolution |
+| **Variant effect (AlphaMissense)** | done / unavailable | `MutationService.check`: verdict, reasons and caveats. Needs both an accession and a variant such as `L99A`. Up to 5 × 5 |
+| **Benchmark the design** | manual | Link to `/app/benchmarks`. Labelled "next step, not a result" |
+| **Plan the wet-lab work** | manual | Links to all five Protein Lab stages. Same label |
+| **Test the hypothesis** | manual | Opens the research agent in Deep mode with your hypothesis as the question |
+
+The `manual` steps say "next step, not a result" in the text itself. They are navigation, not findings.
+
+Worked example, checked against primary sources: ubiquitin's 76-residue sequence returns a molecular weight of **8564.8 Da** (accepted value ≈ 8565 Da) and a GRAVY of −0.489; a sketch of strand-coil-strand plus a circle against `1LYZ` reports 4 helices and 5 strands for the solved fold, which is exactly the number of `HELIX` and `SHEET` records in that file.
+
+### What the page detects in your writing
+
+| Written | Recognised as |
+|---|---|
+| `P04637`, `UniProt P04637`, `AF-P04637-F1` | UniProt accession |
+| `1LYZ`, `PDB 1LYZ`, `PDB ID: 1LYZ` | PDB entry |
+| `R175H`, `p.R175H`, `p.Arg175His` | Amino-acid change |
+| 20 or more IUPAC letters across lines, FASTA header allowed | Sequence |
+| A sentence with "hypothesis", `if … then`, "because", "stabilise", "increases", `→` | Hypothesis, offered to the research agent |
+
+### Why the fold step is unavailable
+
+`FoldService` folds a pasted sequence through `https://api.esmatlas.com/foldSequence/v1/pdb/`. **That endpoint is retired and now answers HTTP 410.** It was replaced by ESMFold2, which needs a [Biohub](https://docs.biohub.ai/api/protein/models/fold) API key and answers with JSON that carries coordinates and a `plddt` array of undocumented scale instead of a PDB file.
+
+It was left unported on purpose. Writing a PDB from raw `N×37×3` coordinates means guessing atom ordering, and showing a confidence from an undocumented scale means printing a number nobody can check. The Workpad's fold step therefore reports the outage and no number. This breakage predates the Workpad and affects `/app/proteins` sequence folding too.
+
+### OCR
+
+Handwriting on the canvas is read by [DeepSeek-OCR](https://huggingface.co/deepseek-ai/DeepSeek-OCR) (MIT), called over an OpenAI-compatible `/v1/chat/completions` endpoint with the drawing attached as a PNG data URI.
+
+**OCR is off until you set `SYNTHEOS_OCR_URL`.** Until then the page says so plainly and carries on with typed labels, which need no OCR at all.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `SYNTHEOS_OCR_URL` | none | OpenAI-compatible base URL, for example `http://localhost:8000/v1`. Setting it is what turns OCR on |
+| `SYNTHEOS_OCR_MODEL` | `deepseek-ai/DeepSeek-OCR` | Model name sent in the request |
+| `SYNTHEOS_OCR_KEY` | none | Bearer token, if your server wants one |
+| `SYNTHEOS_OCR_PROMPT` | `Free OCR.` | Text mode |
+| `SYNTHEOS_OCR_FIGURE_PROMPT` | `<\|grounding\|>Convert the document to markdown.` | Figure mode. Taken verbatim from the model card; the card documents no "parse this figure" prompt, so none was invented |
+| `SYNTHEOS_OCR_TIMEOUT_SECONDS` | `120` | Read timeout |
+| `SYNTHEOS_OCR_EXTRA_BODY` | none | Extra JSON merged into the request body, for vLLM's `vllm_xargs` |
+
+Serve the model with vLLM:
+
+```bash
+vllm serve deepseek-ai/DeepSeek-OCR \
+  --logits_processors vllm.model_executor.models.deepseek_ocr:NGramPerReqLogitsProcessor \
+  --no-enable-prefix-caching --mm-processor-cache-gb 0
+```
+
+Or run the bundled transformers sidecar, `tools/ocr/deepseek_ocr_server.py`. Both need an NVIDIA GPU; the sidecar answers 503 without CUDA rather than pretending. Full instructions: [tools/ocr/README.md](tools/ocr/README.md).
+
+### Endpoints
+
+| Method and path | Description |
+|---|---|
+| `GET /app/workpad` | The page |
+| `POST /api/workpad/ocr` | Body `{"image":"data:image/png;base64,…","mode":"text\|figure"}`, at most 8 MB. **200** with `configured:false` and the reason when no OCR server is set; **200** with `engine`, `model`, `mode` and `text` on success; **400** for a bad or oversized image; **502** when the OCR server is unreachable or fails |
+| `POST /api/workpad/structure` | Body `{"sequence","topology","elements":{"helix":n,…},"proteins":[…],"variants":[…],"hypothesis"}`. Always **200** with `{"steps":[{id,title,status,detail,evidence,links}]}` — each step catches its own failure |
+
+### Limits
+
+- **OCR accuracy on handwriting is unproven here.** The adapter and its wiring are tested; no real DeepSeek-OCR server has been run against this code, because that needs a GPU. Expect to check what it read.
+- **The shape reader works one stroke at a time.** A helix drawn as several separate arcs counts as several elements. A helix drawn as a cylinder or a rectangle reads as a domain. A coil with fewer than 4 alternations is missed.
+- **Topology is reading order, not connectivity.** It does not follow which element joins which, nor the N-to-C direction, beyond left-to-right and top-to-bottom. There is no nesting.
+- **The sketch-versus-structure comparison counts records, it does not align anything.** Matching counts is not a matching fold.
+- **AlphaMissense answers a different question** than the one the goal asks: it predicts disease risk for human proteins only, not stability, and not whether a change improves anything.
+- **Stability, ΔTm, active-site and aggregation numbers come from the Python benchmark service**, which the Workpad links to rather than calling. You start that run yourself.
+- Everything here is for researcher review. None of it is a measured result.
+
 ## Stability benchmarks
 
 `/app/benchmarks` is the post-screening validation tab. A run fetches a PDB structure, proposes point mutations with an AI agent, rejects the ones that fail the 3D geometry gate (active-site clearance above 6.0 Å, steric clash check, disulfide protection), then scores every survivor and asks Agnes AI to rank them against your engineering goal.
@@ -258,6 +393,12 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `AGNES_ENDPOINT_URL` | `https://apihub.agnes-ai.com/v1/chat/completions` | Agnes gateway URL |
 | `SYNTHEOS_BENCHMARK_API` | `http://localhost:8000` | Where the `/app/benchmarks` page looks for the Python service |
 | `SYNTHEOS_BENCHMARK_ORIGINS` | `*` | CORS allow-list of the benchmark service |
+| `SYNTHEOS_OCR_URL` | none | Turns Workpad OCR on: an OpenAI-compatible base URL serving DeepSeek-OCR. Without it the Workpad still works on typed labels |
+| `SYNTHEOS_OCR_MODEL` | `deepseek-ai/DeepSeek-OCR` | OCR model name |
+| `SYNTHEOS_OCR_KEY` | none | Bearer token for the OCR server |
+| `SYNTHEOS_OCR_PROMPT`, `SYNTHEOS_OCR_FIGURE_PROMPT` | see [Workpad](#ocr) | Text-mode and figure-mode prompts |
+| `SYNTHEOS_OCR_TIMEOUT_SECONDS` | `120` | OCR read timeout |
+| `SYNTHEOS_OCR_EXTRA_BODY` | none | Extra JSON merged into the OCR request, for vLLM `vllm_xargs` |
 
 `AGNES_*` and `SYNTHEOS_*` are read by the Python benchmark service and the benchmark page, not by the research agent. Set them in the terminal that runs uvicorn (`SYNTHEOS_BENCHMARK_API` in the one that runs the Java app). See [Stability benchmarks](#stability-benchmarks).
 
@@ -325,9 +466,12 @@ All paths are under `src/main/java/dev/litreview/`.
 | `web/StructureController`, `web/MutationController`, `web/StructureErrors` | Structure and mutation endpoints, and the one mapping from failures to HTTP statuses |
 | `web/ProteinPageController` | The Protein structures page (`/app/proteins`) |
 | `web/BenchmarkPageController` | The Stability benchmarks page (`/app/benchmarks`); passes `SYNTHEOS_BENCHMARK_API` to the template |
+| `web/WorkpadController` | The [Workpad](#workpad) page (`/app/workpad`), its OCR endpoint and its structure-analysis endpoint. Validates and size-limits the posted image before anything else sees it |
+| `service/OcrService` | Calls DeepSeek-OCR over an OpenAI-compatible endpoint, picks the prompt for text or figure mode and strips the model's `<\|ref\|>` and `<\|det\|>` grounding markup. Reports "not configured" rather than guessing when no server is set |
+| `service/WorkpadAnalysis` | Turns a drawn structure into the step checklist: sequence validation, the locally computed sequence profile, the fold attempt, the drawn topology, the `HELIX`/`SHEET` comparison against a solved file, known structures, AlphaMissense verdicts, and the links onward to benchmarks, Protein Lab and the agent. Every step catches its own failure |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
-Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)). `benchmarks.js` drives the benchmark page (`benchmark-workspace.html`, `benchmarks.css`) and calls the Python service.
+Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)). `benchmarks.js` drives the benchmark page (`benchmark-workspace.html`, `benchmarks.css`) and calls the Python service. `workpad.js` and `workpad.css` drive the [Workpad](#workpad) canvas (`workpad.html`), and `workpad-shapes.js` is the stroke reader it loads first: pure geometry, no DOM and no network, exposing only `window.WorkpadShapes.classify`.
 
 ### Concurrency
 
@@ -459,6 +603,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `/app/agent` (`/agent` redirects) | Research agent |
 | `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly; add `&mode=mutations&variant=R175H` to open the mutation check on a human protein |
 | `/app/benchmarks` | Stability benchmarks: run the design pipeline for a PDB chain, then see the eight benchmark cards, candidate scorecards, Agnes AI verdicts, the behavioral analysis and structure highlights |
+| `/app/workpad` | [Workpad](#workpad): draw a protein structure with the mouse, have the sketch read as helices, strands and domains, look the named proteins up in UniProt and AlphaFold DB, and run the full pre-wet-lab analysis of the proposed structure |
 | `/ingest`, `/imports` | Imports |
 
 ### JSON and download endpoints
@@ -487,6 +632,8 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `POST /search/history/remove`, `POST /search/history/clear` | Forget one past paper search or all of them |
 | `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 400 standard amino acids, FASTA header allowed). Sends the sequence to the ESM Atlas (ESMFold) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
+| `POST /api/workpad/ocr` | Reads handwriting off a Workpad drawing. Body `{"image":"data:image/png;base64,…","mode":"text\|figure"}`, at most 8 MB. 200 with `configured:false` and the reason when no OCR server is set, 200 with the text on success, 400 for a bad image, 502 when the OCR server fails. See [Workpad](#workpad) |
+| `POST /api/workpad/structure` | Analyzes a structure drawn on the Workpad. Body `{"sequence","topology","elements","proteins","variants","hypothesis"}`, all optional. Always 200 with a step list; each step reports `done`, `unavailable` or `manual` with its own evidence. See [Workpad](#workpad) |
 | `GET /comparison.csv`, `GET /references.bib` | Library or last ingest batch |
 | `GET /reports/{id}/download` | Report as Markdown |
 
@@ -516,7 +663,22 @@ Run it:
 java -jar target/literature-review-0.1.0.jar
 ```
 
-There is no `src/test` suite. Checks live in `tools/` and need the packaged jar plus `data/test-corpus/research_papers_combined.xlsx` (in git):
+Run the JUnit tests:
+
+```bash
+mvn -B test
+```
+
+| Test class | Covers |
+|---|---|
+| `service/OcrServiceTest` | 7 tests: config from the environment, request shape, prompt choice per mode, grounding-markup cleanup, and the error paths against a local stub HTTP server |
+| `service/WorkpadAnalysisTest` | 14 tests: every step status, the sequence profile arithmetic, `HELIX`/`SHEET` counting, and that a null collaborator degrades to `unavailable` instead of throwing |
+| `service/HostedVideoTest` | 2 tests: hosted video fallback |
+| `web/ProteinProjectControllerTest` | 3 tests: project save, revision and the 409 on a stale concurrent save |
+
+26 tests in total; all pass on Spring Boot 3.3.5 under JDK 17.
+
+Most checks, however, live in `tools/` and need the packaged jar plus `data/test-corpus/research_papers_combined.xlsx` (in git):
 
 ```bash
 python3 tools/run_regressions.py
@@ -570,6 +732,8 @@ Scope limits:
 - AI output needs human review.
 - **Mutation check:** AlphaMissense predicts disease risk, not stability or improved function, and exists for human proteins only. Local AlphaFold confidence below 50 is reported as a limit. Paper readings come from keyword rules, so a sentence can be misread; the quote is always shown. Changes in papers are matched to the protein by name and by the amino acid at the position, so a different numbering (an isoform, a mature protein) can leave a mention unmatched.
 - **Paper searches** are remembered from 12 December 2026 onward (100 at most). Earlier ones were never saved, only counted.
+- **Sequence folding is unavailable.** The public ESMFold endpoint `FoldService` calls (`api.esmatlas.com`) has been retired and answers HTTP 410. Its replacement needs a Biohub API key and returns coordinates rather than a PDB file, so it was not ported: see [why the fold step is unavailable](#why-the-fold-step-is-unavailable). This affects both the Workpad's fold step and folding a pasted sequence on `/app/proteins`.
+- **Workpad:** OCR needs a separate GPU server and its handwriting accuracy is unproven here; the stroke reader works one stroke at a time, so a multi-stroke helix counts several times and a cylinder reads as a domain; the topology string is reading order, not connectivity; and the sketch-versus-structure step compares counts of `HELIX` and `SHEET` records, which is not a fold comparison. Thermal stability, active-site and aggregation numbers come from the Python benchmark service, which the Workpad links to rather than calling. Full list under [Workpad limits](#limits).
 
 ## Troubleshooting
 
@@ -587,6 +751,13 @@ Scope limits:
 | `ModuleNotFoundError` when starting uvicorn | Install dependencies from the project root: `python -m pip install -r requirements.txt` |
 | Benchmark judge line shows `401 Invalid token` | `AGNES_AI_API_KEY` is missing or rejected by the gateway; set a fresh key in the uvicorn terminal |
 | Benchmark run returns zero candidates | No AI key for the proposal rounds, or the structure fetch failed — the page shows the reason |
+| Workpad says "OCR is not configured" | Expected until `SYNTHEOS_OCR_URL` points at a DeepSeek-OCR server. Typed labels (`T`) work without it |
+| Workpad OCR returns 502 | The OCR server is unreachable or errored; the message is passed through. Check it with the curl in [tools/ocr/README.md](tools/ocr/README.md) |
+| Workpad OCR returns 400 | The drawing was not a `data:image/png` or `data:image/jpeg` base64 URI, was empty, or was over 8 MB |
+| The OCR sidecar answers 503 | No CUDA device. DeepSeek-OCR needs an NVIDIA GPU |
+| Workpad reads your helix as a domain | It was drawn as a closed cylinder or rectangle. Draw it as a coil, or label it with the text tool |
+| Workpad fold step says the endpoint is retired | Upstream outage, not a configuration problem: see [why the fold step is unavailable](#why-the-fold-step-is-unavailable) |
+| "Sketch against the solved structure" is unavailable | Either you named no PDB id or accession, or the file is an AlphaFold model, which carries no `HELIX`/`SHEET` records |
 
 ## Related documents
 
@@ -634,6 +805,10 @@ Open `/app/protein-research`, then create a named project brief. A project can l
 Each stage can open the agent with an editable stage specific question, link or unlink existing runs, view run results and select which review supplies the paper shelf. Citing a paper copies its DOI or title into the record. Agent runs link back to the relevant project and stage. The observation trace shows linked records and missing connections. The review panel flags unrecorded links and past recorded lot dates. These checks reflect documentation only. They do not judge experimental quality, protein stability, binding or clinical readiness.
 
 Project revisions are saved under `data/protein-projects`, with earlier snapshots available in Revision history. The compare view shows changed brief fields, records and record links. A stale concurrent save returns HTTP 409 rather than silently replacing a newer revision. **Evidence note:** this local prototype has no user accounts, per project authorization, encrypted storage or shared team controls. Use coded identifiers. File selection is processed in the browser to record a filename and SHA 256 digest. The file itself is not uploaded or saved, and can be reselected later for a hash comparison. Export dossier downloads the current saved project as Markdown, with source fields, record links, missing fields and warnings for past dates. Keep original source documents separately.
+
+### Workpad
+
+The sketch canvas at `/app/workpad` sits alongside these pages: draw a structure, have it read as helices, strands and domains, look the named proteins up in AlphaFold DB and the PDB, then carry the proposal into Protein Lab, the stability benchmarks or the research agent. It has its own section: [Workpad](#workpad).
 
 ### Related reports and project data
 
