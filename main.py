@@ -9,10 +9,11 @@ from pipeline import run_design
 
 RUNS_DIR = os.path.join("data", "design-runs")
 
+_DEFAULT_ORIGINS = "http://localhost:8080,http://127.0.0.1:8080"
 app = FastAPI(title="Syntheos Stability Benchmarking & Agnes AI Reasoning")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[o.strip() for o in os.environ.get("SYNTHEOS_BENCHMARK_ORIGINS", "*").split(",") if o.strip()],
+    allow_origins=[o.strip() for o in os.environ.get("SYNTHEOS_BENCHMARK_ORIGINS", _DEFAULT_ORIGINS).split(",") if o.strip()],
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
 )
@@ -44,7 +45,7 @@ def _load(run_id):
 def _save(run):
     os.makedirs(RUNS_DIR, exist_ok=True)
     with open(os.path.join(RUNS_DIR, f"{run['run_id']}.json"), "w") as handle:
-        json.dump(run, handle, indent=2)
+        json.dump(run, handle, indent=2, allow_nan=False)
 
 
 @app.post("/api/v1/design")

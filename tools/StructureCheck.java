@@ -158,7 +158,7 @@ public class StructureCheck {
         // 5. Viewer: one iCn3D instance, reused (no new WebGL context per protein)
         String viewerJs = Files.readString(statics.resolve("structure-viewer.js"));
         require(viewerJs.contains("loadInPlace") && viewerJs.contains("i.cam.position.setLength"), "Viewer loads into the live instance and resets the camera distance");
-        require(Files.readString(statics.resolve("structure-viewer.html")).contains("WEBGL_lose_context"), "Viewer frame frees iCn3D's throwaway probe contexts");
+        require(Files.readString(statics.resolve("structure-viewer-boot.js")).contains("WEBGL_lose_context"), "Viewer frame frees iCn3D's throwaway probe contexts");
 
         // 6. One owner for each rule: the viewer fetches and styles structures, and one class maps failures to statuses
         String paneJs = Files.readString(statics.resolve("structure-pane.js")), pageJs = Files.readString(statics.resolve("proteins.js"));

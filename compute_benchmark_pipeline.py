@@ -18,6 +18,8 @@ import numpy as np
 import requests
 from Bio.PDB import NeighborSearch, PDBParser
 
+from agnes_judge import agnes_api_key
+
 AGNES_ENDPOINT = os.environ.get("AGNES_ENDPOINT_URL", "https://apihub.agnes-ai.com/v1/chat/completions")
 STAGE_A_MODEL = os.environ.get("AGNES_DECISION_MODEL", "agnes-sys1-1.0")
 STAGE_B_MODEL = os.environ.get("AGNES_BEHAVIORAL_MODEL", "agnes-2.5-pro")
@@ -29,13 +31,8 @@ HYDROPHOBIC_RESIDUES = {"VAL", "ILE", "LEU", "MET", "PHE", "TYR", "TRP"}
 
 
 class ComputeBenchmarkPipeline:
-    def __init__(self, agnes_api_key, pdb_path):
-        self.api_key = (
-            agnes_api_key
-            or os.environ.get("AGNES_AI_API_KEY")
-            or os.environ.get("AGNES_API_KEY")
-            or ""
-        )
+    def __init__(self, api_key, pdb_path):
+        self.api_key = agnes_api_key(api_key) or ""
         self.url = AGNES_ENDPOINT
         self.parser = PDBParser(QUIET=True)
         self.structure = self.parser.get_structure("target", pdb_path)

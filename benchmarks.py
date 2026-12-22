@@ -50,8 +50,37 @@ def charge_of(res3):
     return 0
 
 
+# Weights for composite_score_100. A metric at 0.0 is computed and reported but does NOT affect ranking.
+# Ranges the engine can produce: ddG about -3..+3 kcal/mol, blosum62 -4..+11, predicted_dTm_C -1.5..+3.3,
+# salt_bridge_delta -1/0/+1, solubility_score 0..100 (usually 100, lower only when a hydrophobic residue is exposed).
+# COMPOSITE_BASE is set so a neutral candidate (ddG 0, blosum62 0, dTm 0, no salt-bridge change, solubility 100,
+# compatible secondary structure) scores 70, as it did before dTm, salt bridges and solubility were weighted.
+# active_site_clearance_A is deliberately 0.0: it is a gate (PASSED/REJECTED in pipeline.py), not a score.
+COMPOSITE_BASE = 60
+COMPOSITE_WEIGHTS = {
+    "ddG_kcal_mol": -15.0,
+    "blosum62_score": 4.0,
+    "predicted_dTm_C": 2.0,
+    "salt_bridge_delta": 1.5,
+    "solubility_score": 0.1,
+    "active_site_clearance_A": 0.0,
+}
+# Flat deductions for a False boolean metric.
+COMPOSITE_PENALTIES = {"secondary_structure_compatible": 5.0}
+
+
 def composite_score(metrics):
-    value = 70 - metrics["ddG_kcal_mol"] * 15 + metrics["blosum62_score"] * 4
+    value = COMPOSITE_BASE
+    for name, weight in COMPOSITE_WEIGHTS.items():
+        if weight == 0.0:
+            continue
+        measured = metrics.get(name)
+        if measured is None:
+            continue
+        value += float(measured) * weight
+    for name, penalty in COMPOSITE_PENALTIES.items():
+        if metrics.get(name) is False:
+            value -= penalty
     return int(min(100, max(0, value)))
 
 

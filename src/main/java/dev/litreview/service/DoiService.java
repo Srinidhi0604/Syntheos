@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 
 @Service
 public class DoiService {
+    private static final System.Logger LOG=System.getLogger(DoiService.class.getName());
     private final RestClient client=HttpClients.bounded();
     private final ObjectMapper mapper=new ObjectMapper();
     public List<Paper> fetch(String input) {
@@ -28,29 +29,36 @@ public class DoiService {
                 if(parsed.isEmpty()) papers.add(new Paper("Citation metadata unavailable", "—", "—", doi));
                 else { for(Paper paper:parsed) { if(paper.getDoi()==null||paper.getDoi().isBlank()) paper.setDoi(doi); paper.setMetadataVerified(true);if(bib!=null)paper.setOriginalBibtex(bib);papers.add(paper); } }
             } catch(Exception ex) {
-                System.err.println("DOI content negotiation failed for " + doi + ": " + ex);
+                LOG.log(System.Logger.Level.WARNING,"DOI content negotiation failed for " + doi + ": " + ex);
                 try { List<Paper> fallback=crossref(doi); if(fallback.isEmpty()) papers.add(new Paper("Citation metadata unavailable", "—", "—", doi)); else papers.addAll(fallback); }
-                catch(Exception fallbackError) { System.err.println("Crossref fallback failed for " + doi + ": " + fallbackError); papers.add(new Paper("Citation metadata unavailable", "—", "—", doi)); }
+                catch(Exception fallbackError) { LOG.log(System.Logger.Level.WARNING,"Crossref fallback failed for " + doi + ": " + fallbackError); papers.add(new Paper("Citation metadata unavailable", "—", "—", doi)); }
             }
         }
         return papers;
     }
+    /** A DOI with any resolver prefix and surrounding space removed, publisher casing kept. Accepts https://doi.org/, http://doi.org/, dx.doi.org and doi:. "" for null/blank. Does not validate shape. */
+    public static String stripResolver(String raw){
+        if(raw==null)return "";
+        return raw.strip().replaceFirst("(?i)^(?:https?://(?:dx\\.)?doi\\.org/|doi:)","").strip();
+    }
+    /** A DOI as a comparison key: stripResolver, lower case. DOIs are case-insensitive, but the STORED DOI keeps the publisher's casing
+     *  (Paper.getCiteKey() cites it verbatim), so use this for comparing, never for writing. */
+    public static String normalise(String raw){return stripResolver(raw).toLowerCase(java.util.Locale.ROOT);}
     public static List<String> parseInput(String input){
         if(input==null)return List.of();List<String> out=new ArrayList<>();
         for(String raw:input.split("\\s+|,(?=\\s*(?:https?://(?:dx\\.)?doi\\.org/)?10\\.)")){
             String value=raw.trim();if(value.length()>2&&((value.startsWith("(")&&value.endsWith(")"))||(value.startsWith("[")&&value.endsWith("]"))))value=value.substring(1,value.length()-1);
-            value=value.replaceFirst("(?i)^(?:https?://(?:dx\\.)?doi\\.org/|doi:)","");
+            value=stripResolver(value);
             try{value=java.net.URLDecoder.decode(value.replace("+","%2B"),StandardCharsets.UTF_8);}catch(IllegalArgumentException ignored){}
             if(!value.isBlank())out.add(value);
         }return out;
     }
     private String fetchBibTeX(String doi) throws Exception {
         String safeDoi=new URI("https","doi.org","/"+doi,null).toASCIIString();
-        HttpURLConnection connection=(HttpURLConnection)new URL(safeDoi).openConnection();
-        connection.setInstanceFollowRedirects(true);
-        connection.setConnectTimeout(12000); connection.setReadTimeout(20000);
-        connection.setRequestProperty("Accept","application/x-bibtex");
-        connection.setRequestProperty("User-Agent","LitReviewPrototype/0.1 (DOI metadata lookup)");
+        HttpURLConnection connection=OutboundUrls.open(safeDoi,c->{
+            c.setConnectTimeout(12000); c.setReadTimeout(20000);
+            c.setRequestProperty("Accept","application/x-bibtex");
+            c.setRequestProperty("User-Agent","LitReviewPrototype/0.1 (DOI metadata lookup)");});
         int status=connection.getResponseCode();
         if(status<200||status>=300) throw new IllegalStateException("doi.org returned HTTP "+status);
         try(InputStream in=connection.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()) { in.transferTo(out);return out.toString(StandardCharsets.UTF_8); }

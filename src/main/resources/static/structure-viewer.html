@@ -4,19 +4,7 @@
 <html lang="en"><head><meta charset="utf-8"><title>iCn3D viewer</title>
 <link rel="stylesheet" href="/vendor/icn3d/lib/jquery-ui-1.13.2.min.css"><link rel="stylesheet" href="/vendor/icn3d/icn3d_3.55.0.css">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#fff}#viewer{width:100%;height:100%}.ui-dialog{display:none!important} /* iCn3D's floating legend; the page draws its own */</style>
-<script>
-// iCn3D opens two throwaway canvases only to test WebGL support, then removes them without freeing their contexts.
-// Each leaked context counts against the browser's limit of about 16, so release them as soon as they exist.
-// A canvas that was never attached to the page is such a probe; the real renderer canvas is already in the DOM.
-(function(){
-  const original=HTMLCanvasElement.prototype.getContext;
-  HTMLCanvasElement.prototype.getContext=function(type){
-    const gl=original.apply(this,arguments);
-    if(gl&&/webgl/.test(type)&&!this.isConnected)gl.getExtension('WEBGL_lose_context')?.loseContext();
-    return gl;
-  };
-})();
-</script></head>
+<script src="/structure-viewer-boot.js"></script></head>
 <body><div id="viewer"></div>
 <script src="/vendor/icn3d/lib/jquery-3.5.0.min.js"></script><script src="/vendor/icn3d/lib/jquery-ui-1.13.2.min.js"></script><script src="/vendor/icn3d/icn3d_3.55.0.min.js"></script>
 </body></html>

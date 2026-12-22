@@ -163,6 +163,6 @@ public class AgentWorkspaceController {
         catch(IllegalStateException e){throw new ResponseStatusException(HttpStatus.CONFLICT,"Select papers first");}
     }
 
-    private WorkspaceState.AgentSession find(String id){return workspace.state().sessions.stream().filter(s->s.id.equals(id)).findFirst().orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Session not found"));}
-    private static String csv(String value){return "\""+(value==null?"":value.replace("\"","\"\"").replaceAll("[\\r\\n]+"," "))+"\"";}
+    private WorkspaceState.AgentSession find(String id){return workspace.session(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Session not found"));}
+    private static String csv(String value){return Csv.field(value);}
 }

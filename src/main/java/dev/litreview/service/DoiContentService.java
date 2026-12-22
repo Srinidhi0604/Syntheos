@@ -51,7 +51,7 @@ public class DoiContentService {
         URI uri=URI.create(paper.getSourceUrl());String host=Optional.ofNullable(uri.getHost()).orElse("").toLowerCase(Locale.ROOT);
         if(!uri.getScheme().equals("https")||!List.of("www.mdpi.com","www.nature.com","pmc.ncbi.nlm.nih.gov","www.frontiersin.org","journals.plos.org","www.sciencedirect.com").contains(host))return;
         var doc=Jsoup.connect(uri.toString()).timeout(12000).maxBodySize(5*1024*1024).userAgent("EvidenceLab/0.1").get();
-        String pageDoi=doc.select("meta[name=citation_doi],meta[name=DC.Identifier],meta[name=dc.identifier],meta[name=prism.doi]").stream().map(e->e.attr("content")).filter(v->v.replaceFirst("(?i)^(?:https?://(?:dx\\.)?doi\\.org/|doi:)","").trim().equalsIgnoreCase(paper.getDoi())).findFirst().orElse("");if(pageDoi.isBlank())return;
+        String pageDoi=doc.select("meta[name=citation_doi],meta[name=DC.Identifier],meta[name=dc.identifier],meta[name=prism.doi]").stream().map(e->e.attr("content")).filter(v->DoiService.normalise(v).equals(DoiService.normalise(paper.getDoi()))).findFirst().orElse("");if(pageDoi.isBlank())return;
         for(var heading:doc.select("h2,h3,h4")){
             String title=heading.text().replaceFirst("^[0-9. ]+","").trim();if(!title.toLowerCase(Locale.ROOT).matches("conclusions?(?: and future (?:work|directions))?"))continue;
             var parent=heading.parent();String text="";
@@ -77,7 +77,7 @@ public class DoiContentService {
         return text.replaceAll("(?is)<title[^>]*>.*?</title>"," ").replaceAll("(?s)<[^>]+>"," ").replace("&amp;","&").replace("&lt;","<").replace("&gt;",">").replace("&quot;","\"").replace("&apos;","'").replaceAll("\\s+"," ").trim();
     }
     private String publisherAbstract(String doi) throws Exception {
-        HttpURLConnection c=(HttpURLConnection)new URL("https://doi.org/"+doi).openConnection();c.setInstanceFollowRedirects(true);c.setConnectTimeout(8000);c.setReadTimeout(12000);c.setRequestProperty("Accept","text/html,application/xhtml+xml");c.setRequestProperty("User-Agent","LitReviewPrototype/0.1");
+        HttpURLConnection c=OutboundUrls.open("https://doi.org/"+doi,x->{x.setConnectTimeout(8000);x.setReadTimeout(12000);x.setRequestProperty("Accept","text/html,application/xhtml+xml");x.setRequestProperty("User-Agent","LitReviewPrototype/0.1");});
         try { if(c.getResponseCode()!=200||!Optional.ofNullable(c.getContentType()).orElse("").toLowerCase(Locale.ROOT).contains("html"))return "";org.jsoup.nodes.Document doc=Jsoup.parse(c.getInputStream(),"UTF-8",c.getURL().toString());for(String selector:List.of("meta[name=citation_abstract]","meta[name=dc.description]")){String value=doc.select(selector).attr("content").trim();if(value.length()>100)return value;}return "";}finally{c.disconnect();}
     }
     private boolean fetchEuropePmc(Paper paper) throws Exception {
@@ -104,15 +104,15 @@ public class DoiContentService {
     private String conclusionText(Document doc){NodeList sections=doc.getElementsByTagName("sec");for(int i=0;i<sections.getLength();i++){Element sec=(Element)sections.item(i);NodeList titles=sec.getElementsByTagName("title");if(titles.getLength()>0&&titles.item(0).getTextContent().toLowerCase(Locale.ROOT).matches(".*\\b(conclusion|conclusions|concluding remarks)\\b.*"))return sec.getTextContent().replace(titles.item(0).getTextContent(),"").replaceAll("\\s+"," ").trim();}return "";}
     private void fetchOpenAlexPdf(Paper paper) throws Exception {
         JsonNode work=openAlex(paper.getDoi());
-        if(!paper.getDoi().equalsIgnoreCase(work.path("doi").asText("").replaceFirst("(?i)^https?://doi.org/","")))return;
+        if(!DoiService.normalise(paper.getDoi()).equals(DoiService.normalise(work.path("doi").asText(""))))return;
         LinkedHashMap<String,JsonNode> candidates=new LinkedHashMap<>();
         JsonNode best=work.path("best_oa_location");if(!best.isMissingNode())candidates.put(best.path("pdf_url").asText(""),best);
         work.path("locations").forEach(location->candidates.putIfAbsent(location.path("pdf_url").asText(""),location));
         int attempted=0;for(var candidate:candidates.entrySet()) {
             String pdfUrl=candidate.getKey();JsonNode location=candidate.getValue();
-            if(pdfUrl.isBlank()||!location.path("is_oa").asBoolean(false))continue;
+            if(pdfUrl.isBlank()||!location.path("is_oa").asBoolean(false)||!OutboundUrls.allowed(pdfUrl))continue;
             if(attempted++>=2)break;
-            HttpURLConnection c=(HttpURLConnection)new URL(pdfUrl).openConnection();c.setConnectTimeout(10000);c.setReadTimeout(20000);c.setRequestProperty("Accept","application/pdf");
+            HttpURLConnection c=OutboundUrls.open(pdfUrl,x->{x.setConnectTimeout(10000);x.setReadTimeout(20000);x.setRequestProperty("Accept","application/pdf");});
             try {
                 if(c.getResponseCode()!=200||!Optional.ofNullable(c.getContentType()).orElse("").toLowerCase(Locale.ROOT).contains("pdf"))continue;
                 try(InputStream in=c.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){byte[] buf=new byte[8192];int n,total=0;while((n=in.read(buf))!=-1){total+=n;if(total>40*1024*1024)break;out.write(buf,0,n);}byte[] bytes=out.toByteArray();if(bytes.length>0&&bytes[0]=='%'){pdf.process(paper,bytes,"Open access PDF");if(!paper.getConclusionText().isBlank())return;}}

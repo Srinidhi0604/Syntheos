@@ -122,6 +122,7 @@ public class ResearchRun {
                 for (Paper p : r.papers()) merged.putIfAbsent(p.getCiteKey().isBlank() ? p.getId() : p.getCiteKey().toLowerCase(Locale.ROOT), p);
             }
             List<Paper> results = new ArrayList<>(merged.values());
+            // If you change 80/50 here or 24/12 below, update the agent table in README.md.
             List<Paper> ranked = ai && !owner.useLibrary ? agent.rank(question, results).stream().limit(deep ? 80 : 50).toList() : results.stream().limit(ai ? 80 : 10).toList();
             List<Paper> pool = new ArrayList<>(ranked);
             if (!owner.useLibrary && (owner.kind.equals("pharma") || question.toLowerCase(Locale.ROOT).contains("trial"))) {
@@ -206,10 +207,10 @@ public class ResearchRun {
 
     public AgentSession regenerate(String sourceId) {
         AgentSession s=workspace.session(sourceId).orElseThrow();
-        if(!"complete".equals(s.phase)||s.screenedPapers.size()!=s.decisions.size())throw new IllegalStateException();
+        if(!"complete".equals(s.phase)||s.screenedPapers.size()!=s.decisions.size())throw new IllegalStateException("Only a finished run can be regenerated.");
         List<Paper> selected=new ArrayList<>();
         for(int i=0;i<s.decisions.size();i++) if(s.decisions.get(i).selected()) selected.add(s.screenedPapers.get(i));
-        if(selected.isEmpty())throw new IllegalStateException();
+        if(selected.isEmpty())throw new IllegalStateException("No sources are selected in this run, so there is nothing to regenerate from.");
         s.id=UUID.randomUUID().toString(); s.created=java.time.LocalDateTime.now().toString();
         for(var d:s.decisions){if(!d.override.isBlank()){d.excludedBy=d.override.equals("include")?"":"Researcher";d.method+=" / researcher";d.override="";}}
         s.sources=copy(selected); s.sourcesSelected=selected.size(); s.phase="reading";

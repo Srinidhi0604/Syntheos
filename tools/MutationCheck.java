@@ -25,7 +25,7 @@ public class MutationCheck {
         // 2. Finding changes in paper text
         var found = VariantNotation.scan("We studied R175H and Arg248Gln (p.R273H) in T47D cells, H2O, and BRCA1 and 5'-UTR; also p.Arg175His, R175R.");
         List<String> codes = found.stream().map(m -> m.variant().code()).toList();
-        require(codes.equals(List.of("R175H", "R248Q", "R273H", "T47D", "R175H")), "Scan finds every spelling, in order, and skips H2O, gene names and same-letter changes: " + codes);
+        require(codes.equals(List.of("R175H", "R248Q", "R273H", "R175H")), "Scan finds every spelling, in order, and skips H2O, cell lines, gene names and same-letter changes: " + codes);
         String sample = "We studied R175H and Arg248Gln (p.R273H) in T47D cells, H2O, and BRCA1 and 5'-UTR; also p.Arg175His, R175R.";
         for (var m : found) require(sample.substring(m.start(), m.end()).equals(m.written()), "A mention knows exactly where it is: " + m.written());
         require(VariantNotation.scan("rs12345 and e.g. A1B2").isEmpty(), "No change in identifiers or lowercase one-letter text");

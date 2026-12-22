@@ -7,7 +7,29 @@
     /** A line icon from /icons.svg, drawn by .i in app.css. */
     icon(name){const svg=document.createElementNS(SVG,'svg'),use=document.createElementNS(SVG,'use');svg.setAttribute('class','i');use.setAttribute('href','/icons.svg#'+name);svg.append(use);return svg},
     /** A new element with an optional class and text. */
-    el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n}
+    el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n},
+    /** A URL fit for an href, or '' when it is not an http(s) link. Prefix allowlist, case-insensitive, value not rewritten.
+     *  Mirror of SafeUrl.webLink (Java). Must give '': javascript:x, JaVaScRiPt:x, '  javascript:x', 'java\tscript:x', data:..., vbscript:x, file:///..., //evil/x, null, '', '   '.
+     *  Must pass unchanged: https://www.nature.com/a, http://example.org/a.pdf, HTTPS://EXAMPLE.ORG/A. */
+    /** Fetch + parse, never throws on HTTP failure: {ok,status,data}. For pages that branch on status (404, 400, 429, 503). data.message carries the server's message. */
+    async result(url,options){
+      let r;try{r=await fetch(url,options)}catch{return{ok:false,status:0,data:{message:'The server could not be reached.'}}}
+      let data=null;try{data=await r.json()}catch{}
+      return{ok:r.ok,status:r.status,data};
+    },
+    /** Fetch + parse, THROWS Error(message) on a non-2xx response (error.status and error.data are set). The message is the server's detail/message, else 'Request failed (status)'.
+     *  Pages that use this rely on a window 'unhandledrejection' handler (see library.js) or a try/catch to show the message: without one, a failure is silent. */
+    async request(url,options){
+      const r=await Shell.result(url,options);
+      if(!r.ok){const e=new Error(r.data?.detail||r.data?.message||(r.status?`Request failed (${r.status})`:'The server could not be reached.'));e.status=r.status;e.data=r.data;throw e}
+      return r.data;
+    },
+    /** Loads a script once and resolves when it has run; for heavy vendor files that few pages need. */
+    script(src){return Shell._scripts[src]||=new Promise((ok,fail)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>{delete Shell._scripts[src];fail(new Error('Could not load '+src))};document.head.append(s)})},
+    _scripts:{},
+    /** Vega and Vega-Lite, loaded on first chart. */
+    vega(){return Shell._vega||=Shell.script('/vendor/vega.min.js').then(()=>Shell.script('/vendor/vega-lite.min.js'))},
+    webLink(raw){const s=String(raw==null?'':raw).trim().toLowerCase();return s.startsWith('http://')||s.startsWith('https://')?String(raw).trim():''}
   };
   try{if(localStorage.getItem(KEY)==='collapsed')root.classList.add('side-collapsed')}catch{}
   document.addEventListener('DOMContentLoaded',()=>{

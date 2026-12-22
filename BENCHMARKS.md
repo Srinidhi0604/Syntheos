@@ -77,7 +77,9 @@ Uses the Kyte-Doolittle hydrophobicity index weighted by exposure:
 
 ## Composite score
 
-`composite_score_100 = clamp(70 − ddG_kcal_mol × 15 + blosum62_score × 4, 0, 100)`.
+`composite_score_100 = clamp(60 − ddG_kcal_mol × 15 + blosum62_score × 4 + predicted_dTm_C × 2 + salt_bridge_delta × 1.5 + solubility_score × 0.1 − 5 [if secondary structure is incompatible], 0, 100)`.
+
+The base is 60 so that a neutral candidate (no ddG change, BLOSUM62 0, no ΔTm or salt-bridge change, solubility 100, compatible secondary structure) scores 70. Active-site clearance is not part of the score: it is a pass/fail gate before scoring. The weights live in `COMPOSITE_WEIGHTS` and `COMPOSITE_PENALTIES` in `benchmarks.py`; a metric added to the engine must be added there too, even at weight 0.
 
 It orders the candidates before the judge sees them; the judge is free to rank differently and explains why.
 

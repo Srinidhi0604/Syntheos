@@ -17,3 +17,12 @@ __pycache__/
 replica/screens/
 data/wan/
 data/protein-projects/
+
+# Runtime state. The app writes here; nothing under data/ is source.
+data/*
+!data/test-corpus/
+data/test-corpus/*
+!data/test-corpus/research_papers_combined.xlsx
+
+# Generated knowledge-graph output (regenerate with /graphify)
+graphify-out/

@@ -19,7 +19,8 @@ public class LiteratureSearchService {
     public Result search(String query,List<Paper> library){
         if(query==null||query.isBlank())return new Result(List.of(),List.of());
         List<String> messages=new ArrayList<>();LinkedHashMap<String,Paper> papers=new LinkedHashMap<>();
-        library.stream().filter(p->score(p,query)>0).sorted(Comparator.comparingDouble((Paper p)->score(p,query)).reversed()).forEach(p->papers.put(key(p),p));
+        Set<String> queryTerms=scoreTerms(query);
+        library.stream().map(p->new Scored(p,score(p,queryTerms))).filter(x->x.score()>0).sorted(Comparator.comparingDouble(Scored::score).reversed()).forEach(x->papers.put(key(x.paper()),x.paper()));
         int localCount=papers.size();messages.add(localCount+" matching papers in your library");
 
         // Semantic retrieval finds conceptually related work even when it uses different terminology.
@@ -62,13 +63,13 @@ public class LiteratureSearchService {
             int count=0;for(JsonNode w:works){String doi=w.path("DOI").asText("");if(doi.isBlank())continue;List<String>a=new ArrayList<>();w.path("author").forEach(n->a.add((n.path("given").asText("")+" "+n.path("family").asText("")).trim()));Paper p=new Paper(w.path("title").path(0).asText("Untitled"),String.join(" and ",a),w.path("published").path("date-parts").path(0).path(0).asText(""),doi);p.setMetadataVerified(true);p.setAbstractText(org.jsoup.Jsoup.parse(w.path("abstract").asText("")).text());p.setRetrievalStatus("Crossref text candidate");p.setVenue(w.path("container-title").path(0).asText(""));p.setCitedBy(w.path("is-referenced-by-count").asInt(0));merge(p,papers,"Crossref");count++;}messages.add("Crossref fallback: "+count+" additional records");
         }catch(Exception e){messages.add("Crossref unavailable; local and OpenAlex candidates remain searchable.");}
 
-        List<Paper> ranked=papers.values().stream().sorted(Comparator.comparingDouble((Paper p)->score(p,query)+(p.getRetrievalStatus().startsWith("OpenAlex semantic")?6:0)+2*p.getRetrievalStatus().chars().filter(c->c=='+').count()).reversed()).toList();
+        List<Paper> ranked=papers.values().stream().map(p->new Scored(p,score(p,queryTerms)+(p.getRetrievalStatus().startsWith("OpenAlex semantic")?6:0)+2*p.getRetrievalStatus().chars().filter(c->c=='+').count())).sorted(Comparator.comparingDouble(Scored::score).reversed()).map(Scored::paper).toList();
         messages.add("Screened "+ranked.size()+" distinct candidates; results ordered by title/abstract/full-text relevance");
         return new Result(ranked,messages);
     }
 
     private boolean addWork(JsonNode work,Map<String,Paper> papers,String status){
-        String doi=work.path("doi").asText("").replaceFirst("(?i)^https?://doi.org/","");if(doi.isBlank())return false;
+        String doi=DoiService.stripResolver(work.path("doi").asText(""));if(doi.isBlank())return false;
         List<String> authors=new ArrayList<>();work.path("authorships").forEach(a->authors.add(a.path("author").path("display_name").asText()));
         Paper p=new Paper(work.path("title").asText(),String.join(" and ",authors),work.path("publication_year").asText(),doi);p.setMetadataVerified(true);p.setSourceUrl(work.path("primary_location").path("landing_page_url").asText(""));
         TreeMap<Integer,String> words=new TreeMap<>();work.path("abstract_inverted_index").fields().forEachRemaining(e->e.getValue().forEach(pos->words.put(pos.asInt(),e.getKey())));p.setAbstractText(String.join(" ",words.values()));p.setRetrievalStatus(status);
@@ -106,9 +107,12 @@ public class LiteratureSearchService {
         return terms.stream().limit(8).toList();
     }
     private String key(Paper p){return p.getCiteKey().isBlank()?p.getId():p.getCiteKey().toLowerCase(Locale.ROOT);}
-    private double score(Paper p,String query){
+    private record Scored(Paper paper,double score){}
+    /** The query's scoring terms. Depends only on the query, so compute it once per search, never per paper. */
+    private static Set<String> scoreTerms(String query){Set<String> terms=new LinkedHashSet<>();for(String t:query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))if(t.length()>2&&!STOP.contains(t))terms.add(t);return terms;}
+    private double score(Paper p,Set<String> terms){
         String title=Objects.toString(p.getTitle(),"").toLowerCase(Locale.ROOT),abstractText=Objects.toString(p.getAbstractText(),"").toLowerCase(Locale.ROOT),full=Objects.toString(p.getFullText(),"").toLowerCase(Locale.ROOT),conclusion=Objects.toString(p.getConclusionText(),"").toLowerCase(Locale.ROOT);
-        Set<String> terms=new LinkedHashSet<>();for(String t:query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+"))if(t.length()>2&&!STOP.contains(t))terms.add(t);if(terms.isEmpty())return 0;
+        if(terms.isEmpty())return 0;
         double score=0;int matched=0;for(String term:terms){boolean inTitle=title.contains(term),inAbstract=abstractText.contains(term),inBody=full.contains(term)||conclusion.contains(term);if(inTitle||inAbstract||inBody)matched++;if(inTitle)score+=5;if(inAbstract)score+=2;if(inBody)score+=1;}
         double coverage=(double)matched/terms.size();return score*(0.55+0.45*coverage);
     }

@@ -18,7 +18,7 @@ final class Citations {
 
     /** True when raw names an allowed DOI, allowing trailing punctuation such as "10.1/x)." */
     static boolean isAllowed(String raw, Set<String> allowed) {
-        String doi = raw.trim().replaceFirst("(?i)^(?:https?://(?:dx\\.)?doi\\.org/|doi:)", "").toLowerCase(Locale.ROOT);
+        String doi = dev.litreview.service.DoiService.normalise(raw);
         return allowed.stream().anyMatch(d -> doi.equals(d) || (doi.startsWith(d) && doi.substring(d.length()).matches("[.,;)]{1,3}")));
     }
 
@@ -45,21 +45,12 @@ final class Citations {
         return count;
     }
 
-    /** Everything a quote may be checked against for one paper. */
-    static String sourceText(Paper p) {
-        StringBuilder b = new StringBuilder();
-        b.append(safe(p.getTitle())).append(' ').append(safe(p.getAbstractText())).append(' ').append(safe(p.getConclusionText())).append(' ').append(safe(p.getFullText()));
-        for (Insight i : p.getInsights()) b.append(' ').append(safe(i.getEvidence()));
-        return normalize(b.toString());
-    }
-
-    /** True when quote appears word for word (ignoring whitespace runs) in the paper's stored text. */
+    /** True when quote appears word for word (ignoring whitespace runs) in the paper's own text, never in evidence we extracted from it. */
     static boolean quoteFound(String quote, Paper p) {
-        String q = normalize(quote);
-        return q.length() >= 12 && sourceText(p).toLowerCase(Locale.ROOT).contains(q.toLowerCase(Locale.ROOT));
+        return normalize(quote).length() >= 12 && QuoteCheck.appearsIn(quote, p);
     }
 
-    static String normalize(String s) { return safe(s).replace('\u2019', '\'').replace('\u201c', '"').replace('\u201d', '"').replaceAll("\\s+", " ").trim(); }
+    static String normalize(String s) { return QuoteCheck.normalize(s); }
     static String safe(String s) { return s == null ? "" : s; }
     static String clip(String s, int max) { s = safe(s); return s.substring(0, Math.min(max, s.length())); }
 }

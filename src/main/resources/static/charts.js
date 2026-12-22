@@ -84,10 +84,14 @@ function renderChart(body,artifact){
   const spec=kind==='chart-forest'?forestSpec(session.chart):kind==='chart-bars'?barSpec(session.chart):designSpec(session.sources);
   const holder=make('div','chart-wrap');
   body.append(make('h3','chart-title',artifact.title),holder,make('p','chart-note',kind==='chart-design'?'Counted from the extracted study design of each included source.':'Every number was found in a quote from its source. Click a mark to read it. Studies measure different things, so compare rows with care.'));
-  const view=new vega.View(vega.parse(vegaLite.compile({...spec,background:tone('--bg'),config:{font:'Hanken Grotesk, Arial, sans-serif',view:{stroke:null},axis:{labelColor:tone('--ink-2'),titleColor:tone('--muted'),domainColor:tone('--line-input'),gridColor:tone('--line'),tickColor:tone('--line-input')},legend:{labelColor:tone('--ink-2'),titleColor:tone('--muted')},text:{color:tone('--ink')},title:{color:tone('--ink')}}}).spec),{renderer:'svg',container:holder,hover:true});
-  view.addEventListener('click',(event,item)=>{const p=item?.datum;if(p?.quote)inspect(sourceFor(p.doi),p.quote,[p.study,p.outcome].filter(Boolean).join(' · '))});
-  view.runAsync();
-  chartView=view;
+  // Vega is 746 KB and most sessions have no chart, so it loads here, on first use.
+  Shell.vega().then(()=>{
+    if(!holder.isConnected)return;// the canvas moved on while Vega loaded
+    const view=new vega.View(vega.parse(vegaLite.compile({...spec,background:tone('--bg'),config:{font:'Hanken Grotesk, Arial, sans-serif',view:{stroke:null},axis:{labelColor:tone('--ink-2'),titleColor:tone('--muted'),domainColor:tone('--line-input'),gridColor:tone('--line'),tickColor:tone('--line-input')},legend:{labelColor:tone('--ink-2'),titleColor:tone('--muted')},text:{color:tone('--ink')},title:{color:tone('--ink')}}}).spec),{renderer:'svg',container:holder,hover:true});
+    view.addEventListener('click',(event,item)=>{const p=item?.datum;if(p?.quote)inspect(sourceFor(p.doi),p.quote,[p.study,p.outcome].filter(Boolean).join(' · '))});
+    view.runAsync();
+    chartView=view;
+  }).catch(()=>{holder.textContent='The chart library could not be loaded. Reload to try again.'});
 }
 
 /* ---- evidence table ---- */

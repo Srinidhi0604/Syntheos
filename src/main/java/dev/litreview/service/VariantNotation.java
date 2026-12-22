@@ -2,6 +2,7 @@ package dev.litreview.service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,7 +25,8 @@ public final class VariantNotation {
 
     private static final Pattern TYPED_ONE=Pattern.compile("^(?:p\\.)?\\(?([A-Za-z])(\\d{1,5})([A-Za-z*])\\)?$");
     private static final Pattern TYPED_THREE=Pattern.compile("^(?:p\\.)?\\(?([A-Za-z]{3})(\\d{1,5})([A-Za-z]{3}|\\*)\\)?$");
-    // In text, one letter forms must be upper case and stand alone (so "H2O" or "T47D" are not read as changes); three letter forms may be any case.
+    // In text, one letter forms must be upper case and stand alone, which excludes "H2O" but NOT "T47D" (a cell line that is also syntactically Thr47Asp);
+    // scan() filters those by context afterwards. Three letter forms are unambiguous and may be any case.
     private static final Pattern IN_TEXT=Pattern.compile("(?<![A-Za-z0-9])(?:p\\.\\(?)?(?:([ACDEFGHIKLMNPQRSTVWY])([1-9]\\d{0,4})([ACDEFGHIKLMNPQRSTVWY])|(Ala|Arg|Asn|Asp|Cys|Gln|Glu|Gly|His|Ile|Leu|Lys|Met|Phe|Pro|Ser|Thr|Trp|Tyr|Val)([1-9]\\d{0,4})(Ala|Arg|Asn|Asp|Cys|Gln|Glu|Gly|His|Ile|Leu|Lys|Met|Phe|Pro|Ser|Thr|Trp|Tyr|Val))\\)?(?![A-Za-z0-9])");
 
     /** Reads typed input. Throws IllegalArgumentException with a message the user can act on. */
@@ -52,6 +54,11 @@ public final class VariantNotation {
         return new Variant(wild,position,mutant);
     }
 
+    // "T47D cells" is a cell line, not Thr47Asp. One-letter tokens are ambiguous by construction, so the only signal is what follows. Three-letter forms are never filtered. See plans/010.
+    private static final Pattern CELL_LINE_CONTEXT=Pattern.compile("^\\s{0,2}(?:cell|cells|line|lines|strain|clone|xenograft|medium)\\b",Pattern.CASE_INSENSITIVE);
+    // Heuristic, defence in depth: cell lines whose names fit the one-letter grammar. The authoritative guard is MutationEvidence's residue corroboration.
+    private static final Set<String> NOT_VARIANTS=Set.of("T47D","C33A","T98G");
+
     /** Every single amino-acid change written in a piece of text, in order. A change whose two letters are the same is skipped. */
     public static List<Mention> scan(String text){
         List<Mention> out=new ArrayList<>();
@@ -62,6 +69,7 @@ public final class VariantNotation {
             if(m.group(1)!=null){w=m.group(1).charAt(0);pos=Integer.parseInt(m.group(2));x=m.group(3).charAt(0);}
             else{w=THREE.get(m.group(4).toUpperCase());pos=Integer.parseInt(m.group(5));x=THREE.get(m.group(6).toUpperCase());}
             if(w==x||pos>99999)continue;
+            if(m.group(1)!=null&&(NOT_VARIANTS.contains(m.group())||CELL_LINE_CONTEXT.matcher(text.substring(m.end())).find()))continue;
             String written=m.group();int end=m.end();
             if(written.endsWith(")")&&!written.contains("(")){written=written.substring(0,written.length()-1);end--;} // a bracket that was never opened is not part of the change
             out.add(new Mention(new Variant(w,pos,x),m.start(),end,written));

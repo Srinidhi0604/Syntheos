@@ -50,9 +50,10 @@ public final class AiProvider {
         if(!c.problem().isBlank())throw new AiException(c.problem());
         List<String> models=new ArrayList<>();models.add(c.model());models.addAll(c.fallbacks());
         String reason="no response";boolean jsonObjectOnly=false;
+        // before() is a rate gate (one unit per logical call, whatever the retry policy does); record() is a cost ledger (one per billed response).
+        if(c.gemini())GUARD.before();
         for(String model:models){
             for(int attempt=0;attempt<2;attempt++){
-                if(c.gemini())GUARD.before();
                 try{
                     Map<String,Object> body=new LinkedHashMap<>();
                     body.put("model",model);body.put("temperature",0);body.put("max_tokens",maxTokens);
@@ -71,6 +72,7 @@ public final class AiProvider {
                     reason=model+" returned an empty answer";break;
                 }catch(RestClientResponseException ex){
                     int code=ex.getStatusCode().value();
+                    if(c.gemini()){try{JsonNode usage=MAPPER.readTree(ex.getResponseBodyAsString()).path("usage");if(usage.isObject()){long in=usage.path("prompt_tokens").asLong(),total=usage.path("total_tokens").asLong();GUARD.record(in,Math.max(0,total-in));}}catch(AiException guard){throw guard;}catch(Exception notJson){/* no usage block: record nothing */}}
                     String error=ex.getResponseBodyAsString().toLowerCase(Locale.ROOT);// Gemini answers a bad key with HTTP 400
                     LOG.log(System.Logger.Level.WARNING,c.name()+" HTTP "+code+" on "+model+" for "+(schemaName==null?"text":schemaName)+": "+error.replaceAll("\\s+"," ").substring(0,Math.min(300,error.replaceAll("\\s+"," ").length())));
                     if(code==401||code==403||error.contains("api key")||error.contains("api_key"))throw new AiException(c.name()+" API key rejected (HTTP "+code+")");
@@ -79,6 +81,7 @@ public final class AiProvider {
                     reason=code==429?c.name()+" rate limit reached ("+model+")":c.name()+" HTTP "+code+" ("+model+")";
                     if(code!=429&&code<500)throw new AiException(reason);
                     if(attempt==0)sleep();
+                }catch(AiException ex){throw ex;// guard failures must surface, not be retried
                 }catch(org.springframework.web.client.ResourceAccessException ex){// timeout or dropped connection: worth one more try
                     reason=model+" unreachable: "+(ex.getCause()==null?"connection failed":ex.getCause().getClass().getSimpleName());
                     if(attempt==0)sleep();
