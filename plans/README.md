@@ -58,7 +58,7 @@ After that, plans within a tier are independent and may run in any order or in p
 | 016 | [Front-end consolidation](016-frontend-consolidation.md) | 4 | M | PARTIAL (see report) |
 | 017 | [Tests for the anti-fabrication seam](017-integrity-tests.md) | 5 | M | DONE |
 | 018 | [Documentation drift and orphaned checks](018-docs-and-orphans.md) | 4 | S | PARTIAL (orphan checks not wired in) |
-| 019 | [Architecture debt, staged](019-architecture-debt.md) | 6 | L | PARTIAL (stage 1 part, stage 4 tests only) |
+| 019 | [Architecture debt, staged](019-architecture-debt.md) | 6 | L | DONE |
 
 ## Considered and rejected
 
