@@ -26,17 +26,17 @@ public class DoiContentService {
 
     public void enrich(Paper paper) {
         if(paper.getDoi()==null||paper.getDoi().isBlank()) return;
-        try { JsonNode work=crossref(paper.getDoi()); String abstractText=cleanXml(work.path("abstract").asText("")); if(!abstractText.isBlank())paper.setAbstractText(abstractText); } catch(Exception ignored) {}
+        try { JsonNode work=crossref(paper.getDoi()); String abstractText=cleanXml(work.path("abstract").asText("")); if(!abstractText.isBlank())paper.setAbstractText(abstractText); } catch(Exception ignored) {/* best effort: the next source is tried */}
         if(paper.getAbstractText()==null||paper.getAbstractText().isBlank()) {
-            try { JsonNode work=openAlex(paper.getDoi()); String abstractText=reconstruct(work.path("abstract_inverted_index")); if(!abstractText.isBlank())paper.setAbstractText(abstractText); } catch(Exception ignored) {}
+            try { JsonNode work=openAlex(paper.getDoi()); String abstractText=reconstruct(work.path("abstract_inverted_index")); if(!abstractText.isBlank())paper.setAbstractText(abstractText); } catch(Exception ignored) {/* best effort: the next source is tried */}
         }
         if(paper.getAbstractText()==null||paper.getAbstractText().isBlank()) {
-            try { String abstractText=publisherAbstract(paper.getDoi()); if(!abstractText.isBlank())paper.setAbstractText(abstractText); } catch(Exception ignored) {}
+            try { String abstractText=publisherAbstract(paper.getDoi()); if(!abstractText.isBlank())paper.setAbstractText(abstractText); } catch(Exception ignored) {/* best effort: the next source is tried */}
         }
         if(paper.getConclusionText()!=null&&!paper.getConclusionText().isBlank()) return;
-        try { if(fetchEuropePmc(paper)) return; } catch(Exception ignored) {}
-        try { fetchOpenAlexPdf(paper); } catch(Exception ignored) {}
-        if(paper.getConclusionText().isBlank()&&!paper.getSourceUrl().isBlank())try{publisherFullText(paper);}catch(Exception ignored){}
+        try { if(fetchEuropePmc(paper)) return; } catch(Exception ignored) {/* best effort: the next source is tried */}
+        try { fetchOpenAlexPdf(paper); } catch(Exception ignored) {/* best effort: the next source is tried */}
+        if(paper.getConclusionText().isBlank()&&!paper.getSourceUrl().isBlank())try{publisherFullText(paper);}catch(Exception ignored){/* best effort: no publisher text */}
         if(paper.getInsights().isEmpty())paper.setInsights(llm.extract(paper.getDoi(),paper.getAbstractText(),"","","","",paper.getConclusionText()));
         paper.setRetrievalStatus(!paper.getConclusionText().isBlank()?"Full text and conclusion available":!paper.getAbstractText().isBlank()?"Abstract available; upload PDF for conclusion":"Metadata only; upload source PDF");
         paper.setExtractionMode(llm.lastMode());

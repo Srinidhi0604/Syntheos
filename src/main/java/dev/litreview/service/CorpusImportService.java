@@ -12,6 +12,7 @@ import java.util.zip.*;
 
 @Service
 public class CorpusImportService {
+    private static final System.Logger LOG=System.getLogger(CorpusImportService.class.getName());
     private final WorkspaceService workspace;private final DoiService doi;private final DoiContentService content;
     private final ExecutorService workers=Executors.newFixedThreadPool(4);
     private final ExecutorService extractionWorker=Executors.newSingleThreadExecutor();
@@ -75,7 +76,7 @@ public class CorpusImportService {
     /** A downloaded PDF follows the saved paper only when its text was used and no PDF is stored yet. */
     private void keepPdf(String from,String to,boolean used){
         var source=java.nio.file.Path.of("data","pdfs",from+".pdf");var target=java.nio.file.Path.of("data","pdfs",to+".pdf");
-        try{if(!java.nio.file.Files.exists(source))return;if(used&&!java.nio.file.Files.exists(target))java.nio.file.Files.move(source,target);else java.nio.file.Files.delete(source);}catch(IOException ignored){}
+        try{if(!java.nio.file.Files.exists(source))return;if(used&&!java.nio.file.Files.exists(target))java.nio.file.Files.move(source,target);else java.nio.file.Files.delete(source);}catch(IOException e){LOG.log(System.Logger.Level.WARNING,"could not move or remove a downloaded PDF: "+e);}
     }
     private double titleOverlap(String a,String b){Set<String>x=new HashSet<>(Arrays.asList(a.toLowerCase(Locale.ROOT).split("\\W+"))),y=new HashSet<>(Arrays.asList(b.toLowerCase(Locale.ROOT).split("\\W+")));Set<String>stop=Set.of("a","an","and","the","for","of","in","with","to","using");x.removeAll(stop);y.removeAll(stop);int size=Math.min(x.size(),y.size());x.retainAll(y);return size==0?1:(double)x.size()/size;}
     public void publishers(){

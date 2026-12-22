@@ -9,6 +9,7 @@ import java.util.*;
 
 @Service
 public class LlmExtractionService {
+    private static final System.Logger LOG=System.getLogger(LlmExtractionService.class.getName());
     private static final List<String> FIELDS=List.of("Abstract Focus","Conclusion","Key Contributions (with metrics)","Drawbacks / Gaps","Future Work");
     private final RestClient client=localClient();
     private final ThreadLocal<String> lastMode=ThreadLocal.withInitial(()->"Source excerpts");
@@ -32,7 +33,7 @@ public class LlmExtractionService {
             }
             Map<String,Object> schema=Map.of("type","object","properties",Map.of("fields",Map.of("type","object","properties",properties,"required",FIELDS,"additionalProperties",false)),"required",List.of("fields"),"additionalProperties",false);
             String content=AiProvider.chat(ai,"You extract cautious, source-grounded literature review findings.",prompt,"paper_findings",schema,1800);
-            try{var dir=java.nio.file.Path.of("data","extraction-runs");java.nio.file.Files.createDirectories(dir);java.nio.file.Files.writeString(dir.resolve(java.util.UUID.randomUUID()+".json"),content);}catch(Exception ignored){}
+            try{new JsonStore(mapper,false).writeBytes(java.nio.file.Path.of("data","extraction-runs",java.util.UUID.randomUUID()+".json"),content.getBytes(java.nio.charset.StandardCharsets.UTF_8));}catch(Exception e){LOG.log(System.Logger.Level.WARNING,"could not keep the extraction run record: "+e);}
             JsonNode fields=mapper.readTree(content).path("fields"); Map<String,JsonNode> byName=new HashMap<>();if(fields.isObject())fields.fields().forEachRemaining(e->byName.put(e.getKey(),e.getValue()));else fields.forEach(n->byName.put(n.path("field").asText(),n));
             if(!byName.keySet().containsAll(FIELDS))throw new IllegalStateException("Model omitted required extraction fields");
             List<Insight> out=new ArrayList<>();

@@ -1,16 +1,15 @@
 package dev.litreview.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
 import java.util.function.Supplier;
 
 /** Stops Gemini calls once a daily request cap or an estimated monthly spend is reached. Persists to a small JSON file. */
 public class AiUsageGuard {
     public static class Usage {public String day="",month="";public int requestsToday,requestsThisMonth;public double spentUsdThisMonth;}
+    private final JsonStore store=new JsonStore(new ObjectMapper(),true);
     private final Path file;private final int maxPerDay;private final double monthlyBudget,priceIn,priceOut;
     private final Supplier<LocalDate> today;private final ObjectMapper mapper=new ObjectMapper();
     public AiUsageGuard(Path file,int maxPerDay,double monthlyBudget,double priceInPerM,double priceOutPerM){this(file,maxPerDay,monthlyBudget,priceInPerM,priceOutPerM,LocalDate::now);}
@@ -30,7 +29,7 @@ public class AiUsageGuard {
     private Usage load()throws AiProvider.AiException{
         Usage u;
         if(!Files.exists(file))u=new Usage();
-        else try{u=mapper.readValue(file.toFile(),Usage.class);}
+        else try{u=store.read(file,Usage.class);}
         catch(Exception e){throw new AiProvider.AiException("Cannot read the AI usage counter at "+file+". Delete it to reset the cap deliberately.");}
         LocalDate now=today.get();String day=now.toString(),month=day.substring(0,7);
         if(!month.equals(u.month)){u.month=month;u.requestsThisMonth=0;u.spentUsdThisMonth=0;}
@@ -42,11 +41,7 @@ public class AiUsageGuard {
         // delete data/ai-usage.json to reset the cap on purpose, but must not blow the budget
         // because the disk was full.
         try{
-            Path abs=file.toAbsolutePath();Files.createDirectories(abs.getParent());
-            Path temp=abs.resolveSibling(abs.getFileName()+".tmp");
-            mapper.writerWithDefaultPrettyPrinter().writeValue(temp.toFile(),u);
-            try{Files.move(temp,abs,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
-            catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,abs,StandardCopyOption.REPLACE_EXISTING);}
+            store.write(file,u);
         }catch(Exception e){throw new AiProvider.AiException("Cannot write the AI usage counter at "+file+": "+e.getMessage());}
     }
 }

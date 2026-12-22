@@ -91,7 +91,7 @@ public final class AiProvider {
         throw new AiException(reason);
     }
 
-    static String setting(String env,String property){String value=env(env);if(!value.isBlank())return value;try{Properties p=new Properties();try(var in=Files.newInputStream(Path.of("data","ai.properties"))){p.load(in);}return p.getProperty(property,"");}catch(Exception ignored){return "";}}
+    static String setting(String env,String property){String value=env(env);if(!value.isBlank())return value;try{Properties p=new Properties();try(var in=Files.newInputStream(Path.of("data","ai.properties"))){p.load(in);}return p.getProperty(property,"");}catch(Exception ignored){return "";/* no data/ai.properties: every setting then comes from the environment */}}
     private static String env(String name){String v=System.getenv(name);return v==null?"":v.trim();}
     private static String or(String v,String fallback){return v==null||v.isBlank()?fallback:v;}
     private static double number(String name,double fallback){try{return Double.parseDouble(env(name));}catch(Exception e){return fallback;}}

@@ -49,7 +49,7 @@ public class DoiService {
         for(String raw:input.split("\\s+|,(?=\\s*(?:https?://(?:dx\\.)?doi\\.org/)?10\\.)")){
             String value=raw.trim();if(value.length()>2&&((value.startsWith("(")&&value.endsWith(")"))||(value.startsWith("[")&&value.endsWith("]"))))value=value.substring(1,value.length()-1);
             value=stripResolver(value);
-            try{value=java.net.URLDecoder.decode(value.replace("+","%2B"),StandardCharsets.UTF_8);}catch(IllegalArgumentException ignored){}
+            try{value=java.net.URLDecoder.decode(value.replace("+","%2B"),StandardCharsets.UTF_8);}catch(IllegalArgumentException ignored){/* not percent-encoded: use the text as typed */}
             if(!value.isBlank())out.add(value);
         }return out;
     }

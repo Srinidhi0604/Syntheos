@@ -79,7 +79,7 @@ public class WorkpadController {
         var out=new LinkedHashMap<String,Integer>();
         for(var e:m.entrySet()){
             if(e.getValue() instanceof Number n)out.put(String.valueOf(e.getKey()),n.intValue());
-            else try{out.put(String.valueOf(e.getKey()),Integer.parseInt(String.valueOf(e.getValue()).strip()));}catch(NumberFormatException ignored){}
+            else try{out.put(String.valueOf(e.getKey()),Integer.parseInt(String.valueOf(e.getValue()).strip()));}catch(NumberFormatException ignored){/* a non-numeric count is left out of the totals */}
         }
         return out;
     }

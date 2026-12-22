@@ -15,8 +15,10 @@ import org.springframework.scheduling.annotation.Scheduled;
 
 @Service
 public class WorkspaceService {
+    private static final System.Logger LOG=System.getLogger(WorkspaceService.class.getName());
     private final Path file;
     private final ObjectMapper mapper=new ObjectMapper();
+    private final JsonStore store=new JsonStore(mapper,true);
     private final RestClient client=HttpClients.bounded();
     private WorkspaceState state;
     private final DoiService dois;
@@ -34,7 +36,7 @@ public class WorkspaceService {
     /** Writes pending progress now. Takes the same monitor as every mutator; there is no second lock. */
     synchronized void flush(){flushScheduled=false;if(dirty)save();}
     @jakarta.annotation.PreDestroy synchronized void shutdown(){flush();flusher.shutdown();}
-    private synchronized void save(){try{Files.createDirectories(file.getParent());Path temp=file.resolveSibling("workspace.json.tmp");mapper.writerWithDefaultPrettyPrinter().writeValue(temp.toFile(),state);try{Files.move(temp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}}catch(Exception e){throw new IllegalStateException("Cannot save workspace",e);}dirty=false;try{libraryEvents.changed();}catch(Exception ignored){}}
+    private synchronized void save(){try{store.write(file,state);}catch(Exception e){throw new IllegalStateException("Cannot save workspace",e);}dirty=false;try{libraryEvents.changed();}catch(Exception ignored){/* a page that cannot be told about the change is not worth failing a save */}}
     private final LiteratureSearchService searches=new LiteratureSearchService();
     private List<String> searchMessages=List.of();
     public synchronized List<String> searchMessages(){return searchMessages;}
@@ -126,5 +128,5 @@ public class WorkspaceService {
     public synchronized void removeSession(String id){if(state.sessions.removeIf(session->session.id.equals(id)))save();}
     public synchronized void addMember(String name){if(name!=null&&!name.isBlank()&&!state.teamMembers.contains(name.trim())){state.teamMembers.add(name.trim());save();}}
     public synchronized void removeMember(String name){state.teamMembers.remove(name);save();}
-    @Scheduled(fixedDelay=3600000) public synchronized void scheduledRoutines(){for(var r:state.routines){if(!r.enabled)continue;try{LocalDateTime last=r.lastRun.isBlank()?LocalDateTime.MIN:LocalDateTime.parse(r.lastRun);long hours=r.frequency.equals("daily")?24:168;if(Duration.between(last,LocalDateTime.now()).toHours()>=hours)runRoutine(r.id);}catch(Exception ignored){}}}
+    @Scheduled(fixedDelay=3600000) public synchronized void scheduledRoutines(){for(var r:state.routines){if(!r.enabled)continue;try{LocalDateTime last=r.lastRun.isBlank()?LocalDateTime.MIN:LocalDateTime.parse(r.lastRun);long hours=r.frequency.equals("daily")?24:168;if(Duration.between(last,LocalDateTime.now()).toHours()>=hours)runRoutine(r.id);}catch(Exception e){LOG.log(System.Logger.Level.WARNING,"scheduled routine failed: "+e);}}}
 }

@@ -93,12 +93,7 @@ public class StructureService {
     }
 
     private void save(){
-        try{
-            Files.createDirectories(file.toAbsolutePath().getParent());
-            Path temp=file.resolveSibling(file.getFileName()+".tmp");
-            mapper.writeValue(temp.toFile(),cache);
-            try{Files.move(temp,file,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);}
-            catch(AtomicMoveNotSupportedException unsupported){Files.move(temp,file,StandardCopyOption.REPLACE_EXISTING);}
-        }catch(Exception e){log.warn("Cannot save structure cache: {}",e.toString());}
+        try{new JsonStore(mapper,false).write(file,cache);}
+        catch(Exception e){log.warn("Cannot save structure cache: {}",e.toString());}
     }
 }
