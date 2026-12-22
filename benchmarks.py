@@ -170,6 +170,11 @@ class StabilityBenchmarkEngine:
     def benchmark_ddg(self, residue, rsa, mut_res3):
         wt_res3 = residue.get_resname()
         dv = delta_volume(wt_res3, mut_res3)
+        # Unknown solvent exposure. Two conventions coexist on purpose, so published benchmark numbers do not move:
+        #  - ddG here returns 0.0 (no evidence, so no predicted change);
+        #  - the Tm / aggregation / stability scores below treat unknown RSA as 0.0 (fully buried), the cautious assumption for a destabilising change.
+        #  - pipeline.py (the design loop) does neither: it rejects the proposal with a stated reason, because a design must not be scored on a guess.
+        # If you change one, change the others and re-run the benchmarks before publishing numbers.
         if rsa is None:
             return 0.0
         if rsa < 0.25:

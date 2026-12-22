@@ -56,7 +56,43 @@ public class WorkspaceService {
         Paper p=found.get(0);content.enrich(p);state.library.add(p);save();return true;
     }
     public synchronized void remove(String doi){List<Paper> removed=state.library.stream().filter(p->p.getId().equals(doi)||(!doi.isBlank()&&p.getDoi().equalsIgnoreCase(doi))).toList();state.library.removeAll(removed);for(Paper p:removed)if(state.deletedPapers.stream().noneMatch(d->d.getId().equals(p.getId())))state.deletedPapers.add(0,p);save();}
-    public synchronized void importPapers(List<Paper> papers){for(Paper p:papers){for(Insight insight:p.getInsights()){if(!insight.getEvidence().isBlank()&&!dev.litreview.research.QuoteCheck.appearsIn(insight.getEvidence(),p)){insight.setEvidence("");insight.setValue("Supporting passage failed verification against stored source text.");p.setExtractionMode("Some evidence failed validation; re-extract");}}Paper old=state.library.stream().filter(x->x.getId().equals(p.getId())||(!p.getZoteroKey().isBlank()&&x.getZoteroKey().equals(p.getZoteroKey()))||(!p.getDoi().isBlank()&&x.getDoi().equalsIgnoreCase(p.getDoi()))).findFirst().orElse(null);if(old!=null){p.setId(old.getId());for(String tag:old.getTags())if(!p.getTags().contains(tag))p.getTags().add(tag);if(p.getZoteroKey().isBlank())p.setZoteroKey(old.getZoteroKey());if(p.getAbstractText().isBlank())p.setAbstractText(old.getAbstractText());if(p.getFullText().isBlank())p.setFullText(old.getFullText());if(p.getConclusionText().isBlank())p.setConclusionText(old.getConclusionText());if(p.getSourceFile().isBlank())p.setSourceFile(old.getSourceFile());if(p.getSourceUrl().isBlank())p.setSourceUrl(old.getSourceUrl());if(p.getInsights().isEmpty())p.setInsights(new ArrayList<>(old.getInsights()));if(p.getOriginalBibtex().isBlank())p.setOriginalBibtex(old.getOriginalBibtex());}state.library.removeIf(x->x.getId().equals(p.getId()));state.library.add(p);}state.extractions=state.library.stream().filter(p->!p.getInsights().isEmpty()).count();save();}
+    /** Adds or merges papers into the library. An incoming field wins when it is non-blank; a blank one is filled from the stored paper (see ImportPapersTest). */
+    public synchronized void importPapers(List<Paper> papers){
+        for(Paper p:papers){
+            blankUnverifiedEvidence(p);
+            Paper old=findStored(p);
+            if(old!=null)mergeFromStored(p,old);
+            state.library.removeIf(x->x.getId().equals(p.getId()));
+            state.library.add(p);// moves the paper to the end of the library: today's behaviour, pinned by ImportPapersTest
+        }
+        state.extractions=state.library.stream().filter(p->!p.getInsights().isEmpty()).count();
+        save();
+    }
+    /** Evidence that is not in the paper's own text is blanked, never kept. */
+    private void blankUnverifiedEvidence(Paper p){
+        for(Insight insight:p.getInsights()){
+            if(!insight.getEvidence().isBlank()&&!dev.litreview.research.QuoteCheck.appearsIn(insight.getEvidence(),p)){
+                insight.setEvidence("");insight.setValue("Supporting passage failed verification against stored source text.");
+                p.setExtractionMode("Some evidence failed validation; re-extract");
+            }
+        }
+    }
+    /** The library paper this one is a new copy of: same id, or same Zotero key, or same DOI (the first library paper matching any of the three). */
+    private Paper findStored(Paper p){
+        return state.library.stream().filter(x->x.getId().equals(p.getId())||(!p.getZoteroKey().isBlank()&&x.getZoteroKey().equals(p.getZoteroKey()))||(!p.getDoi().isBlank()&&x.getDoi().equalsIgnoreCase(p.getDoi()))).findFirst().orElse(null);
+    }
+    private static void mergeFromStored(Paper p,Paper old){
+        p.setId(old.getId());
+        for(String tag:old.getTags())if(!p.getTags().contains(tag))p.getTags().add(tag);
+        if(p.getZoteroKey().isBlank())p.setZoteroKey(old.getZoteroKey());
+        if(p.getAbstractText().isBlank())p.setAbstractText(old.getAbstractText());
+        if(p.getFullText().isBlank())p.setFullText(old.getFullText());
+        if(p.getConclusionText().isBlank())p.setConclusionText(old.getConclusionText());
+        if(p.getSourceFile().isBlank())p.setSourceFile(old.getSourceFile());
+        if(p.getSourceUrl().isBlank())p.setSourceUrl(old.getSourceUrl());
+        if(p.getInsights().isEmpty())p.setInsights(new ArrayList<>(old.getInsights()));
+        if(p.getOriginalBibtex().isBlank())p.setOriginalBibtex(old.getOriginalBibtex());
+    }
     public synchronized void restorePaper(String id){state.deletedPapers.stream().filter(p->p.getId().equals(id)).findFirst().ifPresent(p->{state.deletedPapers.remove(p);state.library.add(p);save();});}
     public synchronized WorkspaceState.LibraryCollection createCollection(String name){if(name==null||name.isBlank())throw new IllegalArgumentException("Enter a collection name");var c=new WorkspaceState.LibraryCollection();c.name=name.trim();state.collections.add(c);save();return c;}
     public synchronized void renameCollection(String id,String name){state.collections.stream().filter(c->c.id.equals(id)).findFirst().ifPresent(c->{c.name=name.trim();save();});}
@@ -73,7 +109,22 @@ public class WorkspaceService {
     public synchronized void recordDuplicateDecision(String firstId,String secondId,boolean duplicate,String reason,String method){state.duplicateDecisions.removeIf(x->x.firstId.equals(firstId)&&x.secondId.equals(secondId)||x.firstId.equals(secondId)&&x.secondId.equals(firstId));var d=new WorkspaceState.DuplicateDecision();d.firstId=firstId;d.secondId=secondId;d.duplicate=duplicate;d.reason=reason;d.method=method;state.duplicateDecisions.add(d);save();}
     public synchronized void tagPapers(List<String> ids,String tag,boolean add){if(tag==null||tag.isBlank())return;for(Paper p:state.library)if(ids.contains(p.getId())){if(add&&!p.getTags().contains(tag.trim()))p.getTags().add(tag.trim());if(!add)p.getTags().remove(tag.trim());}save();}
     public synchronized void deletePapers(List<String> ids){for(String id:ids)remove(id);}
-    public synchronized void mergePapers(String keepId,String mergeId){Paper keep=state.library.stream().filter(p->p.getId().equals(keepId)).findFirst().orElseThrow();Paper other=state.library.stream().filter(p->p.getId().equals(mergeId)).findFirst().orElseThrow();if(keep==other)return;if(keep.getAbstractText().length()<other.getAbstractText().length())keep.setAbstractText(other.getAbstractText());if(keep.getFullText().length()<other.getFullText().length()){keep.setFullText(other.getFullText());keep.setSourceFile(other.getSourceFile());}if(keep.getConclusionText().length()<other.getConclusionText().length())keep.setConclusionText(other.getConclusionText());if(keep.getInsights().isEmpty())keep.setInsights(other.getInsights());for(String tag:other.getTags())if(!keep.getTags().contains(tag))keep.getTags().add(tag);for(var c:state.collections)if(c.paperIds.remove(mergeId)&&!c.paperIds.contains(keepId))c.paperIds.add(keepId);for(var comment:state.libraryComments)if(comment.paperId.equals(mergeId))comment.paperId=keepId;state.duplicateDecisions.removeIf(d->d.firstId.equals(mergeId)||d.secondId.equals(mergeId));state.library.remove(other);save();}
+    public synchronized void mergePapers(String keepId,String mergeId){
+        Paper keep=state.library.stream().filter(p->p.getId().equals(keepId)).findFirst().orElseThrow();
+        Paper other=state.library.stream().filter(p->p.getId().equals(mergeId)).findFirst().orElseThrow();
+        if(keep==other)return;
+        // The longer text wins.
+        if(keep.getAbstractText().length()<other.getAbstractText().length())keep.setAbstractText(other.getAbstractText());
+        if(keep.getFullText().length()<other.getFullText().length()){keep.setFullText(other.getFullText());keep.setSourceFile(other.getSourceFile());}
+        if(keep.getConclusionText().length()<other.getConclusionText().length())keep.setConclusionText(other.getConclusionText());
+        if(keep.getInsights().isEmpty())keep.setInsights(other.getInsights());
+        for(String tag:other.getTags())if(!keep.getTags().contains(tag))keep.getTags().add(tag);
+        // Everything that pointed at the merged paper now points at the kept one.
+        for(var c:state.collections)if(c.paperIds.remove(mergeId)&&!c.paperIds.contains(keepId))c.paperIds.add(keepId);
+        for(var comment:state.libraryComments)if(comment.paperId.equals(mergeId))comment.paperId=keepId;
+        state.duplicateDecisions.removeIf(d->d.firstId.equals(mergeId)||d.secondId.equals(mergeId));
+        state.library.remove(other);save();
+    }
     public synchronized void keepBoth(String a,String b){String pair=a.compareTo(b)<0?a+":"+b:b+":"+a;if(!state.ignoredDuplicatePairs.contains(pair))state.ignoredDuplicatePairs.add(pair);save();}
     public synchronized List<List<Paper>> duplicatePairs(){
         List<List<Paper>> out=new ArrayList<>();int n=state.library.size();
@@ -105,7 +156,18 @@ public class WorkspaceService {
         }
         r.content=b.toString();state.reports.add(0,r);save();return r;
     }
-    public synchronized WorkspaceState.ResearchReport reportSelected(String question,List<String> ids){WorkspaceState.ResearchReport r=new WorkspaceState.ResearchReport();r.question=question;StringBuilder b=new StringBuilder("# "+question+"\n\n");for(Paper p:state.library)if(ids.contains(p.getId())){r.dois.add(p.getDoi());b.append("## ").append(p.getTitle()).append(" (").append(p.getYear()).append(")\nDOI: ").append(p.getDoi()).append("\n\n");if(!p.getAbstractText().isBlank())b.append("**Abstract:** ").append(p.getAbstractText()).append("\n\n");if(!p.getConclusionText().isBlank())b.append("**Conclusion:** ").append(p.getConclusionText()).append("\n\n");for(Insight i:p.getInsights())if(!i.getValue().isBlank())b.append("**").append(i.getField()).append(":** ").append(i.getValue()).append("\n\n");}r.content=b.toString();state.reports.add(0,r);save();return r;}
+    public synchronized WorkspaceState.ResearchReport reportSelected(String question,List<String> ids){
+        WorkspaceState.ResearchReport r=new WorkspaceState.ResearchReport();r.question=question;
+        StringBuilder b=new StringBuilder("# "+question+"\n\n");
+        for(Paper p:state.library)if(ids.contains(p.getId())){r.dois.add(p.getDoi());appendPaper(b,p);}
+        r.content=b.toString();state.reports.add(0,r);save();return r;
+    }
+    private static void appendPaper(StringBuilder b,Paper p){
+        b.append("## ").append(p.getTitle()).append(" (").append(p.getYear()).append(")\nDOI: ").append(p.getDoi()).append("\n\n");
+        if(!p.getAbstractText().isBlank())b.append("**Abstract:** ").append(p.getAbstractText()).append("\n\n");
+        if(!p.getConclusionText().isBlank())b.append("**Conclusion:** ").append(p.getConclusionText()).append("\n\n");
+        for(Insight i:p.getInsights())if(!i.getValue().isBlank())b.append("**").append(i.getField()).append(":** ").append(i.getValue()).append("\n\n");
+    }
     public synchronized WorkspaceState.SystematicReview reviewSelected(String title,String question,List<String> ids){var r=review(title,question,"");r.paperIds.addAll(ids);save();return r;}
     public synchronized WorkspaceState.SystematicReview review(String title,String question,String criteria){WorkspaceState.SystematicReview r=new WorkspaceState.SystematicReview();r.title=title;r.question=question;r.criteria=criteria;state.reviews.add(0,r);save();return r;}
     public synchronized void screen(String id,String doi,String decision,String reason){state.reviews.stream().filter(r->r.id.equals(id)).findFirst().ifPresent(r->{r.decisions.put(doi,decision);r.reasons.put(doi,reason);save();});}

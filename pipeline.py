@@ -138,6 +138,7 @@ class LocalPhysicsEngine:
                 "reasons": reasons + [f"No solvent-accessible-surface value for residue {res_num} in chain {chain_id}; the structure may use non-standard numbering."],
             }
         sasa_val = area.total
+        # Unknown SASA never reaches here: it was rejected above with a stated reason (see the unknown-RSA note in benchmarks.py:benchmark_ddg).
         rsa = sasa_val / MAX_SASA.get(wt_res3, 180.0)
         ddg_estimate = 0.0
 
