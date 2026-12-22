@@ -2,7 +2,7 @@
 
 Reference for the eight benchmarks behind the **Stability benchmarks** tab (`/app/benchmarks`). The page runs a mutation design pipeline and scores every candidate that survives the 3D geometry gate. This file describes what each benchmark measures and how it is computed. Run instructions, endpoints and environment variables are in the [README](README.md#stability-benchmarks).
 
-Code: `benchmarks.py` (benchmarks 4–8), `pipeline.py` (3D gate, rounds, benchmark 1–3 aggregation), `agnes_judge.py` (ranking), `compute_benchmark_pipeline.py` (post-screening micro-environment and behavioral analysis), `run_benchmark_suite.py` (five-protein suite), `main.py` (FastAPI service).
+Code: `benchmarks.py` (benchmarks 4–8), `esm_scorer.py` (optional ESM-2 score), `pipeline.py` (3D gate, rounds, benchmark 1–3 aggregation), `agnes_judge.py` (ranking), `compute_benchmark_pipeline.py` (post-screening micro-environment and behavioral analysis), `run_benchmark_suite.py` (five-protein suite), `main.py` (FastAPI service), `validation/` (agreement with experimental ΔΔG).
 
 ## Pipeline in brief
 
@@ -81,6 +81,8 @@ Uses the Kyte-Doolittle hydrophobicity index weighted by exposure:
 
 The base is 60 so that a neutral candidate (no ddG change, BLOSUM62 0, no ΔTm or salt-bridge change, solubility 100, compatible secondary structure) scores 70. Active-site clearance is not part of the score: it is a pass/fail gate before scoring. The weights live in `COMPOSITE_WEIGHTS` and `COMPOSITE_PENALTIES` in `benchmarks.py`; a metric added to the engine must be added there too, even at weight 0.
 
+Measured against 669 experimental ΔΔG values, this score ranks candidates at Spearman −0.058, slightly worse than chance. Do not present it as a stability ranking; see [validation/RESULTS.md](validation/RESULTS.md).
+
 It orders the candidates before the judge sees them; the judge is free to rank differently and explains why.
 
 ## Agnes AI judge
@@ -139,13 +141,26 @@ The report is rewritten after each protein, so an interrupted run keeps what fin
 | `blosum62_score` | score | Substitution tolerance; ≤ −2 caution |
 | `secondary_structure_compatible` | bool | No helix breaker inside a helix |
 | `active_site_clearance_A` | Å | Distance to the nearest protected residue |
+| `esm_llr` | log-ratio | ESM-2 zero-shot `log p(mut) − log p(wt)`; `None` unless `torch` and `fair-esm` are installed |
 
 `diagnostics` adds `rsa`, `neighbor_count`, `delta_vol_A3`, `secondary_structure`, `phi_deg`, `psi_deg`, `conservative_swap`, `caution_flag` and `beta_sheet_reward`.
+
+## Benchmark 9 — ESM-2 zero-shot score (`esm_llr`)
+
+Optional and reported only. `esm_scorer.py` runs one forward pass of ESM-2 over the chain's sequence and reports `log p(mut) − log p(wt)` at the mutated site: positive means the language model finds the mutant residue at least as plausible as the wild type. The sequence comes from ATOM records, so the residue is located through PDB author numbering, not its index.
+
+`torch` and `fair-esm` are **not** in `requirements.txt`. Without them `esm_llr` is `None` and nothing else changes. The default checkpoint is `esm2_t12_35M_UR50D` (~150 MB), overridable with `SYNTHEOS_ESM_MODEL`; the 650M checkpoint scored +0.251 against the 35M's +0.237 on the validation set, which does not justify 17× the compute.
+
+This is the only metric here with measured predictive power, and it is still weighted `0.0`. The reason is in [validation/RESULTS.md](validation/RESULTS.md): the other weights were never fit to data, so a fitted term beside unfitted ones would not make the composite meaningful.
+
+## Validation
+
+[`validation/`](validation/README.md) scores all 669 variants of the S669 experimental ΔΔG benchmark through `StabilityBenchmarkEngine.score()` and compares the result against the 20 published tools shipped with that dataset. Headline: benchmark 4 reaches Spearman +0.012 and the composite −0.058, against +0.255 to +0.463 for the published tools; ESM-2 zero-shot reaches +0.251 and the geometry features plus ESM-2 reach +0.330 cross-validated. Full table and reading in [validation/RESULTS.md](validation/RESULTS.md).
 
 ## Limits
 
 - Benchmarks 4–8 are **proxies**, not free-energy or melting-temperature calculations: no molecular dynamics, no empirical ΔΔG predictor, single static structure.
-- The rules are hand-written heuristics calibrated on general protein behaviour; they can be wrong for a specific protein.
+- The rules are hand-written heuristics calibrated on general protein behaviour; they can be wrong for a specific protein. Measured, they are wrong often enough to rank at chance: see [validation/RESULTS.md](validation/RESULTS.md).
 - RSA comes from FreeSASA on the downloaded structure; missing residues or chains change the numbers.
 - Judge verdicts are model output. Citation numbers in research reports are checked, but the judge's scores and claims are not machine-verified against the metrics.
-- Benchmark 1's raw baseline is one Round 1 sample per protein, not a statistical study.
+- Benchmark 1's raw baseline is one Round 1 sample per protein, not a statistical study. Its final rate is also circular: it measures agreement with the geometry gate that defines safety, so it cannot fail.

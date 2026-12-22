@@ -298,6 +298,14 @@ The benchmark code is Python and runs as a separate process. The Spring Boot app
 | `pipeline.py` | Structure fetch, 3D physics gate, AI proposal rounds, run assembly |
 | `run_benchmark_suite.py` | The five-protein suite, writes `benchmark_summary_report.json` |
 | `main.py` | FastAPI service: `POST` and `GET /api/v1/design` |
+| `esm_scorer.py` | Optional ESM-2 zero-shot score (`esm_llr`); returns `None` unless `torch` and `fair-esm` are installed |
+| `validation/` | Agreement with experimental ΔΔG on the S669 benchmark; see [validation/RESULTS.md](validation/RESULTS.md) |
+
+### How well do the scores work?
+
+Measured on 669 experimentally characterised variants, benchmarks 4–8 rank candidates at chance: Spearman +0.012 for the ΔΔG proxy and −0.058 for the composite score, against +0.255 to +0.463 for the 20 published tools shipped with that dataset. ESM-2 zero-shot reaches +0.251 and the geometry features combined with ESM-2 reach +0.330 cross-validated.
+
+The 3D geometry gate is the sound part: distances, clash counts and disulfide detection are measured from coordinates. The composite score on top of it should not be presented as a stability ranking. Method, full table and reproduction steps: [validation/README.md](validation/README.md).
 | `requirements.txt` | Python dependencies |
 
 Benchmark definitions, formulas and limits: [BENCHMARKS.md](BENCHMARKS.md).

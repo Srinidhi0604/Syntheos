@@ -26,3 +26,7 @@ data/test-corpus/*
 
 # Generated knowledge-graph output (regenerate with /graphify)
 graphify-out/
+
+# Validation datasets are fetched, not committed (44 MB archive, ~200 MB expanded)
+validation/data/
+validation/*.json

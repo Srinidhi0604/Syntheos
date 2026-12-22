@@ -4,6 +4,8 @@ from Bio.Align import substitution_matrices
 from Bio.PDB import NeighborSearch, PDBParser
 from Bio.PDB.vectors import Vector, calc_dihedral
 
+import esm_scorer
+
 BLOSUM62 = substitution_matrices.load("BLOSUM62")
 
 AA_VOLUME = {
@@ -64,6 +66,12 @@ COMPOSITE_WEIGHTS = {
     "salt_bridge_delta": 1.5,
     "solubility_score": 0.1,
     "active_site_clearance_A": 0.0,
+    # esm_llr is reported, never scored. It is the one metric here with measured
+    # predictive power (Spearman +0.25 against 669 experimental ddG values, where
+    # every weighted metric below scores at chance), but these weights were picked
+    # by hand and never fit, so a weight for it would be invented too. See
+    # validation/RESULTS.md before changing any number in this table.
+    "esm_llr": 0.0,
 }
 # Flat deductions for a False boolean metric.
 COMPOSITE_PENALTIES = {"secondary_structure_compatible": 5.0}
@@ -94,6 +102,7 @@ class StabilityBenchmarkEngine:
         fs_struct = freesasa.Structure(pdb_path)
         self.residue_areas = freesasa.calc(fs_struct).residueAreas()
         self._ss_map = self._build_secondary_structure_map()
+        self._chain_sequences = {}
 
     def _build_secondary_structure_map(self):
         ss_map = {}
@@ -131,6 +140,36 @@ class StabilityBenchmarkEngine:
         if -180 <= phi <= -90 and 60 <= psi <= 180:
             return "E"
         return "C"
+
+    def chain_sequence(self, chain_id):
+        """(one-letter sequence, PDB numbers) for the residues present in a chain.
+
+        Built from ATOM records, so unresolved residues are simply absent and the
+        sequence index of a residue is its position in this list, not its PDB
+        number. Callers must map through the numbers, as score() does.
+        """
+        if chain_id not in self._chain_sequences:
+            letters, numbers = [], []
+            for residue in self.model[chain_id]:
+                if residue.id[0] == " " and residue.get_resname() in THREE_TO_ONE:
+                    letters.append(THREE_TO_ONE[residue.get_resname()])
+                    numbers.append(residue.id[1])
+            self._chain_sequences[chain_id] = ("".join(letters), numbers)
+        return self._chain_sequences[chain_id]
+
+    def benchmark_esm(self, chain_id, res_num, wt_res3, mut_res3):
+        """ESM-2 log-likelihood ratio at the site, or None when unavailable."""
+        if wt_res3 not in THREE_TO_ONE or mut_res3 not in THREE_TO_ONE:
+            return None
+        sequence, numbers = self.chain_sequence(chain_id)
+        if res_num not in numbers:
+            return None
+        return esm_scorer.score_mutation(
+            sequence,
+            numbers.index(res_num) + 1,
+            THREE_TO_ONE[wt_res3],
+            THREE_TO_ONE[mut_res3],
+        )
 
     def residue(self, chain_id, res_num):
         return self.model[chain_id][res_num]
@@ -274,6 +313,7 @@ class StabilityBenchmarkEngine:
             "blosum62_score": evolution["blosum62_score"],
             "secondary_structure_compatible": evolution["secondary_structure_compatible"],
             "active_site_clearance_A": None if active_site_dist_A is None else round(float(active_site_dist_A), 1),
+            "esm_llr": self.benchmark_esm(chain_id, res_num, wt_res3, mut_res3),
         }
         return {
             "mutation": f"{wt_res3}{res_num}->{mut_res3}",
