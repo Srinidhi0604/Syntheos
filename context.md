@@ -5,7 +5,7 @@ Reference notes as of **7 December 2026**. For setup details see [README.md](REA
 ## What it is
 A literature-review web app styled after elicit.com, with its own "Syntheos" name and wording. You search for papers, save them, extract evidence, screen reviews and ask a research agent.
 
-- **Stack:** Java 17, Spring Boot 3.3.5, Maven, Thymeleaf, plain CSS and JavaScript
+- **Stack** — Node 22 gateway and SQLite boards, Python worker, Java 17 Spring Boot compatibility APIs and Thymeleaf. See [platform setup](docs/platform.md).
 - **Storage:** JSON files under `data/`. No database.
 
 ## Run it (macOS)
@@ -31,7 +31,7 @@ mvn -q -DskipTests package && python3 tools/run_regressions.py
 Never put an API key in a file, commit or chat.
 
 ## Design (December 2026)
-UI rebuilt as a dark, calm system with the DeepMind AlphaFold page as the structural reference (large quiet type, pill controls, sticky pill nav, horizontal timeline) and our own colours, fonts, copy and live-rendered proteins. Cmd+K opens a jump palette in every app page. The product name shown everywhere is Syntheos; internal ids such as the `evidencelab-*` Keychain entries and `evidencelab.*` browser storage keys keep their old names so saved keys and settings still work. The mutation loop from the pitch deck is not built and no page claims it.
+The shared interface uses a light mint theme (large quiet type, pill controls, sticky pill nav, horizontal timeline) and our own colours, fonts, copy and live-rendered proteins. Cmd+K opens a jump palette in every app page. The product name shown everywhere is Syntheos; internal ids such as the `evidencelab-*` Keychain entries and `evidencelab.*` browser storage keys keep their old names so saved keys and settings still work. The mutation loop from the pitch deck is not built and no page claims it.
 
 ## Main pages
 | URL | What it shows |

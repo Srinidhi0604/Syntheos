@@ -113,3 +113,8 @@ tbody tr:hover td{background:color-mix(in srgb,var(--raised) 55%,transparent)}
 .cmdk-list li[aria-selected=true]{background:var(--hover);color:var(--ink)}
 .cmdk-list li[aria-selected=true] .i{color:var(--accent)}
 .cmdk-empty{padding:28px;text-align:center;color:var(--muted)}
+
+.side-recents:has(#sessionList:empty){display:none}
+.side-foot details{font-size:12px;white-space:normal}
+.side-foot summary{cursor:pointer}
+@media(prefers-reduced-motion:no-preference){.loading{animation:fetchPulse 1.5s ease-in-out infinite}@keyframes fetchPulse{50%{opacity:.62}}}

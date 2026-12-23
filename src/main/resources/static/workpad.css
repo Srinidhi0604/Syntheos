@@ -75,3 +75,11 @@
 .status-unavailable{opacity:.8}
 .wp-step-detail{margin:0;font-size:13px;line-height:1.45}
 .wp-steps .error{font-size:13px;margin:0}
+
+#boardSync{display:grid;gap:8px;background:var(--raised);padding:12px;border-radius:12px}
+#boardSync h2{margin:0}
+#boardSync select,#boardSync input{min-width:0;width:100%;padding:6px;flex:1}
+#shapeOverlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#shapeOverlay span{position:absolute;border:1px dashed #14625c;color:#14625c;font:11px system-ui}
+.wp-step-list pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
+@media(prefers-reduced-motion:no-preference){#shapeOverlay span,.wp-step-list li{animation:ink .22s ease-out}@keyframes ink{from{opacity:0;transform:translateY(4px)}}}

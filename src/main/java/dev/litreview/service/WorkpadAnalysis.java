@@ -38,25 +38,29 @@ public class WorkpadAnalysis {
     /** Runs every step; one failing step never stops the others. */
     public List<Step> analyze(Proposal p){
         List<Step> steps=new ArrayList<>();
+        analyze(p,steps::add);
+        return steps;
+    }
+
+    public void analyze(Proposal p,java.util.function.Consumer<Step> emit){
         String sequence=null;
         try{sequence=FoldService.cleanSequence(p.sequence());}catch(RuntimeException ignored){}
-        steps.add(sequenceStep(p.sequence(),sequence));
-        steps.add(profileStep(sequence));
-        steps.add(foldStep(sequence));
-        steps.add(topologyStep(p));
-        steps.add(topologyMatchStep(p));
-        steps.addAll(knownStructureSteps(p.proteins()));
-        steps.addAll(stabilitySteps(p.proteins(),p.variants()));
-        steps.add(new Step("benchmark","Benchmark the design",MANUAL,
+        emit.accept(sequenceStep(p.sequence(),sequence));
+        emit.accept(profileStep(sequence));
+        emit.accept(topologyStep(p));
+        emit.accept(foldStep(sequence));
+        emit.accept(topologyMatchStep(p));
+        knownStructureSteps(p.proteins()).forEach(emit);
+        stabilitySteps(p.proteins(),p.variants()).forEach(emit);
+        emit.accept(new Step("benchmark","Benchmark the design",MANUAL,
             "Next step, not a result: run the stability benchmark suite to score this design against the reference set.","",
             List.of(new Link("Open stability benchmarks","/app/benchmarks"))));
-        steps.add(new Step("wetlab","Plan the wet-lab work",MANUAL,
+        emit.accept(new Step("wetlab","Plan the wet-lab work",MANUAL,
             "Next step, not a result: walk the Protein Lab stages to turn this sketch into a construct and an assay plan.","",
             List.of(new Link("Stage 1 - Target","/app/protein-research?stage=0"),new Link("Stage 2 - Design","/app/protein-research?stage=1"),
                 new Link("Stage 3 - Build","/app/protein-research?stage=2"),new Link("Stage 4 - Assay","/app/protein-research?stage=3"),
                 new Link("Stage 5 - Readout","/app/protein-research?stage=4"))));
-        steps.add(hypothesisStep(p.hypothesis()));
-        return steps;
+        emit.accept(hypothesisStep(p.hypothesis()));
     }
 
     private Step sequenceStep(String raw,String clean){

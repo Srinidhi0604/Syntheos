@@ -31,7 +31,27 @@ public class OcrService {
     /** Endpoint and model settings; {@code extraBody} is an optional JSON object merged into each request (vLLM extra_body). {@code url} is null when OCR is not configured. */
     public record Config(String url,String model,String key,String prompt,Duration timeout,String extraBody,String figurePrompt){}
     /** Recognized text plus the model that produced it. */
-    public record Result(String model,String text,Mode mode){}
+    public record Region(String label,int x1,int y1,int x2,int y2){}
+    public record Result(String model,String text,Mode mode,java.util.List<Region> regions){}
+    private static final Pattern BOX=Pattern.compile("\\[\\s*(\\d{1,4})\\s*,\\s*(\\d{1,4})\\s*,\\s*(\\d{1,4})\\s*,\\s*(\\d{1,4})\\s*\\]");
+    static java.util.List<Region> regions(String raw){
+        var out=new java.util.ArrayList<Region>();
+        var ref=REF.matcher(raw);
+        var det=DET.matcher(raw);
+        while(ref.find()&&out.size()<128){
+            int offset=ref.end();
+            while(offset<raw.length()&&Character.isWhitespace(raw.charAt(offset)))offset++;
+            if(!det.region(offset,raw.length()).lookingAt())continue;
+            var box=BOX.matcher(det.group());
+            while(box.find()&&out.size()<128){
+                int x=Integer.parseInt(box.group(1)),y=Integer.parseInt(box.group(2));
+                int right=Integer.parseInt(box.group(3)),bottom=Integer.parseInt(box.group(4));
+                if(right>x&&bottom>y&&right<=1000&&bottom<=1000)
+                    out.add(new Region(ref.group(1).strip(),x,y,right,bottom));
+            }
+        }
+        return java.util.List.copyOf(out);
+    }
     /** The OCR server was unreachable or answered with an error. */
     public static class OcrException extends IOException{public OcrException(String m){super(m);}public OcrException(String m,Throwable c){super(m,c);}}
 
@@ -85,7 +105,7 @@ public class OcrService {
         try{text=json.readTree(res.body()).path("choices").path(0).path("message").path("content");}
         catch(IOException e){throw new OcrException("OCR server returned invalid JSON",e);}
         if(!text.isTextual())throw new OcrException("OCR response had no text content");
-        return new Result(config.model(),clean(text.asText()),mode);
+        return new Result(config.model(),clean(text.asText()),mode,regions(text.asText()));
     }
 
     /** Strips DeepSeek-OCR grounding markup: keeps ref labels, drops det boxes and other special tokens. */

@@ -24,6 +24,13 @@ public class WorkpadController {
     private final WorkpadAnalysis analysis;
     public WorkpadController(OcrService ocr,WorkpadAnalysis analysis){this.ocr=ocr;this.analysis=analysis;}
 
+    @GetMapping("/api/usage/gemini")
+    @ResponseBody
+    public ResponseEntity<?> quota(){
+        try{return ResponseEntity.ok(dev.litreview.service.AiProvider.quota());}
+        catch(Exception e){return ResponseEntity.status(503).build();}
+    }
+
     @GetMapping("/app/workpad")
     public String page(Model model){model.addAttribute("nav","workpad");return "workpad";}
 
@@ -50,7 +57,7 @@ public class WorkpadController {
         out.put("configured",true);
         try{
             var r=ocr.recognize(uri,mode);
-            out.put("engine",OcrService.ENGINE);out.put("model",r.model());out.put("mode",r.mode().wire());out.put("text",r.text());
+            out.put("engine",OcrService.ENGINE);out.put("model",r.model());out.put("mode",r.mode().wire());out.put("text",r.text());out.put("regions",r.regions());
             return ResponseEntity.ok(out);
         }catch(OcrService.OcrException e){
             out.put("mode",mode.wire());out.put("error",e.getMessage());
@@ -61,10 +68,30 @@ public class WorkpadController {
     @PostMapping("/api/workpad/structure")
     @ResponseBody
     public ResponseEntity<Map<String,Object>> structure(@RequestBody(required=false) Map<String,Object> body){
+        return ResponseEntity.ok(Map.of("steps",analysis.analyze(proposal(body))));
+    }
+
+    @PostMapping(value="/api/workpad/stream",produces="application/x-ndjson")
+    @ResponseBody
+    public org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody stream(@RequestBody Map<String,Object> body){
+        var proposal=proposal(body);
+        return output->{
+            var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+            analysis.analyze(proposal,step->{
+                try{
+                    output.write(mapper.writeValueAsBytes(step));
+                    output.write(10);
+                    output.flush();
+                }catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
+            });
+        };
+    }
+
+    private WorkpadAnalysis.Proposal proposal(Map<String,Object> body){
         Map<String,Object> in=body==null?Map.of():body;
         var proposal=new WorkpadAnalysis.Proposal(text(in.get("sequence")),text(in.get("topology")),counts(in.get("elements")),
             strings(in.get("proteins")),strings(in.get("variants")),text(in.get("hypothesis")));
-        return ResponseEntity.ok(Map.of("steps",analysis.analyze(proposal)));
+        return proposal;
     }
 
     private static String text(Object v){return v instanceof String s&&!s.isBlank()?s:null;}

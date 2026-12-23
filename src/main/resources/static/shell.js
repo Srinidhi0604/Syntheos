@@ -78,3 +78,16 @@
     document.getElementById('cmdOpen')?.addEventListener('click',open);
   });
 })();
+
+document.addEventListener('DOMContentLoaded',()=>{
+ const me=document.querySelector('.side-foot .me .t');if(!me)return;
+ const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Local workspace';d.append(s);me.replaceChildren(d);
+ d.ontoggle=async()=>{
+   if(!d.open)return;
+   try{
+     const r=await fetch('/api/usage/gemini');if(!r.ok)throw Error();
+     const {usage,daily,monthly}=await r.json();
+     d.replaceChildren(s,document.createTextNode('Gemini  - '+usage.requestsToday+'/'+daily+' today  - $'+usage.spentUsdThisMonth.toFixed(3)+' of $'+monthly+' this month (est.)'));
+   }catch{d.replaceChildren(s,document.createTextNode('Usage unavailable'))}
+ };
+});

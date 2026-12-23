@@ -23,3 +23,16 @@ jobs:
           python-version: '3.11'
       - name: Regression checks
         run: python3 tools/run_regressions.py
+
+  platform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs
+      - run: docker compose up --build -d --wait --wait-timeout 180
+      - run: node platform/check.mjs --write
+      - if: always()
+        run: docker compose down

@@ -40,6 +40,18 @@
 <p class="hint" id="padNote" role="status"></p>
 </section>
 <aside class="wp-side" aria-label="Analysis">
+<section id="boardSync">
+<h2>Project board</h2>
+<select id="boardProject" aria-label="Board project"><option value="">New project</option></select>
+<input id="boardTitle" placeholder="New project name" maxlength="160" aria-label="New project name">
+<div class="wp-row"><button type="button" class="btn" id="saveBoard">Save board</button><button type="button" class="btn" id="exampleBoard">Open example</button></div>
+<div class="wp-row"><select id="boardVersion" aria-label="Board history"></select><button type="button" class="btn" id="loadBoard">Load</button></div>
+<p role="status" id="boardStatus" class="hint"></p>
+</section>
+<details><summary>Personal drawing symbols</summary>
+<p class="hint">Teach a label for your last stroke. Similar strokes can show this label on the canvas. Labels stay on this browser and do not affect analysis.</p>
+<input id="symbolName" maxlength="36" placeholder="Symbol label" aria-label="Symbol label">
+<div class="wp-row"><button id="teachSymbol" type="button" class="btn">Teach last stroke</button><button id="forgetSymbol" type="button" class="btn">Forget label</button></div></details>
 <h2>Evidence on this board</h2>
 <p id="boardName" class="hint"></p>
 <div class="wp-row"><input id="pinValue" placeholder="DOI, PDB or UniProt ID" aria-label="Source to pin" style="width:60%">

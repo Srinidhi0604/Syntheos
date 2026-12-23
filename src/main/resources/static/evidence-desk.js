@@ -32,6 +32,13 @@ window.EvidenceDesk=(()=>{
     for(const g of record.documentationGaps)add(body,'p','• '+g.message);
     if(!record.documentationGaps.length)add(body,'p','No missing documentation detected by the available checks.');
     add(body,'p',record.outstandingRequests.length+' pending review requests for this revision.');
+    section('Project board');
+    if(record.board){
+      const b=record.board;
+      add(body,'small','Board revision '+b.revision+' · '+b.saved);
+      add(body,'p',b.content.text);
+      if(b.content.image?.startsWith('data:image/png;base64,')){const image=add(body,'img');image.src=b.content.image;image.alt='Saved project sketch'}
+    }else add(body,'p',record.boardStatus);
     section('Annotations and findings');
     for(const r of p.reviews){
       const row=add(body,'article');
@@ -270,7 +277,13 @@ window.EvidenceDesk=(()=>{
           }catch{reports.push({id,unavailable:true})}
         }
         const prior=await request(projects+c.p.id+'/revisions');
-        const record={schema:'syntheos.evidence.v1',captured:new Date().toISOString(),
+        let board=null,boardStatus='No board saved';
+        try{
+          const response=await fetch('/api/boards/'+live.id);
+          if(response.ok){board=await response.json();boardStatus='Included'}
+          else if(response.status!==404)boardStatus='Board unavailable';
+        }catch{boardStatus='Board unavailable'}
+        const record={board,boardStatus,schema:'syntheos.evidence.v1',captured:new Date().toISOString(),
           scope:'For expert assessment only. Text matches, model estimates and reviewer decisions do not establish clinical readiness.',
           project:live,previousRevisions:prior,stages:refs,linkedLiterature:reports,
           savedLiterature:c.data||null,lookupStatus:c.unavailable?'unavailable':c.data?'available':'no UniProt accession',

@@ -11,6 +11,11 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.jupiter.api.Assertions.*;
 
 class OcrServiceTest {
+    @Test void keepsValidGroundingAndRejectsInvertedBoxes(){
+        var regions=OcrService.regions("<|ref|>note<|/ref|> <|det|>[[10,20,40,50],[80,90,1,2]]<|/det|>");
+        org.junit.jupiter.api.Assertions.assertEquals(java.util.List.of(new OcrService.Region("note",10,20,40,50)),regions);
+    }
+
     private static final String IMAGE="data:image/png;base64,iVBORw0KGgo=";
 
     @Test void cleansDeepSeekMarkup(){

@@ -1,0 +1,45 @@
+# Running Syntheos
+
+The public entry point is the Node gateway on 127.0.0.1:8080. Use Docker Compose with Linux containers. No host JDK, Maven, Python or Node install is required for this path.
+
+## New isolated workspace
+
+Run `docker compose up -d --build --wait`. The workspace, project boards and benchmark history use three named volumes. Open http://localhost:8080/app/workpad and choose Open example, or use Explore example in Protein Lab. An API key is optional for these views. A provider key is needed for live model calls. Keep secrets outside source control. Do not expose this stack to a public network.
+
+## Existing Windows workspace
+
+Stop any standalone app writing to this checkout first. Back up data. Run `./tools/start-platform.ps1` from PowerShell. It resolves the existing Windows credential if present and uses compose.local.yaml to mount the existing data directory. Linux and macOS users can use `docker compose -f compose.yaml -f compose.local.yaml up -d --build --wait` with credentials from their environment.
+
+The two storage modes are separate. Switching modes recreates containers. Continue using the same command for the same data. Use `docker compose stop` before copying files or returning to standalone Java. Do not run two writers against the same workspace. Back up data/platform with the other project files while the app is stopped.
+
+## Boundaries
+
+- Node serves the Workpad, Protein Lab, structures and benchmark shells, static assets, health and board history. The four shells reuse the shared markup. Keep server-side logic out of those templates. Dynamic pages, session cookies and streaming routes are proxied to Spring.
+- The Spring compatibility service still builds with Maven. It owns existing research, reports, review accounts, model adapters and project JSON. The single-user JSON workspace remains a scaling constraint. The original standalone JAR is available for rollback. It does not serve the SQLite board API.
+- The Python service retains its existing API under /api/v1. It is reachable through the gateway. Its health check verifies startup, not remote model availability.
+- /healthz shows app and benchmarks separately. /api/usage/gemini reports only the Gemini counter. The OCR relay accepts six POSTs per minute per gateway. Handwriting needs a configured OCR server. Typed labels work offline.
+- Board drafts remain local until Save board. A saved revision contains vectors, transcript and an optional small PNG. Load a saved revision to continue from another browser. PUT /api/boards/{project} requires the latest revision and returns 409 on stale writes. Board history has its own revision counter. Dossiers include the latest saved board at export time, not a historically pinned board.
+- The review room checks assignments. It does not protect all workspace routes. This is a trusted, local deployment.
+
+## Verification
+
+Run `node platform/check.mjs` against the stack with Node 22 or later. Add `--write` only on a disposable stack to create a test project and check revision conflicts. Also run the Java tests, tools/run_regressions.py, tools/check-evidence-desk.cjs and tools/check-lab-explorer.cjs. The standalone regression runner needs its own free port.
+
+## Review coverage at a0139b5
+
+| Review item | State |
+| --- | --- |
+| G1 | Workpad can create or load a project and save a board. Protein Lab opens project boards. Other routes still have independent context. |
+| G2, G4 | Compose runs the Node, Spring and Python services with health checks. Live external providers remain optional. |
+| G3 | Workpad and Protein Lab have explicit examples. The stack does not copy private research sessions or seed fabricated literature. |
+| G5 | Local topology is shown before the optional fold. No replacement folding provider has been verified. |
+| G6 | Streamed cards expose returned step data and receipt time. These are processed results, not raw provider responses. |
+| G7 | The existing benchmark service is reachable through the gateway. No new scoring model or cross-tool efficacy inference was added. |
+| G8, G9 | Versioned boards persist to SQLite and export with the project. Standalone benchmark histories remain separate. |
+| G10 | Gemini budget usage is visible in the expanded Local workspace menu. Other providers are unmetered here. |
+| G11 | Four pages now use the Node shell. Protein Lab has one sidebar entry. Legacy admin and routines remain on Spring. |
+| G12 | The browser reads NDJSON progressively and can stop waiting. Processing remains sequential. Cancellation does not guarantee remote work stops. |
+| G13, G14 | A bounded 15-minute cache covers small service responses. The gateway limits OCR relay calls. The standalone JAR lacks this gateway control. |
+| G15 | Java tests, offline regression tools and a Compose smoke job cover the migration. |
+| G16 | SQLite replaces browser-only persistence for shared boards. Research state still requires a separate migration from the existing JSON file. |
+| G17 | The project context now points to the new runtime. Treat older design notes as historical. |

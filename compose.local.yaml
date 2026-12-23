@@ -1,0 +1,10 @@
+services:
+  core:
+    volumes:
+      - ./data:/app/data
+  gateway:
+    volumes:
+      - ./data/platform:/app/data/platform
+  worker:
+    volumes:
+      - ./data/design-runs:/app/data/design-runs

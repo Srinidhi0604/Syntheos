@@ -49,7 +49,7 @@ public class MutationCheck {
 
         // 4. Structure confidence limits what can be said
         require(bad.plddt() != null && bad.plddt() == 38.0 && bad.plddtBand().equals("very low") && bad.caveats().get(0).contains("cannot support"), "Low pLDDT is a caveat: " + bad.caveats());
-        require(pass.plddt() == 95.0 && pass.reasons().stream().anyMatch(r -> r.contains("very sure")), "High pLDDT supports the reading");
+        require(pass.plddt() == 95.0 && pass.reasons().stream().anyMatch(r -> r.contains("Model confidence is very high") && r.contains("pLDDT 95")), "High pLDDT supports the reading");
         sources.modelDown = true;
         var noModel = new MutationService(sources).check("P00001", "R3H");
         require(noModel.plddt() == null && noModel.caveats().get(0).contains("unknown") && noModel.verdict().equals("reject"), "Without the model the scores still stand and the confidence is unknown");

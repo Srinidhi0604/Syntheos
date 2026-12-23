@@ -21,6 +21,10 @@ public final class AiProvider {
     static final String GEMINI_ENDPOINT="https://generativelanguage.googleapis.com/v1beta/openai";
     private static final ObjectMapper MAPPER=new ObjectMapper();
     private static final RestClient CLIENT=client();
+    public static java.util.Map<String,Object> quota() throws AiException{
+        return java.util.Map.of("usage",GUARD.usage(),"daily",number("GEMINI_MAX_REQUESTS_PER_DAY",200),
+            "monthly",number("GEMINI_MONTHLY_BUDGET_USD",5.00));
+    }
     static final AiUsageGuard GUARD=new AiUsageGuard(Path.of("data","ai-usage.json"),
             (int)number("GEMINI_MAX_REQUESTS_PER_DAY",200),number("GEMINI_MONTHLY_BUDGET_USD",5.00),
             number("GEMINI_PRICE_INPUT_PER_M",0.25),number("GEMINI_PRICE_OUTPUT_PER_M",1.50));

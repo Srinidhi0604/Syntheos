@@ -3,7 +3,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const board=new URLSearchParams(location.hash.slice(1));
+const board=new URLSearchParams(location.hash.slice(1)||location.search);
 const scope=board.get('project')||board.get('site')||'';
 const KEY='syntheos.workpad.v1'+(scope?'::'+scope:''),BG='#ffffff',PAD=24,ERASER_SCALE=4;
 const canvas=$('pad'),wrap=$('canvasWrap'),ctx=canvas.getContext('2d');
@@ -213,6 +213,48 @@ function findSequence(text){
 
 /* ---------- drawn structure (window.WorkpadShapes, loaded separately) ---------- */
 const KIND_LABEL={helix:'Helix',strand:'Strand',loop:'Loop',domain:'Domain',arrow:'Arrow',unknown:'Unrecognized'};
+// Personal symbols are visual labels only. They never change model input or classifications.
+const symbolKey='syntheos.workpad.symbols';
+let symbols=[];
+try{symbols=JSON.parse(localStorage.getItem(symbolKey)||'[]')}catch{}
+function sampleStroke(points){
+  if(!points||points.length<3)return null;
+  const distances=[0];let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  points.forEach(([x,y],i)=>{
+    x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1);
+    if(i)distances.push(distances[i-1]+Math.hypot(x-points[i-1][0],y-points[i-1][1]));
+  });
+  const size=Math.max(x1-x0,y1-y0);if(size<8)return null;
+  const out=[];let j=1;
+  for(let i=0;i<32;i++){
+    const t=i*distances.at(-1)/31;
+    while(j<points.length-1&&distances[j]<t)j++;
+    const a=(t-distances[j-1])/(distances[j]-distances[j-1]||1);
+    for(let k=0;k<2;k++)out.push((points[j-1][k]*(1-a)+points[j][k]*a-(k?y0:x0))/size);
+  }
+  return out;
+}
+function learned(shape){
+  const sample=sampleStroke(st.items[shape.index]?.points);if(!sample)return '';
+  let best=.065,label='';
+  for(const s of symbols){
+    const distance=sample.reduce((total,n,i)=>total+Math.abs(n-s.points[i]),0)/sample.length;
+    if(distance<best){best=distance;label=s.label}
+  }
+  return label;
+}
+$('teachSymbol').onclick=()=>{
+  const stroke=st.items.findLast(it=>it.type==='stroke'&&it.tool!=='eraser');
+  const points=sampleStroke(stroke?.points),label=$('symbolName').value.trim();
+  if(!points||!label){$('padNote').textContent='Draw a distinct stroke and enter a label.';return}
+  symbols=[...symbols.filter(s=>s.label!==label),{label,points}].slice(-50);
+  localStorage.setItem(symbolKey,JSON.stringify(symbols));runShapes();
+  $('padNote').textContent='Saved “'+label+'” on this browser. Personal labels appear on recognized strokes only.';
+};
+$('forgetSymbol').onclick=()=>{
+  symbols=symbols.filter(s=>s.label!==$('symbolName').value.trim());localStorage.setItem(symbolKey,JSON.stringify(symbols));runShapes();
+  $('padNote').textContent=symbols.length+' personal labels saved.';
+};
 let shapeTimer=null;
 function scheduleShapes(){clearTimeout(shapeTimer);shapeTimer=setTimeout(()=>{runShapes();renderStructure()},500)}
 function runShapes(){
@@ -221,6 +263,14 @@ function runShapes(){
     const r=window.WorkpadShapes.classify(st.items);
     st.shapes=r&&Array.isArray(r.elements)?r:null;
   }catch(e){st.shapes=null}
+  const overlay=$('shapeOverlay')||document.createElement('div');
+  overlay.id='shapeOverlay';overlay.replaceChildren();wrap.append(overlay);
+  for(const shape of st.shapes?.elements||[]){
+    const {x,y,w,h}=shape.bbox,box=document.createElement('span');
+    const label=learned(shape);box.textContent=label?'Personal · '+label:KIND_LABEL[shape.kind]||shape.kind;
+    Object.assign(box.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
+    overlay.append(box);
+  }
   return st.shapes;
 }
 function hasElements(){return !!(st.shapes&&st.shapes.elements&&st.shapes.elements.length)}
@@ -282,16 +332,31 @@ async function runFullAnalysis(){
   if(st.sequence)body.sequence=st.sequence;
   btn.disabled=true;
   host.replaceChildren(el('p','empty loading','Running the pre-wet-lab analysis of the proposed structure…'));
-  const r=await getJson('/api/workpad/structure',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  btn.disabled=false;
-  const steps=r.ok&&r.data&&Array.isArray(r.data.steps)?r.data.steps:null;
-  if(!steps){
-    const msg=r.status===404?'This server has no /api/workpad/structure endpoint yet, so the full analysis could not run. The per-protein workflow buttons below still work.':errText(r,'Full analysis');
-    host.replaceChildren(el('p','error',msg));return;
-  }
-  if(!steps.length){host.replaceChildren(el('p','empty','The server returned no analysis steps for this structure.'));return}
-  const list=el('ol','wp-step-list');steps.forEach((s,i)=>list.append(stepCard(s,i+1)));
-  host.replaceChildren(el('h3','wp-h','Before the wet lab'),list);
+  const list=el('ol','wp-step-list'),status=el('p','empty loading','Reading evidence…');
+  host.replaceChildren(status,list);
+  const controller=new AbortController();
+  const stop=el('button','btn','Stop');stop.type='button';stop.onclick=()=>controller.abort();host.prepend(stop);
+  const timer=setTimeout(()=>controller.abort(),90000);
+  try{
+    const response=await fetch('/api/workpad/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+    if(!response.ok)throw Error();
+    const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending='',count=0;
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      const lines=(pending+value).split('\n');pending=lines.pop();
+      for(const line of lines){
+        if(!line.trim())continue;
+        const step=JSON.parse(line),card=stepCard(step,++count);
+        const details=el('details');details.append(el('summary',null,'Evidence · '+new Date().toLocaleTimeString()),el('pre',null,JSON.stringify(step,null,2)));
+        card.append(details);list.append(card);status.textContent=count+' checks received…';
+      }
+    }
+    if(!count||pending.trim())throw Error();
+    status.textContent=count+' checks returned. Review each status.';
+  }catch{status.textContent='Analysis interrupted. Completed checks are shown below.'}
+  finally{clearTimeout(timer);stop.remove();status.classList.remove('loading');btn.disabled=false}
+
 }
 $('runFullBtn').addEventListener('click',()=>{runFullAnalysis().catch(()=>$('steps').replaceChildren(el('p','error','The full analysis could not be completed.')))});
 
@@ -435,8 +500,17 @@ $('analyzeBtn').addEventListener('click',async()=>{
       runShapes();renderStructure();
       const mode=hasElements()?'figure':'text';
       note('ocrNote',mode==='figure'?'Reading the diagram…':'Reading handwriting…');
+      const crop=bbox(),inputItems=st.items;
       const r=await getJson('/api/workpad/ocr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({image:exportPng(true),mode})});
-      if(r.ok&&r.data&&r.data.configured){ocr=(r.data.text||'').trim();note('ocrNote',ocr?`Read with ${r.data.engine||'OCR'}${r.data.model?' ('+r.data.model+')':''}. Fix any mistakes below.`:'OCR found no text in the drawing. Typed labels are still analyzed.')}
+      if(r.ok&&r.data&&r.data.configured){if(inputItems!==st.items){note('ocrNote','The drawing changed. Run recognition again.');return}
+        for(const area of r.data.regions||[]){
+          if(!crop)break;
+          const box=document.createElement('span');box.textContent=area.label;box.style.borderColor='#b56811';
+          Object.assign(box.style,{left:crop.x+crop.w*area.x1/1000+'px',top:crop.y+crop.h*area.y1/1000+'px',
+            width:crop.w*(area.x2-area.x1)/1000+'px',height:crop.h*(area.y2-area.y1)/1000+'px'});
+          $('shapeOverlay')?.append(box);
+        }
+        ocr=(r.data.text||'').trim();note('ocrNote',ocr?`Read with ${r.data.engine||'OCR'}${r.data.model?' ('+r.data.model+')':''}. Fix any mistakes below.`:'OCR found no text in the drawing. Typed labels are still analyzed.')}
       else if(r.ok&&r.data&&r.data.configured===false)note('ocrNote',"Handwriting OCR (DeepSeek-OCR) isn't configured on this server; typed labels are still analyzed.");
       else note('ocrNote','OCR failed: '+((r.data&&(r.data.error||r.data.message))||('HTTP '+r.status))+'. Typed labels are still analyzed.',true);
     }else note('ocrNote','Only typed labels on the workpad; OCR skipped.');
@@ -472,6 +546,79 @@ $('confirmText').onclick=()=>{
   if(!$('recText').value.trim()){$('ocrNote').textContent='Review or type text first.';return}
   st.verified=true;save();$('ocrNote').textContent='Saved as reviewed text on this browser.';
 };
+let baseRevision=0,versionToken=0;
+const projectMenu=$('boardProject'),versions=$('boardVersion'),syncStatus=$('boardStatus');
+const projectApi='/api/protein-projects';
+function boardApi(){return '/api/boards/'+projectMenu.value}
+async function send(url,body){
+  const r=await fetch(url,body?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
+  if(!r.ok)throw Error(r.status===409?'Another version exists. Download your draft and reload the latest revision.':
+    r.status===404?'Project storage requires the Syntheos gateway. Your draft is still on this browser.':'Could not read or save the board.');
+  return r.json();
+}
+function showProject(message){
+  syncStatus.textContent=message+' ';
+  if(projectMenu.value)syncStatus.append(link('/app/protein-research?project='+projectMenu.value,'Open project'));
+}
+function applyBoard(b){
+  if((st.items.length||$('recText').value)&&!confirm('Replace this browser draft with the selected board?'))return false;
+  st.items=b.items;st.verified=b.verified;st.undo=[];st.redo=[];st.found=null;st.sequence=null;
+  $('recText').value=b.text;$('steps').replaceChildren();$('chips').replaceChildren();
+  save();render();runShapes();renderStructure();return true;
+}
+async function historyList(){
+  const token=++versionToken;
+  versions.replaceChildren();baseRevision=0;
+  $('boardTitle').hidden=!!projectMenu.value;
+  $('saveBoard').disabled=$('loadBoard').disabled=true;
+  if(!projectMenu.value){$('saveBoard').disabled=false;showProject('Draft saved in this browser.');return}
+  const list=await send(boardApi()+'/history');if(token!==versionToken)return;
+  list.forEach(v=>versions.add(new Option('r'+v.revision+' · '+new Date(v.saved).toLocaleString(),v.revision)));
+  $('loadBoard').disabled=!list.length;$('saveBoard').disabled=!!list.length;
+  showProject(list.length?'Load a revision before saving changes.':'No saved revisions yet.');
+}
+const failBoard=e=>syncStatus.textContent=e.message;
+projectMenu.onchange=()=>historyList().catch(failBoard);
+$('loadBoard').onclick=async()=>{
+  const token=versionToken;
+  try{
+    const b=await send(boardApi()+'/'+versions.value);
+    if(token!==versionToken||!applyBoard(b.content))return;
+    baseRevision=Number(versions.options[0].value);$('saveBoard').disabled=false;
+    showProject('Loaded r'+b.revision+'. Saving creates a new revision.');
+  }catch(e){failBoard(e)}
+};
+$('saveBoard').onclick=async()=>{
+  const saveBtn=$('saveBoard');
+  if(!st.items.length&&!$('recText').value.trim()){showProject('Draw or write something first.');return}
+  saveBtn.disabled=projectMenu.disabled=true;
+  try{
+    const available=await fetch('/healthz');
+    if(!available.ok)throw Error('Project storage requires the Syntheos gateway. The browser draft is retained.');
+    if(!projectMenu.value){
+      const title=$('boardTitle').value.trim();if(!title)throw Error('Enter a project name.');
+      const id=crypto.randomUUID();
+      await send(projectApi+'/'+id,{id,title,revision:0,entries:[],reviews:[],protein:board.get('protein')||'',source:'',question:'',report:''});
+      projectMenu.add(new Option(title,id));projectMenu.value=id;$('boardTitle').hidden=true;
+    }
+    const png=bbox()?exportPng(true):'';
+    const content={items:st.items,text:$('recText').value,verified:!!st.verified,image:png.length<1000000?png:''};
+    const result=await send(boardApi(),{revision:baseRevision,content});
+    await historyList();baseRevision=result.revision;
+    showProject('Saved board r'+result.revision+(png&&!content.image?' • Large snapshot omitted.':''));
+  }catch(e){failBoard(e)}finally{saveBtn.disabled=projectMenu.disabled=false}
+};
+$('exampleBoard').onclick=()=>{
+  const label=(x,y,text)=>({type:'label',text,x,y,size:16,color:'#14625c'});
+  const items=[label(42,35,'Example • evidence review'),label(42,105,'Source'),label(270,105,'Question'),label(42,200,'What does the paper actually show?'),
+    {type:'stroke',points:[[110,116],[250,116],[240,108],[250,116],[240,124]],color:'#14625c',width:3,tool:'pen'}];
+  if(applyBoard({items,text:'Illustrative review board',verified:false}))showProject('Example loaded in your browser.');
+};
+send(projectApi).then(list=>{
+  for(const p of list)projectMenu.add(new Option(p.title,p.id));
+  if(list.some(p=>p.id===board.get('project')))projectMenu.value=board.get('project');
+  return historyList();
+}).catch(failBoard);
 load();setTool('pen');resize();render();runShapes();renderStructure();
 $('boardName').textContent=(board.get('site')||board.get('title')||'Personal board')+' · Saved in this browser';
 if(board.get('site')){

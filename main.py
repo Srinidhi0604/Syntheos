@@ -105,3 +105,8 @@ def list_designs():
         if name.endswith(".json")
     ]
     return {"runs": runs}
+
+
+@app.get("/healthz")
+def health():
+    return {"status": "ready"}

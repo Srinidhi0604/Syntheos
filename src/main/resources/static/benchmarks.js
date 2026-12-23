@@ -39,7 +39,7 @@ function setNote(text,isError){
 async function call(path,options){
   let response;
   try{response=await fetch(API+path,options)}catch{
-    throw new Error('The benchmark service at '+API+' could not be reached. Start it with: python -m uvicorn main:app');
+    throw new Error('The benchmark service is unavailable. Saved reports remain accessible in the workspace.');
   }
   let data=null;try{data=await response.json()}catch{}
   if(!response.ok){

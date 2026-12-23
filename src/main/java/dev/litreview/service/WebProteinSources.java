@@ -32,8 +32,9 @@ public class WebProteinSources implements ProteinSources {
     private final ExecutorService lookups=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"structure-lookup");t.setDaemon(true);return t;});
 
     @Autowired
-    public WebProteinSources(){this(webFetcher());}
-    public WebProteinSources(Function<String,String> http){this.http=http;}
+    public WebProteinSources(){this.http=webFetcher();this.localFiles=true;}
+    private final boolean localFiles;
+    public WebProteinSources(Function<String,String> http){this.http=http;this.localFiles=false;}
 
     private static Function<String,String> webFetcher(){
         RestClient client=HttpClients.bounded();
@@ -64,7 +65,8 @@ public class WebProteinSources implements ProteinSources {
         return Optional.of(new Details(acc,nameOf(e,acc),geneOf(e),e.path("organism").path("scientificName").asText(""),e.path("sequence").path("length").asInt(),e.path("sequence").path("value").asText(""),pdbIdsOf(e),alphaFoldModel(acc).map(WebProteinSources::summary).orElse(null)));
     }
 
-    private static Optional<String> bundled(String file){
+    private Optional<String> bundled(String file){
+        if(!localFiles)return Optional.empty();
         try(var in=WebProteinSources.class.getResourceAsStream("/static/data/pdb/"+file+".pdb")){
             return in==null?Optional.empty():Optional.of(new String(in.readAllBytes(),StandardCharsets.UTF_8));
         }catch(java.io.IOException ignored){return Optional.empty();}
@@ -132,8 +134,19 @@ public class WebProteinSources implements ProteinSources {
         for(JsonNode x:e.path("uniProtKBCrossReferences"))if("PDB".equals(x.path("database").asText()))ids.add(x.path("id").asText());
         return ids;
     }
+    private record Cached(String value,long timestamp){}
+    private final java.util.Map<String,Cached> cache=java.util.Collections.synchronizedMap(
+        new java.util.LinkedHashMap<String,Cached>(64,0.75f,true){
+            protected boolean removeEldestEntry(java.util.Map.Entry<String,Cached> entry){return size()>64;}
+        });
     private String within(String url,long ms){
-        try{return CompletableFuture.supplyAsync(()->http.apply(url),lookups).orTimeout(ms,TimeUnit.MILLISECONDS).join();}
+        var hit=cache.get(url);
+        if(hit!=null&&System.nanoTime()-hit.timestamp()<TimeUnit.MINUTES.toNanos(15))return hit.value();
+        try{
+            String value=CompletableFuture.supplyAsync(()->http.apply(url),lookups).orTimeout(ms,TimeUnit.MILLISECONDS).join();
+            if(value!=null&&value.length()<512000&&!url.contains("/search?"))cache.put(url,new Cached(value,System.nanoTime()));
+            return value;
+        }
         catch(Exception e){throw new Unavailable(e);}
     }
     private JsonNode read(String body){try{return mapper.readTree(body);}catch(Exception e){throw new IllegalStateException("Unreadable response",e);}}

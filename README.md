@@ -2,7 +2,9 @@
 
 A self-hosted literature review workspace. It searches scholarly sources, keeps a local library, extracts evidence from papers, records screening decisions and writes DOI-cited research answers.
 
-It is a single Spring Boot application that serves both the UI and the API. It is a local, single-user prototype: there is no login.
+Run **docker compose up -d --build --wait** for a new local workspace. For an existing Windows checkout use **./tools/start-platform.ps1** to keep your saved projects and sessions. See [Platform setup and migration](docs/platform.md) and [Protein Lab](docs/protein-intelligence.md).
+
+Node now serves four application pages, static assets and versioned SQLite boards. Spring Boot serves the remaining pages and research APIs. Python runs as a separate service. This is a trusted local workspace. Review accounts restrict decisions only. The standalone instructions below describe the compatibility services.
 
 ## Contents
 
