@@ -32,6 +32,13 @@ window.EvidenceDesk=(()=>{
     for(const g of record.documentationGaps)add(body,'p','• '+g.message);
     if(!record.documentationGaps.length)add(body,'p','No missing documentation detected by the available checks.');
     add(body,'p',record.outstandingRequests.length+' pending review requests for this revision.');
+    if(record.benchmark){
+      section('Attached benchmark record');
+      add(body,'small','Selected at export by the researcher. The project association has not been verified.');
+      add(body,'p',record.benchmark.path);
+      const raw=add(body,'pre',JSON.stringify(record.benchmark.data,null,2));
+      raw.style.whiteSpace='pre-wrap';
+    }
     section('Project board');
     if(record.board){
       const b=record.board;
@@ -257,13 +264,33 @@ window.EvidenceDesk=(()=>{
     add(parent,'h3','Preclinical evidence dossier · revision '+c.p.revision);
     add(parent,'p','Export the saved project, five-stage records, references, annotation snapshots, potential disagreements, documentation gaps and review history. Literature is captured at export time. No clinical readiness determination.');
     const status=add(parent,'p');status.setAttribute('role','status');
+    const attachments=disclosure(parent,'Attach a saved benchmark');
+    add(attachments,'p','Choose a run only if it belongs with this project. The complete record, including any inputs, will appear in both exports.');
+    const selector=field(attachments,'Saved run','select');
+    selector.required=false;
+    selector.setAttribute('aria-label','Saved run');
+    selector.add(new Option('No attachment',''));
+    const hint=add(attachments,'small','Loading saved runs…');
+    request('/api/v1/design').then(({runs})=>{
+      for(const id of runs)if(/^[0-9a-f]{32}$/i.test(id))selector.add(new Option(id,id));
+      hint.textContent=selector.length>1?'Selection applies to this export only.':'No saved runs available.';
+    }).catch(()=>{hint.textContent='Benchmark history unavailable. Export without an attachment.'});
+    link(attachments,'View benchmark history','/app/benchmarks?project='+c.p.id);
     const choices=group(parent);
     button(choices,'Printable dossier ↓',()=>save('html'));
     button(choices,'Download evidence package ↓',()=>save('json'));
     async function save(format){
       if(c.config.dirty()){status.textContent='Finish edits before exporting.';return}
       choices.querySelectorAll('button').forEach(b=>b.disabled=true);
+      selector.disabled=true;
       try{
+        let benchmark=null;
+        if(selector.value){
+          const path='/api/v1/design/'+selector.value;
+          const data=await request(path).catch(()=>null);
+          if(data?.run_id!==selector.value)throw Error('Selected run unavailable. Choose another run or remove the attachment.');
+          benchmark={path,data};
+        }
         const [live,room]=await Promise.all([request(projects+c.p.id),request(api+c.p.id)]);
         if(live.revision!==c.p.revision||ctx!==c)throw Error('Project changed. Reload before exporting.');
         const refs=c.config.stages.map(([title,,,fields],i)=>({title,fields,records:live.entries.filter(r=>r.stage===i),
@@ -283,7 +310,7 @@ window.EvidenceDesk=(()=>{
           if(response.ok){board=await response.json();boardStatus='Included'}
           else if(response.status!==404)boardStatus='Board unavailable';
         }catch{boardStatus='Board unavailable'}
-        const record={board,boardStatus,schema:'syntheos.evidence.v1',captured:new Date().toISOString(),
+        const record={benchmark,board,boardStatus,schema:'syntheos.evidence.v1',captured:new Date().toISOString(),
           scope:'For expert assessment only. Text matches, model estimates and reviewer decisions do not establish clinical readiness.',
           project:live,previousRevisions:prior,stages:refs,linkedLiterature:reports,
           savedLiterature:c.data||null,lookupStatus:c.unavailable?'unavailable':c.data?'available':'no UniProt accession',
@@ -291,7 +318,7 @@ window.EvidenceDesk=(()=>{
           outstandingRequests:room.events.filter(e=>e.revision===live.revision&&e.type==='Request'&&!room.events.some(x=>x.request===e.id))};
         download('syntheos-'+live.id+'-r'+live.revision+'-'+Date.now()+'.'+format,record);
         status.textContent='Exported revision '+live.revision+'. '+reports.filter(r=>r.unavailable).length+' linked reports unavailable.';
-      }catch(e){status.textContent=e.message}finally{choices.querySelectorAll('button').forEach(b=>b.disabled=false)}
+      }catch(e){status.textContent=e.message}finally{selector.disabled=false;choices.querySelectorAll('button').forEach(b=>b.disabled=false)}
     }
     const log=disclosure(parent,'Review timeline');history(log,c);
     const findings=disclosure(parent,'Saved annotations and source passages',true);

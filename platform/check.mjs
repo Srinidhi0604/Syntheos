@@ -8,7 +8,7 @@ async function get(path,options,status=200){
 }
 const health=await (await get('/healthz')).json();
 assert.ok(health.app&&health.benchmarks);
-for(const path of ['workpad','proteins','protein-research','benchmarks']){
+for(const path of ['agent','reviews','reports','pharma','workpad','proteins','protein-research','benchmarks']){
   const r=await get('/app/'+path);
   assert.equal(r.headers.get('x-syntheos-renderer'),'node');
   const page=await r.text();

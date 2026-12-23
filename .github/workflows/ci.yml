@@ -33,6 +33,10 @@ jobs:
           node-version: '22'
       - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs
       - run: docker compose up --build -d --wait --wait-timeout 180
+      - run: node --test platform/ocr.test.mjs
+      - run: python3 tools/check-page-parity.py
       - run: node platform/check.mjs --write
+      - run: docker compose exec -T -e SYNTHEOS_BASE=http://core:8081 gateway node platform/project-check.mjs --write
+      - run: SYNTHEOS_BASE=http://127.0.0.1:8080 node platform/project-check.mjs --write
       - if: always()
         run: docker compose down

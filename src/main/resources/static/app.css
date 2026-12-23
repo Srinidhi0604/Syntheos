@@ -118,3 +118,10 @@ tbody tr:hover td{background:color-mix(in srgb,var(--raised) 55%,transparent)}
 .side-foot details{font-size:12px;white-space:normal}
 .side-foot summary{cursor:pointer}
 @media(prefers-reduced-motion:no-preference){.loading{animation:fetchPulse 1.5s ease-in-out infinite}@keyframes fetchPulse{50%{opacity:.62}}}
+
+.side .project-shortcuts{padding:6px 12px;flex:none;font-size:13px;color:var(--ink-2)}
+.project-shortcuts summary{cursor:pointer;font-weight:600}
+.project-shortcuts[open]{background:var(--surface,#fff);border-radius:12px}
+.project-shortcuts select{display:block;width:100%;min-width:0;font:inherit;color:inherit;padding:6px;margin:6px 0;border:1px solid #cadbd8;border-radius:7px;background:transparent}
+.side .project-shortcuts a{height:30px;padding:0 6px;color:var(--accent)}
+.project-shortcuts label{display:block;margin-top:8px;font-size:12px}

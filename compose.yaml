@@ -8,7 +8,15 @@ services:
       BIND: 0.0.0.0
       CORE_URL: http://core:8081
       WORKER_URL: http://worker:8000
-    volumes: [boards:/app/data]
+      SYNTHEOS_OCR_URL: ${SYNTHEOS_OCR_URL:-}
+      SYNTHEOS_OCR_MODEL: ${SYNTHEOS_OCR_MODEL:-}
+      SYNTHEOS_OCR_KEY: ${SYNTHEOS_OCR_KEY:-}
+      SYNTHEOS_OCR_PROMPT: ${SYNTHEOS_OCR_PROMPT:-}
+      SYNTHEOS_OCR_FIGURE_PROMPT: ${SYNTHEOS_OCR_FIGURE_PROMPT:-}
+      SYNTHEOS_OCR_TIMEOUT_SECONDS: ${SYNTHEOS_OCR_TIMEOUT_SECONDS:-}
+      SYNTHEOS_OCR_EXTRA_BODY: ${SYNTHEOS_OCR_EXTRA_BODY:-}
+      PROJECT_DATA: /workspace/protein-projects
+    volumes: [boards:/app/data, workspace:/workspace]
     depends_on: [core, worker]
     healthcheck:
       test: ["CMD","node","-e","fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1))"]
@@ -20,7 +28,6 @@ services:
     command: ["java","-XX:MaxRAMPercentage=65.0","-jar","app.jar","--server.address=0.0.0.0","--server.port=8081"]
     environment:
       SYNTHEOS_BENCHMARK_API: /
-      SYNTHEOS_OCR_URL: ${SYNTHEOS_OCR_URL:-}
       SYNTHEOS_PROVIDER: ${SYNTHEOS_PROVIDER:-agnes}
       AGNES_API_KEY: ${AGNES_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

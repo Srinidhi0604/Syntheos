@@ -1,6 +1,6 @@
 # Running Syntheos
 
-The public entry point is the Node gateway on 127.0.0.1:8080. Use Docker Compose with Linux containers. No host JDK, Maven, Python or Node install is required for this path.
+The public entry point is the Node gateway on 127.0.0.1:8080. Use Docker Compose 2.24.4 or newer with Linux containers for the local volume override. No host JDK, Maven, Python or Node install is required for this path.
 
 ## New isolated workspace
 
@@ -14,8 +14,9 @@ The two storage modes are separate. Switching modes recreates containers. Contin
 
 ## Boundaries
 
-- Node serves the Workpad, Protein Lab, structures and benchmark shells, static assets, health and board history. The four shells reuse the shared markup. Keep server-side logic out of those templates. Dynamic pages, session cookies and streaming routes are proxied to Spring.
-- The Spring compatibility service still builds with Maven. It owns existing research, reports, review accounts, model adapters and project JSON. The single-user JSON workspace remains a scaling constraint. The original standalone JAR is available for rollback. It does not serve the SQLite board API.
+- Node serves eight workspace shells, the landing page, industry pages, public information pages, static assets, health, board history, projects, review rooms and the OCR relay. Changes to the original shared templates need corresponding renderer tests. Project and review records retain the existing JSON format. The gateway is the single writer for these records. Reviewers sign in again after the gateway restarts. Inactive reviewer sessions expire after 30 minutes.
+- Open Project shortcuts in the shared sidebar to choose a saved project. The choice stays in that browser tab. Start linked research explicitly selects a stage. A benchmark attachment is selected separately at export time and may include private inputs. Review the run before sharing an export.
+- The Spring compatibility service still builds with Maven. It still owns research execution and sessions, reports, library, search, uploads, admin, remaining dynamic pages, structure lookups and model adapters. The single-user JSON workspace remains a scaling constraint. The original standalone JAR is available for rollback. It does not serve the SQLite board API.
 - The Python service retains its existing API under /api/v1. It is reachable through the gateway. Its health check verifies startup, not remote model availability.
 - /healthz shows app and benchmarks separately. /api/usage/gemini reports only the Gemini counter. The OCR relay accepts six POSTs per minute per gateway. Handwriting needs a configured OCR server. Typed labels work offline.
 - Board drafts remain local until Save board. A saved revision contains vectors, transcript and an optional small PNG. Load a saved revision to continue from another browser. PUT /api/boards/{project} requires the latest revision and returns 409 on stale writes. Board history has its own revision counter. Dossiers include the latest saved board at export time, not a historically pinned board.
@@ -23,21 +24,23 @@ The two storage modes are separate. Switching modes recreates containers. Contin
 
 ## Verification
 
+Run `python tools/check-page-parity.py` with Compose running to compare public and research page markup. Run `node --test platform/ocr.test.mjs` for the local OCR fixture. On disposable volumes only, set SYNTHEOS_BASE to the test gateway and run `node platform/project-check.mjs --write` to test reviewer permissions, annotations and concurrent saves. The test creates accounts and records. CI runs it against both implementations.
+
 Run `node platform/check.mjs` against the stack with Node 22 or later. Add `--write` only on a disposable stack to create a test project and check revision conflicts. Also run the Java tests, tools/run_regressions.py, tools/check-evidence-desk.cjs and tools/check-lab-explorer.cjs. The standalone regression runner needs its own free port.
 
 ## Review coverage at a0139b5
 
 | Review item | State |
 | --- | --- |
-| G1 | Workpad can create or load a project and save a board. Protein Lab opens project boards. Other routes still have independent context. |
+| G1 | Workpad can create or load a project and save a board. Protein Lab opens project boards. Shared sidebar shortcuts open the selected project in Protein Lab, Workpad, structures, benchmark history and a stage-linked agent. Benchmark history remains workspace-wide. |
 | G2, G4 | Compose runs the Node, Spring and Python services with health checks. Live external providers remain optional. |
 | G3 | Workpad and Protein Lab have explicit examples. The stack does not copy private research sessions or seed fabricated literature. |
 | G5 | Local topology is shown before the optional fold. No replacement folding provider has been verified. |
 | G6 | Streamed cards expose returned step data and receipt time. These are processed results, not raw provider responses. |
 | G7 | The existing benchmark service is reachable through the gateway. No new scoring model or cross-tool efficacy inference was added. |
-| G8, G9 | Versioned boards persist to SQLite and export with the project. Standalone benchmark histories remain separate. |
+| G8, G9 | Versioned boards persist to SQLite and export with the project. Both dossier formats can include one explicitly selected benchmark record with its API path. The selection is per export. |
 | G10 | Gemini budget usage is visible in the expanded Local workspace menu. Other providers are unmetered here. |
-| G11 | Four pages now use the Node shell. Protein Lab has one sidebar entry. Legacy admin and routines remain on Spring. |
+| G11 | Eight workspace pages and 13 public routes now use Node. Protein Lab has one sidebar entry. Legacy admin and routines remain on Spring. |
 | G12 | The browser reads NDJSON progressively and can stop waiting. Processing remains sequential. Cancellation does not guarantee remote work stops. |
 | G13, G14 | A bounded 15-minute cache covers small service responses. The gateway limits OCR relay calls. The standalone JAR lacks this gateway control. |
 | G15 | Java tests, offline regression tools and a Compose smoke job cover the migration. |

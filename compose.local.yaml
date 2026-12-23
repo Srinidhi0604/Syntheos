@@ -3,8 +3,9 @@ services:
     volumes:
       - ./data:/app/data
   gateway:
-    volumes:
+    volumes: !override
       - ./data/platform:/app/data/platform
+      - ./data/protein-projects:/workspace/protein-projects
   worker:
     volumes:
       - ./data/design-runs:/app/data/design-runs

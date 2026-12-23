@@ -91,3 +91,80 @@ document.addEventListener('DOMContentLoaded',()=>{
    }catch{d.replaceChildren(s,document.createTextNode('Usage unavailable'))}
  };
 });
+
+// Navigation is explicit. Opening a project shortcut never changes an existing session.
+document.addEventListener('DOMContentLoaded',()=>{
+  const nav=document.querySelector('.side-nav');
+  if(!nav)return;
+  const panel=document.createElement('details');
+  panel.className='project-shortcuts t';
+  const summary=document.createElement('summary');
+  summary.textContent='Project shortcuts';
+  const selector=document.createElement('select');
+  selector.setAttribute('aria-label','Saved project');
+  const links=document.createElement('div');
+  links.setAttribute('aria-live','polite');
+  panel.append(summary,selector,links);
+  nav.prepend(panel);
+  const params=new URLSearchParams(location.search);
+  const key='syntheos.shortcut';
+  let version=0;
+  function link(label,path,query={}){
+    const a=document.createElement('a');
+    a.textContent=label;
+    a.href=path+'?'+new URLSearchParams({...query,project:selector.value});
+    links.append(a);
+  }
+  async function show(){
+    const ticket=++version,id=selector.value;
+    links.replaceChildren();
+    if(!id)return;
+    try{
+      const response=await fetch('/api/protein-projects/'+id);
+      if(!response.ok)throw Error();
+      const p=await response.json();
+      if(ticket!==version||p.id!==id)return;
+      link('Open Protein Lab','/app/protein-research');
+      link('Project board','/app/workpad');
+      if(p.protein)
+        link('Protein structure','/app/proteins',{id:p.protein,source:p.source||(/^\d.{3}$/.test(p.protein)?'pdb':'af')});
+      link('Benchmark history','/app/benchmarks');
+      const label=document.createElement('label');
+      label.textContent='Link a new research run to';
+      const stage=document.createElement('select');
+      ['Extraction','Purification','Antibodies','Enzymes and reagents','Labels and detection'].forEach((name,i)=>stage.add(new Option(name,i)));
+      if(params.get('project')===id&&/^[0-4]$/.test(params.get('stage')))stage.value=params.get('stage');
+      label.append(stage);links.append(label);
+      link('Start linked research','/app/agent',{stage:stage.value});
+      const agent=links.lastElementChild;
+      stage.onchange=()=>{agent.href='/app/agent?'+new URLSearchParams({project:id,stage:stage.value})};
+    }catch{if(ticket===version)links.textContent='Project unavailable. Reopen to retry.'}
+  }
+  selector.onchange=()=>{
+    try{sessionStorage.setItem(key,selector.value)}catch{}
+    show();
+  };
+  panel.ontoggle=async()=>{
+    if(!panel.open)return;
+    const ticket=++version;
+    selector.disabled=true;
+    links.textContent='Loading projects…';
+    try{
+      const response=await fetch('/api/protein-projects');
+      if(!response.ok)throw Error();
+      const list=await response.json();
+      if(ticket!==version)return;
+      selector.replaceChildren(new Option(list.length?'Choose a project':'No saved projects',''));
+      if(!list.length){
+        links.textContent='Save a project in Protein Lab to see shortcuts.';
+        return;
+      }
+      for(const p of list)selector.add(new Option(p.title,p.id));
+      let selected=new URLSearchParams(location.search).get('project');
+      try{selected||=sessionStorage.getItem(key)}catch{}
+      if(list.some(p=>p.id===selected))selector.value=selected;
+      selector.disabled=false;
+      show();
+    }catch{if(ticket===version)links.textContent='Projects unavailable. Reopen to retry.'}
+  };
+});

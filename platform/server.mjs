@@ -1,3 +1,5 @@
+import {projectApi,projectExists} from './projects.mjs';
+import {ocr as recognize} from './ocr.mjs';
 import {servePage} from './pages.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
@@ -40,9 +42,7 @@ async function board(req,res,project,revision){
     b.items.some(i=>!i||!Number.isFinite(i.width??1)||typeof i.color!=='string'||
     (i.type==='stroke'?!Array.isArray(i.points)||i.points.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)):
     i.type!=='label'||typeof i.text!=='string'||!Number.isFinite(i.x)||!Number.isFinite(i.y))))return json(res,400,{error:'Invalid board'});
-  const check=await fetch(core+'api/protein-projects/'+project,{signal:AbortSignal.timeout(5000)});
-  await check.body?.cancel();
-  if(!check.ok)return json(res,check.status,{error:'Project unavailable'});
+  if(!projectExists(project))return json(res,404,{error:'Project unavailable'});
   const current=latest.get(project)?.revision||0;
   if(payload.revision!==current)return json(res,409,{error:'Another board revision exists. Reload before saving.'});
   const saved=new Date().toISOString();
@@ -65,10 +65,15 @@ async function handle(req,res){
   if(match)return board(req,res,match[1],match[2]);
   let normalized;
   try{normalized=decodeURIComponent(path).replace(/\/+/g,'/')}catch{return json(res,400,{})}
+  if(/^\/api\/(protein-projects|scientific-review)(?:[;/]|$)/.test(normalized))
+    return projectApi(req,res,normalized,json);
   if(/^\/api\/workpad\/ocr(?:[;\/]|$)/.test(normalized)&&req.method==='POST'){
     ocr=ocr.filter(t=>Date.now()-t<60000);
     if(ocr.length>=6){res.setHeader('Retry-After','60');return json(res,429,{error:'OCR limit reached. Retry in one minute.'})}
     ocr.push(Date.now());
+    if(normalized!=='/api/workpad/ocr')return json(res,404,{});
+    if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{});
+    return recognize(req,res,json);
   }
   const type=Object.hasOwn(types,extname(path))?types[extname(path)]:null;
   if(req.method==='GET'&&type&&/^\/[a-zA-Z0-9_./-]+$/.test(path)&&!path.includes('..')&&!req.headers.range){

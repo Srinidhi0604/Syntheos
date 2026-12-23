@@ -64,6 +64,12 @@ function renderPresets(){
   });
 }
 
+const linkedProject=new URLSearchParams(location.search).get('project');
+if(linkedProject&&/^[0-9a-f-]{36}$/i.test(linkedProject)){
+  const back=document.querySelector('a[data-section="protein-research"]');
+  if(back)back.href='/app/protein-research?project='+linkedProject;
+}
+
 async function loadRuns(){
   const head=$('runsHead'),list=$('runList');
   try{
