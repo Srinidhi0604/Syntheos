@@ -23,11 +23,7 @@ const originalProject=new URLSearchParams(location.search).get('project');
 const state={kind:null,accession:null,name:'',details:null,source:null,pdbId:null,text:null,residues:[],colour:null,predicted:false,token:0,cur:-1,sel:-1};
 
 /* ---------- small helpers ---------- */
-async function api(url,options){
-  let r;try{r=await fetch(url,options)}catch{return{ok:false,status:0,data:{message:'The server could not be reached'}}}
-  let data=null;try{data=await r.json()}catch{}
-  return{ok:r.ok,status:r.status,data};
-}
+const api=Shell.result;
 const remember=item=>{
   let list=[];try{list=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
   list=[item,...list.filter(x=>x.id!==item.id)].slice(0,6);

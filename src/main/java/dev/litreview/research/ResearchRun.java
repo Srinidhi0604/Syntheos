@@ -102,114 +102,139 @@ public class ResearchRun {
         worker.submit(() -> findGaps(id));
     }
 
+    /** What the search stage found: the queries run, every merged result, the pool to screen, and the notes to show. */
+    private record Gathered(List<String> queries, List<Paper> results, List<Paper> pool, Set<String> messages) {}
+    /** What screening decided. */
+    private record Outcome(List<Paper> sources, List<RunReport.Criterion> criteria, List<RunReport.Decision> decisions, String note) {}
+
     private void run(String id, String question, String mode) {
         try {
             boolean ai = !mode.equals("fast"), deep = mode.equals("deep");
             AgentSession owner = workspace.session(id).orElseThrow();
             boolean structured = owner.kind.equals("review") || owner.kind.equals("pharma");
-            step(id, "gather", "running", owner.useLibrary ? "Reading your library" : "Searching scholarly sources");
-            phase(id, "searching");
-            List<String> queries = owner.useLibrary ? List.of() : ai ? agent.plan(question) : List.of(question);
-            Map<String, Paper> merged = new LinkedHashMap<>();
-            Set<String> messages = new LinkedHashSet<>();
-            if (owner.useLibrary) {
-                for (Paper p : workspace.state().library) merged.putIfAbsent(p.getId(), p);
-                messages.add(merged.size() + " papers from your library");
-            }
-            for (String q : queries) {
-                LiteratureSearchService.Result r = search.search(q);
-                messages.addAll(r.messages());
-                for (Paper p : r.papers()) merged.putIfAbsent(p.getCiteKey().isBlank() ? p.getId() : p.getCiteKey().toLowerCase(Locale.ROOT), p);
-            }
-            List<Paper> results = new ArrayList<>(merged.values());
-            List<Paper> ranked = ai && !owner.useLibrary ? agent.rank(question, results).stream().limit(deep ? 80 : 50).toList() : results.stream().limit(ai ? 80 : 10).toList();
-            List<Paper> pool = new ArrayList<>(ranked);
-            if (!owner.useLibrary && (owner.kind.equals("pharma") || question.toLowerCase(Locale.ROOT).contains("trial"))) {
-                List<Paper> registered = trials.apply(question);
-                // Trials are added after ranking so registry wording cannot crowd out published papers, or be crowded out.
-                pool.addAll(registered);
-                messages.add("ClinicalTrials.gov: " + registered.size() + " registered trials");
-            }
-            workspace.updateSession(id, s -> {
-                s.candidatesRetrieved = results.size();
-                s.queries = new ArrayList<>(queries);
-                s.candidates = candidates(pool);
-                if(ai) s.screenedPapers=copy(pool);
-            });
-            step(id, "gather", "done", pool.size() + " sources found");
-
-            String searched = (queries.size() > 1 ? "searched " + queries.size() + " queries (" + String.join(" | ", queries) + "); " : "") + String.join("; ", messages);
+            Gathered found = gather(id, question, ai, deep, owner);
+            List<Paper> pool = found.pool();
+            String searched = (found.queries().size() > 1 ? "searched " + found.queries().size() + " queries (" + String.join(" | ", found.queries()) + "); " : "") + String.join("; ", found.messages());
             if (!ai) {
-                String brief = brief(results, messages);
-                workspace.updateSession(id, s -> {
-                    s.sources = copy(pool);
-                    s.sourcesScreened = pool.size();
-                    s.sourcesSelected = pool.size();
-                    s.retrievalSummary = searched + "; top " + pool.size() + " search results";
-                    s.response = brief;
-                });
-                step(id, "report", "done", "Evidence excerpts, no AI synthesis");
-                phase(id, "complete");
+                finishFast(id, found, searched);
                 return;
             }
 
             step(id, "screen", "running", "Checking each source against the criteria");
             phase(id, "reading");
-            List<Paper> sources;
-            List<RunReport.Criterion> criteria = List.of();
-            List<RunReport.Decision> decisions = List.of();
-            String note;
-            int max = deep ? 24 : 12;
-            try {
-                if (pool.isEmpty()) throw new IllegalStateException("no candidates with readable text matched the question");
-                Screening.Result screened = screening.screen(question, pool, max, owner.userCriteria, owner.kind.equals("pharma") ? 8 : 0);
-                sources = copy(screened.included());
-                criteria = screened.criteria();
-                decisions = screened.decisions();
-                note = "AI screened " + pool.size() + " candidates against " + criteria.size() + " criteria";
-                long near = decisions.stream().filter(d -> !d.missed.isBlank() && d.excludedBy.isBlank()).count();
-                if (near > 0) note += "; too few met every criterion, so " + near + " that missed exactly one were also included";
-            } catch (Exception e) {
-                ResearchAgent.Screened screened = agent.screen(question, pool, max);
-                sources = copy(screened.papers());
-                note = screened.note() + " (criteria screening unavailable: " + e.getMessage() + ")";
-            }
-            if(decisions.isEmpty() && !pool.isEmpty()){
-                decisions=new ArrayList<>();
-                for(Paper p:pool){
-                    var d=new RunReport.Decision();
-                    d.title=p.getTitle(); d.doi=p.getDoi(); d.method="Relevance screening";
-                    if(sources.stream().noneMatch(x->x.getId().equals(p.getId()))) d.excludedBy="Relevance";
-                    decisions.add(d);
-                }
-            }
-            boolean all=sources.isEmpty() && !pool.isEmpty();
+            Outcome outcome = screen(question, pool, deep ? 24 : 12, owner);
+            List<Paper> sources = outcome.sources();
+            boolean all = sources.isEmpty() && !pool.isEmpty();
             List<Paper> kept = all ? copy(pool) : sources;
-            List<RunReport.Criterion> usedCriteria = criteria;
-            List<RunReport.Decision> usedDecisions = decisions;
-            String summary = searched + "; " + note + "; selected " + kept.size() + " for source-grounded synthesis";
+            String summary = searched + "; " + outcome.note() + "; selected " + kept.size() + " for source-grounded synthesis";
             workspace.updateSession(id, s -> {
                 s.sourcesScreened = pool.size();
                 s.sourcesSelected = kept.size();
                 s.retrievalSummary = summary;
-                s.criteria = usedCriteria;
-                s.decisions = usedDecisions;
-                s.allPapers=all;
+                s.criteria = outcome.criteria();
+                s.decisions = outcome.decisions();
+                s.allPapers = all;
                 s.sources = copy(kept);
             });
             step(id, "screen", "done", kept.size() + " sources included");
 
-            owner.allPapers=all;
-            synthesize(id,owner,kept,usedDecisions,results.size(),pool.size(),structured);
+            owner.allPapers = all;
+            synthesize(id, owner, kept, outcome.decisions(), found.results().size(), pool.size(), structured);
         } catch(Exception e){ fail(id,e); }
+    }
+
+    /** Plans queries, searches, merges by cite key, ranks, adds registered trials, and records the candidates on the session. */
+    private Gathered gather(String id, String question, boolean ai, boolean deep, AgentSession owner) {
+        step(id, "gather", "running", owner.useLibrary ? "Reading your library" : "Searching scholarly sources");
+        phase(id, "searching");
+        List<String> queries = owner.useLibrary ? List.of() : ai ? agent.plan(question) : List.of(question);
+        Map<String, Paper> merged = new LinkedHashMap<>();
+        Set<String> messages = new LinkedHashSet<>();
+        if (owner.useLibrary) {
+            for (Paper p : workspace.state().library) merged.putIfAbsent(p.getId(), p);
+            messages.add(merged.size() + " papers from your library");
+        }
+        for (String q : queries) {
+            LiteratureSearchService.Result r = search.search(q);
+            messages.addAll(r.messages());
+            for (Paper p : r.papers()) merged.putIfAbsent(p.getCiteKey().isBlank() ? p.getId() : p.getCiteKey().toLowerCase(Locale.ROOT), p);
+        }
+        List<Paper> results = new ArrayList<>(merged.values());
+        // If you change 80/50 here or 24/12 in run(), update the agent table in README.md.
+        List<Paper> ranked = ai && !owner.useLibrary ? agent.rank(question, results).stream().limit(deep ? 80 : 50).toList() : results.stream().limit(ai ? 80 : 10).toList();
+        List<Paper> pool = new ArrayList<>(ranked);
+        if (!owner.useLibrary && (owner.kind.equals("pharma") || question.toLowerCase(Locale.ROOT).contains("trial"))) {
+            List<Paper> registered = trials.apply(question);
+            // Trials are added after ranking so registry wording cannot crowd out published papers, or be crowded out.
+            pool.addAll(registered);
+            messages.add("ClinicalTrials.gov: " + registered.size() + " registered trials");
+        }
+        workspace.updateSession(id, s -> {
+            s.candidatesRetrieved = results.size();
+            s.queries = new ArrayList<>(queries);
+            s.candidates = candidates(pool);
+            if (ai) s.screenedPapers = copy(pool);
+        });
+        step(id, "gather", "done", pool.size() + " sources found");
+        return new Gathered(queries, results, pool, messages);
+    }
+
+    /** Fast mode: no AI, the top search results as an excerpt brief. */
+    private void finishFast(String id, Gathered found, String searched) {
+        List<Paper> pool = found.pool();
+        String brief = brief(found.results(), found.messages());
+        workspace.updateSession(id, s -> {
+            s.sources = copy(pool);
+            s.sourcesScreened = pool.size();
+            s.sourcesSelected = pool.size();
+            s.retrievalSummary = searched + "; top " + pool.size() + " search results";
+            s.response = brief;
+        });
+        step(id, "report", "done", "Evidence excerpts, no AI synthesis");
+        phase(id, "complete");
+    }
+
+    /** Criteria screening, falling back to relevance screening when it cannot run; always returns one decision per pooled paper. */
+    private Outcome screen(String question, List<Paper> pool, int max, AgentSession owner) {
+        List<Paper> sources;
+        List<RunReport.Criterion> criteria = List.of();
+        List<RunReport.Decision> decisions = List.of();
+        String note;
+        try {
+            if (pool.isEmpty()) throw new IllegalStateException("no candidates with readable text matched the question");
+            Screening.Result screened = screening.screen(question, pool, max, owner.userCriteria, owner.kind.equals("pharma") ? 8 : 0);
+            sources = copy(screened.included());
+            criteria = screened.criteria();
+            decisions = screened.decisions();
+            note = "AI screened " + pool.size() + " candidates against " + criteria.size() + " criteria";
+            long near = decisions.stream().filter(d -> !d.missed.isBlank() && d.excludedBy.isBlank()).count();
+            if (near > 0) note += "; too few met every criterion, so " + near + " that missed exactly one were also included";
+        } catch (Exception e) {
+            ResearchAgent.Screened screened = agent.screen(question, pool, max);
+            sources = copy(screened.papers());
+            note = screened.note() + " (criteria screening unavailable: " + e.getMessage() + ")";
+        }
+        if (decisions.isEmpty() && !pool.isEmpty()) decisions = relevanceDecisions(pool, sources);
+        return new Outcome(sources, criteria, decisions, note);
+    }
+
+    private static List<RunReport.Decision> relevanceDecisions(List<Paper> pool, List<Paper> sources) {
+        List<RunReport.Decision> decisions = new ArrayList<>();
+        for (Paper p : pool) {
+            var d = new RunReport.Decision();
+            d.title = p.getTitle(); d.doi = p.getDoi(); d.method = "Relevance screening";
+            if (sources.stream().noneMatch(x -> x.getId().equals(p.getId()))) d.excludedBy = "Relevance";
+            decisions.add(d);
+        }
+        return decisions;
     }
 
     public AgentSession regenerate(String sourceId) {
         AgentSession s=workspace.session(sourceId).orElseThrow();
-        if(!"complete".equals(s.phase)||s.screenedPapers.size()!=s.decisions.size())throw new IllegalStateException();
+        if(!"complete".equals(s.phase)||s.screenedPapers.size()!=s.decisions.size())throw new IllegalStateException("Only a finished run can be regenerated.");
         List<Paper> selected=new ArrayList<>();
         for(int i=0;i<s.decisions.size();i++) if(s.decisions.get(i).selected()) selected.add(s.screenedPapers.get(i));
-        if(selected.isEmpty())throw new IllegalStateException();
+        if(selected.isEmpty())throw new IllegalStateException("No sources are selected in this run, so there is nothing to regenerate from.");
         s.id=UUID.randomUUID().toString(); s.created=java.time.LocalDateTime.now().toString();
         for(var d:s.decisions){if(!d.override.isBlank()){d.excludedBy=d.override.equals("include")?"":"Researcher";d.method+=" / researcher";d.override="";}}
         s.sources=copy(selected); s.sourcesSelected=selected.size(); s.phase="reading";

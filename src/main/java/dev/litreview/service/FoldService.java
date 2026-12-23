@@ -49,7 +49,8 @@ public class FoldService {
             try{pdb=CompletableFuture.supplyAsync(()->post.apply(FOLD_URL,seq),runner).orTimeout(BUDGET_MS,TimeUnit.MILLISECONDS).join();}
             catch(Exception e){throw new ProteinSources.Unavailable(e);}
             if(pdb==null||!pdb.contains("ATOM  "))throw new ProteinSources.Unavailable(new IllegalStateException("No structure returned"));
-            return scaleConfidence(pdb,seq.length());
+            try{return scaleConfidence(pdb,seq.length());}
+            catch(RuntimeException e){throw new ProteinSources.Unavailable(e);}
         }finally{folding.release();}
     }
 
@@ -67,12 +68,12 @@ public class FoldService {
     static Fold scaleConfidence(String pdb,int length){
         String[] lines=pdb.split("\\R");
         double max=0;
-        for(String l:lines)if(isAtom(l))max=Math.max(max,Double.parseDouble(l.substring(60,66).trim()));
+        for(String l:lines)if(isAtom(l))max=Math.max(max,bfactor(l));
         double factor=max<=1.0?100:1,sum=0;int cas=0;
         StringBuilder out=new StringBuilder();
         for(String l:lines){
             if(isAtom(l)){
-                double v=Double.parseDouble(l.substring(60,66).trim())*factor;
+                double v=Math.max(0,Math.min(999.99,bfactor(l)*factor));// a B-factor outside 0-999.99 is not a confidence score, and %6.2f would shift every later column
                 if(l.substring(12,16).trim().equals("CA")){sum+=v;cas++;}
                 l=l.substring(0,60)+String.format(Locale.ROOT,"%6.2f",v)+l.substring(66);
             }
@@ -80,5 +81,7 @@ public class FoldService {
         }
         return new Fold(out.toString(),length,cas==0?0:Math.round(sum/cas*10)/10.0);
     }
+    /** The B-factor column, or 0 (no confidence recorded) when it is blank or not a number. */
+    private static double bfactor(String l){try{return Double.parseDouble(l.substring(60,66).trim());}catch(NumberFormatException e){return 0;}}
     private static boolean isAtom(String l){return l.length()>=66&&(l.startsWith("ATOM  ")||l.startsWith("HETATM"));}
 }

@@ -60,7 +60,7 @@
   <ol class="references">
     <li th:each="x : ${r.references}" th:id="'ref' + ${x.number}">
       <span th:text="${x.authors} + ' (' + ${x.year} + '). ' + ${x.title} + '. ' + ${x.venue}"></span>
-      <a th:if="${!x.doi.startsWith('lib:')}" th:with="u=${#strings.isEmpty(x.url)} ? 'https://doi.org/' + ${x.doi} : ${x.url}" th:href="${u}" th:text="${u}"></a><span th:if="${x.doi.startsWith('lib:')}">(from your library)</span>
+      <th:block th:if="${!x.doi.startsWith('lib:')}" th:with="u=${#strings.isEmpty(x.url)} ? 'https://doi.org/' + ${x.doi} : ${x.url}"><a th:if="${!#strings.isEmpty(T(dev.litreview.web.SafeUrl).webLink(u))}" th:href="${T(dev.litreview.web.SafeUrl).webLink(u)}" th:text="${u}"></a><span th:if="${#strings.isEmpty(T(dev.litreview.web.SafeUrl).webLink(u))}" th:text="${u}"></span></th:block><span th:if="${x.doi.startsWith('lib:')}">(from your library)</span>
     </li>
   </ol>
   <figure th:each="v : ${run.visuals}" th:if="${v['status']=='completed'}">

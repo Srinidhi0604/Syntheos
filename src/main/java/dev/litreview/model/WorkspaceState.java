@@ -25,6 +25,8 @@ public class WorkspaceState {
     public List<ResearchReport> reports = new ArrayList<>();
     public List<SystematicReview> reviews = new ArrayList<>();
     public List<ResearchRoutine> routines = new ArrayList<>();
+    /** Most saved research sessions kept; the oldest are dropped past this (mirrors the search history cap). Whole sessions only, never entries within one. */
+    public static final int SESSION_LIMIT = 100;
     public List<AgentSession> sessions = new ArrayList<>();
     public List<String> teamMembers = new ArrayList<>();
     public long searches, extractions;

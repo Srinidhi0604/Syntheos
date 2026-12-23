@@ -296,14 +296,10 @@ async function runFullAnalysis(){
 $('runFullBtn').addEventListener('click',()=>{runFullAnalysis().catch(()=>$('steps').replaceChildren(el('p','error','The full analysis could not be completed.')))});
 
 /* ---------- small DOM helpers ---------- */
-function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const el=Shell.el;
 function link(href,text,cls,ext){const a=el('a',cls||'btn',text);a.href=href;if(ext){a.target='_blank';a.rel='noopener'}return a}
 function note(id,msg,err){const n=$(id);n.textContent=msg||'';n.classList.toggle('error',!!err)}
-async function getJson(url,opt){
-  let r;try{r=await fetch(url,opt)}catch{return{ok:false,status:0,data:{message:'The server could not be reached.'}}}
-  let data=null;try{data=await r.json()}catch{}
-  return{ok:r.ok,status:r.status,data};
-}
+const getJson=Shell.result;
 const errText=(res,what)=>res.status===404?`${what}: not found in UniProt / PDB.`:res.status===503||res.status===0?`${what}: the structure service is unavailable right now. Try again shortly.`:`${what}: ${(res.data&&(res.data.message||res.data.error))||'lookup failed ('+res.status+')'}.`;
 
 /* ---------- lookup + cards ---------- */

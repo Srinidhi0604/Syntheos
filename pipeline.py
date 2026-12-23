@@ -9,7 +9,7 @@ import numpy as np
 import requests
 from Bio.PDB import NeighborSearch, PDBParser
 
-from agnes_judge import evaluate_with_agnes_reasoning
+from agnes_judge import agnes_api_key, evaluate_with_agnes_reasoning
 from benchmarks import (
     AA_VOLUME,
     CHARGED_OR_POLAR,
@@ -61,6 +61,11 @@ class InputProcessor:
         }
 
 
+# Every evaluate() result carries a metrics dict with these keys, None where unknown, so callers
+# never have to ask whether metrics exist and a result we could not measure still counts.
+_UNKNOWN_METRICS = {"active_site_dist_A": None, "rsa": None, "neighbor_count": None, "delta_vol_A3": None}
+
+
 class LocalPhysicsEngine:
     def __init__(self, pdb_path):
         self.parser = PDBParser(QUIET=True)
@@ -78,12 +83,18 @@ class LocalPhysicsEngine:
             return {
                 "mutation": f"?{res_num}->{mut_res3}",
                 "status": "REJECTED",
+                "metrics": dict(_UNKNOWN_METRICS),
                 "reasons": [f"Invalid amino acid code '{mut_res3}'. Must be a standard 3-letter code like ALA, VAL, LEU."],
             }
 
         chain = self.model[chain_id]
         if res_num not in chain:
-            return {"status": "REJECTED", "reasons": [f"Residue {res_num} not found."]}
+            return {
+                "mutation": f"?{res_num}->{mut_res3}",
+                "status": "REJECTED",
+                "metrics": dict(_UNKNOWN_METRICS),
+                "reasons": [f"Residue {res_num} not found."],
+            }
 
         target_res = chain[res_num]
         wt_res3 = target_res.get_resname()
@@ -98,6 +109,7 @@ class LocalPhysicsEngine:
                         d = np.linalg.norm(a1.coord - a2.coord)
                         if d < min_cat_dist:
                             min_cat_dist = d
+        active_site_dist = None if min_cat_dist == float("inf") else round(float(min_cat_dist), 2)
         if min_cat_dist <= 6.0:
             reasons.append(f"Active-site breach: {min_cat_dist:.2f} Å from catalytic site (limit > 6.0 Å)")
 
@@ -113,7 +125,20 @@ class LocalPhysicsEngine:
         if len(neighbors) >= 15 and delta_vol > 40.0:
             reasons.append(f"Steric clash: {len(neighbors)} atoms within 4.5 Å cannot fit +{delta_vol:.1f} Å³ volume")
 
-        sasa_val = self.residue_areas[chain_id][str(res_num)].total
+        area = self.residue_areas.get(chain_id, {}).get(str(res_num))
+        if area is None:
+            return {
+                "mutation": f"{wt_res3}{res_num}->{mut_res3}",
+                "wt_res3": wt_res3,
+                "res_num": res_num,
+                "mut_res3": mut_res3,
+                "chain": chain_id,
+                "status": "REJECTED",
+                "metrics": {**_UNKNOWN_METRICS, "active_site_dist_A": active_site_dist, "neighbor_count": len(neighbors), "delta_vol_A3": round(float(delta_vol), 1)},
+                "reasons": reasons + [f"No solvent-accessible-surface value for residue {res_num} in chain {chain_id}; the structure may use non-standard numbering."],
+            }
+        sasa_val = area.total
+        # Unknown SASA never reaches here: it was rejected above with a stated reason (see the unknown-RSA note in benchmarks.py:benchmark_ddg).
         rsa = sasa_val / MAX_SASA.get(wt_res3, 180.0)
         ddg_estimate = 0.0
 
@@ -139,7 +164,7 @@ class LocalPhysicsEngine:
             "status": "REJECTED" if reasons else "PASSED",
             "estimated_ddG_kcal_mol": round(ddg_estimate, 2),
             "metrics": {
-                "active_site_dist_A": round(float(min_cat_dist), 2),
+                "active_site_dist_A": active_site_dist,
                 "rsa": round(float(rsa), 2),
                 "neighbor_count": len(neighbors),
                 "delta_vol_A3": round(float(delta_vol), 1),
@@ -156,7 +181,7 @@ class LiveAgnesAIAgent:
             self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
         else:
             self.model = model or os.environ.get("SYNTHEOS_AI_MODEL", "agnes-3.0-flash")
-            self.api_key = api_key or os.environ.get("AGNES_AI_API_KEY")
+            self.api_key = agnes_api_key(api_key)
         if not self.api_key:
             raise ValueError("No API key configured for provider " + self.provider)
 
@@ -241,15 +266,20 @@ def build_viewer_payload(protein_ctx, all_history, final_ranked):
     }
 
 
-def _safety_rate(results):
-    scored = [r for r in results if r.get("metrics", {}).get("active_site_dist_A") is not None]
-    if not scored:
+def _safety_rate(results, has_catalytic_sites=True):
+    """Share of proposals that are active-site safe, over every proposal the model made.
+    A proposal we could not measure counts as unsafe, not as absent: excluding it would flatter
+    the model by dropping exactly the cases it got wrong. With no catalytic sites supplied there
+    is no active site to protect, so the rate does not apply and is None."""
+    if not has_catalytic_sites or not results:
         return None
     safe = [
-        r for r in scored
-        if r["metrics"]["active_site_dist_A"] > 6.0 and r.get("interface_contacts") == 0
+        r for r in results
+        if (r.get("metrics") or {}).get("active_site_dist_A") is not None
+        and r["metrics"]["active_site_dist_A"] > 6.0
+        and r.get("interface_contacts") == 0
     ]
-    return round(100.0 * len(safe) / len(scored), 1)
+    return round(100.0 * len(safe) / len(results), 1)
 
 
 def _pass_rate(results):
@@ -302,7 +332,7 @@ def _run_behavioral_pipeline(ctx, passing, scorecards, limit=5):
     if not scorecards:
         return behavioral
     try:
-        runner = ComputeBenchmarkPipeline(os.environ.get("AGNES_AI_API_KEY"), ctx["pdb_file"])
+        runner = ComputeBenchmarkPipeline(agnes_api_key(), ctx["pdb_file"])
     except Exception as exc:
         behavioral["error"] = str(exc)
         return behavioral
@@ -361,6 +391,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                     result = {
                         "mutation": f"?{res_num}->{mut_res3}",
                         "status": "REJECTED",
+                        "metrics": dict(_UNKNOWN_METRICS),
                         "reasons": [str(exc)],
                     }
                 result["round"] = round_num
@@ -424,8 +455,8 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
 
     benchmarks = {
         "benchmark_1_active_site_safety_rate": {
-            "round_1_raw_llm_pct": _safety_rate(round1),
-            "final_syntheos_pct": _safety_rate([r for r in evaluated if r.get("status") == "PASSED"]),
+            "round_1_raw_llm_pct": _safety_rate(round1, bool(ctx["catalytic_sites"])),
+            "final_syntheos_pct": _safety_rate([r for r in evaluated if r.get("status") == "PASSED"], bool(ctx["catalytic_sites"])),
             "total_proposed": len(evaluated),
         },
         "benchmark_2_qc_pass_rate": {

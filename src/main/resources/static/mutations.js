@@ -28,11 +28,7 @@ const initial=(()=>{const p=new URLSearchParams(location.search);return{mode:p.g
 const s={ctx:null,land:null,mode:'structure',pos:0,aa:'',token:0,cw:3,hover:null,used:false,ev:null,byVariant:new Map(),byPos:new Map(),checked:null};
 
 const eligible=c=>c&&c.kind==='uniprot'&&c.source==='af'&&!!c.accession;
-async function api(url){
-  let r;try{r=await fetch(url)}catch{return{ok:false,status:0,data:{message:'The server could not be reached.'}}}
-  let data=null;try{data=await r.json()}catch{}
-  return{ok:r.ok,status:r.status,data};
-}
+const api=Shell.result;
 
 /* ---------- events from the page ---------- */
 document.addEventListener('protein:shown',e=>{

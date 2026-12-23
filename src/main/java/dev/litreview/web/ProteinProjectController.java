@@ -14,9 +14,10 @@ import org.springframework.web.server.ResponseStatusException;
 public class ProteinProjectController {
     private final Path root;
     private final ObjectMapper mapper;
+    private final dev.litreview.service.JsonStore store;
     @org.springframework.beans.factory.annotation.Autowired
     public ProteinProjectController(ObjectMapper mapper){this(mapper,Path.of("data","protein-projects"));}
-    ProteinProjectController(ObjectMapper mapper,Path root){this.mapper=mapper;this.root=root;}
+    ProteinProjectController(ObjectMapper mapper,Path root){this.mapper=mapper;this.root=root;this.store=new dev.litreview.service.JsonStore(mapper,false);}
 
     public record Entry(UUID id,int stage,List<String> fields,String source,String note,
                         String report,String filename,String digest,String recorded,List<UUID> links){
@@ -140,16 +141,12 @@ public class ProteinProjectController {
         Project next=new Project(id,current+1,Instant.now().toString(),p.title.strip(),p.protein,
             p.source,p.report,p.question,p.entries,reviews);
         if(mapper.writeValueAsBytes(next).length>4000000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
-        Path tmp=Files.createTempFile(root,"project-",".tmp");
-        try{
-            mapper.writeValue(tmp.toFile(),next);
-            if(current>0){
-                Path folder=Files.createDirectories(root.resolve(id.toString()));
-                Path prior=folder.resolve(current+".json");
-                if(!Files.exists(prior))Files.copy(path,prior);
-            }
-            Files.move(tmp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
-        }finally{Files.deleteIfExists(tmp);}
+        if(current>0){
+            Path folder=Files.createDirectories(root.resolve(id.toString()));
+            Path prior=folder.resolve(current+".json");
+            if(!Files.exists(prior))Files.copy(path,prior);
+        }
+        store.write(path,next);
         return next;
     }
 }

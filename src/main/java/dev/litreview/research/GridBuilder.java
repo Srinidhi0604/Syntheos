@@ -41,7 +41,7 @@ class GridBuilder {
                 item.doi = Citations.canonical(n.path("doi").asText(""), sources);
                 if (item.doi == null || item.name.isBlank()) continue;
                 Paper p = sources.stream().filter(x -> item.doi.equals(x.getCiteKey())).findFirst().orElseThrow();
-                if (!Citations.quoteFound(item.quote, p) || !Citations.sourceText(p).toLowerCase(Locale.ROOT).contains(item.name.toLowerCase(Locale.ROOT))
+                if (!Citations.quoteFound(item.quote, p) || !QuoteCheck.paperText(p).toLowerCase(Locale.ROOT).contains(item.name.toLowerCase(Locale.ROOT))
                         || !seen.add(item.name.toLowerCase(Locale.ROOT))) continue;
                 String direction = n.path("direction").asText("unclear");
                 item.row = direction.equals("a") ? 0 : direction.equals("b") ? 1 : 2;

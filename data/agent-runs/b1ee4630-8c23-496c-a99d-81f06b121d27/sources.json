@@ -1,8 +1,0 @@
-[ {
-  "title" : "Latent geometries of epileptic brain networks as biomarkers for seizures forecasting and outcome of surgery",
-  "doi" : "10.70675/1f692755z4aecz4858z9fa7z37cd10179b72",
-  "abstract" : "Géométries latentes des réseaux cérébraux épileptiques comme biomarqueurs pour la prévision des crises et de l'issue de la chirurgie L'épilepsie est aujourd'hui reconnue comme une maladie neurologique liée à une perturbation des réseaux cérébraux, où les crises résultent d'interactions anormales entre différentes régions du cerveau, à plusieurs échelles spatiales et temporelles. Cette thèse explore l'organisation géométrique sous-jacente de ces réseaux et montre comment des représentations non euclidiennes, en particulier la géométrie hyperbolique, peuvent fournir de nouveaux biomarqueurs pour prédire l'apparition des crises et évaluer les résultats chirurgicaux. Le travail s'articule autour de trois axes : la théorie des graphes, les données cliniques et les applications/problématiques cliniques. Sur le plan méthodologique, de nouveaux outils ont été développés pour projeter les réseaux cérébraux dans des représentations de l'espace hyperbolique, détecter et quantifier des perturbations structurelles et fonctionnelles, et étendre ces approches à des modèles multicouches. D'abord val",
-  "conclusion" : "",
-  "relevant full-text excerpt" : "",
-  "available text" : "abstract/metadata only"
-} ]

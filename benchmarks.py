@@ -4,6 +4,8 @@ from Bio.Align import substitution_matrices
 from Bio.PDB import NeighborSearch, PDBParser
 from Bio.PDB.vectors import Vector, calc_dihedral
 
+import esm_scorer
+
 BLOSUM62 = substitution_matrices.load("BLOSUM62")
 
 AA_VOLUME = {
@@ -50,8 +52,43 @@ def charge_of(res3):
     return 0
 
 
+# Weights for composite_score_100. A metric at 0.0 is computed and reported but does NOT affect ranking.
+# Ranges the engine can produce: ddG about -3..+3 kcal/mol, blosum62 -4..+11, predicted_dTm_C -1.5..+3.3,
+# salt_bridge_delta -1/0/+1, solubility_score 0..100 (usually 100, lower only when a hydrophobic residue is exposed).
+# COMPOSITE_BASE is set so a neutral candidate (ddG 0, blosum62 0, dTm 0, no salt-bridge change, solubility 100,
+# compatible secondary structure) scores 70, as it did before dTm, salt bridges and solubility were weighted.
+# active_site_clearance_A is deliberately 0.0: it is a gate (PASSED/REJECTED in pipeline.py), not a score.
+COMPOSITE_BASE = 60
+COMPOSITE_WEIGHTS = {
+    "ddG_kcal_mol": -15.0,
+    "blosum62_score": 4.0,
+    "predicted_dTm_C": 2.0,
+    "salt_bridge_delta": 1.5,
+    "solubility_score": 0.1,
+    "active_site_clearance_A": 0.0,
+    # esm_llr is reported, never scored. It is the one metric here with measured
+    # predictive power (Spearman +0.25 against 669 experimental ddG values, where
+    # every weighted metric below scores at chance), but these weights were picked
+    # by hand and never fit, so a weight for it would be invented too. See
+    # validation/RESULTS.md before changing any number in this table.
+    "esm_llr": 0.0,
+}
+# Flat deductions for a False boolean metric.
+COMPOSITE_PENALTIES = {"secondary_structure_compatible": 5.0}
+
+
 def composite_score(metrics):
-    value = 70 - metrics["ddG_kcal_mol"] * 15 + metrics["blosum62_score"] * 4
+    value = COMPOSITE_BASE
+    for name, weight in COMPOSITE_WEIGHTS.items():
+        if weight == 0.0:
+            continue
+        measured = metrics.get(name)
+        if measured is None:
+            continue
+        value += float(measured) * weight
+    for name, penalty in COMPOSITE_PENALTIES.items():
+        if metrics.get(name) is False:
+            value -= penalty
     return int(min(100, max(0, value)))
 
 
@@ -65,6 +102,7 @@ class StabilityBenchmarkEngine:
         fs_struct = freesasa.Structure(pdb_path)
         self.residue_areas = freesasa.calc(fs_struct).residueAreas()
         self._ss_map = self._build_secondary_structure_map()
+        self._chain_sequences = {}
 
     def _build_secondary_structure_map(self):
         ss_map = {}
@@ -102,6 +140,36 @@ class StabilityBenchmarkEngine:
         if -180 <= phi <= -90 and 60 <= psi <= 180:
             return "E"
         return "C"
+
+    def chain_sequence(self, chain_id):
+        """(one-letter sequence, PDB numbers) for the residues present in a chain.
+
+        Built from ATOM records, so unresolved residues are simply absent and the
+        sequence index of a residue is its position in this list, not its PDB
+        number. Callers must map through the numbers, as score() does.
+        """
+        if chain_id not in self._chain_sequences:
+            letters, numbers = [], []
+            for residue in self.model[chain_id]:
+                if residue.id[0] == " " and residue.get_resname() in THREE_TO_ONE:
+                    letters.append(THREE_TO_ONE[residue.get_resname()])
+                    numbers.append(residue.id[1])
+            self._chain_sequences[chain_id] = ("".join(letters), numbers)
+        return self._chain_sequences[chain_id]
+
+    def benchmark_esm(self, chain_id, res_num, wt_res3, mut_res3):
+        """ESM-2 log-likelihood ratio at the site, or None when unavailable."""
+        if wt_res3 not in THREE_TO_ONE or mut_res3 not in THREE_TO_ONE:
+            return None
+        sequence, numbers = self.chain_sequence(chain_id)
+        if res_num not in numbers:
+            return None
+        return esm_scorer.score_mutation(
+            sequence,
+            numbers.index(res_num) + 1,
+            THREE_TO_ONE[wt_res3],
+            THREE_TO_ONE[mut_res3],
+        )
 
     def residue(self, chain_id, res_num):
         return self.model[chain_id][res_num]
@@ -141,6 +209,11 @@ class StabilityBenchmarkEngine:
     def benchmark_ddg(self, residue, rsa, mut_res3):
         wt_res3 = residue.get_resname()
         dv = delta_volume(wt_res3, mut_res3)
+        # Unknown solvent exposure. Two conventions coexist on purpose, so published benchmark numbers do not move:
+        #  - ddG here returns 0.0 (no evidence, so no predicted change);
+        #  - the Tm / aggregation / stability scores below treat unknown RSA as 0.0 (fully buried), the cautious assumption for a destabilising change.
+        #  - pipeline.py (the design loop) does neither: it rejects the proposal with a stated reason, because a design must not be scored on a guess.
+        # If you change one, change the others and re-run the benchmarks before publishing numbers.
         if rsa is None:
             return 0.0
         if rsa < 0.25:
@@ -240,6 +313,7 @@ class StabilityBenchmarkEngine:
             "blosum62_score": evolution["blosum62_score"],
             "secondary_structure_compatible": evolution["secondary_structure_compatible"],
             "active_site_clearance_A": None if active_site_dist_A is None else round(float(active_site_dist_A), 1),
+            "esm_llr": self.benchmark_esm(chain_id, res_num, wt_res3, mut_res3),
         }
         return {
             "mutation": f"{wt_res3}{res_num}->{mut_res3}",

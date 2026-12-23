@@ -87,12 +87,18 @@ def _parse_verdicts(raw_text):
     return data
 
 
+def agnes_api_key(explicit=None):
+    """The Agnes key. AGNES_API_KEY is canonical (it is what tools/start-agnes.ps1 and the Java
+    side use); AGNES_AI_API_KEY is accepted for older local setups."""
+    return explicit or os.environ.get("AGNES_API_KEY") or os.environ.get("AGNES_AI_API_KEY")
+
+
 def evaluate_with_agnes_reasoning(protein_id, engineering_goal, candidates, api_key=None):
     if not candidates:
         return {"status": "skipped", "reason": "no passing candidates to judge"}
-    api_key = api_key or os.environ.get("AGNES_AI_API_KEY")
+    api_key = agnes_api_key(api_key)
     if not api_key:
-        raise ValueError("AGNES_AI_API_KEY is not set")
+        raise ValueError("Set AGNES_API_KEY (or AGNES_AI_API_KEY) to use the Agnes judge")
 
     payload = build_judge_payload(protein_id, engineering_goal, candidates)
     prompt = JUDGE_PROMPT.format(

@@ -286,7 +286,7 @@ Or run the bundled transformers sidecar, `tools/ocr/deepseek_ocr_server.py`. Bot
 
 Benchmarks 1–3 run across five proteins: `1LYZ`, `2LZM`, `1BNI`, `1PGA`, `1UBQ`. Benchmarks 4–8 produce a five-metric scorecard per candidate, which is sent to Agnes AI (`agnes-2.5-pro`, failing over to `agnes-3.0-flash`) through `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode. The answer contains ranked verdicts with a tier, a composite confidence, a biophysical summary, a trade-off note and an executive recommendation.
 
-The top five scored candidates then run through a post-screening behavioral pipeline: exact micro-environment numbers from the PDB coordinates (10 Å neighbour chemistry, ±15-residue B-factor and strain window, elastic-network hinge centrality), a decision model (`agnes-sys1-1.0`) that approves or rejects the site and assigns a stress scenario, and a reasoning model (`agnes-2.5-pro`) that writes an operating behaviour profile with a final disposition. Both stages fail over to `agnes-3.0-flash`. The result is stored as `behavioral_pipeline` in the run and returned by both API endpoints; without `AGNES_AI_API_KEY` the micro-environment is still extracted and each candidate is marked `SKIPPED_NO_API_KEY`. Details: [Stability benchmarks](BENCHMARKS.md#post-screening-behavioral-pipeline).
+The top five scored candidates then run through a post-screening behavioral pipeline: exact micro-environment numbers from the PDB coordinates (10 Å neighbour chemistry, ±15-residue B-factor and strain window, elastic-network hinge centrality), a decision model (`agnes-sys1-1.0`) that approves or rejects the site and assigns a stress scenario, and a reasoning model (`agnes-2.5-pro`) that writes an operating behaviour profile with a final disposition. Both stages fail over to `agnes-3.0-flash`. The result is stored as `behavioral_pipeline` in the run and returned by both API endpoints; without `AGNES_API_KEY` the micro-environment is still extracted and each candidate is marked `SKIPPED_NO_API_KEY`. Details: [Stability benchmarks](BENCHMARKS.md#post-screening-behavioral-pipeline).
 
 The benchmark code is Python and runs as a separate process. The Spring Boot app only serves the page and reads its results over HTTP.
 
@@ -298,6 +298,14 @@ The benchmark code is Python and runs as a separate process. The Spring Boot app
 | `pipeline.py` | Structure fetch, 3D physics gate, AI proposal rounds, run assembly |
 | `run_benchmark_suite.py` | The five-protein suite, writes `benchmark_summary_report.json` |
 | `main.py` | FastAPI service: `POST` and `GET /api/v1/design` |
+| `esm_scorer.py` | Optional ESM-2 zero-shot score (`esm_llr`); returns `None` unless `torch` and `fair-esm` are installed |
+| `validation/` | Agreement with experimental ΔΔG on the S669 benchmark; see [validation/RESULTS.md](validation/RESULTS.md) |
+
+### How well do the scores work?
+
+Measured on 669 experimentally characterised variants, benchmarks 4–8 rank candidates at chance: Spearman +0.012 for the ΔΔG proxy and −0.058 for the composite score, against +0.255 to +0.463 for the 20 published tools shipped with that dataset. ESM-2 zero-shot reaches +0.251 and the geometry features combined with ESM-2 reach +0.330 cross-validated.
+
+The 3D geometry gate is the sound part: distances, clash counts and disulfide detection are measured from coordinates. The composite score on top of it should not be presented as a stability ranking. Method, full table and reproduction steps: [validation/README.md](validation/README.md).
 | `requirements.txt` | Python dependencies |
 
 Benchmark definitions, formulas and limits: [BENCHMARKS.md](BENCHMARKS.md).
@@ -312,25 +320,25 @@ python -m pip install -r requirements.txt
 
 ```bash
 # macOS / Linux
-export AGNES_AI_API_KEY=sk-...
+export AGNES_API_KEY=sk-...
 python -m uvicorn main:app --port 8000
 ```
 
 ```powershell
 # Windows PowerShell
-$env:AGNES_AI_API_KEY='sk-...'
+$env:AGNES_API_KEY='sk-...'
 python -m uvicorn main:app --port 8000
 ```
 
 To keep the key across terminals, set it once at user scope instead of per session:
 
 ```powershell
-[Environment]::SetEnvironmentVariable("AGNES_AI_API_KEY","sk-...","User")
+[Environment]::SetEnvironmentVariable("AGNES_API_KEY","sk-...","User")
 ```
 
 Then start `mvn spring-boot:run` as usual and open http://localhost:8080/app/benchmarks. The page calls `http://localhost:8000`; point it elsewhere with `SYNTHEOS_BENCHMARK_API`.
 
-Without `AGNES_AI_API_KEY` the service still starts and the endpoints work, but no proposals are generated, so a run comes back with zero candidates and the page reports the reason. A rejected or expired key shows as `401 Invalid token` from the judge line.
+Without `AGNES_API_KEY` the service still starts and the endpoints work, but no proposals are generated, so a run comes back with zero candidates and the page reports the reason. A rejected or expired key shows as `401 Invalid token` from the judge line.
 
 Run the whole five-protein suite from the project root:
 
@@ -357,7 +365,7 @@ curl -X POST http://localhost:8000/api/v1/design \
   -d '{"pdb_id":"1LYZ","chain_id":"A","goal":"Enhance thermostability without losing catalytic activity","protected_sites":[35,52],"use_judge":true}'
 ```
 
-The browser page on port 8080 calls the service on port 8000, so CORS is enabled with an allow-list of `SYNTHEOS_BENCHMARK_ORIGINS` (default `*`). uvicorn binds to `127.0.0.1` by default, so the service is not reachable from other machines unless you pass `--host`.
+The browser page on port 8080 calls the service on port 8000, so CORS is enabled with an allow-list of `SYNTHEOS_BENCHMARK_ORIGINS` (default `http://localhost:8080,http://127.0.0.1:8080`). uvicorn binds to `127.0.0.1` by default, so the service is not reachable from other machines unless you pass `--host`.
 
 ## Configuration
 
@@ -382,7 +390,7 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `OPENALEX_API_KEY_FALLBACK` | none | Used when the first key gets 429, 401 or 403; Keychain item `evidencelab-openalex-fallback` |
 | `S2_API_KEY` | none | Semantic Scholar. Without it, requests are often rate-limited and skipped; Keychain `evidencelab-s2` |
 | `NCBI_API_KEY`, `NCBI_EMAIL` | none | PubMed works without them at a lower rate; Keychain `evidencelab-ncbi`, `evidencelab-ncbi-email` |
-| `AGNES_AI_API_KEY` | none | Agnes AI key for the Python benchmark service: proposal rounds and the ranking judge |
+| `AGNES_API_KEY` | none | Agnes AI key, shared by the Java app and the Python benchmark service (proposal rounds and the ranking judge). `AGNES_AI_API_KEY` is accepted as a deprecated alias |
 | `SYNTHEOS_AI_PROVIDER` | `openai_compatible` | Benchmark proposal agent: `openai_compatible` (Agnes gateway) or `gemini` |
 | `SYNTHEOS_AI_MODEL` | `agnes-3.0-flash` | Model for the proposal rounds (`gemini-3.1-flash-lite` when the provider is `gemini`) |
 | `AGNES_JUDGE_MODEL` | `agnes-2.5-pro` | Judge primary model |
@@ -519,11 +527,13 @@ Each model-written value needs an evidence quote that appears verbatim in the su
 
 ### 4. Research agent
 
-| Mode | AI calls in the run | Sources used |
-|---|---|---|
-| Fast | none | Top 10 search results, as an excerpt brief |
-| Balanced | about 4, plus up to 6 for per-paper analysis | Up to 24 screened |
-| Deep | about 4, plus up to 6 for per-paper analysis | Up to 40 requested, but screening sees at most 40 candidates |
+| Mode | AI calls in the run | Candidates ranked | Sources selected |
+|---|---|---|---|
+| Fast | none | Top 10 search results | 10, as an excerpt brief |
+| Balanced | about 4, plus up to 6 for per-paper analysis | 50 | up to 12 |
+| Deep | about 4, plus up to 6 for per-paper analysis | 80 | up to 24 |
+
+(`ResearchRun`: candidate pool `limit(deep ? 80 : 50)`, selection `max = deep ? 24 : 12`. If you change those, change this table.)
 
 Finding research gaps on a finished Balanced or Deep run costs 1 more request.
 
@@ -651,10 +661,16 @@ curl -F "question=Does federated learning preserve accuracy on medical data?" -F
 
 ## Build and test
 
+Point `JAVA_HOME` at a JDK 17 first. Without it the Maven wrapper may pick up another JDK, and `tools/run_regressions.py` cannot find `java` at all on macOS, where `/usr/bin/java` is only a stub:
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17   # macOS with Homebrew; any JDK 17 works
+```
+
 Package the jar:
 
 ```bash
-mvn -DskipTests package
+./mvnw -DskipTests package
 ```
 
 Run it:
@@ -666,7 +682,7 @@ java -jar target/literature-review-0.1.0.jar
 Run the JUnit tests:
 
 ```bash
-mvn -B test
+./mvnw -B test
 ```
 
 | Test class | Covers |
@@ -684,11 +700,7 @@ Most checks, however, live in `tools/` and need the packaged jar plus `data/test
 python3 tools/run_regressions.py
 ```
 
-On macOS, put Java 17 on the path first:
-
-```bash
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17 PATH=/opt/homebrew/opt/openjdk@17/bin:$PATH
-```
+The script uses `JAVA_HOME` and stops with a clear message if it is not set. CI (`.github/workflows/ci.yml`) runs the JUnit tests, packages the jar and runs these checks on every push to `main` and every pull request.
 
 | Check | Covers |
 |---|---|
@@ -714,6 +726,8 @@ Two further checks need a running app holding the 101-paper corpus: `tools/valid
 - Keep API keys out of files and commits. Use environment variables or the Keychain.
 
 Do not expose this app to the internet as it stands.
+
+No supported deployment path exposes the app. The `Dockerfile` binds `127.0.0.1` and is for running the app in a container on your own machine; a public host would need authentication and a persistent volume for `data/` first.
 
 ## Known issues and limits
 
@@ -749,7 +763,7 @@ Scope limits:
 | Port 8080 in use | Add `--server.port=8081` to the `java -jar` command |
 | Benchmark page says the service could not be reached | Start it: `python -m uvicorn main:app --port 8000`, or point `SYNTHEOS_BENCHMARK_API` at the right host and port |
 | `ModuleNotFoundError` when starting uvicorn | Install dependencies from the project root: `python -m pip install -r requirements.txt` |
-| Benchmark judge line shows `401 Invalid token` | `AGNES_AI_API_KEY` is missing or rejected by the gateway; set a fresh key in the uvicorn terminal |
+| Benchmark judge line shows `401 Invalid token` | `AGNES_API_KEY` is missing or rejected by the gateway; set a fresh key in the uvicorn terminal |
 | Benchmark run returns zero candidates | No AI key for the proposal rounds, or the structure fetch failed — the page shows the reason |
 | Workpad says "OCR is not configured" | Expected until `SYNTHEOS_OCR_URL` points at a DeepSeek-OCR server. Typed labels (`T`) work without it |
 | Workpad OCR returns 502 | The OCR server is unreachable or errored; the message is passed through. Check it with the curl in [tools/ocr/README.md](tools/ocr/README.md) |
