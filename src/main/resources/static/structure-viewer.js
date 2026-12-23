@@ -109,6 +109,24 @@ function create(host,options={}){
     if(!Object.keys(ui.icn3d.structures||{}).length)throw fail('empty','The structure file was empty');
     if(mine!==token)return;
     applyRotation();
+    // A stationary tap uses the same hit test as iCn3D, without treating drags or hovers as picks.
+    if(options.onResidue && !frame.dataset.bound){
+      frame.dataset.bound='true';
+      const doc=frame.contentDocument;
+      let down;
+      doc.addEventListener('pointerdown',e=>{down=e.isPrimary&&e.button===0&&e.target.tagName==='CANVAS'?e:null},true);
+      doc.addEventListener('pointerup',e=>{
+        const d=down;down=null;
+        if(!d||d.pointerId!==e.pointerId||Math.hypot(e.clientX-d.clientX,e.clientY-d.clientY)>4)return;
+        const i=icn(), picking=i.pickingCls, original=picking.showPicking;
+        let atom;
+        try{
+          picking.showPicking=a=>{atom=a};
+          i.rayCls.rayCaster({pageX:e.pageX,pageY:e.pageY,originalEvent:e},true);
+        }finally{picking.showPicking=original}
+        if(atom&&!atom.het)options.onResidue(atom,e.shiftKey);
+      },true);
+    }
     return {text};
   }
 
@@ -160,6 +178,15 @@ function create(host,options={}){
     /** Puts the file's own B-factors back. The caller sets a colour afterwards. */
     unpaint(){const i=icn();if(saved&&i)for(const [k,b] of saved)if(i.atoms[k])i.atoms[k].b=b;saved=null},
     /** Mark one residue in the 3D model; null clears the mark. */
+    highlightRange(items){
+      const i=icn();if(!i)return;
+      const wanted=new Set(items.map(x=>x.chain+'_'+x.resi)),atoms={};
+      for(const [key,group] of Object.entries(i.residues)){
+        if(wanted.has(key.slice(key.indexOf('_')+1)))Object.assign(atoms,group);
+      }
+      i.hlObjectsCls.removeHlObjects();i.hAtoms=atoms;i.bShowHighlight=true;
+      i.hlObjectsCls.addHlObjects();i.drawCls.draw();
+    },
     highlight(resi,chain){
       const i=icn();if(!i)return;
       const key=Object.keys(i.residues).find(k=>k.endsWith('_'+chain+'_'+resi));

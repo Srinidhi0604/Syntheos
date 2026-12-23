@@ -1,6 +1,7 @@
 package dev.litreview.web;
 
 import dev.litreview.service.MutationEvidence;
+import dev.litreview.service.ProteinSources;
 import dev.litreview.service.MutationProposer;
 import dev.litreview.service.MutationService;
 import dev.litreview.service.VariantNotation;
@@ -21,7 +22,16 @@ public class MutationController {
     private final MutationService mutations;
     private final MutationEvidence evidence;
     private final MutationProposer proposer;
-    public MutationController(MutationService mutations,MutationEvidence evidence,MutationProposer proposer){this.mutations=mutations;this.evidence=evidence;this.proposer=proposer;}
+    private final ProteinSources sources;
+    public MutationController(MutationService mutations,MutationEvidence evidence,MutationProposer proposer,ProteinSources sources){
+        this.sources=sources;this.mutations=mutations;this.evidence=evidence;this.proposer=proposer;}
+
+    @GetMapping("/api/structures/entry/{accession}/passages")
+    public ResponseEntity<?> passages(@PathVariable String accession){
+        var protein=sources.details(accession);
+        if(protein.isEmpty())return ResponseEntity.notFound().build();
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(evidence.passages(protein.get()));
+    }
 
     /** Every scored change of one human protein, for the heatmap and the 3D colouring. */
     @GetMapping("/api/mutations/{accession}")

@@ -31,7 +31,8 @@ public class MutationEvidence {
     public record Pin(String variant,int position,String status,String reading,String cue,String score,String cls,String note,String quote,String doi,String title,String year,String source,String field){}
     /** A change the text writes that could not be tied to this protein, and why. */
     public record Unmatched(String written,String why,String doi,String title){}
-    public record Evidence(String accession,List<Pin> pins,List<Unmatched> unmatched,int papersRead,String searched){}
+    public record Publication(String title,String doi,String year,String source,String excerpt){}
+    public record Evidence(String accession,List<Pin> pins,List<Unmatched> unmatched,int papersRead,String searched,List<Publication> publications){}
     /** A paper's text, by field, and where it came from. */
     public record Doc(String doi,String title,String year,String source,Map<String,String> fields){}
 
@@ -44,14 +45,24 @@ public class MutationEvidence {
     /** Reads the library and saved research sessions; when {@code query} is not blank, also the papers a live search for it returns (not saved). */
     public Evidence find(String accession,String query){
         var land=mutations.landscape(accession);
+        List<Doc> docs=savedDocuments();
+        String searched=null;
+        if(query!=null&&!query.isBlank()){searched=query.trim();for(Paper p:workspace.searchDetailed(searched).papers())docs.add(doc(p,"search"));}
+        var found=analyse(land,docs);
+        return new Evidence(accession,found.pins(),found.unmatched(),found.papersRead(),searched,found.publications());
+    }
+
+    /** Reading saved passages does not require an AlphaMissense dataset. */
+    public Evidence passages(ProteinSources.Details protein){
+        return analyse(protein.accession(),protein.name(),protein.gene(),protein.sequence(),savedDocuments(),null);
+    }
+
+    private List<Doc> savedDocuments(){
         List<Doc> docs=new ArrayList<>();
         WorkspaceState state=workspace.state();
         for(Paper p:state.library)docs.add(doc(p,"library"));
         for(var session:state.sessions)for(Paper p:session.sources)docs.add(doc(p,"research session"));
-        String searched=null;
-        if(query!=null&&!query.isBlank()){searched=query.trim();for(Paper p:workspace.searchDetailed(searched).papers())docs.add(doc(p,"search"));}
-        var found=analyse(land,docs);
-        return new Evidence(accession,found.pins(),found.unmatched(),found.papersRead(),searched);
+        return docs;
     }
 
     private static Doc doc(Paper p,String source){
@@ -62,7 +73,12 @@ public class MutationEvidence {
 
     /** The pure part, tested without a workspace. */
     public static Evidence analyse(MutationService.Landscape land,List<Doc> docs){
-        Pattern names=nameOf(land);
+        return analyse(land.accession(),land.name(),land.gene(),land.sequence(),docs,land);
+    }
+
+    static Evidence analyse(String accession,String name,String gene,String sequence,List<Doc> docs,MutationService.Landscape land){
+        Pattern names=nameOf(accession,name,gene);
+        List<Publication> publications=new ArrayList<>();
         List<Pin> pins=new ArrayList<>();List<Unmatched> unmatched=new ArrayList<>();
         Set<String> seenDocs=new LinkedHashSet<>(),seenPins=new LinkedHashSet<>(),seenUnmatched=new LinkedHashSet<>();
         for(Doc d:docs){
@@ -70,22 +86,31 @@ public class MutationEvidence {
             if(!seenDocs.add(key))continue;
             boolean about=d.fields().values().stream().anyMatch(t->t!=null&&names.matcher(t).find());
             if(!about)continue; // a paper that never names the protein is simply another paper: its "T2D" is diabetes, not a change
+            String excerpt="";
+            for(String text:d.fields().values()){
+                if(text==null)continue;
+                Matcher hit=names.matcher(text);
+                if(hit.find()){excerpt=sentence(text,hit.start(),hit.end());if(text.length()>100)break;}
+            }
+            publications.add(new Publication(d.title(),d.doi(),d.year(),d.source(),excerpt));
             for(var field:d.fields().entrySet()){
                 String text=field.getValue();if(text==null||text.isBlank())continue;
                 for(var m:VariantNotation.scan(text)){
                     var v=m.variant();
                     String why=null;
-                    if(v.position()>land.length())why="Position "+v.position()+" is past the end of this protein ("+land.length()+" amino acids).";
-                    else if(land.sequence().charAt(v.position()-1)!=v.wild())why="This protein has "+land.sequence().charAt(v.position()-1)+" at position "+v.position()+", not "+v.wild()+".";
+                    if(v.position()>sequence.length())why="Position "+v.position()+" is past the end of this protein ("+sequence.length()+" amino acids).";
+                    else if(sequence.charAt(v.position()-1)!=v.wild())why="This protein has "+sequence.charAt(v.position()-1)+" at position "+v.position()+", not "+v.wild()+".";
                     if(why!=null){if(unmatched.size()<MAX_UNMATCHED&&seenUnmatched.add(m.written()+"|"+key))unmatched.add(new Unmatched(m.written(),why,d.doi(),d.title()));continue;}
                     String quote=sentence(text,m.start(),m.end());
                     if(!text.contains(quote))continue; // never show a quote that is not in the paper
                     if(!seenPins.add(v.code()+"|"+key+"|"+quote)||pins.size()>=MAX_PINS)continue;
-                    pins.add(pin(land,v,quote,d,field.getKey()));
+                    if(land!=null)pins.add(pin(land,v,quote,d,field.getKey()));
+                    else pins.add(new Pin(v.code(),v.position(),"unscored",null,null,null,null,null,
+                        quote,d.doi(),d.title(),d.year(),d.source(),field.getKey()));
                 }
             }
         }
-        return new Evidence(land.accession(),pins,unmatched,seenDocs.size(),null);
+        return new Evidence(accession,pins,unmatched,seenDocs.size(),null,publications);
     }
 
     private static Pin pin(MutationService.Landscape land,VariantNotation.Variant v,String quote,Doc d,String field){
@@ -121,11 +146,12 @@ public class MutationEvidence {
     }
 
     /** The words that show a paper is about this protein: the gene symbol, the accession, and any name word that has a digit (p53). */
-    static Pattern nameOf(MutationService.Landscape land){
+    static Pattern nameOf(String accession,String name,String gene){
         Set<String> words=new LinkedHashSet<>();
-        if(land.gene()!=null&&!land.gene().isBlank())words.add(land.gene());
-        words.add(land.accession());
-        if(land.name()!=null)for(String w:land.name().split("[\\s,/()-]+"))if(w.length()>=2&&w.chars().anyMatch(Character::isDigit))words.add(w);
+        if(gene!=null&&!gene.isBlank())words.add(gene);
+        words.add(accession);
+        if(name!=null&&name.length()>5)words.add(name);
+        if(name!=null)for(String w:name.split("[\\s,/()-]+"))if(w.length()>=2&&w.chars().anyMatch(Character::isDigit))words.add(w);
         StringBuilder rx=new StringBuilder("(?i)(?<![A-Za-z0-9])(?:");
         boolean first=true;for(String w:words){if(!first)rx.append('|');rx.append(Pattern.quote(w));first=false;}
         return Pattern.compile(rx.append(")(?![A-Za-z0-9])").toString());

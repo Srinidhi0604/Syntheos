@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workpad · EvidenceLab</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/workpad.css?v=1"><script src="/shell.js"></script><script src="/workpad-shapes.js?v=1" defer></script><script src="/workpad.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/workpad.css?v=1"><script src="/shell.js"></script><script src="/workpad-shapes.js?v=1" defer></script><script src="/workpad.js?v=2" defer></script></head>
 <body th:with="nav='workpad'" data-section="workpad">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main wp-app">
@@ -40,9 +40,15 @@
 <p class="hint" id="padNote" role="status"></p>
 </section>
 <aside class="wp-side" aria-label="Analysis">
+<h2>Evidence on this board</h2>
+<p id="boardName" class="hint"></p>
+<div class="wp-row"><input id="pinValue" placeholder="DOI, PDB or UniProt ID" aria-label="Source to pin" style="width:60%">
+<button id="pinSource" type="button" class="btn">Pin source</button></div>
+<div id="pinnedSources" class="wp-chips"></div>
 <h2>Recognized text</h2>
 <textarea id="recText" rows="7" aria-label="Recognized text, editable" placeholder="Analyze the sketch to fill this in, or type here directly."></textarea>
 <div class="wp-row"><button type="button" class="btn" id="reanalyzeBtn">Re-analyze</button><button type="button" class="btn" id="lookupSelBtn">Look up selection</button></div>
+<button class="btn" id="confirmText" type="button">Confirm transcript</button>
 <p class="hint" id="ocrNote" role="status"></p>
 <div id="chips" class="wp-chips" aria-label="Detected identifiers and variants"></div>
 <h2 id="structHead">Proposed structure</h2>

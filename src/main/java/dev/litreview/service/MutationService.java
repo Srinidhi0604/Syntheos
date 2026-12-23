@@ -46,7 +46,7 @@ public class MutationService {
         if(accession==null||!ProteinSources.ACCESSION.matcher(accession).matches())throw new IllegalArgumentException("Not a UniProt accession");
         synchronized(this){var hit=cache.get(accession);if(hit!=null)return hit;}
         var details=sources.details(accession).orElseThrow(()->new NoScores("No such protein"));
-        String csv=sources.substitutions(accession).orElseThrow(()->new NoScores("No AlphaMissense scores for this protein. They exist only for human proteins that AlphaFold DB has a model of."));
+        String csv=sources.substitutions(accession).orElseThrow(()->new NoScores("No AlphaMissense scores for this protein. Coverage is limited to human proteins with available predictions."));
         String sequence=details.sequence();
         double[] plddt=new double[sequence.length()];Arrays.fill(plddt,-1);
         try{sources.model("af",accession).ifPresent(pdb->readConfidence(pdb,plddt));}catch(ProteinSources.Unavailable e){/* the scores still stand; local confidence is shown as unknown */}
@@ -68,7 +68,7 @@ public class MutationService {
             if(aa<0||pos<1||pos>n||d.sequence().charAt(pos-1)!=f[0].charAt(0))continue; // a line that does not match this sequence is never used
             scores[pos-1][aa]=score;read++;
         }
-        if(read==0)throw new NoScores("AlphaFold DB's mutation table does not match this protein's sequence.");
+        if(read==0)throw new NoScores("The mutation table does not match this protein's sequence.");
         double[] mean=new double[n];int[] path=new int[n];
         for(int i=0;i<n;i++){
             double sum=0;int k=0;
@@ -121,8 +121,8 @@ public class MutationService {
         if(plddt==null)caveats.add("Local structure confidence is unknown here, so structure-based reasons cannot be given.");
         else{
             band=bandOf(plddt);
-            if(plddt>=70)reasons.add(String.format("AlphaFold is %s about the structure around position %d (pLDDT %.0f), so this reading rests on a solid model.",band.equals("very high")?"very sure":"fairly sure",v.position(),plddt));
-            else caveats.add(String.format("AlphaFold's confidence around position %d is %s (pLDDT %.0f). Regions like this are often flexible, so the structure cannot support reasons about this position.",v.position(),band,plddt));
+            if(plddt>=70)reasons.add(String.format("Model confidence is %s around position %d (pLDDT %.0f).",band,v.position(),plddt));
+            else caveats.add(String.format("Model confidence around position %d is %s (pLDDT %.0f). Regions like this are often flexible, so the structure cannot support reasons about this position.",v.position(),band,plddt));
         }
         List<Alternative> alts=new ArrayList<>();
         for(int j=0;j<row.length;j++)if(row[j]>=0&&row[j]<score&&VariantNotation.AMINO.charAt(j)!=v.mutant())alts.add(new Alternative(String.valueOf(VariantNotation.AMINO.charAt(j)),""+v.wild()+v.position()+VariantNotation.AMINO.charAt(j),row[j],classOf(row[j])));

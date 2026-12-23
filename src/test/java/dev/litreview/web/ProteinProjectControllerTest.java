@@ -16,7 +16,17 @@ class ProteinProjectControllerTest {
     private final UUID id=UUID.randomUUID();
     @BeforeEach void init(){api=new ProteinProjectController(new ObjectMapper(),dir);}
     private Project project(int rev,Entry... entries){
-        return new Project(id,rev,"","Example","","","","",List.of(entries));
+        return new Project(id,rev,"","Example","","","","",List.of(entries),List.of());
+    }
+    @Test void keepsReviewsAcrossLegacyWritesAndRevisions()throws Exception{
+        var r=new ProteinProjectController.Review("P04637","pdb","1TUP","B","150","T",
+            "Question","Check numbering","","","",null,"","154",2);
+        var saved=api.save(id,new Project(id,0,"","Example","","","","",List.of(),List.of(r)));
+        assertFalse(saved.reviews().get(0).recorded().isBlank());
+        assertEquals(saved.reviews(),api.save(id,project(1)).reviews());
+        assertEquals(saved,api.revision(id,1));
+        assertThrows(ResponseStatusException.class,()->api.save(id,
+            new Project(id,2,"","Example","","","","",List.of(),List.of(r))));
     }
     private Entry item(int stage,String name,String value,UUID... links){
         return new Entry(UUID.randomUUID(),stage,List.of(name,"",value),"","","","","","",List.of(links));

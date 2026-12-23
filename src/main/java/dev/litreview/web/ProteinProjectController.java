@@ -23,7 +23,12 @@ public class ProteinProjectController {
         public Entry{links=links==null?List.of():links;}
     }
     public record Project(UUID id,int revision,String updated,String title,String protein,String source,
-                          String report,String question,List<Entry> entries){}
+                          String report,String question,List<Entry> entries,List<Review> reviews){
+        public Project { if(reviews==null)reviews=List.of(); }
+    }
+    public record Review(String protein,String source,String model,String chain,String residue,String letter,
+                         String kind,String note,String doi,String passage,String confidence,String sketch,String recorded,String end,Integer stage){}
+
     public record Summary(UUID id,String title,String updated){}
 
     @GetMapping
@@ -39,6 +44,22 @@ public class ProteinProjectController {
         out.sort(Comparator.comparing(Summary::updated).reversed());
         return out;
     }
+    public record Overview(UUID id,String title,int revision,List<Review> annotations){}
+    @GetMapping("/overview/{protein}")
+    public synchronized List<Overview> overview(@PathVariable String protein)throws IOException{
+        List<Overview> result=new ArrayList<>();
+        if(!Files.isDirectory(root))return result;
+        try(var files=Files.newDirectoryStream(root,"*.json")){
+            for(Path path:files){
+                var p=mapper.readValue(path.toFile(),Project.class);
+                var notes=p.reviews.stream().filter(r->protein.equalsIgnoreCase(r.protein)).toList();
+                if(!notes.isEmpty()||protein.equalsIgnoreCase(p.protein))
+                    result.add(new Overview(p.id,p.title,p.revision,notes));
+            }
+        }
+        return result;
+    }
+
     @GetMapping("/{id}")
     public synchronized Project read(@PathVariable UUID id) throws IOException {
         Path path=root.resolve(id+".json");
@@ -91,10 +112,34 @@ public class ProteinProjectController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         Files.createDirectories(root);
         Path path=root.resolve(id+".json");
-        int current=Files.exists(path)?read(id).revision:0;
+        Project previous=Files.exists(path)?read(id):null;
+        int current=previous==null?0:previous.revision;
         if(current!=p.revision)throw new ResponseStatusException(HttpStatus.CONFLICT);
+        // Older clients omit reviews. Only accept additions, preserving the server's history.
+        List<Review> reviews=new ArrayList<>(previous==null?List.of():previous.reviews);
+        if(!p.reviews.isEmpty()){
+            if(p.reviews.size()<reviews.size()||!p.reviews.subList(0,reviews.size()).equals(reviews))
+                throw new ResponseStatusException(HttpStatus.CONFLICT);
+            for(Review r:p.reviews.subList(reviews.size(),p.reviews.size())){
+                if(r==null||r.protein==null||!r.protein.matches("[A-Z0-9-]{4,16}")||
+                   r.model==null||!("af".equals(r.source)&&r.model.equals(r.protein)
+                       ||"pdb".equals(r.source)&&r.model.matches("[0-9][A-Z0-9]{3}"))||
+                   (r.stage!=null&&(r.stage<0||r.stage>4))||
+                   (r.end!=null&&!r.end.matches("-?[0-9]{1,7}[A-Za-z]?"))||
+                   r.chain==null||r.chain.length()>8||r.residue==null||!r.residue.matches("-?[0-9]{1,7}[A-Za-z]?")||
+                   r.letter==null||!r.letter.matches("[A-Z]")||r.kind==null||!Set.of("Note","Question","Paper").contains(r.kind)||
+                   (r.sketch!=null&&(r.sketch.length()>400000||!r.sketch.startsWith("data:image/png;base64,iVBORw0KGgo")))||
+                   r.note==null||r.note.isBlank()||r.note.length()>3000||
+                   r.doi==null||(!r.doi.isEmpty()&&!r.doi.matches("10[.][0-9]{4,9}/\\S{1,300}"))||
+                   ("Paper".equals(r.kind)&&r.doi.isEmpty()))
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+                reviews.add(new Review(r.protein,r.source,r.model,r.chain,r.residue,r.letter,r.kind,
+                    r.note.strip(),r.doi,r.passage,r.confidence,r.sketch,Instant.now().toString(),r.end,r.stage));
+            }
+        }
         Project next=new Project(id,current+1,Instant.now().toString(),p.title.strip(),p.protein,
-            p.source,p.report,p.question,p.entries);
+            p.source,p.report,p.question,p.entries,reviews);
+        if(mapper.writeValueAsBytes(next).length>4000000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         Path tmp=Files.createTempFile(root,"project-",".tmp");
         try{
             mapper.writeValue(tmp.toFile(),next);

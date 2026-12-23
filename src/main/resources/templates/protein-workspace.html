@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protein structures · Syntheos</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=1"><link rel="stylesheet" href="/mutations.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=2" defer></script><script src="/proteins.js?v=3" defer></script><script src="/mutations.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=2"><link rel="stylesheet" href="/mutations.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=3" defer></script><link rel="stylesheet" href="/intelligence.css"><script src="/intelligence.js" defer></script><script src="/evidence-desk.js" defer></script><script src="/residue-review.js" defer></script><script src="/proteins.js?v=4" defer></script><script src="/mutations.js?v=1" defer></script></head>
 <body th:with="nav='proteins'" data-section="proteins">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main protein-app">
@@ -11,12 +11,34 @@
 <a class="btn" id="pdbBtn" aria-disabled="true" tabindex="-1" title="Download PDB" aria-label="Download PDB"><svg class="i"><use href="/icons.svg#download"/></svg><span class="t">Download PDB</span></a>
 </div></header>
 <div class="protein-layout">
-<aside class="protein-side" aria-label="Find or fold a protein">
+<aside class="protein-side" aria-label="Protein tools">
+<section id="inspect" hidden aria-label="Residue review">
+<button id="dismissReview" type="button">← Back to search</button>
+<p id="modelRef"></p><strong id="siteName"></strong><p id="siteMetric"></p>
+<div class="seg" id="reviewTabs"><button>Evidence</button><button>Compare</button><button>Annotate</button></div>
+<div id="priorNotes"></div><div id="papers"></div><div id="comparison" hidden></div>
+<form id="annotation" hidden>
+<label>Protein Lab project<select name="target"></select></label>
+<label id="newTitle">New project title<input name="title" maxlength="160"></label>
+<label>Evidence stage<select name="stage"><option value="">Whole project</option><option value="0">Sample lineage</option><option value="1">Batch history</option><option value="2">Antibodies</option><option value="3">Reagents</option><option value="4">Detection</option></select></label>
+<label>Record type<select name="kind"><option>Note</option><option>Question</option><option>Paper</option></select></label>
+<label>DOI<input name="doi" placeholder="10.…" maxlength="310"></label>
+<blockquote id="excerpt" hidden></blockquote>
+<label>Researcher annotation<textarea name="note" required maxlength="3000" rows="4"></textarea></label>
+<img id="reviewSketch" style="max-width:100%" hidden alt="Attached Workpad snapshot">
+<button type="button" id="removeSketch" hidden>Remove sketch</button>
+<a id="sketchLink" href="/app/workpad" target="_blank" rel="noopener">Attach a Workpad sketch ↗</a>
+<button class="primary" id="saveReview">Save to Protein Lab</button>
+<p role="status" id="reviewStatus"></p>
+</form>
+</section>
+<div id="searchTools">
 <div class="seg" role="tablist" aria-label="Mode"><button type="button" role="tab" id="tabFind" aria-selected="true" aria-controls="paneFind">Find</button><button type="button" role="tab" id="tabFold" aria-selected="false" aria-controls="paneFold">Fold a sequence</button></div>
 <section id="paneFind" role="tabpanel" aria-labelledby="tabFind">
 <form id="findForm" role="search"><label for="q">Protein name, gene, UniProt or PDB ID</label><div class="field"><input id="q" name="q" autocomplete="off" maxlength="64" placeholder="p53, insulin, P04637, 1UBQ" required><button class="primary icon" aria-label="Search"><svg class="i"><use href="/icons.svg#search"/></svg></button></div></form>
 <p id="note" class="hint" role="status"></p>
 <ul id="matches" class="rows" aria-label="Matches" hidden></ul>
+<section id="intelligence" hidden aria-label="Protein intelligence"></section>
 <h2>Reference proteins</h2><ul id="refList" class="rows"></ul>
 <h2 id="recentHead" hidden>Recent</h2><ul id="recentList" class="rows"></ul>
 </section>
@@ -25,11 +47,11 @@
 <p class="hint" id="seqCount" aria-live="polite">10 to 400 amino acids</p>
 <div class="row"><button class="primary" id="foldBtn">Predict structure</button><button type="button" class="btn" id="exampleSeq">Use an example</button></div></form>
 <p class="notice">The sequence is sent to the ESM Atlas folding service (ESMFold, by Meta). Do not paste confidential sequences. Nothing is saved here.</p>
-</section>
+</section></div>
 </aside>
 <main class="protein-main">
 <div class="stage-bar">
-<div class="seg" id="sourceSwitch" role="group" aria-label="Structure source" hidden><button type="button" id="srcAf" aria-pressed="false">AlphaFold model</button><button type="button" id="srcPdb" aria-pressed="false">Lab structure</button></div>
+<div class="seg" id="sourceSwitch" role="group" aria-label="Structure source" hidden><button type="button" id="srcAf" aria-pressed="false">Predicted model</button><button type="button" id="srcPdb" aria-pressed="false">Lab structure</button></div>
 <select id="pdbSelect" aria-label="Lab structure" hidden></select>
 <div class="seg" id="modeSwitch" role="group" aria-label="View" hidden><button type="button" id="modeStructure" aria-pressed="true">Structure</button><button type="button" id="modeMutations" aria-pressed="false">Mutations</button></div>
 <label class="ctl" id="colourCtl" hidden>Colour<select id="colourSelect"></select></label>

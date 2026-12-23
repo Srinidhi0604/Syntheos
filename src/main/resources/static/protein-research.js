@@ -62,7 +62,7 @@ async function changeRun(run,attach){
  try{
    await request('/api/agent/sessions/'+run.id+'/lab?'+new URLSearchParams({project:project.id,stage,attach}),{method:'POST'});
    run.labLinks=(run.labLinks||[]).filter(k=>k!==key);if(attach)run.labLinks.push(key);
-   agentPanel();warn('');
+   agentPanel();LabExplorer.refreshSources();EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||busy});warn('');
  }catch(e){warn(e.message)}finally{busy=false}
 }
 $('attachRun').onclick=()=>{if(!$('savedRuns').value)warn('Select a saved run first.');else changeRun(reports.find(r=>r.id===$('savedRuns').value),true)};
@@ -85,7 +85,7 @@ function locationFor(i){
 }
 function go(i){
  if(busy||dirty&&!confirm('Discard this unsaved record?'))return;
- stage=i;renderStage();
+ stage=i;renderStage();$('path').scrollIntoView({block:'nearest'});
 }
 function renderPath(){
  const path=$('path');path.replaceChildren();
@@ -98,7 +98,7 @@ function renderPath(){
    const b=node('button'),icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
    icon.setAttribute('viewBox','0 0 48 34');icon.setAttribute('aria-hidden','true');
    icon.innerHTML='<path d="'+d+'" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>';
-   const count=rows(i).length,meta=node('small','0'+(i+1));meta.append(node('span',count+' record'+(count===1?'':'s')));
+   const meta=node('small','0'+(i+1));meta.append(node('span',['Lineage','Compare','Coverage','Timeline','Trace'][i]));
    b.append(icon,node('strong',title),meta);b.onclick=()=>go(i);
    if(stage===i)b.setAttribute('aria-current','step');path.append(b);
  });
@@ -131,39 +131,6 @@ function review(){
  $('coverage').textContent=count+' of 5 stages documented';
  if(count===5)gaps.append(node('p','All fields have entries. Source accuracy still needs review.'));
 }
-function diagram(){
- const box=$('viz'),list=rows(stage);box.replaceChildren();
- const line=(left,right)=>{
-   const l=node('div',null,'line');l.append(node('span',left),node('b',right));box.append(l);
- };
- if(!list.length){
-   box.append(node('small','RECORD PREVIEW'),node('div',stages[stage][3].join('   →   ')));return;
- }
- if(stage===2){
-   const groups=new Map();
-   for(const {fields:[id,app,doc]} of list){
-     const key=id+' / '+(app||'Unspecified');if(!groups.has(key))groups.set(key,new Set());
-     if(doc)groups.get(key).add(doc);
-   }
-   for(const [key,docs] of groups)line(key,docs.size+' validation references');
-   return;
- }
- if(stage===3)list.sort((a,b)=>(a.fields[2]||'z').localeCompare(b.fields[2]||'z'));
- for(const e of list){
-   const [a,b,c]=e.fields;
-   if(stage===0)line((b||'Unknown parent')+' → '+a,c||'No custody record');
-   if(stage===1){
-     line((b||'Unknown sample')+' → '+a,c?c+'%':'Unreported');
-     if(c){const track=node('div',null,'track'),bar=node('i');bar.style.width=Number(c)+'%';track.append(bar);box.append(track)}
-   }
-   if(stage===3)line(a+' · '+(b||'No lot'),!c?'No date':(new Date(c+'T23:59:59')<new Date()?'Past date · ':'Expires · ')+c);
-   if(stage===4){
-     const batch=rows(1).find(x=>clean(x.fields[0])===clean(b));
-     const sample=rows(0).find(x=>clean(x.fields[0])===clean(batch?.fields[1]));
-     line([sample?.fields[0]||'Sample ?',batch?.fields[0]||'Batch ?',a].join(' → '),c||'No result');
-   }
- }
-}
 function related(record){
  const batch=rows(1).find(v=>clean(v.fields[0])===clean(record.fields[1]));
  const sample=rows(0).find(v=>clean(v.fields[0])===clean(batch?.fields[1]));
@@ -188,7 +155,7 @@ function trace(){
      if(e.report)detail.append(link('Review',reportUrl(e.report)));
      detail.append(action('View record ↗',()=>{
        if(dirty||busy){warn('Finish editing before switching stages.');return}
-       go(e.stage);$(e.id).scrollIntoView({block:'center'});
+       go(e.stage);$('ledger').open=true;$(e.id).scrollIntoView({block:'center'});
      }));
    };
    related(record).forEach((values,i)=>{
@@ -281,10 +248,30 @@ function editRecord(e){
  }
 }
 function renderStage(){
- renderPath();review();diagram();trace();agentPanel();
+ renderPath();review();trace();agentPanel();
+ $('ledger').open=false;
+ $('ledgerTitle').textContent='Source records ('+rows(stage).length+') · view or edit';
+ LabExplorer.render({project,stage,stages,go,reports,reportUrl,linkedRuns,
+   blocked:()=>busy||dirty||briefDirty,
+   importRows:async items=>{
+     if(busy||dirty||briefDirty||!project.revision){warn('Save the brief and any pending edits before importing.');return}
+     await save({...project,entries:project.entries.concat(items)});
+   },
+   inspect:e=>{
+     if(dirty||busy){warn('Finish your edits first.');return}
+     if(e.stage!==stage)go(e.stage);
+     $('ledger').open=true;$(e.id).scrollIntoView({block:'center'});
+     $(e.id).focus({preventScroll:true});
+   },
+   add:()=>{
+     if(!project.revision||!form.hidden){$('setup').open=true;form.elements.title.focus();warn('Save your project brief first.');return}
+     $('ledger').open=true;entry.scrollIntoView({block:'center'});
+   }
+ });
+ EvidenceDesk.stage(stage);
  const [title,heading,desc,fields]=stages[stage];
  $('number').textContent='0'+(stage+1)+'   /   '+title.toUpperCase();
- $('stageTitle').textContent=heading;$('description').textContent=desc;
+ $('stageTitle').textContent='Literature & documentation';$('description').textContent=desc;
  const inputs=$('inputs');inputs.replaceChildren();
  fields.forEach((name,i)=>{
    const label=node('label',name),input=node('input');input.name='f'+i;input.maxLength=300;input.required=i===0;
@@ -301,7 +288,7 @@ function renderStage(){
  for(const e of rows(stage)){
    const item=node('article'),line=node('div',null,'line');
    line.append(node('strong',e.fields[0]),action('Edit',()=>{if(!dirty||confirm('Discard unsaved changes?'))editRecord(e)}));
-   item.id=e.id;
+   item.id=e.id;item.tabIndex=-1;
    item.append(line,node('p',e.fields.slice(1).filter(Boolean).join(' · ')),node('p',e.note));
    if(e.source)item.append(node('div',e.source));
    if(e.report)item.append(link('Open linked review',reportUrl(e.report)));
@@ -322,13 +309,21 @@ function shelf(){
  for(const paper of matches){
    const d=node('details'),src=paper.doi?'doi:'+paper.doi:paper.title;
    d.append(node('summary',paper.title),node('p',paper.abstractText||'No abstract available.'),action('Cite this paper',()=>{
-     if(entry.hidden){warn('Save your brief before citing papers.');return}citedReport=$('paperSet').value;entry.elements.source.value=src;dirty=true;entry.elements.source.focus();
+     if(entry.hidden){warn('Save your brief before citing papers.');return}$('ledger').open=true;citedReport=$('paperSet').value;entry.elements.source.value=src;dirty=true;entry.elements.source.focus();
    }));host.append(d);
  }
 }
 function brief(){
+ $('setup').hidden=false;$('setup').open=true;
  form.hidden=false;entry.hidden=true;$('edit').hidden=true;$('cancelBrief').hidden=!project.revision;
  for(const k of ['title','protein','question','report'])form.elements[k].value=project[k]||'';
+}
+function reviewUrl(r){
+ return '/app/proteins?'+new URLSearchParams({id:r.protein,model:r.model,source:r.source,pdb:r.model,
+   chain:r.chain,residue:r.residue,letter:r.letter,end:r.end||"",project:project.id});
+}
+function reviewTitle(r){
+ return [r.kind,r.source==='af'?'Predicted':'PDB',r.model,'Chain '+(r.chain||'—'),r.letter+r.residue+(r.end?"–"+r.end:""),r.confidence].filter(Boolean).join(' · ');
 }
 async function show(){
  briefDirty=false;warn('');$('summary').replaceChildren();$('export').disabled=!project.revision;
@@ -336,15 +331,33 @@ async function show(){
  const reportMenu=form.elements.report;
  if(project.report&&![...reportMenu.options].some(o=>o.value===project.report))reportMenu.add(new Option('Linked review (unavailable)',project.report));
  $('projectName').textContent=project.title||'Start a protein project';
- if(!project.revision)brief();
+ $('setup').hidden=!!project.revision;
+ if(!project.revision){brief();$('setup').open=!!(project.protein||project.report)}
  else{
    form.hidden=true;$('edit').hidden=false;
    const s=$('summary');s.append(node('p',project.question));
-   if(project.protein)s.append(link('View '+project.protein,structureUrl(project)));
+   if(project.protein)s.append(link('View '+project.protein,structureUrl(project)+'&project='+project.id));
    if(project.report)s.append(link('Open review',reportUrl(project.report)));
+   if(project.reviews?.length){
+     const list=node('details'),reviews=[...project.reviews].reverse();
+     list.append(node('summary','Structure annotations ('+reviews.length+')'));
+     for(const r of reviews){
+       const item=node('article');
+       item.append(link(reviewTitle(r),reviewUrl(r)),node('p',r.note));
+       if(r.sketch?.startsWith('data:image/png;base64,')){
+         const img=node('img');img.src=r.sketch;img.alt='Workpad snapshot';img.style.maxWidth='100%';item.append(img);
+       }
+       if(r.passage)item.append(node('blockquote',r.passage));
+       if(r.doi)item.append(link('Researcher link · '+r.doi,'https://doi.org/'+r.doi));
+       item.append(node('small','Saved '+new Date(r.recorded).toLocaleString()));
+       list.append(item);
+     }
+     s.append(list);
+   }
 
    localStorage.setItem('syntheos.protein.project',project.id);
  }
+ EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||busy});
  renderStage();historyPanel();entry.hidden=!project.revision;
 }
 function choices(list){
@@ -357,7 +370,7 @@ async function save(next){
  try{
    project=await request(api+'/'+next.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});
    const list=[...$('projects').options].filter(x=>x.value&&x.value!==project.id).map(x=>({title:x.text,id:x.value}));
-   choices([project,...list]);await show();
+   choices([project,...list]);EvidenceDesk.portfolio([project,...list]);await show();
  }catch(e){warn(e.message)}
  finally{busy=false;document.querySelectorAll('#bench form :is(input,textarea,select,button)').forEach(n=>n.disabled=false)}
 }
@@ -398,9 +411,9 @@ entry.onsubmit=async ev=>{
 };
 $('search').oninput=shelf;
 $('edit').onclick=()=>{if(!dirty&&!busy)brief();else warn('Finish your current record first.')};
-$('cancelBrief').onclick=()=>{form.hidden=true;entry.hidden=false;briefDirty=false;$('edit').hidden=false;warn('')};
+$('cancelBrief').onclick=()=>{$('setup').hidden=true;form.hidden=true;entry.hidden=false;briefDirty=false;$('edit').hidden=false;warn('')};
 $('cancelRecord').onclick=()=>{editRecord(null);warn('')};
-$('newProject').onclick=()=>{if(discard()){project=blank();$('projects').value='';history.replaceState(null,'',locationFor(stage));show()}};
+$('newProject').onclick=()=>{if(discard()){project=blank();$('projects').value='';history.replaceState(null,'',locationFor(stage));show();$('setup').open=true;form.elements.title.focus()}};
 $('projects').onchange=async e=>{
  const id=e.target.value;if(!id||!discard()){e.target.value=project.revision?project.id:'';return}
  try{project=await request(api+'/'+id);await show()}catch(ex){warn(ex.message)}
@@ -411,6 +424,8 @@ $('export').onclick=()=>{
    'Research documentation only. No determination of clinical readiness.',
    p.protein?'Structure '+p.protein+' · '+location.origin+structureUrl(p):'Structure unlinked',
    p.report?'Review '+location.origin+reportUrl(p.report):'Review unlinked',$('coverage').textContent];
+ for(const r of p.reviews||[])lines.push('## '+reviewTitle(r),r.recorded,r.note,r.passage||'',
+   r.doi?'Researcher link · https://doi.org/'+r.doi:'',location.origin+reviewUrl(r));
  stages.forEach(([title,,,fields],i)=>{
    lines.push('## '+(i+1)+'. '+title);
    for(const run of linkedRuns(i))lines.push('Research agent · '+run.question+' · '+run.phase+' · '+location.origin+reportUrl(run.id));
@@ -431,6 +446,7 @@ $('export').onclick=()=>{
 };
 async function init(){
  const list=await request(api);
+ EvidenceDesk.portfolio(list);
  reports=await request('/api/agent/sessions').catch(()=>[]);
  const select=form.elements.report;
  reports.filter(r=>r.phase==='complete').forEach(r=>select.add(new Option(r.question,r.id)));

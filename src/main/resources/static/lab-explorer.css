@@ -1,0 +1,83 @@
+/* Protein Lab phase workspaces */
+#bench #brief{padding-bottom:14px}
+#bench #projectName{margin:0;font-size:22px}
+#bench #summary>p:empty{display:none}
+#setup summary,#ledger summary{color:var(--accent);cursor:pointer;font-weight:550;padding:9px 0}
+#bench #path{margin:0 0 12px;gap:5px}
+#bench #path button{border-radius:10px;gap:6px;padding:12px 14px;position:relative;min-height:100px}
+#bench #path svg{height:24px;width:34px}
+#bench #path small{font-size:11px;letter-spacing:.02em}
+#bench #explorer{border-radius:16px;padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow-soft)}
+#bench #explorer #number{font:600 11px/1.4 var(--mono,monospace);letter-spacing:.09em;color:var(--accent)}
+#bench #analysis>h2{font-size:clamp(22px,2.2vw,30px);margin:16px 0 6px}
+#bench #analysis>p{color:var(--muted);font-size:14px;margin-bottom:20px}
+.lab-grid{display:grid;grid-template-columns:minmax(0,2.45fr) minmax(230px,1fr);gap:22px;align-items:start}
+.lab-main,.lab-side{min-width:0}
+.lab-side{border-left:1px solid var(--line);padding-left:20px;max-height:580px;overflow:auto}
+#bench .lab-side h3{font-size:16px}
+#bench .lab-side p,#bench .lab-main p{font-size:13px;margin:10px 0}
+.lab-side summary{cursor:pointer;font-weight:550}
+.lab-side details{border-top:1px solid var(--line);padding:12px 0}
+.lab-side a{display:inline-block;font-size:13px;margin:4px 12px 12px 0}
+.lab-side blockquote{margin:12px 0;padding-left:12px;border-left:2px solid var(--accent)}
+#labInspector{background:var(--accent-soft);padding:14px;border-radius:12px;margin-bottom:16px;outline:1px solid var(--line);outline-offset:-1px}
+#labInspector button{margin:4px}
+.lab-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 15px;background:var(--raised);border-radius:12px;padding:14px 0}
+.lab-stats>div{display:flex;flex-direction:column;gap:4px;padding:0 16px;border-left:1px solid var(--line)}
+.lab-stats>div:first-child{border:none}
+.lab-stats b{color:var(--accent);font-size:25px;line-height:1.1;letter-spacing:-.04em}
+.lab-stats span{font-size:12px;color:var(--ink-2)}
+.lab-tools{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.lab-tools label{min-width:120px;flex:1}
+#bench .lab-tools button,#bench #labInspector button{height:32px;font-size:13px;padding:4px 11px}
+#bench #explorer .lab-tools select,#bench #explorer .lab-tools input{font-size:13px;padding:7px 10px}
+#analysis .lab-tools{margin:10px 0 14px}
+.lab-table{overflow:auto;max-height:380px;margin:12px 0 16px;border:1px solid var(--line);border-radius:12px}
+.lab-table table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.5;font-variant-numeric:tabular-nums;text-align:left}
+.lab-table td,.lab-table th{padding:10px 12px;min-width:85px;max-width:280px;border-bottom:1px solid var(--line);vertical-align:middle}
+.lab-table th{font-size:12px;font-weight:550;color:var(--ink-2);background:var(--raised);position:sticky;top:0;z-index:1}
+.lab-table tbody tr:last-child td{border-bottom:0}
+.lab-table tbody tr:hover{background:var(--accent-soft)}
+.lab-table meter{width:100%;display:block;accent-color:var(--accent)}
+.lab-ref,.lab-cell{background:var(--accent-soft);color:var(--accent);border:0;border-radius:6px;padding:4px 7px;font-size:13px;margin:2px;overflow-wrap:anywhere}
+.lab-ref:hover,.lab-cell:hover{background:var(--accent);color:var(--on-accent)}
+.lab-table .lab-cell{display:block;width:100%;padding:10px}
+.lab-cell.missing,.lab-alert,.lab-example{background:var(--warn-soft);color:var(--warn);border-radius:6px;padding:4px 6px}
+.lab-example{margin-top:14px;font-size:13px;padding:10px 14px}
+.lab-delta{color:var(--accent);font-size:19px;font-weight:550}
+.lab-muted{color:var(--muted)}
+.lab-empty{background:var(--accent-soft);border-radius:14px;padding:24px}
+.lab-flow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.lab-flow span{background:var(--surface);border:1px solid var(--line);padding:8px 12px;border-radius:7px;font-size:13px}
+.lab-flow span+span:before{content:'→ ';color:var(--accent)}
+.lab-empty button{margin-top:8px}
+#importer{border:1px solid var(--line);background:var(--raised);border-radius:12px;padding:18px;margin:16px 0}
+#bench #importer input{max-width:300px}
+.lab-mapping{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin:14px 0}
+.lab-messages{max-height:120px;overflow:auto;font-size:13px}
+#records article:focus{outline:2px solid var(--accent);outline-offset:5px}
+#bench #trace{margin-bottom:16px}
+@media(max-width:1100px){.lab-grid{grid-template-columns:minmax(0,1fr)}.lab-side{border:0;border-top:1px solid var(--line);padding:14px 0 0;max-height:350px}}
+@media(max-width:650px){#bench #explorer{padding:14px}.lab-stats>div{padding:0 8px}.lab-stats b{font-size:20px}.lab-stats span{font-size:11px}.lab-tools{gap:6px}.lab-tools label{flex-basis:100%}.lab-empty{padding:16px}#bench #path button{padding:10px}}
+
+#bench.lab-preview :is(#work,#desk,#trace){display:none}
+#bench #explorer .lab-flow span{overflow-wrap:anywhere}
+#bench #explorer .lab-tools label{min-width:0;max-width:100%}
+#bench .lab-table table{table-layout:auto}
+
+#reportScan:not(:empty){display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:0 0 16px}
+#reportScan label{flex:1;min-width:160px}
+#bench #reportScan select{padding:7px 12px;font-size:13px}
+.lab-distribution{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lab-distribution-item{background:var(--raised);color:var(--ink);padding:12px;text-align:left;border:1px solid transparent;border-radius:10px;overflow-wrap:anywhere}
+.lab-distribution-item[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent)}
+.lab-distribution-item span{display:block;font-size:12px}
+.lab-distribution-item strong{display:block;font-size:22px;margin:6px 0}
+.lab-distribution-item div{background:var(--line);border-radius:6px;overflow:hidden}
+.lab-distribution-item i{height:5px;display:block;background:var(--accent)}
+.lab-passages{max-height:480px;overflow:auto}
+.lab-passages article{border-top:1px solid var(--line);padding:14px 0;font-size:14px}
+.lab-passages blockquote{margin:12px 0;padding-left:14px;border-left:2px solid var(--accent)}
+#analysis .lab-passages a{margin-right:14px}
+#analysis .lab-tools input[type=search]{flex:1;min-width:160px}
+@media(max-width:720px){.lab-distribution{grid-template-columns:repeat(2,minmax(0,1fr))}}

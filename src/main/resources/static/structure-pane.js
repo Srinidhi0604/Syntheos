@@ -53,12 +53,12 @@ async function render(entry,mine){
 function setState(kind,content){stateBox.className='structure-state'+(kind?' '+kind:'');stateBox.replaceChildren(...(content?[typeof content==='string'?make('p',null,content):content]:[]))}
 function setMeta(e){
   const predicted=e.kind==='predicted';
-  meta.replaceChildren(make('b',null,e.name),make('span',predicted?'badge-predicted':'badge-experimental',predicted?'Predicted model':'Experimental structure'),make('br'),link(predicted?`AlphaFold model of ${e.id}`:`PDB ${e.id}`,sourceUrl(e)),predicted?' · Estimate for researcher review':'',' · shown with iCn3D (NCBI)');
+  meta.replaceChildren(make('b',null,e.name),make('span',predicted?'badge-predicted':'badge-experimental',predicted?'Predicted model':'Experimental structure'),make('br'),link(predicted?`Predicted model of ${e.id}`:`PDB ${e.id}`,sourceUrl(e)),predicted?' · Estimate for researcher review':'',' · shown with iCn3D (NCBI)');
 }
 function message(lines,...actions){current=null;viewer.classList.remove('ready');tools.hidden=true;const box=make('div');for(const [cls,text] of lines)box.append(make(cls==='h3'?'h3':'p',cls==='h3'?null:cls,text));const row=make('div','actions');row.append(...actions);box.append(row);setState('',box)}
 function showError(entry,err){
   if(err.webgl)return message([['error','WebGL is turned off in this browser.']],link('How to fix ↗','https://get.webgl.org/troubleshooting'));
-  message([['error',`Could not load ${entry.id}.`]],button('Try again',()=>show(entry)),link(entry.source==='af'?'Open on AlphaFold DB ↗':'Open on RCSB ↗',sourceUrl(entry)));
+  message([['error',`Could not load ${entry.id}.`]],button('Try again',()=>show(entry)),link(entry.source==='af'?'Open model source ↗':'Open on RCSB ↗',sourceUrl(entry)));
 }
 function empty(){
   current=null;meta.replaceChildren();viewer.classList.remove('ready');tools.hidden=true;
@@ -107,7 +107,7 @@ async function openStructure(req={},chip){
   const q=String(req.id||req.name||'').trim();
   if(!q){setOpen(true,true);return}
   let entry=null;try{entry=find(await loadCatalog(),q)}catch{}
-  if(!entry&&req.source==='af')entry={id:q.toUpperCase(),source:'af',kind:'predicted',name:`AlphaFold model of ${q.toUpperCase()}`};
+  if(!entry&&req.source==='af')entry={id:q.toUpperCase(),source:'af',kind:'predicted',name:`Predicted model of ${q.toUpperCase()}`};
   if(entry){show(entry);setOpen(true,true);return}
   const mine=++token;current=null;meta.replaceChildren();viewer.classList.remove('ready');tools.hidden=true;
   setState('loading',`Searching UniProt / PDB for "${q}"…`);setOpen(true,true);

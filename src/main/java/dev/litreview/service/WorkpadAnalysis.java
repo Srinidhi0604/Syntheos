@@ -152,7 +152,7 @@ public class WorkpadAnalysis {
         var links=List.of(new Link("Structure file for "+ref,"/api/structures/file/"+source+"/"+ref+".pdb"));
         if(solved.helices()==0&&solved.strands()==0)
             return new Step(id,title,UNAVAILABLE,
-                "The structure file for "+ref+" has no HELIX or SHEET records, which is usual for a predicted AlphaFold model. Secondary structure is not inferred from the coordinates here; run DSSP on the file to assign it.","",links);
+                "The structure file for "+ref+" has no HELIX or SHEET records, which is usual for a predicted model. Secondary structure is not inferred from the coordinates here; run DSSP on the file to assign it.","",links);
         Integer drawnHelix=count(p.elements(),"helix"),drawnStrand=count(p.elements(),"strand");
         StringBuilder d=new StringBuilder();
         if(drawnHelix==null&&drawnStrand==null)
@@ -203,11 +203,11 @@ public class WorkpadAnalysis {
                     if(d.isEmpty()){out.add(new Step(stepId,title,UNAVAILABLE,"UniProt has no entry "+id+".","",List.of()));continue;}
                     var e=d.get();
                     String detail=e.name()+(e.gene()==null||e.gene().isBlank()?"":" ("+e.gene()+")")+", "+e.organism()+", "+e.length()+" residues.";
-                    String evidence=(e.alphaFold()==null?"AlphaFold DB has no model of this entry.":"AlphaFold mean pLDDT "+e.alphaFold().mean()+" of 100.")
+                    String evidence=(e.alphaFold()==null?"No predicted model is available for this entry.":"Mean pLDDT "+e.alphaFold().mean()+" of 100.")
                         +(e.pdbIds().isEmpty()?" No PDB entries.":" PDB entries: "+String.join(", ",e.pdbIds().stream().limit(8).toList())+".");
                     var links=new ArrayList<Link>();
                     links.add(new Link("UniProt "+id,"https://www.uniprot.org/uniprotkb/"+id));
-                    if(e.alphaFold()!=null)links.add(new Link("AlphaFold model","/api/structures/file/af/"+id));
+                    if(e.alphaFold()!=null)links.add(new Link("Predicted model","/api/structures/file/af/"+id));
                     if(!e.pdbIds().isEmpty())links.add(new Link("PDB "+e.pdbIds().get(0),"/api/structures/file/pdb/"+e.pdbIds().get(0)));
                     out.add(new Step(stepId,title,DONE,detail,evidence,List.copyOf(links)));
                 }else if(ProteinSources.PDB_ID.matcher(id).matches()){

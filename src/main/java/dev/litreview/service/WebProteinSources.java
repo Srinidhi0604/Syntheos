@@ -64,8 +64,23 @@ public class WebProteinSources implements ProteinSources {
         return Optional.of(new Details(acc,nameOf(e,acc),geneOf(e),e.path("organism").path("scientificName").asText(""),e.path("sequence").path("length").asInt(),e.path("sequence").path("value").asText(""),pdbIdsOf(e),alphaFoldModel(acc).map(WebProteinSources::summary).orElse(null)));
     }
 
+    private static Optional<String> bundled(String file){
+        try(var in=WebProteinSources.class.getResourceAsStream("/static/data/pdb/"+file+".pdb")){
+            return in==null?Optional.empty():Optional.of(new String(in.readAllBytes(),StandardCharsets.UTF_8));
+        }catch(java.io.IOException ignored){return Optional.empty();}
+    }
+
     @Override public Optional<PdbInfo> pdb(String id){
         if(id==null||!PDB_ID.matcher(id).matches())throw new IllegalArgumentException("Not a PDB ID");
+        var local=bundled(id.toUpperCase());
+        if(local.isPresent()){
+            String text=local.get();
+            String title=text.lines().filter(l->l.startsWith("TITLE ")).map(l->l.substring(10).trim())
+                .collect(java.util.stream.Collectors.joining(" "));
+            String method=text.lines().filter(l->l.startsWith("EXPDTA")).map(l->l.substring(10).trim()).findFirst().orElse("");
+            var resolution=java.util.regex.Pattern.compile("(?m)^REMARK   2 RESOLUTION\\.\\s+(\\d+(?:\\.\\d+)?) ANGSTROMS").matcher(text);
+            return Optional.of(new PdbInfo(id.toUpperCase(),title,method,resolution.find()?Double.valueOf(resolution.group(1)):null));
+        }
         String body=within("https://data.rcsb.org/rest/v1/core/entry/"+id.toUpperCase(),BUDGET_MS);
         if(body==null)return Optional.empty();
         JsonNode e=read(body),res=e.path("rcsb_entry_info").path("resolution_combined").path(0);
@@ -76,6 +91,8 @@ public class WebProteinSources implements ProteinSources {
         String body;
         if("pdb".equals(source)){
             if(id==null||!PDB_ID.matcher(id).matches())throw new IllegalArgumentException("Not a PDB ID");
+            var local=bundled(id.toUpperCase());
+            if(local.isPresent())return local;
             body=within("https://files.rcsb.org/download/"+id.toUpperCase()+".pdb",MODEL_BUDGET_MS);
         }else if("af".equals(source)){
             if(id==null||!ACCESSION.matcher(id).matches())throw new IllegalArgumentException("Not a UniProt accession");

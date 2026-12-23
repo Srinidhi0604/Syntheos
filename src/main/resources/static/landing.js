@@ -30,7 +30,7 @@ const fade=img=>{img.className='still';requestAnimationFrame(()=>img.classList.a
 if(window.Ribbon)all('[data-snap]').forEach(el=>still(el,el.dataset.snap,{width:900,height:900,fit:+el.dataset.fit||1,ry:+el.dataset.ry||.6,rx:.3,site:!!el.dataset.site,colourA:'#cfe6a0',colourB:'#f4f8d2',rim:'#ffffff'},fade));
 
 /* Structure tiles from the bundled catalog */
-const KIND={predicted:'AlphaFold model',experimental:'Lab structure'};
+const KIND={predicted:'Predicted model',experimental:'Lab structure'};
 const link=e=>`/app/proteins?id=${encodeURIComponent(e.id)}&source=${e.source}`;
 const host=$('#gallery');
 if(host)fetch('/data/structures.json').then(r=>r.json()).then(list=>{
@@ -38,7 +38,7 @@ if(host)fetch('/data/structures.json').then(r=>r.json()).then(list=>{
     const a=document.createElement('a');a.className='tile';a.href=link(e);
     const pic=document.createElement('div');pic.className='pic';pic.setAttribute('aria-hidden','true');
     const cap=document.createElement('div');cap.className='cap';
-    const h=document.createElement('h3');h.textContent=e.name.replace(' (AlphaFold model)','');
+    const h=document.createElement('h3');h.textContent=e.name.replace(' (Predicted model)','');
     const meta=document.createElement('span');meta.textContent=`${KIND[e.kind]||e.kind} · ${e.id}`;
     cap.append(h,meta);a.append(pic,cap);host.append(a);
     if(window.Ribbon)still(pic,e.file,{width:560,height:700,fit:e.kind==='predicted'?1.35:1.05,ry:.7,rx:.3,site:e.id==='1EMA'},fade);

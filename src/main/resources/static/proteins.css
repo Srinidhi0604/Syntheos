@@ -88,3 +88,19 @@
   .app-head{padding:0 12px}.app-head h1{font-size:15px}
   .app-head .actions .btn{width:var(--h-control);padding:0}.app-head .actions .btn .t{display:none}
 }
+
+#searchTools:not([hidden]){display:flex;flex-direction:column;gap:16px}
+#inspect{font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+#dismissReview{border:0;background:none;color:var(--accent);padding:0}
+#modelRef,#inspect h2{font:600 11px/1.5 monospace;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin:22px 0 6px}
+#siteName{font-size:21px;letter-spacing:-.03em}
+#siteMetric{margin:2px 0 16px;color:var(--muted)}
+#reviewTabs{display:flex;margin-bottom:16px}
+#reviewTabs button{flex:1;padding:0 5px}
+#inspect article{border-top:1px solid var(--line);padding:14px 0}
+#inspect small,#inspect a{display:block;margin:5px 0}
+#inspect a{color:var(--accent)}
+#inspect blockquote{border-left:3px solid var(--accent);margin:12px 0;padding-left:12px}
+#inspect :is(input,select,textarea),#saveReview{width:100%;margin:5px 0 8px}
+#inspect textarea{resize:vertical}
+#inspect summary{cursor:pointer}

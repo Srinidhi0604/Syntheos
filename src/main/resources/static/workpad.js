@@ -3,13 +3,19 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
-const KEY='syntheos.workpad.v1',BG='#ffffff',PAD=24,ERASER_SCALE=4;
+const board=new URLSearchParams(location.hash.slice(1));
+const scope=board.get('project')||board.get('site')||'';
+const KEY='syntheos.workpad.v1'+(scope?'::'+scope:''),BG='#ffffff',PAD=24,ERASER_SCALE=4;
 const canvas=$('pad'),wrap=$('canvasWrap'),ctx=canvas.getContext('2d');
 const st={tool:'pen',color:'#111827',width:4,items:[],undo:[],redo:[],drawing:null,editor:null,shapes:null,found:null,sequence:null};
 
 /* ---------- persistence ---------- */
-function save(){try{localStorage.setItem(KEY,JSON.stringify({items:st.items,text:$('recText').value}))}catch{}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items))st.items=d.items;if(d&&typeof d.text==='string')$('recText').value=d.text}catch{}}
+function save(){
+  showSources();
+  try{localStorage.setItem(KEY,JSON.stringify({items:st.items,text:$('recText').value,verified:st.verified}))}
+  catch{$('padNote').textContent='Browser storage is full. Download this board before leaving.'}
+}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items)){st.items=d.items;st.verified=d.verified;}if(d&&typeof d.text==='string')$('recText').value=d.text}catch{}}
 
 /* ---------- rendering (always from vector data) ---------- */
 function drawItem(c,it){
@@ -41,9 +47,9 @@ function resize(){
 new ResizeObserver(resize).observe(wrap);window.addEventListener('resize',resize);
 
 /* ---------- history ---------- */
-function commit(next){st.undo.push(st.items);if(st.undo.length>200)st.undo.shift();st.redo=[];st.items=next;save();render();scheduleShapes()}
-function undo(){if(!st.undo.length)return;st.redo.push(st.items);st.items=st.undo.pop();save();render();scheduleShapes()}
-function redo(){if(!st.redo.length)return;st.undo.push(st.items);st.items=st.redo.pop();save();render();scheduleShapes()}
+function commit(next){st.verified=false;st.undo.push(st.items);if(st.undo.length>200)st.undo.shift();st.redo=[];st.items=next;save();render();scheduleShapes()}
+function undo(){st.verified=false;if(!st.undo.length)return;st.redo.push(st.items);st.items=st.undo.pop();save();render();scheduleShapes()}
+function redo(){st.verified=false;if(!st.redo.length)return;st.undo.push(st.items);st.items=st.redo.pop();save();render();scheduleShapes()}
 
 /* ---------- tools ---------- */
 function setTool(t){
@@ -59,6 +65,9 @@ pick($('widthGroup'),'width',v=>st.width=+v);
 const pos=e=>{const r=canvas.getBoundingClientRect();return[Math.round((e.clientX-r.left)*10)/10,Math.round((e.clientY-r.top)*10)/10]};
 canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0&&e.pointerType==='mouse')return;
+  const [px,py]=pos(e);
+  const ref=st.items.find(it=>it.href&&px>=it.x&&py>=it.y&&py<it.y+21&&px<it.x+it.text.length*9);
+  if(ref&&safeRef(ref.href)&&st.tool==='pen'){window.open(ref.href,'_blank','noopener');return}
   if(st.tool==='text'){e.preventDefault();openEditor(...pos(e));return}
   closeEditor(true);
   canvas.setPointerCapture(e.pointerId);
@@ -115,10 +124,39 @@ function bbox(){
 function exportPng(crop){
   const b=crop?bbox():null,dpr=window.devicePixelRatio||1,scale=Math.max(2,dpr);
   const r=b||{x:0,y:0,w:canvas.width/dpr,h:canvas.height/dpr};
-  const c=document.createElement('canvas');c.width=Math.ceil(r.w*scale);c.height=Math.ceil(r.h*scale);
+  const c=document.createElement('canvas');
+  return snapshot(c,r,scale);
+}
+function snapshot(c,r,scale){
+  c.width=Math.ceil(r.w*scale);c.height=Math.ceil(r.h*scale);
   const x=c.getContext('2d');x.fillStyle=BG;x.fillRect(0,0,c.width,c.height);x.setTransform(scale,0,0,scale,-r.x*scale,-r.y*scale);
   for(const it of st.items)drawItem(x,it);
   return c.toDataURL('image/png');
+}
+// Send a bounded, static snapshot only to the originating residue review.
+const reviewParams=new URLSearchParams(location.hash.slice(1));
+if(reviewParams.has('review')&&window.BroadcastChannel){
+  const channel=new BroadcastChannel('review-'+reviewParams.get('review'));
+  const send=document.createElement('button');
+  send.type='button';send.className='primary';
+  document.querySelector('.wp-tools').prepend(send);
+  const label='Attach to '+reviewParams.get('site');
+  send.textContent=label;
+  let timer;
+  channel.onmessage=({data})=>{
+    if(data==='attached'){clearTimeout(timer);send.textContent='Attached · return to viewer';}
+  };
+  send.onclick=()=>{
+    const b=bbox();
+    if(!b){send.textContent='Draw first, then attach';return}
+    const c=document.createElement('canvas');
+    let scale=Math.min(2,960/Math.max(b.w,b.h)),png;
+    do{
+      png=snapshot(c,b,scale);scale/=2;
+    }while(png.length>400000);
+    clearTimeout(timer);send.textContent='Attaching…';channel.postMessage({png,transcript:st.verified?$('recText').value.slice(0,2000):'',sources:st.items.filter(x=>safeRef(x.href)).map(x=>x.href).slice(0,20)});
+    timer=setTimeout(()=>send.textContent='Reopen from the selected residue',2500);
+  };
 }
 $('downloadBtn').addEventListener('click',()=>{const a=document.createElement('a');a.href=exportPng(false);a.download='workpad.png';a.click()});
 
@@ -325,12 +363,12 @@ function proteinCard(res,variant){
   if(meta)card.append(el('p','meta',meta));
   const ids=el('p','wp-ids');
   ids.append('UniProt ',link('https://www.uniprot.org/uniprotkb/'+encodeURIComponent(d.accession),d.accession,'mono',true));
-  if(d.alphaFold)ids.append(' · ',link('https://alphafold.ebi.ac.uk/entry/'+encodeURIComponent(d.accession),'AlphaFold DB','',true));
+  if(d.alphaFold)ids.append(' · ',link('https://alphafold.ebi.ac.uk/entry/'+encodeURIComponent(d.accession),'Model source','',true));
   card.append(ids);
   if(d.alphaFold){
     const af=d.alphaFold,box=el('div','wp-af');
     box.append(el('span','wp-af-mean','Mean pLDDT '+(+af.mean).toFixed(1)),bandBar(af));card.append(box);
-  }else card.append(el('p','hint','No AlphaFold model for this entry.'));
+  }else card.append(el('p','hint','No predicted model for this entry.'));
   const pdbs=d.pdbIds||[];
   card.append(el('p','meta',pdbs.length?'PDB: '+pdbs.slice(0,5).join(', ')+(pdbs.length>5?` (+${pdbs.length-5} more)`:''):'No experimental PDB structures listed.'));
   const useAf=!!d.alphaFold||!pdbs.length,id=useAf?d.accession:pdbs[0];
@@ -360,7 +398,7 @@ async function analyzeText(extra){
   // chips
   const chips=$('chips');chips.replaceChildren();
   if(seq){const c=el('span','wp-chip seq',`Sequence · ${seq.length} aa`);c.title=seq.slice(0,60)+(seq.length>60?'…':'');chips.append(c)}
-  for(const i of found.ids)chips.append(el('span','wp-chip',(i.kind==='pdb'?'PDB ':i.kind==='af'?'AlphaFold ':'UniProt ')+i.key));
+  for(const i of found.ids)chips.append(el('span','wp-chip',(i.kind==='pdb'?'PDB ':i.kind==='af'?'Predicted ':'UniProt ')+i.key));
   for(const v of found.variants){const c=el('span','wp-chip var',v.label);c.title='Variant '+v.short;chips.append(c)}
   for(const n of found.names)chips.append(el('span','wp-chip name',n));
   const variant=found.variants[0]&&found.variants[0].short;
@@ -368,7 +406,7 @@ async function analyzeText(extra){
   const host=$('proteins'),items=[...found.ids,...found.names.map(n=>({key:n,kind:'name',q:n}))];
   if(!items.length)host.replaceChildren(el('p','empty',text.trim()?'No protein names or IDs found. Select text and use "Look up selection" to search for it.':'No proteins detected yet.'));
   else{
-    host.replaceChildren(el('p','empty loading','Looking up '+items.length+' candidate'+(items.length>1?'s':'')+' in UniProt / AlphaFold DB…'));
+    host.replaceChildren(el('p','empty loading','Looking up '+items.length+' candidate'+(items.length>1?'s':'')+' in UniProt and the model database…'));
     const results=await Promise.all(items.map(lookup));
     if(token!==runToken)return;
     const seen=new Set(),out=[];
@@ -382,7 +420,7 @@ async function analyzeText(extra){
 }
 
 let debounce=null;
-$('recText').addEventListener('input',()=>{save();clearTimeout(debounce);debounce=setTimeout(()=>analyzeText(),700)});
+$('recText').addEventListener('input',()=>{st.verified=false;save();clearTimeout(debounce);debounce=setTimeout(()=>analyzeText(),700)});
 $('reanalyzeBtn').addEventListener('click',()=>analyzeText());
 $('lookupSelBtn').addEventListener('click',()=>{
   const t=$('recText'),sel=t.value.slice(t.selectionStart,t.selectionEnd).trim().replace(/\s+/g,' ');
@@ -406,12 +444,47 @@ $('analyzeBtn').addEventListener('click',async()=>{
       else if(r.ok&&r.data&&r.data.configured===false)note('ocrNote',"Handwriting OCR (DeepSeek-OCR) isn't configured on this server; typed labels are still analyzed.");
       else note('ocrNote','OCR failed: '+((r.data&&(r.data.error||r.data.message))||('HTTP '+r.status))+'. Typed labels are still analyzed.',true);
     }else note('ocrNote','Only typed labels on the workpad; OCR skipped.');
-    $('recText').value=[ocr,...labels].filter(Boolean).join('\n');save();
+    st.verified=false;$('recText').value=[ocr,...labels].filter(Boolean).join('\n');save();
     await analyzeText();
   }finally{btn.disabled=false}
 });
 
 /* ---------- start ---------- */
+function safeRef(url){return typeof url==='string'&&(url.startsWith('/app/proteins?')||url.startsWith('https://doi.org/10.'))}
+function pin(text,href){
+  if(!safeRef(href)||st.items.some(x=>x.href===href))return;
+  commit([...st.items,{type:'label',text,href,x:16,y:12+25*st.items.filter(x=>x.href).length,color:'#14625c',size:15}]);
+}
+function showSources(){
+  const refs=$('pinnedSources');refs.replaceChildren();
+  for(const it of st.items.filter(x=>safeRef(x.href))){
+    const a=document.createElement('a');a.textContent=it.text;a.href=it.href;a.target='_blank';a.rel='noopener';refs.append(a);
+    const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove '+it.text);
+    remove.onclick=()=>commit(st.items.filter(i=>i!==it));refs.append(remove);
+  }
+  $('confirmText').textContent=st.verified?'Transcript confirmed':'Confirm transcript';
+}
+function pinId(raw){
+  const id=raw.trim().replace(/^https?:\/\/doi\.org\//i,'');
+  if(/^10\.\d{4,9}\/\S{1,300}$/.test(id))pin('↗ '+id,'https://doi.org/'+id);
+  else if(/^(?:[1-9][a-z0-9]{3}|[a-z][0-9][a-z0-9]{3,7}[0-9])$/i.test(id))pin('↗ '+id.toUpperCase(),'/app/proteins?id='+id.toUpperCase());
+  else {$('padNote').textContent='Enter a DOI or a protein accession.';return}
+  $('pinValue').value='';$('padNote').textContent='';
+}
+$('pinSource').onclick=()=>pinId($('pinValue').value);
+$('confirmText').onclick=()=>{
+  if(!$('recText').value.trim()){$('ocrNote').textContent='Review or type text first.';return}
+  st.verified=true;save();$('ocrNote').textContent='Saved as reviewed text on this browser.';
+};
 load();setTool('pen');resize();render();runShapes();renderStructure();
+$('boardName').textContent=(board.get('site')||board.get('title')||'Personal board')+' · Saved in this browser';
+if(board.get('site')){
+  const q=new URLSearchParams({id:board.get('protein')});
+  for(const key of ['model','chain','residue','letter','source','end'])q.set(key,board.get(key)||'');
+  q.set('pdb',board.get('model'));
+  pin('↗ '+board.get('site'),'/app/proteins?'+q);
+}else if(board.get('protein'))pinId(board.get('protein'));
+if(board.get('doi'))pinId(board.get('doi'));
+showSources();
 if($('recText').value.trim())analyzeText();
 })();

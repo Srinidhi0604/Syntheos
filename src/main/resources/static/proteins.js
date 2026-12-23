@@ -14,7 +14,12 @@ const bandOf=b=>BANDS.find(x=>b>=x.min)||BANDS[3];
 const EXAMPLE='MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG'; // ubiquitin
 const MAX_STRIP=3000,KEY='evidencelab.proteins.recent';
 
-const viewer=StructureViewer.create($('viewerHost'),{rotate:true});
+const viewer=StructureViewer.create($('viewerHost'),{rotate:true,onResidue:(a,extend)=>{
+  if(!$('viewerHost').classList.contains('ready')||!$('mutations').hidden)return;
+  const i=state.stripItems.findIndex(x=>x.chain===a.chain&&String(x.resi)===String(a.resi));
+  if(i>=0){setCur(i,{scroll:true});if(i!==state.sel)select(i,extend)}
+}});
+const originalProject=new URLSearchParams(location.search).get('project');
 const state={kind:null,accession:null,name:'',details:null,source:null,pdbId:null,text:null,residues:[],colour:null,predicted:false,token:0,cur:-1,sel:-1};
 
 /* ---------- small helpers ---------- */
@@ -42,6 +47,7 @@ const loading=text=>{const box=el('div');box.append(el('div','spin'),el('p',null
 const button=(text,fn,cls='btn')=>{const b=el('button',cls,text);b.type='button';b.onclick=fn;return b};
 // Nothing is shown, so nothing that acts on a model stays available.
 function hideModel(){
+  Intelligence.clear();ResidueReview.close();
   document.dispatchEvent(new CustomEvent('protein:hidden'));
   $('viewerHost').classList.remove('ready');$('tools').hidden=true;$('legend').hidden=true;$('colourCtl').hidden=true;$('styleCtl').hidden=true;
   $('imageBtn').disabled=true;$('researchBtn').disabled=true;
@@ -56,7 +62,7 @@ function row(name,meta,onClick,current){
 async function renderReference(){
   let catalog=[];try{catalog=await StructureViewer.catalog()}catch{}
   const list=$('refList');list.replaceChildren();
-  for(const e of catalog)list.append(row(e.name,`${e.kind==='predicted'?'AlphaFold model':'Lab structure'} · ${e.id}`,()=>e.kind==='predicted'?openProtein(e.id,{source:'af'}):openPdb(e.id,{file:e.file,name:e.name})));
+  for(const e of catalog)list.append(row(e.name,`${e.kind==='predicted'?'Predicted model':'Lab structure'} · ${e.id}`,()=>e.kind==='predicted'?openProtein(e.id,{source:'af'}):openPdb(e.id,{file:e.file,name:e.name})));
 }
 function renderRecent(){
   let items=[];try{items=JSON.parse(localStorage.getItem(KEY))||[]}catch{}
@@ -82,13 +88,13 @@ async function find(raw){
 }
 
 /* ---------- open a protein (UniProt entry) ---------- */
-async function openProtein(accession,{source}={}){
+async function openProtein(accession,{source,pdb}={}){
   const mine=++state.token;hideModel();$('info').hidden=true;
   setSide('find');loading(`Looking up ${accession}…`);
   const r=await api('/api/structures/entry/'+encodeURIComponent(accession));
   if(mine!==state.token)return;
   if(!r.ok){
-    setStage('',stageMessage('info',r.status===404?'No such protein':'Lookup failed',r.status===404?`UniProt has no entry ${accession}.`:(r.data?.message||'The lookup did not finish.'),button('Try again',()=>openProtein(accession,{source}))));
+    setStage('',stageMessage('info',r.status===404?'No such protein':'Lookup failed',r.status===404?`UniProt has no entry ${accession}.`:(r.data?.message||'The lookup did not finish.'),button('Try again',()=>openProtein(accession,{source,pdb}))));
     return;
   }
   const d=r.data;Object.assign(state,{kind:'uniprot',accession:d.accession,name:d.name,details:d,text:null});
@@ -97,12 +103,13 @@ async function openProtein(accession,{source}={}){
   setSourceSwitch(hasAf,hasPdb);
   fillPdbSelect(d.pdbIds);
   if(!hasAf&&!hasPdb){
+    Object.assign(state,{pdbId:null,source:null,predicted:false,residues:[]});Intelligence.open(state,null);
     renderFacts();$('info').hidden=false;renderStrip(d.sequence.split('').map((c,i)=>({letter:c,resi:String(i+1),b:null,chain:''})),false);
-    setStage('',stageMessage('info','No structure available',`${d.name} has neither a lab structure nor an AlphaFold model. This is common for very large proteins and for proteins that were never studied.`,link('Open on UniProt','https://www.uniprot.org/uniprotkb/'+d.accession)));
+    setStage('',stageMessage('info','No structure available',`${d.name} has neither a lab structure nor a predicted model. This is common for very large proteins and for proteins that were never studied.`,link('Open on UniProt','https://www.uniprot.org/uniprotkb/'+d.accession)));
     return;
   }
   const use=source==='pdb'&&hasPdb?'pdb':hasAf?'af':'pdb';
-  await showStructure(use==='pdb'?{source:'pdb',id:d.pdbIds[0]}:{source:'af',id:d.accession},mine);
+  await showStructure(use==='pdb'?{source:'pdb',id:d.pdbIds.includes(pdb)?pdb:d.pdbIds[0]}:{source:'af',id:d.accession},mine);
 }
 const link=(text,href)=>{const a=el('a','btn',text);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a};
 
@@ -140,23 +147,23 @@ async function showStructure({source,id,file},mine=++state.token){
   $('srcAf').setAttribute('aria-pressed',String(source==='af'));$('srcPdb').setAttribute('aria-pressed',String(source==='pdb'));
   if(source==='pdb'&&state.kind==='uniprot')$('pdbSelect').value=id;
   $('pdbSelect').hidden=!(source==='pdb'&&state.kind==='uniprot'&&state.details.pdbIds.length>1);
-  loading(`Loading ${source==='af'?'the AlphaFold model of '+id:id}…`);hideModel();
+  loading(`Loading ${source==='af'?'the predicted model of '+id:id}…`);hideModel();
   const entry={source,id,file,kind:source==='af'?'predicted':'experimental'};
   if(!await draw(mine,{entry,downloadName:(source==='af'?'AF-'+id:id)+'.pdb',retry:()=>showStructure({source,id,file},++state.token)}))return;
-  if(mine===state.token)history.replaceState(null,'',state.kind==='uniprot'?`?id=${state.accession}&source=${source}`:state.kind==='pdb'?`?id=${id}&source=pdb`:location.pathname);
+  if(mine===state.token)history.replaceState(null,'',state.kind==='uniprot'?`?id=${state.accession}&source=${source}${source==='pdb'?'&pdb='+id:''}`:state.kind==='pdb'?`?id=${id}&source=pdb`:location.pathname);
 }
 // Fetches (when the entry has no text), draws and then fills the page. Returns true when the model is showing.
 async function draw(mine,{entry,downloadName,retry}){
   const predicted=entry.kind==='predicted';state.predicted=predicted;
   const colours=predicted?['confidence','secondary structure','chain','rainbow']:['secondary structure','chain','rainbow'];
   const labels={confidence:'Confidence','secondary structure':'Secondary structure',chain:'Chain',rainbow:'Rainbow'};
-  const select=$('colourSelect');select.replaceChildren(...colours.map(c=>{const o=el('option',null,labels[c]);o.value=c;return o}));
-  state.colour=StructureViewer.defaultColour(entry.kind);select.value=state.colour;$('styleSelect').value='cartoon';
+  const palette=$('colourSelect');palette.replaceChildren(...colours.map(c=>{const o=el('option',null,labels[c]);o.value=c;return o}));
+  state.colour=StructureViewer.defaultColour(entry.kind);palette.value=state.colour;$('styleSelect').value='cartoon';
   let result;
   try{result=await viewer.load(entry)}
   catch(err){
     if(mine!==state.token)return false;
-    renderFacts();$('info').hidden=false;
+    Intelligence.open(state,null);renderFacts();$('info').hidden=false;
     const again=button('Try again',retry||(()=>draw(mine,{entry,downloadName})));
     setStage('',err.code==='webgl'
       ?stageMessage('info','WebGL is turned off','The 3D view needs WebGL. Turn on hardware acceleration in your browser settings.',link('How to fix','https://get.webgl.org/troubleshooting'))
@@ -173,6 +180,9 @@ async function draw(mine,{entry,downloadName,retry}){
   viewer.resize();
   // Other panels on the page (the mutation check) listen for this; they get the viewer and what is showing.
   document.dispatchEvent(new CustomEvent('protein:shown',{detail:{viewer,kind:state.kind,source:state.source,accession:state.accession,name:state.name,details:state.details,residues:state.residues}}));
+  Intelligence.open(state,i=>{setCur(i,{scroll:true});if(state.sel!==i)select(i)});
+  const saved=ResidueReview.restore(state);
+  if(saved>=0){setCur(saved,{scroll:true});select(saved,false,ResidueReview.endIndex(state,saved))}
   return true;
 }
 
@@ -195,13 +205,13 @@ function fact(dl,k,v){if(v===''||v==null)return;dl.append(el('dt',null,k));const
 function renderFacts(){
   const root=$('facts');root.className='facts';root.replaceChildren();
   const d=state.details||{},dl=el('dl');
-  const kind=el('span','kind'+(state.predicted?' predicted':''),state.kind==='fold'?'Predicted by ESMFold':state.predicted?'Predicted by AlphaFold':state.source==='pdb'||state.kind==='pdb'?'Lab structure':'No structure');
+  const kind=el('span','kind'+(state.predicted?' predicted':''),state.kind==='fold'?'Predicted by ESMFold':state.predicted?'Predicted model':state.source==='pdb'||state.kind==='pdb'?'Lab structure':'No structure');
   root.append(kind,el('h3',null,state.name));
   if(state.kind==='uniprot'){
     root.append(el('p','sub',[d.gene,d.organism].filter(Boolean).join(' · ')));
     fact(dl,'Length',`${d.length} amino acids`);
     const a=el('a',null,d.accession);a.href='https://www.uniprot.org/uniprotkb/'+d.accession;a.target='_blank';a.rel='noopener noreferrer';fact(dl,'UniProt',a);
-    if(d.alphaFold)fact(dl,'AlphaFold confidence',`${d.alphaFold.mean.toFixed(1)} on average`);
+    if(d.alphaFold)fact(dl,'Model confidence',`${d.alphaFold.mean.toFixed(1)} on average`);
     fact(dl,'Lab structures',d.pdbIds.length?`${d.pdbIds.length} in the Protein Data Bank`:'none');
   }else if(state.kind==='fold'){
     fact(dl,'Length',`${d.fold.length} amino acids`);fact(dl,'Confidence',`${d.fold.meanConfidence.toFixed(1)} on average`);fact(dl,'Model','ESMFold v1 (Meta)');
@@ -227,7 +237,7 @@ function renderStrip(items,predicted){
   });
   strip.append(frag);
   if(items.length>MAX_STRIP)strip.append(el('span','chain',`+${items.length-MAX_STRIP} more`));
-  $('readout').textContent=items.length?'Hover or focus a residue to read it.':'';
+  $('readout').textContent=items.length?'Select a residue. Shift-click a second residue to extend the selection.':'';
 }
 const stripSpan=i=>$('strip').querySelector(`[data-i="${i}"]`);
 function readout(i){
@@ -238,10 +248,23 @@ function readout(i){
 function setCur(i,{scroll}={}){
   stripSpan(state.cur)?.classList.remove('cur');state.cur=i;const s=stripSpan(i);if(!s)return;s.classList.add('cur');if(scroll)s.scrollIntoView({block:'nearest'});readout(i);
 }
-function select(i){
+function select(i,extend=false,end=i){
+  if(extend&&state.sel>=0&&i!==state.sel){
+    const anchor=state.anchor??state.sel;
+    if(state.stripItems[anchor].chain!==state.stripItems[i].chain){
+      $('readout').textContent='Choose both ends on the same chain.';return;
+    }
+    end=Math.max(anchor,i);i=Math.min(anchor,i);
+  }else state.anchor=i;
+  strip.querySelectorAll('.in-range').forEach(el=>el.classList.remove('in-range'));
   stripSpan(state.sel)?.classList.remove('sel');
-  if(state.sel===i||!state.stripItems?.[i]||!state.residues.length){state.sel=-1;viewer.highlight(null);return}
-  state.sel=i;stripSpan(i)?.classList.add('sel');const it=state.stripItems[i];viewer.highlight(it.resi,it.chain);
+  if((state.sel===i&&end===i)||!state.stripItems?.[i]||!state.residues.length){state.sel=-1;viewer.highlight(null);ResidueReview.close();return}
+  state.sel=i;stripSpan(i)?.classList.add('sel');const it=state.stripItems[i];const range=state.stripItems.slice(i,end+1);
+  if(range.length>1){
+    for(let k=i;k<=end;k++)stripSpan(k)?.classList.add('in-range');
+    viewer.highlightRange(range);
+  }else viewer.highlight(it.resi,it.chain);
+  ResidueReview.open(state,it,()=>select(i),range);
 }
 
 /* ---------- controls ---------- */
@@ -255,7 +278,7 @@ function setSourceSwitch(hasAf,hasPdb){
   $('sourceSwitch').hidden=!both;$('srcAf').disabled=!hasAf;$('srcPdb').disabled=!hasPdb;
 }
 function fillPdbSelect(ids){
-  const s=$('pdbSelect');s.replaceChildren(...ids.slice(0,200).map(id=>{const o=el('option',null,id);o.value=id;return o}));
+  const s=$('pdbSelect');s.replaceChildren(...ids.map(id=>{const o=el('option',null,id);o.value=id;return o}));
   s.hidden=true;
 }
 function enableActions(downloadName){
@@ -292,6 +315,7 @@ $('imageBtn').onclick=()=>{
 };
 $('projectBtn').onclick=()=>{
   const params=new URLSearchParams(location.search);
+  if(originalProject){location.href='/app/protein-research?project='+encodeURIComponent(originalProject);return}
   location.href='/app/protein-research?'+new URLSearchParams({protein:params.get('id')||state.accession||'',source:params.get('source')||''});
 };
 $('researchBtn').onclick=()=>{
@@ -302,25 +326,31 @@ $('researchBtn').onclick=()=>{
 };
 const strip=$('strip');
 strip.addEventListener('mouseover',e=>{const s=e.target.closest('[data-i]');if(s)readout(Number(s.dataset.i))});
-strip.addEventListener('click',e=>{const s=e.target.closest('[data-i]');if(s){setCur(Number(s.dataset.i));select(Number(s.dataset.i))}});
+strip.addEventListener('click',e=>{const s=e.target.closest('[data-i]');if(s){setCur(Number(s.dataset.i));select(Number(s.dataset.i),e.shiftKey)}});
 strip.addEventListener('focus',()=>{if(state.cur<0)setCur(0)});
 strip.addEventListener('keydown',e=>{
   const n=Math.min(state.stripItems?.length||0,MAX_STRIP);if(!n)return;
   const cols=Math.max(1,Math.floor((strip.clientWidth-8)/17));
   const move={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols,Home:-1e9,End:1e9}[e.key];
   if(move!==undefined){e.preventDefault();setCur(Math.max(0,Math.min(n-1,(state.cur<0?0:state.cur)+move)),{scroll:true})}
-  else if(e.key==='Enter'||e.key===' '){e.preventDefault();select(state.cur<0?0:state.cur)}
+  else if(e.key==='Enter'||e.key===' '){e.preventDefault();select(state.cur<0?0:state.cur,e.shiftKey)}
 });
 
 /* ---------- start ---------- */
+$('modeMutations').addEventListener('click',()=>{if(state.sel>=0)select(state.sel)});
 function start(){
   renderReference();renderRecent();
   const p=new URLSearchParams(location.search),id=(p.get('id')||'').trim(),q=(p.get('q')||'').trim();
-  if(id&&ACCESSION.test(id.toUpperCase()))return openProtein(id.toUpperCase(),{source:p.get('source')});
-  if(id&&PDB_ID.test(id))return openPdb(id.toUpperCase());
+  if(id&&ACCESSION.test(id.toUpperCase()))return openProtein(id.toUpperCase(),{source:p.get('source'),pdb:p.get('pdb')});
+  if(id&&PDB_ID.test(id)){
+    const token=state.token;
+    return StructureViewer.catalog().catch(()=>[]).then(list=>{
+      if(token===state.token)return openPdb(id.toUpperCase(),list.find(x=>x.id===id.toUpperCase()));
+    });
+  }
   if(q){$('q').value=q;find(q);return}
   const box=el('div');const g=el('div','glyph');g.append(icon('protein'));
-  box.append(g,el('h3',null,'Find a protein'),el('p',null,'Search by name, gene, UniProt or PDB ID to see its AlphaFold model or a lab structure in 3D. Or fold your own sequence.'));
+  box.append(g,el('h3',null,'Find a protein'),el('p',null,'Search by name, gene, UniProt or PDB ID to see its predicted model or a lab structure in 3D. Or fold your own sequence.'));
   for(const [label,fn] of [['Tumour protein p53',()=>openProtein('P04637')],['Human insulin',()=>openProtein('P01308')],['Green fluorescent protein',()=>openProtein('P42212')]]){const b=el('button','suggest',label);b.type='button';b.onclick=fn;box.append(b)}
   setStage('',box);
 }
