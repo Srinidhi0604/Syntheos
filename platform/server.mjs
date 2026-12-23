@@ -43,6 +43,14 @@ async function board(req,res,project,revision){
     (i.type==='stroke'?!Array.isArray(i.points)||i.points.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)):
     i.type!=='label'||typeof i.text!=='string'||!Number.isFinite(i.x)||!Number.isFinite(i.y))))return json(res,400,{error:'Invalid board'});
   if(!projectExists(project))return json(res,404,{error:'Project unavailable'});
+  const receipt=b.receipt;
+  if(receipt!=null&&(
+    receipt.path!=='/api/workpad/stream'||!['complete','partial'].includes(receipt.state)||
+    typeof receipt.started!=='string'||!Number.isFinite(Date.parse(receipt.started))||
+    !Array.isArray(receipt.records)||!receipt.records.length||receipt.records.length>512||
+    receipt.records.some(r=>typeof r?.raw!=='string'||typeof r.title!=='string'||
+      typeof r.received!=='string'||!Number.isFinite(Date.parse(r.received)))
+  ))return json(res,400,{error:'Invalid evidence receipt'});
   const current=latest.get(project)?.revision||0;
   if(payload.revision!==current)return json(res,409,{error:'Another board revision exists. Reload before saving.'});
   const saved=new Date().toISOString();
@@ -59,7 +67,10 @@ async function handle(req,res){
   if(path==='/healthz'){
     const ready=async url=>fetch(url,{signal:AbortSignal.timeout(2400)}).then(r=>{r.body?.cancel();return r.ok}).catch(()=>false);
     const [app,benchmarks]=await Promise.all([ready(core+'app/workpad'),ready(worker+'healthz')]);
-    return json(res,app?200:503,{app,benchmarks});
+    const now=Date.now();
+    const used=ocr.filter(t=>now-t<60000).length;
+    return json(res,app?200:503,{app,benchmarks,boards:db.prepare('SELECT 1 AS ok').get().ok===1,
+      ocr:{configured:!!process.env.SYNTHEOS_OCR_URL?.trim(),remaining:6-used,limit:6}});
   }
   const match=path.match(/^\/api\/boards\/([0-9a-f-]{36})(?:\/(history|\d+))?$/i);
   if(match)return board(req,res,match[1],match[2]);

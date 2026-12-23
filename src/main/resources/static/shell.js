@@ -81,14 +81,43 @@
 
 document.addEventListener('DOMContentLoaded',()=>{
  const me=document.querySelector('.side-foot .me .t');if(!me)return;
- const d=document.createElement('details'),s=document.createElement('summary');s.textContent='Local workspace';d.append(s);me.replaceChildren(d);
- d.ontoggle=async()=>{
-   if(!d.open)return;
-   try{
-     const r=await fetch('/api/usage/gemini');if(!r.ok)throw Error();
-     const {usage,daily,monthly}=await r.json();
-     d.replaceChildren(s,document.createTextNode('Gemini  - '+usage.requestsToday+'/'+daily+' today  - $'+usage.spentUsdThisMonth.toFixed(3)+' of $'+monthly+' this month (est.)'));
-   }catch{d.replaceChildren(s,document.createTextNode('Usage unavailable'))}
+ const {el}=Shell;
+ const open=el('button','workspace-status','Local workspace');
+ open.type='button';open.title='View service status and usage';me.replaceChildren(open);
+ open.onclick=async()=>{
+   const dialog=el('dialog','sample-library'),close=el('button','btn','Close');
+   dialog.setAttribute('aria-label','Workspace status');
+   close.onclick=()=>dialog.close();
+   const services=el('div'),usage=el('div');
+   dialog.append(close,el('h2',null,'Workspace status'),services,usage);
+   dialog.onclose=()=>dialog.remove();
+   document.body.append(dialog);dialog.showModal();
+   services.textContent='Checking services…';usage.textContent='Loading usage…';
+   async function read(path){
+     const response=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(5000)});
+     if(!response.ok&&path!=='/healthz')throw Error();
+     return response.json();
+   }
+   read('/healthz').then(({app,benchmarks,boards,ocr})=>{
+     if(typeof app!=='boolean')throw Error();
+     services.replaceChildren();
+     for(const [name,up] of [['Research service',app],['Benchmarks',benchmarks],['Board storage',boards]]){
+       services.append(el('p',null,name+' · '+(up?'Available':'Unavailable')));
+     }
+     services.append(el('p',null,ocr?.configured?'Handwriting relay configured · '+ocr.remaining+' of '+ocr.limit+' requests left this minute':'Handwriting relay unconfigured · Typed labels available'));
+   }).catch(()=>services.textContent='Service status unavailable on this deployment.');
+   read('/api/usage/gemini').then(({usage:u,daily,monthly})=>{
+     usage.replaceChildren(el('h3',null,'Gemini usage'));
+     for(const [name,value,limit,unit] of [['Requests today',u.requestsToday,daily,''],['Estimated monthly spend',u.spentUsdThisMonth,monthly,'$']]){
+       const label=el('label',null,name+' · '+unit+(unit?value.toFixed(3):value)+' / '+unit+limit);
+       if(limit>0){
+         const meter=el('progress');meter.max=limit;meter.value=value;label.append(meter);
+         if(value>=limit)label.append(' Limit reached');
+       }
+       usage.append(label);
+     }
+     usage.append(el('small',null,'Other providers, including Agnes, are excluded from these totals.'));
+   }).catch(()=>usage.textContent='Gemini usage unavailable.');
  };
 });
 
@@ -167,4 +196,61 @@ document.addEventListener('DOMContentLoaded',()=>{
       show();
     }catch{if(ticket===version)links.textContent='Projects unavailable. Reopen to retry.'}
   };
+});
+
+// Read-only tutorial. No writes to the library or session history.
+window.openSampleLibrary=async function(){
+  if(document.getElementById('sampleLibrary'))return;
+  const {el}=Shell;
+  const dialog=el('dialog','sample-library');
+  dialog.id='sampleLibrary';dialog.setAttribute('aria-labelledby','sampleTitle');
+  const close=el('button','btn','Close');
+  close.type='button';close.onclick=()=>dialog.close();
+  const title=el('h2',null,'Example library');
+  title.id='sampleTitle';
+  const status=el('p',null,'Opening the sample…');
+  dialog.append(close,title,status);
+  document.body.append(dialog);
+  dialog.onclose=()=>dialog.remove();
+  dialog.showModal();
+  try{
+    const response=await fetch('/sample-library.json');
+    if(!response.ok)throw Error();
+    const papers=await response.json();
+    status.textContent='Read-only · 10 healthcare records from the Syntheos test catalog. These checks use catalog metadata only. Follow a DOI to verify the source.';
+    const actions=el('div','sample-actions'),summary=el('p','sample-result'),list=el('ol');
+    summary.setAttribute('aria-live','polite');
+    dialog.append(actions,summary,list);
+    const tests=[
+      ['Publication years',p=>p.year],
+      ['Title screening',p=>/predict|risk/i.test(p.title)?'Prediction or risk mentioned':'Other titles']
+    ];
+    for(const [name,group] of tests){
+      const button=el('button','btn',name);button.type='button';actions.append(button);
+      button.onclick=()=>{
+        for(const b of actions.children)b.setAttribute('aria-pressed',String(b===button));
+        const groups=new Map();
+        for(const p of papers)groups.set(group(p),(groups.get(group(p))||0)+1);
+        summary.textContent=Array.from(groups,([key,count])=>key+' · '+count).join('     /     ');
+        list.replaceChildren();
+        for(const p of [...papers].sort((a,b)=>group(a).localeCompare(group(b)))){
+          const item=el('li'),a=el('a',null,p.title);
+          a.href='https://doi.org/'+p.doi;a.target='_blank';a.rel='noopener noreferrer';
+          item.append(a,el('small',null,group(p)+' · '+p.doi));list.append(item);
+        }
+      };
+    }
+    actions.firstChild.click();
+    const csv=el('a',null,'Download sample CSV');
+    const quote=v=>'"'+String(v).replaceAll('"','""')+'"';
+    csv.href='data:text/csv;charset=utf-8,'+encodeURIComponent(['Title,Year,DOI',...papers.map(p=>[p.title,p.year,p.doi].map(quote).join(','))].join('\r\n'));
+    csv.download='syntheos-sample.csv';dialog.append(csv);
+  }catch{status.textContent='Sample unavailable. Close and try again.'}
+};
+document.addEventListener('DOMContentLoaded',()=>{
+  const upload=document.getElementById('emptyAdd');
+  if(!upload)return;
+  const sample=Shell.el('button','outline','Open example library');
+  sample.type='button';sample.onclick=window.openSampleLibrary;
+  upload.after(sample);
 });

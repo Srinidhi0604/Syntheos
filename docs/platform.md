@@ -20,6 +20,7 @@ The two storage modes are separate. Switching modes recreates containers. Contin
 - The Python service retains its existing API under /api/v1. It is reachable through the gateway. Its health check verifies startup, not remote model availability.
 - /healthz shows app and benchmarks separately. /api/usage/gemini reports only the Gemini counter. The OCR relay accepts six POSTs per minute per gateway. Handwriting needs a configured OCR server. Typed labels work offline.
 - Board drafts remain local until Save board. A saved revision contains vectors, transcript and an optional small PNG. Load a saved revision to continue from another browser. PUT /api/boards/{project} requires the latest revision and returns 409 on stale writes. Board history has its own revision counter. Dossiers include the latest saved board at export time, not a historically pinned board.
+- The sample library copies titles, years and DOIs from the first ten Healthcare Technology rows with DOI identifiers in data/test-corpus/research_papers_combined.xlsx. The display groups records by year or by literal title matches for “predict” or “risk”. No paper contents are assessed.
 - The review room checks assignments. It does not protect all workspace routes. This is a trusted, local deployment.
 
 ## Verification
@@ -34,15 +35,15 @@ Run `node platform/check.mjs` against the stack with Node 22 or later. Add `--wr
 | --- | --- |
 | G1 | Workpad can create or load a project and save a board. Protein Lab opens project boards. Shared sidebar shortcuts open the selected project in Protein Lab, Workpad, structures, benchmark history and a stage-linked agent. Benchmark history remains workspace-wide. |
 | G2, G4 | Compose runs the Node, Spring and Python services with health checks. Live external providers remain optional. |
-| G3 | Workpad and Protein Lab have explicit examples. The stack does not copy private research sessions or seed fabricated literature. |
+| G3 | Agent and Library empty states open a read-only example with ten healthcare catalog records, two metadata checks and CSV export. Workpad and Protein Lab have separate examples. No completed research sessions are inserted. |
 | G5 | Local topology is shown before the optional fold. No replacement folding provider has been verified. |
-| G6 | Streamed cards expose returned step data and receipt time. These are processed results, not raw provider responses. |
+| G6 | Workpad retains timestamped response lines from the application stream. Save the unchanged board to include a complete or partial receipt in both dossier formats. Browser receipts are editable, lack signatures and do not capture raw provider responses. |
 | G7 | The existing benchmark service is reachable through the gateway. No new scoring model or cross-tool efficacy inference was added. |
 | G8, G9 | Versioned boards persist to SQLite and export with the project. Both dossier formats can include one explicitly selected benchmark record with its API path. The selection is per export. |
-| G10 | Gemini budget usage is visible in the expanded Local workspace menu. Other providers are unmetered here. |
+| G10 | Local workspace opens service availability, OCR capacity and Gemini daily request and monthly spending meters. Other providers are excluded. |
 | G11 | Eight workspace pages and 13 public routes now use Node. Protein Lab has one sidebar entry. Legacy admin and routines remain on Spring. |
-| G12 | The browser reads NDJSON progressively and can stop waiting. Processing remains sequential. Cancellation does not guarantee remote work stops. |
+| G12 | The browser reads NDJSON progressively, shows a waiting notice after 15 seconds of inactivity and can save partial results after stopping. Processing remains sequential. Cancellation does not guarantee remote work stops. |
 | G13, G14 | A bounded 15-minute cache covers small service responses. The gateway limits OCR relay calls. The standalone JAR lacks this gateway control. |
-| G15 | Java tests, offline regression tools and a Compose smoke job cover the migration. |
+| G15 | CI covers Java tests, offline regressions, page parity, mock OCR, 100 concurrent saves against each implementation, and valid and malformed receipt persistence. |
 | G16 | SQLite replaces browser-only persistence for shared boards. Research state still requires a separate migration from the existing JSON file. |
 | G17 | The project context now points to the new runtime. Treat older design notes as historical. |

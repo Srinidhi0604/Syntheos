@@ -7,7 +7,11 @@ async function get(path,options,status=200){
   return response;
 }
 const health=await (await get('/healthz')).json();
-assert.ok(health.app&&health.benchmarks);
+assert.ok(health.app&&health.benchmarks&&health.boards);
+assert.equal(health.ocr.limit,6);
+assert.ok(health.ocr.remaining>=0&&health.ocr.remaining<=6);
+const sample=await (await get('/sample-library.json')).json();
+assert.equal(new Set(sample.map(p=>p.doi)).size,10);
 for(const path of ['agent','reviews','reports','pharma','workpad','proteins','protein-research','benchmarks']){
   const r=await get('/app/'+path);
   assert.equal(r.headers.get('x-syntheos-renderer'),'node');
@@ -23,12 +27,25 @@ const steps=(await stream.text()).trim().split('\n').map(line=>JSON.parse(line))
 const original=await (await get('/api/workpad/structure',json('POST',{}))).json();
 assert.deepEqual(steps,original.steps);
 if(process.argv.includes('--write')){
+  // Only send malformed empty requests to a disposable instance, never images.
+  if(process.argv.includes('--check-limit')){
+    assert.equal(health.ocr.remaining,6,'Run on a freshly started disposable gateway');
+    for(let i=0;i<6;i++)await get('/api/workpad/ocr',json('POST',{}),400);
+    const limited=await get('/api/workpad/ocr',json('POST',{}),429);
+    assert.equal(limited.headers.get('retry-after'),'60');
+  }
   const id=crypto.randomUUID(),path='/api/boards/'+id;
   await get('/api/protein-projects/'+id,json('PUT',{id,revision:0,title:'Integration check',entries:[]}));
   const save=revision=>json('PUT',{revision,content:{items:[],text:'Draft '+revision}});
   await get(path,save(0),201);
   await get(path,save(0),409);
-  await get(path,save(1),201);
+  const now=new Date().toISOString();
+  const receipt={path:'/api/workpad/stream',state:'partial',started:now,
+    records:[{title:'Example',received:now,raw:'{"title":"Example"}'}]};
+  const withReceipt=r=>json('PUT',{revision:1,content:{items:[],text:'Draft 1',receipt:r}});
+  await get(path,withReceipt({...receipt,records:[null]}),400);
+  await get(path,withReceipt(receipt),201);
+  assert.deepEqual((await (await get(path)).json()).content.receipt,receipt);
   assert.equal((await (await get(path+'/1')).json()).content.text,'Draft 0');
   assert.equal((await (await get(path+'/history')).json()).length,2);
 }

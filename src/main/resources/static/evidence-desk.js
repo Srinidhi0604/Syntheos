@@ -44,6 +44,15 @@ window.EvidenceDesk=(()=>{
       const b=record.board;
       add(body,'small','Board revision '+b.revision+' · '+b.saved);
       add(body,'p',b.content.text);
+      const receipt=b.content.receipt;
+      if(Array.isArray(receipt?.records)){
+        add(body,'h3','Workpad evidence · '+receipt.state);
+        add(body,'small','Processed responses from '+receipt.path+' · '+receipt.started);
+        for(const r of receipt.records){
+          add(body,'strong',r.title+' · '+r.received);
+          add(body,'p',r.raw);
+        }
+      }
       if(b.content.image?.startsWith('data:image/png;base64,')){const image=add(body,'img');image.src=b.content.image;image.alt='Saved project sketch'}
     }else add(body,'p',record.boardStatus);
     section('Annotations and findings');

@@ -317,6 +317,32 @@ function stepCard(step,n){
   }
   return li;
 }
+// Keep the exact returned lines separate from the displayed summaries.
+let receipt=null,activeRead=null;
+const draftKey=()=>JSON.stringify([st.items,$('recText').value,!!st.verified]);
+function savedReceipt(){
+  if(!receipt||receipt.key!==draftKey()||!receipt.data.records.length)return null;
+  return structuredClone(receipt.data);
+}
+function receiptView(data){
+  const panel=el('details','wp-receipt');
+  panel.append(el('summary',null,'Evidence receipt · '+data.records.length+' responses · '+data.state));
+  panel.append(el('p','meta','Browser receipt from '+data.path+' · '+data.started+'. Contains processed Syntheos responses. Review source links separately.'));
+  for(const r of data.records){
+    const block=el('details');
+    block.append(el('summary',null,r.title+' · '+r.received),el('pre',null,r.raw));
+    panel.append(block);
+  }
+  const download=el('button','btn','Download receipt');
+  download.type='button';
+  download.onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+    a.download='workpad-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  };
+  panel.append(download);
+  return panel;
+}
 async function runFullAnalysis(){
   // Detect from the current text, so this works even before "Analyze sketch" has run.
   const host=$('steps'),btn=$('runFullBtn'),text=$('recText').value,found=st.found&&st.found.ids.length?st.found:detect(text);
@@ -336,7 +362,17 @@ async function runFullAnalysis(){
   host.replaceChildren(status,list);
   const controller=new AbortController();
   const stop=el('button','btn','Stop');stop.type='button';stop.onclick=()=>controller.abort();host.prepend(stop);
-  const timer=setTimeout(()=>controller.abort(),90000);
+  activeRead=controller;
+  const data={path:'/api/workpad/stream',started:new Date().toISOString(),state:'partial',records:[]};
+  const capture={key:draftKey(),data};
+  receipt=capture;
+  let reason='Stopped',idle;
+  const waitForStep=()=>{
+    clearTimeout(idle);
+    idle=setTimeout(()=>{status.textContent='Waiting for the next check. You can stop and keep the responses already received.'},15000);
+  };
+  waitForStep();
+  const timer=setTimeout(()=>{reason='Time limit reached';controller.abort()},90000);
   try{
     const response=await fetch('/api/workpad/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
     if(!response.ok)throw Error();
@@ -348,14 +384,26 @@ async function runFullAnalysis(){
       for(const line of lines){
         if(!line.trim())continue;
         const step=JSON.parse(line),card=stepCard(step,++count);
-        const details=el('details');details.append(el('summary',null,'Evidence · '+new Date().toLocaleTimeString()),el('pre',null,JSON.stringify(step,null,2)));
+        waitForStep();
+        const received=new Date().toISOString();
+        data.records.push({title:String(step.title||step.id||count),received,raw:line});
+        const details=el('details');details.append(el('summary',null,'Evidence · '+received),el('pre',null,line));
         card.append(details);list.append(card);status.textContent=count+' checks received…';
       }
     }
     if(!count||pending.trim())throw Error();
+    data.state='complete';
     status.textContent=count+' checks returned. Review each status.';
-  }catch{status.textContent='Analysis interrupted. Completed checks are shown below.'}
-  finally{clearTimeout(timer);stop.remove();status.classList.remove('loading');btn.disabled=false}
+  }catch{
+    status.textContent=(controller.signal.aborted?reason:'Analysis interrupted')+'. Completed checks remain available.';
+  }finally{
+    clearTimeout(timer);clearTimeout(idle);stop.remove();status.classList.remove('loading');btn.disabled=false;
+    if(activeRead===controller)activeRead=null;
+    if(receipt===capture&&data.records.length){
+      host.append(receiptView(data));
+      status.textContent+=capture.key===draftKey()?' Save the board to retain this receipt.':' Draft changed. Run again before saving evidence.';
+    }
+  }
 
 }
 $('runFullBtn').addEventListener('click',()=>{runFullAnalysis().catch(()=>$('steps').replaceChildren(el('p','error','The full analysis could not be completed.')))});
@@ -562,8 +610,13 @@ function showProject(message){
 }
 function applyBoard(b){
   if((st.items.length||$('recText').value)&&!confirm('Replace this browser draft with the selected board?'))return false;
+  activeRead?.abort();receipt=null;
   st.items=b.items;st.verified=b.verified;st.undo=[];st.redo=[];st.found=null;st.sequence=null;
   $('recText').value=b.text;$('steps').replaceChildren();$('chips').replaceChildren();
+  if(Array.isArray(b.receipt?.records)&&b.receipt.records.every(r=>typeof r?.raw==='string')){
+    receipt={key:draftKey(),data:b.receipt};
+    $('steps').append(receiptView(b.receipt));
+  }
   save();render();runShapes();renderStructure();return true;
 }
 async function historyList(){
@@ -590,6 +643,7 @@ $('loadBoard').onclick=async()=>{
 };
 $('saveBoard').onclick=async()=>{
   const saveBtn=$('saveBoard');
+  if(activeRead){showProject('Wait for the current checks or press Stop before saving.');return}
   if(!st.items.length&&!$('recText').value.trim()){showProject('Draw or write something first.');return}
   saveBtn.disabled=projectMenu.disabled=true;
   try{
@@ -602,10 +656,10 @@ $('saveBoard').onclick=async()=>{
       projectMenu.add(new Option(title,id));projectMenu.value=id;$('boardTitle').hidden=true;
     }
     const png=bbox()?exportPng(true):'';
-    const content={items:st.items,text:$('recText').value,verified:!!st.verified,image:png.length<1000000?png:''};
+    const content={receipt:savedReceipt(),items:st.items,text:$('recText').value,verified:!!st.verified,image:png.length<1000000?png:''};
     const result=await send(boardApi(),{revision:baseRevision,content});
     await historyList();baseRevision=result.revision;
-    showProject('Saved board r'+result.revision+(png&&!content.image?' • Large snapshot omitted.':''));
+    showProject('Saved board r'+result.revision+(content.receipt?' · Evidence included':receipt?' · Evidence omitted because the draft changed or no results arrived.':'')+(png&&!content.image?' • Large snapshot omitted.':''));
   }catch(e){failBoard(e)}finally{saveBtn.disabled=projectMenu.disabled=false}
 };
 $('exampleBoard').onclick=()=>{

@@ -125,3 +125,18 @@ tbody tr:hover td{background:color-mix(in srgb,var(--raised) 55%,transparent)}
 .project-shortcuts select{display:block;width:100%;min-width:0;font:inherit;color:inherit;padding:6px;margin:6px 0;border:1px solid #cadbd8;border-radius:7px;background:transparent}
 .side .project-shortcuts a{height:30px;padding:0 6px;color:var(--accent)}
 .project-shortcuts label{display:block;margin-top:8px;font-size:12px}
+
+dialog.sample-library{box-sizing:border-box;width:min(720px,94vw);max-height:86vh;padding:24px;border:1px solid #bad6cf;border-radius:18px;color:#183733;background:white;line-height:1.5}
+.sample-library::backdrop{background:#09282766}
+.sample-library>button{float:right}
+.sample-library h2{margin:0}
+.sample-library .sample-actions{display:flex;flex-wrap:wrap;gap:8px}
+.sample-library button{border-radius:18px;padding:7px 14px;border:1px solid #aecbc5;cursor:pointer}
+.sample-library button[aria-pressed=true]{background:#145d53;color:white}
+.sample-library li{margin-bottom:12px;overflow-wrap:anywhere}
+.sample-library small{display:block;color:#516860}
+.sample-library a{color:#126356}
+.sample-result{background:#ebf6f2;padding:12px;border-radius:9px}
+
+.workspace-status{background:transparent;border:none;font:inherit;color:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.sample-library label,.sample-library progress{display:block;width:100%;margin:8px 0 14px;accent-color:#14625c}
