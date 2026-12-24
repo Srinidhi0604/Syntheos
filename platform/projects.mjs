@@ -77,6 +77,11 @@ function save(id,input){
   p.entries=entries(input.entries);
   const prior=projectExists(id)?read(id):null;
   check(p.revision===(prior?.revision??0),409);
+  const view=input.workspaceView??prior?.workspaceView;
+  if(view!=null){
+    check(typeof view==='object'&&!Array.isArray(view));
+    p.workspaceView=view;
+  }
   const history=prior?.reviews??[];
   check(Array.isArray(input.reviews??[]));
   const reviews=(input.reviews??[]).map(annotation);

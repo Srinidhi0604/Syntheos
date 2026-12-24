@@ -1,0 +1,581 @@
+const LabViz=(()=>{
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const add=(parent,tag,text,cls)=>{const n=Shell.el(tag,cls,text);parent.append(n);return n};
+  const button=(parent,label,fn)=>{const b=add(parent,'button',label,'btn');b.type='button';b.onclick=fn;return b};
+  const row=p=>add(p,'div',null,'v-row');
+  const msg=(p,text)=>add(p,'p',text,'v-help');
+  const block=(p,title)=>{const box=add(p,'section',null,'v-block');add(box,'h3',title);return box};
+  const link=(p,text,url)=>{const a=add(p,'a',text);a.href=url;return a};
+  const stageTitles=['Target and sample lineage','Sequence and batch comparison','Regions and paper evidence','Structure records and lot timeline','Trace and review'];
+  const tabs=[...$('labTabs').children],host=$('labCanvas');
+  const pdb=x=>/^[a-z0-9]{4}$/i.test(x||'');
+  const acc=x=>/^[a-z0-9]{6,10}(?:-\d+)?$/i.test(x||'');
+  let ctx,v,model,rows=[],meta,stats,token=0,loaded='',changed=false,selection=[],surface=false,drawn=false;
+  let paperPins=[],selectedPaper=null,anchor=0,drawToken=0,comparison=[],first=true;
+  const status=text=>$('labStatus').textContent=text;
+  const target=()=>v.pdbId||v.uniprotAccession||'';
+  const targetKey=()=>[ctx.project.id,target(),v.uniprotAccession].join('/');
+  const byChain=()=>v.pins.filter(p=>p.target===target()&&p.chain===v.chainId);
+  const viewer=StructureViewer.create($('modelHost'),{rotate:false,onResidue:(atom,shift)=>{
+    if(!model)return;
+    const chain=String(atom.chain).trim();
+    if(model.chains.has(chain)&&chain!==v.chainId)setChain(chain);
+    const i=rows.findIndex(r=>r.resi===String(atom.resi));
+    if(i>=0)choose(i,shift);
+  }});
+  function tab(id){
+    for(const t of tabs){
+      const name=t.getAttribute('aria-controls'),on=id===name;
+      t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$(name).hidden=!on;
+    }
+    if(id==='labModel')requestAnimationFrame(()=>viewer.resize());
+    $('labSide').scrollTop=0;
+  }
+  tabs.forEach((t,i)=>{
+    t.onclick=()=>tab(t.getAttribute('aria-controls'));
+    t.onkeydown=e=>{
+      if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+      e.preventDefault();const other=tabs[(i+(e.key==='ArrowRight'?1:2))%3];other.click();other.focus();
+    };
+  });
+  tab('labModel');
+  $('rawLab').append($('trace'),$('ledger'));
+  $('labPapers').prepend($('stageEvidence'),$('stageAgent'));
+  const shortcuts=row($('labPapers'));
+  button(shortcuts,'Scientific review',()=>$('desk').scrollIntoView({block:'nearest'}));
+  button(shortcuts,'Source records',()=>{$('rawLab').open=true;$('ledger').open=true;$('ledger').scrollIntoView({block:'center'})});
+  $('labPapers').prepend(shortcuts);
+  $('labAsk').prepend(Shell.icon('agent'));
+  $('resetModel').onclick=()=>{viewer.reset();pick([])};
+  $('focusModel').onclick=()=>{if(selection.length&&drawn)viewer.instance?.transformCls.zoominSelection()};
+  $('toggleStyle').onclick=async()=>{
+    if(!drawn)return;
+    surface=!surface;
+    try{await viewer.setStyle(surface?'surface':'cartoon');$('toggleStyle').textContent=surface?'Cartoon':'Surface'}
+    catch{status('Style unavailable for this structure.')}
+  };
+  function touch(){
+    changed=true;v.reviewedAt=null;$('saveView').textContent='Save changes';
+    if($('ack'))$('ack').checked=false;
+    if($('ackTime'))$('ackTime').textContent='Review pending';
+  }
+  $('saveView').onclick=()=>ctx.commit();
+  function defaults(p){
+    const q=new URLSearchParams(location.search);
+    const id=(p.protein||'').trim().toUpperCase();
+    const w=p.workspaceView||{};
+    const init=first&&!p.revision;
+    first=false;
+    return {...w,pdbId:w.pdbId??(pdb(id)?id:''),uniprotAccession:w.uniprotAccession??(init&&acc(q.get('acc'))?q.get('acc').toUpperCase():acc(id)?id:''),
+      chainId:w.chainId??(init?q.get('chain')||'':''),ph:Number.isFinite(w.ph)?w.ph:7,
+      pins:Array.isArray(w.pins)?w.pins.filter(x=>x&&typeof x.label==='string'):[],notes:w.notes||''};
+  }
+  function render(c){
+    const reset=c.project!==ctx?.project;
+    ctx=c;
+    if(reset){
+      v=defaults(c.project);changed=false;$('saveView').textContent='Save view';
+      comparison=[];selectedPaper=null;
+    }
+    const agent=new URL($('askStage').href,location.href);
+    const subject=target()||c.project.protein||c.project.title;
+    if(subject&&subject!==c.project.protein)agent.searchParams.set('q',subject+' / '+c.stages[c.stage][0]+' / Review the published evidence and cite sources.');
+    if(!c.project.revision){agent.searchParams.delete('project');agent.searchParams.delete('stage')}
+    $('labAsk').href=agent.href;
+    $('labAsk').title=c.project.revision?'Start a stage-linked review':'Save a brief to link new research';
+    $('labPhase').textContent='0'+(c.stage+1)+' / '+c.stages[c.stage][0];
+    $('labHeading').textContent=stageTitles[c.stage];
+    if(loaded!==targetKey())load();
+    else paint();
+  }
+  async function read(url){
+    const res=await fetch(url,{signal:AbortSignal.timeout(14000)});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    return res.json();
+  }
+  function pick(items){
+    selection=items;
+    if(drawn){if(items.length)viewer.highlightRange(items);else viewer.highlight(null)}
+    $('selectedLabel').textContent=items.length?items.length+' selected / '+items.slice(0,6).map(r=>r.chain+' '+r.aa+r.resi).join(', ')+(items.length>6?' ...':''):'Select a point or residue to inspect it in 3D.';
+    const selected=new Set(items);
+    for(const b of host.querySelectorAll('[data-index]'))b.setAttribute('aria-pressed',String(selected.has(rows[+b.dataset.index])));
+    $('focusModel').disabled=!items.length||!drawn;
+  }
+  function choose(i,extend=false){
+    if(!rows[i])return;
+    if(!extend)anchor=i;
+    pick(rows.slice(Math.min(i,anchor),Math.max(i,anchor)+1));
+    if(ctx.stage===2){$('regionChoice').textContent=$('selectedLabel').textContent;host.querySelector('[data-index="'+i+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'})}
+    tab('labModel');
+  }
+  function setChain(chain,manual=true){
+    if(!model?.chains.has(chain))return;
+    v.chainId=chain;$('labChain').value=chain;
+    rows=model.chains.get(chain);stats=LabMath.stats(rows.map(r=>r.aa).join(''));
+    anchor=0;pick([]);selectedPaper=null;
+    if(manual){v.runId=null;touch()}
+    paint();
+  }
+  $('labChain').onchange=e=>setChain(e.target.value);
+  async function load(){
+    const mine=++token,id=target(),source=v.pdbId?'pdb':'af';
+    loaded=targetKey();meta=model=stats=null;drawn=surface=false;paperPins=[];rows=[];pick([]);
+    $('toggleStyle').textContent='Surface';$('labChain').replaceChildren();
+    $('modelHost').classList.remove('v-ready');
+    $('modelLabel').textContent=id?(source==='pdb'?'PDB ':'Predicted ')+id:'No structure linked';
+    const info=$('modelStatus');info.textContent=id?'Loading coordinates...':'Choose a target in stage 01 or edit the project brief.';
+    paint();
+    if(!id)return;
+    if(!(source==='pdb'?pdb(id):acc(id))){info.textContent='Check the structure identifier.';return}
+    const file='/api/structures/file/'+source+'/'+encodeURIComponent(id)+'.pdb';
+    const extra=v.uniprotAccession?read('/api/structures/entry/'+encodeURIComponent(v.uniprotAccession)).catch(()=>null):Promise.resolve(null);
+    extra.then(data=>{if(mine===token)meta=data});
+    try{
+      const res=await fetch(file,{signal:AbortSignal.timeout(24000)});
+      if(!res.ok)throw Error();
+      const text=await res.text();if(mine!==token)return;
+      model=LabMath.parse(text);if(!model.chains.size)throw Error();
+      for(const chain of model.chains.keys())$('labChain').add(new Option(chain||'Blank',chain));
+      const chain=model.chains.has(v.chainId)?v.chainId:model.chains.keys().next().value;
+      const missing=v.chainId&&chain!==v.chainId;
+      setChain(chain,false);
+      info.textContent='Drawing structure...';
+      const result=await viewer.load({text,id,source,kind:source==='af'?'predicted':'experimental',colour:'chain'});
+      if(mine!==token||!result)return;
+      drawn=true;$('modelHost').classList.add('v-ready');viewer.resize();pick(selection);
+      info.textContent=missing?'Requested chain absent. Showing '+chain+'.':'';
+    }catch{
+      if(mine!==token)return;
+      info.textContent=rows.length?'3D unavailable. Coordinate charts remain accessible.':'Coordinates unavailable. Check the identifier or retry.';
+      button(info,'Retry',load);
+    }
+    const data=await extra;if(mine!==token)return;
+    meta=data;
+    if(meta&&ctx.stage===0&&!host.contains(document.activeElement))paint();
+    if(meta&&ctx.stage===2&&paperPins.length)paint();
+  }
+  function selectTarget(id,accession=''){
+    id=id.trim().toUpperCase();accession=accession.trim().toUpperCase();
+    if(!(pdb(id)||acc(id))||accession&&!acc(accession)){status('Enter a four-character PDB ID or UniProt accession.');return}
+    if(ctx.blocked()){status('Finish the current edit first.');return}
+    v.pdbId=pdb(id)?id:'';v.uniprotAccession=pdb(id)?accession:id;v.chainId='';v.runId=null;
+    if(!ctx.project.revision){
+      const f=$('projectForm').elements;f.protein.value=id;if(!f.title.value)f.title.value=id+' evidence review';
+    }
+    touch();load();
+    const ask=new URL($('labAsk').href);
+    ask.searchParams.set('q',id+' / '+ctx.stages[ctx.stage][0]+' / Review the published evidence and cite sources.');
+    $('labAsk').href=ask.href;
+  }
+  function metrics(box,pairs){
+    const grid=add(box,'div',null,'v-metrics');
+    for(const [label,value] of pairs){
+      const cell=add(grid,'div');add(cell,'small',label);add(cell,'strong',value??'Unavailable');
+    }
+  }
+  function explorer(){
+    const controls=row(host),input=add(controls,'input'),accession=add(controls,'input');
+    input.placeholder='Name, PDB or UniProt ID';input.setAttribute('aria-label',input.placeholder);input.value=target();
+    accession.placeholder='Linked UniProt (optional)';accession.setAttribute('aria-label',accession.placeholder);accession.value=v.uniprotAccession||'';
+    button(controls,'Load structure',()=>selectTarget(input.value,accession.value));
+    if(!target())button(controls,'Open 1LYZ',()=>selectTarget('1LYZ'));
+    const matches=add(host,'div',null,'v-row');
+    let timer;
+    input.oninput=()=>{
+      clearTimeout(timer);matches.replaceChildren();accession.value='';
+      const q=input.value.trim();if(q.length<3)return;
+      timer=setTimeout(async()=>{
+        try{
+          const hits=await read('/api/structures/search?q='+encodeURIComponent(q));
+          if(input.value.trim()!==q)return;
+          for(const item of hits.slice(0,6))button(matches,item.accession+' / '+item.name,()=>selectTarget(item.accession));
+          if(!hits.length)msg(matches,'No matches. Direct ID entry is still available.');
+        }catch{msg(matches,'Search unavailable. Try a direct identifier.')}
+      },380);
+    };
+    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();selectTarget(input.value,accession.value)}};
+    if(model){
+      metrics(host,[['Chain residues',rows.length],['Chains in file',model.chains.size],['Method',model.method||'Unspecified'],['Resolution',model.resolution?model.resolution+' \u00c5':null],
+        ['Helices / sheets',model.ranges.length?['HELIX','SHEET'].map(t=>model.ranges.filter(x=>x.type===t).length).join(' / '):null],['SSBOND records',model.bonds.length]]);
+      if(!model.ranges.length)msg(host,'No HELIX/SHEET records in this file. Secondary structure is unassigned.');
+      if(model.bonds.length)button(host,'Show recorded disulfides',()=>{pick(rows.filter(r=>r.bond));tab('labModel')});
+      chart('Hydropathy / Kyte-Doolittle',LabMath.profile(rows),i=>rows[i].aa+rows[i].resi,i=>{
+        pick(rows.slice(i-3,i+4));tab('labModel');$('focusModel').click();
+      },'Seven observed residues per window. Gaps are left blank.');
+    }
+    if(meta){
+      msg(host,meta.accession+' / '+meta.organism+' / UniProt length '+meta.length+' / '+meta.name);
+      const seq=rows.map(r=>r.aa).join(''),offset=meta.sequence?.indexOf(seq)??-1;
+      if(rows.length)msg(host,offset>=0&&offset===meta.sequence.lastIndexOf(seq)?
+        'Observed chain maps to UniProt positions '+(offset+1)+' through '+(offset+rows.length)+'.':
+        'The linked sequence has no unique exact match for this chain. Paper positions remain unplaced.');
+    }
+    traceGraph(false);
+  }
+
+  function chart(title,values,label,select,note,marker){
+    const box=block(host,title),valid=values.filter(Number.isFinite);
+    if(!valid.length){msg(box,'No values available for this chain.');return}
+    const svg=(tag,attrs,parent)=>{
+      const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+      parent.append(n);return n;
+    };
+    const g=svg('svg',{viewBox:'0 0 600 180',class:'v-chart',tabindex:0,role:'group','aria-label':title+' / arrow keys to inspect, Enter to select'},box);
+    const lo=Math.min(0,...valid),hi=Math.max(0,...valid),last=values.length-1;
+    const x=i=>50+532*i/Math.max(1,last),y=n=>142-120*(n-lo)/(hi-lo||1);
+    for(const n of new Set([lo,0,hi])){
+      svg('path',{d:'M50 '+y(n)+'H582',stroke:'#d5e4de'},g);
+      svg('text',{x:1,y:y(n)+4},g).textContent=n.toFixed(1);
+    }
+    let d='',start=true;
+    values.forEach((n,i)=>{if(!Number.isFinite(n)){start=true;return}d+=(start?'M':'L')+x(i)+' '+y(n);start=false});
+    svg('path',{d,stroke:'#007664','stroke-width':2.5,fill:'none'},g);
+    for(const i of [0,last])svg('text',{x:x(i),y:169,'text-anchor':i?'end':'start'},g).textContent=label(i);
+    if(marker>=0&&marker<=last){
+      svg('path',{d:'M'+x(marker)+' 14V144',stroke:'#7c3ead','stroke-dasharray':'4 3'},g);
+      svg('text',{x:x(marker)-5,y:12},g).textContent='pI';
+    }
+    const line=svg('line',{y1:15,y2:144,stroke:'#c67320'},g),dot=svg('circle',{r:5,fill:'#c67320'},g);
+    const readout=add(box,'output');msg(box,note);
+    let i;
+    const move=idx=>{
+      i=Math.min(last,Math.max(0,Math.round(idx)));
+      for(const a of ['x1','x2'])line.setAttribute(a,x(i));
+      dot.setAttribute('cx',x(i));dot.setAttribute('cy',y(values[i]));
+      dot.style.display=Number.isFinite(values[i])?'':'none';
+      readout.textContent=label(i)+' / '+(Number.isFinite(values[i])?values[i].toFixed(3):'Unavailable');
+    };
+    const pointer=e=>move((new DOMPoint(e.clientX,e.clientY).matrixTransform(g.getScreenCTM().inverse()).x-50)*last/532);
+    g.onpointermove=pointer;
+    g.onclick=e=>{pointer(e);if(Number.isFinite(values[i]))select(i)};
+    g.onkeydown=e=>{
+      if(e.key==='Enter'&&Number.isFinite(values[i]))select(i);
+      if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(i+(e.key==='ArrowRight'?1:-1))}
+    };
+    move(values.findIndex(Number.isFinite));return move;
+  }
+  function summary(){
+    return stats?'Observed chain '+(v.chainId||'(blank)')+' / '+rows.length+' residues / MW '+(stats.mw/1000).toFixed(3)+' kDa / pI '+stats.pi.toFixed(3)+' / GRAVY '+stats.gravy.toFixed(3)+' / pH '+v.ph.toFixed(1)+' / net charge '+stats.charge(v.ph).toFixed(3):'';
+  }
+  function sequence(){
+    if(stats){
+      metrics(host,[['MW, kDa',(stats.mw/1000).toFixed(3)],['Theoretical pI',stats.pi.toFixed(3)],['GRAVY',stats.gravy.toFixed(3)],
+        ['W / Y / F',[stats.W,stats.Y,stats.F].join(' / ')],['Reduced \u03b5280',stats.epsilon+' M\u207b\u00b9 cm\u207b\u00b9']]);
+      msg(host,'Observed chain only. Missing residues may differ from the full sequence. Average residue masses plus water. Reduced Pace estimate excludes cystines.');
+      button(host,'Highlight W/Y',()=>{pick(rows.filter(r=>'WY'.includes(r.aa)));tab('labModel')});
+      const move=chart('Net charge vs. pH',Array.from({length:101},(_,i)=>stats.charge(2+i/10)),i=>'pH '+(2+i/10).toFixed(1),i=>{
+        slider.value=2+i/10;slider.oninput();
+      },'Theoretical sequence-based estimate (EMBOSS pKa); folded-state shifts not modeled.',(stats.pi-2)*10);
+      const label=add(host,'label','Explore pH'),slider=add(label,'input'),out=add(label,'output');
+      Object.assign(slider,{type:'range',min:3,max:11,step:0.1,value:v.ph});
+      const update=()=>{
+        const ph=+slider.value;move((ph-2)*10);
+        out.textContent='pH '+ph.toFixed(1)+' / Net charge '+stats.charge(ph).toFixed(3)+' / Distance from pI '+Math.abs(ph-stats.pi).toFixed(3);
+      };
+      slider.oninput=()=>{v.ph=+slider.value;touch();update()};update();
+    }else msg(host,'Sequence estimates need a loaded chain containing only standard amino acid codes.');
+    const box=block(host,'Reported batch purity'),items=ctx.project.entries.filter(r=>r.stage===1);
+    if(!items.length)msg(box,'No batch records. Add a record or import CSV below.');
+    const panel=add(box,'div',null,'v-metrics');
+    function compare(){
+      panel.replaceChildren();
+      for(const id of comparison){
+        const e=items.find(x=>x.id===id);if(e)record(panel,e);
+      }
+    }
+    for(const e of items){
+      const [id,sample,value]=e.fields;
+      const b=button(box,id+' / '+(sample||'No sample')+' / '+(value.trim()?value+'%':'Not recorded')+' / '+[e.source,e.digest].filter(Boolean).length+' source references',()=>{
+        comparison=comparison.includes(e.id)?comparison.filter(i=>i!==e.id):[...comparison,e.id].slice(-2);
+        compare();
+      });
+      b.classList.add('v-batch');
+      if(value.trim())add(b,'span').style.width=Number(value)+'%';
+    }
+    compare();
+  }
+  function record(parent,e){
+    const box=add(parent,'div',null,'v-record');
+    add(box,'strong',e.fields.filter(Boolean).join(' / '));
+    msg(box,[e.source,e.filename,e.note].filter(Boolean).join(' / ')||'No attached evidence');
+    if(e.report)link(box,'Literature review',ctx.reportUrl(e.report));
+    button(box,'Source record',()=>ctx.inspect(e));
+  }
+  function traceGraph(full){
+    const box=block(host,full?'Observation trace':'Recorded sample lineage');
+    const entries=ctx.project.entries,items=i=>entries.filter(r=>r.stage===i);
+    const detail=add(box,'div'),graph=add(box,'div',null,'v-graph');
+    const key=x=>String(x||'').trim().toLowerCase();
+    const branch=(parent,groups)=>{
+      const line=add(parent,'div',null,'v-flow');
+      groups.forEach(([i,list])=>{
+        const node=add(line,'div');
+        add(node,'small',['Sample','Batch','Antibody','Lot','Observation'][i]);
+        if(!list.length)button(node,'Missing link',()=>ctx.go(i)).classList.add('v-gap');
+        for(const e of list)button(node,e.fields[i===3?1:0]||e.fields[0],()=>{
+          detail.replaceChildren();record(detail,e);
+        });
+      });
+    };
+    if(full){
+      for(const e of items(4))branch(graph,ctx.related(e).map((group,i)=>[i,group.filter(Boolean)]));
+      if(!items(4).length)msg(graph,'No saved observations yet. Link records in the drawer below.');
+      msg(box,'Antibodies and lots are independent references on the observation. Missing links indicate documentation gaps.');
+    }else{
+      for(const e of items(0)){
+        const batches=items(1).filter(b=>key(b.fields[1])===key(e.fields[0]));
+        msg(graph,'Parent '+(e.fields[1]||'unrecorded')+' / Custody '+(e.fields[2]||'unrecorded'));
+        branch(graph,[[0,[e]],[1,batches],[4,items(4).filter(o=>batches.some(b=>key(b.fields[0])===key(o.fields[1])))]]);
+      }
+      if(!items(0).length)msg(graph,'No saved samples. Open the drawer for CSV import or a separate example.');
+    }
+  }
+  function pinRange(pin){
+    const a=rows.findIndex(r=>r.resi===pin.start),b=rows.findIndex(r=>r.resi===pin.end);
+    return a>=0&&b>=a?rows.slice(a,b+1):[];
+  }
+  function pins(){
+    const list=$('labPins');list.replaceChildren();
+    if(!v.pins.length)msg(list,'Select residues in stage 03 and add an annotation.');
+    for(const p of v.pins){
+      const entry=block(list,p.kind+' / '+p.target+' '+(p.chain||'-')+' '+p.start+'-'+p.end);
+      add(entry,'p',p.label);
+      if(p.quote)add(entry,'blockquote',p.quote);
+      if(/^10\.\d+\//.test(p.doi))link(entry,p.doi,'https://doi.org/'+p.doi);
+      const e=ctx.project.entries.find(e=>e.id===p.recordId);
+      if(e)button(entry,e.fields[0],()=>ctx.inspect(e));
+      if(p.target===target()&&model?.chains.has(p.chain))button(entry,'Show in 3D',()=>{
+        if(v.chainId!==p.chain)setChain(p.chain);
+        if(ctx.stage!==2)ctx.go(2);
+        pick(pinRange(p));tab('labModel');
+        if($('regionChoice'))$('regionChoice').textContent=$('selectedLabel').textContent;
+      });
+      else msg(entry,'Open this structure to inspect its coordinates.');
+      button(entry,'Remove pin',()=>{v.pins=v.pins.filter(x=>x!==p);touch();paint()});
+    }
+    for(const e of ctx.project.entries)button(list,'0'+(e.stage+1)+' / '+e.fields[0],()=>ctx.inspect(e));
+  }
+  function ribbon(){
+    if(!rows.length)return;
+    const marked=new Set(byChain().flatMap(pinRange));
+    const paperMap=new Map();
+    const chainSeq=rows.map(r=>r.aa).join('');
+    const offset=meta?.sequence?.indexOf(chainSeq)??-1;
+    const aligned=offset>=0&&meta.sequence.lastIndexOf(chainSeq)===offset;
+    for(const p of paperPins){
+      const i=Number(p.position)-offset-1;
+      if(aligned&&rows[i]&&(!p.variant||p.variant[0]===rows[i].aa)){
+        if(!paperMap.has(i))paperMap.set(i,[]);paperMap.get(i).push(p);
+      }
+    }
+    const tools=row(host);
+    button(tools,'Load Paper Pins',async()=>{
+      if(!v.uniprotAccession){status('Link a UniProt accession in stage 01.');return}
+      const mine=token;
+      try{
+        const evidence=await read('/api/mutations/'+encodeURIComponent(v.uniprotAccession)+'/evidence');
+        if(token!==mine||ctx.stage!==2)return;
+        paperPins=(evidence.pins||[]).filter(p=>p.quote);paint();
+        status(paperPins.length+' quotes returned. Only unambiguous sequence matches are placed on the ribbon.');
+      }catch{status('Paper evidence unavailable. Existing annotations are retained.')}
+    });
+    const strip=add(host,'div',null,'v-strip');
+    const detail=add(host,'div');
+    function showQuote(p){
+      selectedPaper=p;detail.replaceChildren();add(detail,'blockquote',p.quote);
+      if(/^10\.\d+\//.test(p.doi))link(detail,'DOI '+p.doi,'https://doi.org/'+p.doi);
+    }
+    rows.forEach((r,i)=>{
+      const b=button(strip,r.aa,e=>{
+        selectedPaper=null;detail.replaceChildren();choose(i,e.shiftKey);
+        const matches=paperMap.get(i)||[];
+        if(matches.length){
+          showQuote(matches[0]);
+          if(matches.length>1){
+            const select=add(detail,'select');select.setAttribute('aria-label','Choose a quote');
+            matches.forEach((p,n)=>select.add(new Option(p.title||p.doi||String(n+1),n)));
+            select.onchange=()=>{showQuote(matches[select.value]);detail.append(select)};
+          }
+        }
+      });
+      b.dataset.index=i;b.tabIndex=i? -1:0;
+      b.title=[r.aa+r.resi,r.ss,r.contact?'Inter-chain proximity':'',r.bond?'SSBOND':'',marked.has(r)?'Annotation':'',paperMap.has(i)?'Paper quote':''].filter(Boolean).join(' / ');
+      b.setAttribute('aria-label',b.title);
+      b.classList.add(r.ss||'other');if(r.bond)b.classList.add('bond');if(r.contact)b.classList.add('contact');
+      if(marked.has(r))b.classList.add('marked');
+      if(paperMap.has(i))b.classList.add('quoted');
+      add(b,'small',r.resi);
+      b.onkeydown=e=>{
+        if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+        e.preventDefault();const next=i+(e.key==='ArrowRight'?1:-1),other=strip.children[next];
+        if(other){b.tabIndex=-1;other.tabIndex=0;other.focus();if(e.shiftKey)choose(next,true)}
+      };
+    });
+    msg(host,'Mint helix / blue sheet / gold SSBOND / violet border inter-chain proximity / underline annotation / diamond paper. Shift-select to extend. Contacts use C-alpha distances within 6 \u00c5 in the supplied file, not an inferred biological assembly.');
+    const mapped=new Set([...paperMap.values()].flat());
+    if(paperPins.length>mapped.size){
+      const list=add(host,'details');add(list,'summary','Unplaced quotes ('+(paperPins.length-mapped.size)+')');
+      msg(list,'These quotes could not be mapped uniquely to the observed residues.');
+      for(const p of paperPins.filter(p=>!mapped.has(p))){
+        add(list,'blockquote',p.quote);
+        if(/^10[.][0-9]+\//.test(p.doi))link(list,p.doi,'https://doi.org/'+p.doi);
+      }
+    }
+    const form=block(host,'Annotate region');
+    add(form,'p',selection.length?$('selectedLabel').textContent:'Choose a residue or range.').id='regionChoice';
+    const label=add(form,'input');label.placeholder='Annotation label';label.maxLength=240;label.setAttribute('aria-label',label.placeholder);
+    const fields=row(form),kind=add(fields,'select'),recordId=add(fields,'select');
+    kind.setAttribute('aria-label','Annotation category');recordId.setAttribute('aria-label','Link antibody');
+    for(const type of ['Note','Binding Site','Epitope','Active Site','Interface'])kind.add(new Option(type,type));
+    recordId.add(new Option('No antibody linked',''));
+    const antibodies=ctx.project.entries.filter(e=>e.stage===2);
+    for(const e of antibodies)recordId.add(new Option(e.fields[0],e.id));
+    button(form,'Pin annotation',()=>{
+      if(!selection.length||!label.value.trim()){status('Select residues and enter a label.');return}
+      const a=selection[0],b=selection.at(-1);
+      if(b.index-a.index+1!==selection.length){status('Select a continuous range on the ribbon.');return}
+      const p=selection.length===1&&paperMap.get(a.index)?.includes(selectedPaper)?selectedPaper:null;
+      v.pins.push({target:target(),chain:v.chainId,start:a.resi,end:b.resi,label:label.value.trim(),kind:kind.value,recordId:recordId.value,quote:p?.quote||'',doi:p?.doi||'',stage:2});
+      touch();paint();tab('labPins');
+    });
+    const markedPins=byChain(),linked=markedPins.filter(p=>antibodies.some(e=>e.id===p.recordId&&(e.fields[2]||e.digest)));
+    msg(form,linked.length+' of '+markedPins.length+' annotated regions have linked antibody documents. This measures documentation only.');
+    const bar=add(form,'progress');bar.max=markedPins.length||1;bar.value=linked.length;
+    pick(selection);
+  }
+
+  function history(){
+    const box=block(host,'Saved analysis records');
+    const base=($('bench').dataset.api||'/').replace(/\/$/,'')+'/api/v1/design';
+    const note=msg(box,'Checking the saved run index...');
+    const select=add(box,'select');select.setAttribute('aria-label','Saved analysis');
+    const panel=add(box,'div');
+    const current=drawToken;
+    select.add(new Option('Choose a recorded run',''));
+    const runs=new Map();
+    function display(run){
+      panel.replaceChildren();if(!run)return;
+      msg(panel,'Saved output only. Heuristic proxies are unvalidated estimates. Reported S669 ranking performance was near chance. Model commentary requires review.');
+      msg(panel,'Run '+run.run_id+' / '+(run.generated_at||'Date unavailable'));
+      for(const card of run.scorecards||[]){
+        const m=card.metrics||{},label=String(card.mutation||'Recorded row');
+        const entry=add(panel,'details');
+        add(entry,'summary',label);
+        const pos=label.match(/^([A-Z])(-?\d+)[A-Z]$/);
+        const r=pos&&rows.find(x=>x.resi===pos[2]&&x.aa===pos[1]);
+        entry.ontoggle=()=>{if(entry.open&&r){pick([r]);tab('labModel')}};
+        if(!r)msg(entry,'No unambiguous coordinate match.');
+        for(const [title,names] of [['Recorded geometry',['active_site_clearance_A','steric_clash','disulfide_safe','oligomer_safe']],['Heuristic estimates',['ddG_kcal_mol','predicted_dTm_C','composite_score_100']]]){
+          add(entry,'strong',title);
+          const values=names.filter(k=>m[k]!=null||card[k]!=null).map(k=>k+' = '+(m[k]??card[k]));
+          msg(entry,values.join(' / ')||'Not recorded');
+        }
+      }
+      if(!run.scorecards?.length)msg(panel,'No scorecards recorded.');
+    }
+    select.onchange=()=>{v.runId=select.value;touch();display(runs.get(select.value))};
+    (async()=>{
+      const result=await read(base);
+      const ids=(result.runs||[]).filter(id=>/^[a-f0-9-]{1,64}$/i.test(id));
+      let skipped=0;
+      if(ids.length&&!v.pdbId){note.textContent='Select an experimental PDB ID to match saved records.';return}
+      // The index contains IDs only. Read details in small batches, and stop on navigation.
+      for(let i=0;i<ids.length&&current===drawToken;i+=3){
+        const batch=await Promise.all(ids.slice(i,i+3).map(id=>read(base+'/'+id).catch(()=>null)));
+        if(current!==drawToken)return;
+        for(const r of batch){
+          if(!r){skipped++;continue}
+          if(!ids.includes(r.run_id)||String(r.protein?.pdb_id).toUpperCase()!==v.pdbId||String(r.protein?.chain_id)!==v.chainId)continue;
+          runs.set(r.run_id,r);select.add(new Option(r.run_id,r.run_id));
+        }
+      }
+      note.textContent=runs.size+' matching saved runs.'+(skipped?' '+skipped+' unavailable.':'');
+      if(v.runId&&runs.has(v.runId)){select.value=v.runId;display(runs.get(v.runId))}
+      else if(v.runId)note.textContent+=' Linked run unavailable: '+v.runId;
+    })().catch(()=>{note.textContent='Saved analysis service offline. Local charts and records remain available.'});
+  }
+  function lots(){
+    if(rows.length)chart(v.pdbId?'Mean ATOM B-factor / \u00c5\u00b2':'Predicted confidence / pLDDT',rows.map(r=>r.b),i=>rows[i].aa+rows[i].resi,i=>choose(i,false),
+      v.pdbId?'Mean B column per observed residue. Interpretation depends on the experiment. This is not a melting temperature.':'Confidence from predicted coordinates, not experimental motion.');
+    const box=block(host,'Reagent timeline');
+    const lots=ctx.project.entries.filter(e=>e.stage===3).sort((a,b)=>(a.fields[2]||a.recorded||'').localeCompare(b.fields[2]||b.recorded||''));
+    if(!lots.length)msg(box,'No saved lots. Add a record in the drawer below.');
+    const detail=add(box,'div'),timeline=add(box,'div',null,'v-timeline');
+    for(const e of lots){
+      const expiry=e.fields[2],days=expiry?Math.ceil((Date.parse(expiry+'T23:59:59')-Date.now())/86400000):null;
+      const state=days===null?'Expiry unknown':days<=0?'Expired':days<=30?'Within 30 days':'Recorded expiry';
+      const b=button(timeline,[expiry||e.recorded?.slice(0,10),e.fields[0],e.fields[1],state].join(' / '),()=>{detail.replaceChildren();record(detail,e)});
+      if(days!==null&&days<=30)b.classList.add('v-gap');
+    }
+    history();
+  }
+  function review(){
+    const box=block(host,'Residue locations'),tools=row(box);
+    for(const [label,filter] of [['Cysteines',r=>r.aa==='C'],['SSBOND',r=>r.bond],['Lysines',r=>r.aa==='K'],['Aromatics W/Y',r=>'WY'.includes(r.aa)],['Observed ends',r=>!r.index||r.index===rows.length-1],['Pinned regions',r=>byChain().some(p=>pinRange(p).includes(r))]]){
+      const found=rows.filter(filter);
+      button(tools,label+' ('+found.length+')',()=>{pick(found);tab('labModel')}).disabled=!found.length;
+    }
+    traceGraph(true);
+    const media=block(host,'Report visuals');
+    const ids=new Set([ctx.project.report,...ctx.stages.flatMap((_,i)=>ctx.linkedRuns(i).map(x=>x.id))].filter(Boolean));
+    for(const id of ids){
+      const group=add(media,'details');
+      add(group,'summary','Illustrations, storyboards and video / '+id.slice(0,8));
+      link(group,'Open report visual studio',ctx.reportUrl(id));
+      const gallery=add(group,'div');
+      group.ontoggle=async()=>{
+        if(!group.open||gallery.childNodes.length)return;
+        gallery.textContent='Reading saved media...';
+        try{
+          const report=await read('/api/agent/sessions/'+encodeURIComponent(id));
+          gallery.replaceChildren();
+          for(const artifact of report.visuals||[]){
+            const item=add(gallery,'p',artifact.kind+' / '+(artifact.finding||'Saved visual')+' ');
+            if(typeof artifact.url==='string'&&/^\/api\/agent\/sessions\/[a-f0-9-]+\/visuals\/[a-f0-9-]+\/(image|film)$/i.test(artifact.url)){
+              const a=link(item,'View artifact',artifact.url);a.target='_blank';a.rel='noopener noreferrer';
+            }
+          }
+          if(!gallery.childNodes.length)msg(gallery,'No saved visuals on this report.');
+        }catch{gallery.textContent='Report unavailable. Other records remain visible.'}
+      };
+    }
+    msg(media,ids.size?'Conceptual media do not establish scientific validity.':'Link a saved report in the project brief to view its media.');
+    const sign=block(host,'Human review');
+    const input=add(sign,'textarea');input.rows=3;input.placeholder='Reviewer notes';input.setAttribute('aria-label',input.placeholder);input.value=v.notes;input.maxLength=4000;
+    input.oninput=()=>{v.notes=input.value;touch()};
+    const line=row(sign),ack=add(line,'input');ack.type='checkbox';ack.id='ack';
+    add(line,'label','I reviewed this view and its linked records.').htmlFor='ack';
+    msg(sign,v.reviewedAt?'Acknowledged '+v.reviewedAt:'Review pending').id='ackTime';
+    button(sign,'Save reviewed revision',()=>{
+      if(!ack.checked||!v.notes.trim()){status('Add reviewer notes and check the acknowledgement first.');return}
+      if(!ctx.project.revision||ctx.blocked()){status('Save the brief and finish pending edits first.');return}
+      ctx.commit(new Date().toISOString());
+    });
+    button(sign,'Export dossier (Markdown)',()=>$('export').click());
+    msg(sign,'This records a review acknowledgement only. For an assigned reviewer decision use Scientific review.');
+  }
+  function paint(){
+    drawToken++;host.replaceChildren();status('');
+    if(ctx.stage&&!rows.length){
+      msg(host,'No coordinate data loaded. Saved records remain accessible.');
+      button(host,'Choose a structure',()=>ctx.go(0));
+    }
+    [explorer,sequence,ribbon,lots,review][ctx.stage]();
+    pins();
+  }
+  function snapshot(next,stamp){
+    const view=structuredClone(v);
+    if(next.protein!==ctx.project.protein){
+      const id=next.protein.trim().toUpperCase();
+      if(id!==target()){
+        view.pdbId=pdb(id)?id:'';view.uniprotAccession=acc(id)?id:'';
+        view.chainId='';view.runId=null;
+      }
+    }
+    view.reviewedAt=stamp||null;
+    return view;
+  }
+  return {render,snapshot,dirty:()=>changed,markdown:()=>LabMath.markdown(v,summary()),tab};
+})();

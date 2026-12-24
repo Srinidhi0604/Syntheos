@@ -24,7 +24,11 @@ public class ProteinProjectController {
         public Entry{links=links==null?List.of():links;}
     }
     public record Project(UUID id,int revision,String updated,String title,String protein,String source,
-                          String report,String question,List<Entry> entries,List<Review> reviews){
+                          String report,String question,List<Entry> entries,List<Review> reviews,Map<String,Object> workspaceView){
+        public Project(UUID id,int revision,String updated,String title,String protein,String source,
+                       String report,String question,List<Entry> entries,List<Review> reviews){
+            this(id,revision,updated,title,protein,source,report,question,entries,reviews,null);
+        }
         public Project { if(reviews==null)reviews=List.of(); }
     }
     public record Review(String protein,String source,String model,String chain,String residue,String letter,
@@ -139,7 +143,8 @@ public class ProteinProjectController {
             }
         }
         Project next=new Project(id,current+1,Instant.now().toString(),p.title.strip(),p.protein,
-            p.source,p.report,p.question,p.entries,reviews);
+            p.source,p.report,p.question,p.entries,reviews,
+            p.workspaceView!=null?p.workspaceView:previous==null?null:previous.workspaceView);
         if(mapper.writeValueAsBytes(next).length>4000000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         if(current>0){
             Path folder=Files.createDirectories(root.resolve(id.toString()));

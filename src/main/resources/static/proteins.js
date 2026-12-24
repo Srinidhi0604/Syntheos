@@ -312,7 +312,11 @@ $('imageBtn').onclick=()=>{
 $('projectBtn').onclick=()=>{
   const params=new URLSearchParams(location.search);
   if(originalProject){location.href='/app/protein-research?project='+encodeURIComponent(originalProject);return}
-  location.href='/app/protein-research?'+new URLSearchParams({protein:params.get('id')||state.accession||'',source:params.get('source')||''});
+  const lab=new URLSearchParams({protein:params.get('id')||state.accession||'',source:params.get('source')||''});
+  if(state.source==='pdb'&&state.pdbId)lab.set('pdb',state.pdbId);
+  if(state.kind==='uniprot'&&state.accession)lab.set('acc',state.accession);
+  if(state.residues?.[state.sel]?.chain)lab.set('chain',state.residues[state.sel].chain);
+  location.href='/app/protein-research?'+lab;
 };
 $('researchBtn').onclick=()=>{
   if(!state.accession)return;

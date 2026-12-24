@@ -62,7 +62,7 @@ async function changeRun(run,attach){
  try{
    await request('/api/agent/sessions/'+run.id+'/lab?'+new URLSearchParams({project:project.id,stage,attach}),{method:'POST'});
    run.labLinks=(run.labLinks||[]).filter(k=>k!==key);if(attach)run.labLinks.push(key);
-   agentPanel();LabExplorer.refreshSources();EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||busy});warn('');
+   agentPanel();LabExplorer.refreshSources();EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||LabViz.dirty()||busy});warn('');
  }catch(e){warn(e.message)}finally{busy=false}
 }
 $('attachRun').onclick=()=>{if(!$('savedRuns').value)warn('Select a saved run first.');else changeRun(reports.find(r=>r.id===$('savedRuns').value),true)};
@@ -71,8 +71,8 @@ const structureUrl=p=>'/app/proteins?'+new URLSearchParams({id:p.protein,source:
 const rows=i=>project.entries.filter(e=>e.stage===i);
 const clean=s=>String(s||'').trim().toLowerCase();
 const documented=e=>Boolean(e.source||e.digest);
-const discard=()=>!busy&&(!(dirty||briefDirty)||confirm('Discard unsaved edits?'));
-window.onbeforeunload=e=>{if(dirty||briefDirty||busy){e.preventDefault();e.returnValue=''}};
+const discard=()=>!busy&&(!(dirty||briefDirty||LabViz.dirty())||confirm('Discard unsaved edits?'));
+window.onbeforeunload=e=>{if(dirty||briefDirty||LabViz.dirty()||busy){e.preventDefault();e.returnValue=''}};
 async function request(url,options){
  const r=await fetch(url,options);
  if(!r.ok)throw Error(r.status===409?'Another tab saved a newer version. Copy your edits and reload.':'Could not access the saved record. Check the local server and retry.');
@@ -155,7 +155,7 @@ function trace(){
      if(e.report)detail.append(link('Review',reportUrl(e.report)));
      detail.append(action('View record ↗',()=>{
        if(dirty||busy){warn('Finish editing before switching stages.');return}
-       go(e.stage);$('ledger').open=true;$(e.id).scrollIntoView({block:'center'});
+       go(e.stage);$('rawLab').open=true;$('ledger').open=true;$(e.id).scrollIntoView({block:'center'});
      }));
    };
    related(record).forEach((values,i)=>{
@@ -248,7 +248,20 @@ function editRecord(e){
  }
 }
 function renderStage(){
+ $('rawLab').open=false;
  renderPath();review();trace();agentPanel();
+ LabViz.render({stage,project,stages,go,related,linkedRuns,reportUrl,
+   blocked:()=>busy||dirty||briefDirty,
+   commit:stamp=>{
+     if(busy||dirty||briefDirty||!project.revision){warn('Save your brief and finish any pending edits first.');if(!project.revision)$('setup').open=true;$('setup').scrollIntoView({block:'center'});return}
+     save({...project},stamp);
+   },
+   inspect:e=>{
+     if(dirty||busy)return warn('Finish your current edit first.');
+     if(e.stage!==stage)go(e.stage);
+     $('rawLab').open=true;$('ledger').open=true;$(e.id)?.scrollIntoView({block:'center'});
+   }
+ });
  $('ledger').open=false;
  $('ledgerTitle').textContent='Source records ('+rows(stage).length+') · view or edit';
  LabExplorer.render({project,stage,stages,go,reports,reportUrl,linkedRuns,
@@ -260,12 +273,12 @@ function renderStage(){
    inspect:e=>{
      if(dirty||busy){warn('Finish your edits first.');return}
      if(e.stage!==stage)go(e.stage);
-     $('ledger').open=true;$(e.id).scrollIntoView({block:'center'});
+     $('rawLab').open=true;$('ledger').open=true;$(e.id).scrollIntoView({block:'center'});
      $(e.id).focus({preventScroll:true});
    },
    add:()=>{
      if(!project.revision||!form.hidden){$('setup').open=true;form.elements.title.focus();warn('Save your project brief first.');return}
-     $('ledger').open=true;entry.scrollIntoView({block:'center'});
+     $('rawLab').open=true;$('ledger').open=true;entry.scrollIntoView({block:'center'});
    }
  });
  EvidenceDesk.stage(stage);
@@ -309,7 +322,7 @@ function shelf(){
  for(const paper of matches){
    const d=node('details'),src=paper.doi?'doi:'+paper.doi:paper.title;
    d.append(node('summary',paper.title),node('p',paper.abstractText||'No abstract available.'),action('Cite this paper',()=>{
-     if(entry.hidden){warn('Save your brief before citing papers.');return}$('ledger').open=true;citedReport=$('paperSet').value;entry.elements.source.value=src;dirty=true;entry.elements.source.focus();
+     if(entry.hidden){warn('Save your brief before citing papers.');return}$('rawLab').open=true;$('ledger').open=true;citedReport=$('paperSet').value;entry.elements.source.value=src;dirty=true;entry.elements.source.focus();
    }));host.append(d);
  }
 }
@@ -332,7 +345,7 @@ async function show(){
  if(project.report&&![...reportMenu.options].some(o=>o.value===project.report))reportMenu.add(new Option('Linked review (unavailable)',project.report));
  $('projectName').textContent=project.title||'Start a protein project';
  $('setup').hidden=!!project.revision;
- if(!project.revision){brief();$('setup').open=!!(project.protein||project.report)}
+ if(!project.revision){brief();$('setup').open=!!project.report}
  else{
    form.hidden=true;$('edit').hidden=false;
    const s=$('summary');s.append(node('p',project.question));
@@ -357,14 +370,17 @@ async function show(){
 
    localStorage.setItem('syntheos.protein.project',project.id);
  }
- EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||busy});
+ EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||LabViz.dirty()||busy});
  renderStage();historyPanel();entry.hidden=!project.revision;
 }
 function choices(list){
  const select=$('projects');select.replaceChildren(new Option('Open project…',''));
  list.forEach(p=>select.add(new Option(p.title,p.id)));select.value=project.revision?project.id:'';
 }
-async function save(next){
+async function save(next,stamp){
+ if(busy)return;
+ next.workspaceView=LabViz.snapshot(next,stamp);
+ $('labSplit').inert=true;
  busy=true;warn('');
  document.querySelectorAll('#bench form :is(input,textarea,select,button)').forEach(n=>n.disabled=true);
  try{
@@ -372,7 +388,7 @@ async function save(next){
    const list=[...$('projects').options].filter(x=>x.value&&x.value!==project.id).map(x=>({title:x.text,id:x.value}));
    choices([project,...list]);EvidenceDesk.portfolio([project,...list]);await show();
  }catch(e){warn(e.message)}
- finally{busy=false;document.querySelectorAll('#bench form :is(input,textarea,select,button)').forEach(n=>n.disabled=false)}
+ finally{busy=false;$('labSplit').inert=false;document.querySelectorAll('#bench form :is(input,textarea,select,button)').forEach(n=>n.disabled=false)}
 }
 entry.elements.source.oninput=()=>citedReport='';form.oninput=()=>briefDirty=true;entry.oninput=()=>dirty=true;
 form.onsubmit=e=>{
@@ -419,7 +435,7 @@ $('projects').onchange=async e=>{
  try{project=await request(api+'/'+id);await show()}catch(ex){warn(ex.message)}
 };
 $('export').onclick=()=>{
- if(dirty||briefDirty||busy){warn('Finish your edits before exporting.');return}
+ if(dirty||briefDirty||LabViz.dirty()||busy){warn('Finish your edits before exporting.');return}
  const p=project,lines=['# '+p.title,'Revision '+p.revision+' · '+p.updated,p.question,
    'Research documentation only. No determination of clinical readiness.',
    p.protein?'Structure '+p.protein+' · '+location.origin+structureUrl(p):'Structure unlinked',
@@ -440,6 +456,7 @@ $('export').onclick=()=>{
      if(issue(e).length)lines.push('Missing — '+issue(e).join(', '));
    }
  });
+ lines.push(...LabViz.markdown());
  const a=node('a');a.download='protein-'+p.id+'-r'+p.revision+'.md';
  a.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/markdown'}));a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
@@ -450,11 +467,11 @@ async function init(){
  reports=await request('/api/agent/sessions').catch(()=>[]);
  const select=form.elements.report;
  reports.filter(r=>r.phase==='complete').forEach(r=>select.add(new Option(r.question,r.id)));
- const from=params.has('protein')||params.has('report');
+ const from=!params.has('project')&&['protein','report','pdb','acc'].some(k=>params.has(k));
  const id=params.get('project')||(!from&&localStorage.getItem('syntheos.protein.project'));
  project=id&&list.some(x=>x.id===id)?await request(api+'/'+id):blank();
  if(from){
-   project.protein=(params.get('protein')||'').slice(0,64);project.source=params.get('source')||'';
+   project.protein=(params.get('pdb')||params.get('protein')||params.get('acc')||'').slice(0,64);project.source=params.get('pdb')?'pdb':params.get('source')||'';
    project.report=params.get('report')||'';project.question=reports.find(r=>r.id===project.report)?.question||'';
    project.title=(project.protein||project.question).slice(0,160);
  }

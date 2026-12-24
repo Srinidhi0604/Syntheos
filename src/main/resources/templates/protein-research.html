@@ -5,7 +5,12 @@
 <title>Protein Lab · Syntheos</title>
 <link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/protein-research.css">
 <script src="/shell.js"></script><link rel="stylesheet" href="/intelligence.css">
-<script src="/intelligence.js" defer></script><script src="/evidence-desk.js" defer></script><link rel="stylesheet" href="/lab-explorer.css"><script src="/lab-explorer.js" defer></script><script src="/protein-research.js?v=4" defer></script>
+<script src="/intelligence.js" defer></script><script src="/evidence-desk.js" defer></script><link rel="stylesheet" href="/lab-explorer.css"><script src="/lab-explorer.js" defer></script>
+<link rel="stylesheet" href="/protein-lab-viz.css">
+<script src="/structure-viewer.js" defer></script>
+<script src="/protein-lab-math.js" defer></script>
+<script src="/protein-lab-viz.js" defer></script>
+<script src="/protein-research.js?v=5" defer></script>
 </head>
 <body th:with="nav='protein-research'" data-section="protein-research">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
@@ -13,7 +18,7 @@
 <header class="app-head"><h1>Protein Lab</h1><div class="actions">
 <select id="projects" aria-label="Open project"></select><a class="btn" href="/app/proteins">Protein intelligence</a><button class="btn" id="newProject">New project</button>
 <button class="primary" id="export">Export summary ↓</button></div></header>
-<main id="bench">
+<main id="bench" th:attr="data-api=${benchmarkApi}">
 <div id="notice" role="status"></div>
 <details class="desk" id="portfolio"><summary>Project dashboard</summary></details>
 <section id="brief">
@@ -31,7 +36,16 @@
 </form></details></section>
 <div id="reportScan"></div>
 <nav id="path" aria-label="Protein Lab stages"></nav>
-<section class="paper" id="explorer" aria-label="Phase analysis">
+<div id="labSplit">
+<div id="labMain">
+<section class="paper" id="dashboard">
+<div class="line"><small id="labPhase"></small><div class="v-row"><a id="labAsk" class="btn">Research agent</a><button class="primary" id="saveView">Save view</button></div></div>
+<h2 id="labHeading"></h2>
+<p role="status" id="labStatus"></p>
+<div id="labCanvas"></div>
+</section>
+<details id="rawLab"><summary>Lab Records, Custody &amp; CSV Import</summary>
+<section class="paper" id="explorer"  aria-label="Phase analysis">
 <div class="line"><small id="number"></small><div class="lab-tools">
 <button class="btn" id="demo" type="button">Explore example</button>
 <button class="btn" id="importOpen" type="button">Import CSV</button>
@@ -40,7 +54,24 @@
 <div id="importer" hidden></div>
 <div id="analysis"></div>
 </section>
-<section id="desk" class="paper desk" hidden aria-label="Scientific review"></section>
+</details></div>
+<aside id="labSide" class="paper">
+<div id="labTabs" role="tablist" aria-label="Workspace panels">
+<button role="tab" aria-controls="labModel">3D Structure View</button>
+<button role="tab" aria-controls="labPapers">Phase Literature</button>
+<button role="tab" aria-controls="labPins">Pinned Annotations</button>
+</div>
+<section id="labModel" role="tabpanel">
+<div class="v-row"><strong id="modelLabel">No target</strong><label>Chain <select id="labChain"></select></label></div>
+<div id="modelHost"></div>
+<div id="modelStatus" role="status"></div>
+<div class="v-row"><button id="resetModel" class="btn">Reset view</button><button class="btn" id="toggleStyle">Surface</button><button class="btn" id="focusModel">Zoom to selection</button></div>
+<p class="v-key">Chain colours &middot; Yellow outline = selection</p>
+<div id="selectedLabel"></div>
+</section>
+<section id="labPins" role="tabpanel" hidden></section>
+<section id="labPapers" role="tabpanel" hidden>
+<section id="desk"  class="paper desk" hidden aria-label="Scientific review"></section>
 <section id="trace" class="paper" hidden>
 <div class="line"><div><small>RECORD CONNECTIONS</small><h3>Trace an observation</h3></div>
 <select id="observation" aria-label="Observation to trace"></select></div>
@@ -69,4 +100,4 @@
 <select id="paperSet" aria-label="Evidence source"></select><input id="search" placeholder="Filter by title or abstract" aria-label="Filter sources"><div id="papers"></div></section>
 </aside>
 </div>
-</main></div></body></html>
+</section></aside></div></main></div></body></html>

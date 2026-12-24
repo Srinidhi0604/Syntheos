@@ -442,7 +442,7 @@ window.LabExplorer=(()=>{
     }
     if(c.project.revision&&!demo){
       const tools=controls(side);
-      btn(tools,'Scientific review',()=>$('desk').scrollIntoView({block:'start'}));
+      btn(tools,'Scientific review',()=>{LabViz.tab('labPapers');$('desk').scrollIntoView({block:'nearest'})});
       btn(tools,'Source records',()=>{$('ledger').open=true;$('ledger').scrollIntoView({block:'start'})});
     }
   }

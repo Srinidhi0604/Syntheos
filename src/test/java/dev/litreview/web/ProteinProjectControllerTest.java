@@ -18,6 +18,21 @@ class ProteinProjectControllerTest {
     private Project project(int rev,Entry... entries){
         return new Project(id,rev,"","Example","","","","",List.of(entries),List.of());
     }
+    @Test void optionalViewSurvivesLegacyWrites() throws Exception {
+        var mapper=new ObjectMapper();
+        var legacy=mapper.valueToTree(project(0));
+        ((com.fasterxml.jackson.databind.node.ObjectNode)legacy).remove("workspaceView");
+        var initial=api.save(id,mapper.treeToValue(legacy,Project.class));
+        assertNull(initial.workspaceView());
+        var payload=(com.fasterxml.jackson.databind.node.ObjectNode)mapper.valueToTree(initial);
+        payload.putObject("workspaceView").put("pdbId","1LYZ").put("ph",6.4);
+        var saved=api.save(id,mapper.treeToValue(payload,Project.class));
+        assertEquals("1LYZ",saved.workspaceView().get("pdbId"));
+        var updated=api.save(id,project(2));
+        assertEquals(saved.workspaceView(),updated.workspaceView());
+        assertEquals(saved.workspaceView(),api.revision(id,2).workspaceView());
+        assertEquals(409,assertThrows(ResponseStatusException.class,()->api.save(id,saved)).getStatusCode().value());
+    }
     @Test void keepsReviewsAcrossLegacyWritesAndRevisions()throws Exception{
         var r=new ProteinProjectController.Review("P04637","pdb","1TUP","B","150","T",
             "Question","Check numbering","","","",null,"","154",2);

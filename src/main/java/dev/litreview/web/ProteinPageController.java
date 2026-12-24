@@ -7,7 +7,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 @Controller
 public class ProteinPageController {
     @GetMapping("/app/protein-research")
-    public String research(){return "protein-research";}
+    public String research(org.springframework.ui.Model model){
+        String api=System.getenv("SYNTHEOS_BENCHMARK_API");
+        model.addAttribute("benchmarkApi",(api==null||api.isBlank())?"http://localhost:8000":api.trim());
+        return "protein-research";
+    }
 
     @GetMapping("/app/proteins")
     public String page(){return "protein-workspace";}
