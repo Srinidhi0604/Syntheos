@@ -45,6 +45,17 @@ test('reference view keeps only validated first-model ATOM records',()=>{
   assert.throws(()=>review.coordinates('ATOM  <script>'));
   assert.throws(()=>review.coordinates('A'.repeat(2000001)));
 });
+test('private previews retain structural headers without copying arbitrary file content',()=>{
+  const safe=review.coordinates('REMARK <script>ignore</script>\n'+text+'\nENDMDL\n'+text,true);
+  const model=parse(safe),original=parse(text);
+  assert.equal(model.chains.get('A').length,original.chains.get('A').length);
+  assert.deepEqual(model.bonds,original.bonds);
+  assert.deepEqual(model.ranges,original.ranges);
+  assert.equal(model.resolution,original.resolution);
+  assert.equal(model.method,original.method);
+  assert.doesNotMatch(safe,/script|HEADER|HETATM|CONECT/);
+  assert.throws(()=>review.coordinates('A'.repeat(review.previewLimit+1),true));
+});
 test('stage review is tied to saved records and evidence context',()=>{
   const p={protein:'1LYZ',revision:4,entries:[]};
   const c={project:p,stage:1,linkedRuns:()=>[]};

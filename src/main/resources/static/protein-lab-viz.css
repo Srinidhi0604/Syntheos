@@ -23,9 +23,6 @@
 #modelHost iframe{border:0;width:100%;height:100%;display:block}
 #modelHost:not(.v-ready) iframe{visibility:hidden}
 #modelHost:not(.v-ready)::after{content:"Structure preview";position:absolute;inset:0;display:grid;place-items:center;color:#568079}
-#labModel>.v-row:first-child{justify-content:space-between}
-#labModel label{display:flex;align-items:center;gap:6px}
-#labModel select{width:auto}
 #labSplit .v-block{border-top:1px solid #dae8e2;padding:17px 0 4px;margin-top:16px;overflow-wrap:anywhere}
 #labSplit .v-block>a{display:block;margin-block:8px}
 #labSplit .v-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(136px,100%),1fr));gap:8px;margin:14px 0}
@@ -46,10 +43,10 @@
 .v-batch span{position:absolute;bottom:0;left:0;height:6px;background:#349c85}
 .v-timeline{border-left:2px solid #bbd9cf;margin:12px;padding-left:16px}
 .v-timeline button{display:block;margin-bottom:10px}
-.v-strip{display:flex;overflow:auto;gap:3px;padding:14px 2px 9px;margin:10px 0}
+.v-strip{display:flex;min-width:0;max-width:100%;overflow-x:auto;user-select:none;-webkit-user-select:none;gap:3px;padding:14px 2px 9px;margin:10px 0}
 #labSplit .v-strip button{position:relative;display:grid;gap:3px;width:38px;flex:none;padding:6px 0;justify-items:center;font:600 14px monospace;background:#f1f4f2;border-radius:6px}
-#labSplit .v-strip .HELIX{background:#c4efdc}
-#labSplit .v-strip .SHEET{background:#d0e6ff}
+#labSplit .v-strip .HELIX{background:#ffded4;color:#8b311c}
+#labSplit .v-strip .SHEET{background:#c6eee4;color:#12534f}
 #labSplit .v-strip .bond{background:#ffdf83}
 #labSplit .v-strip .contact{border:2px solid #8e68bf}
 .v-strip .marked{text-decoration:underline}
@@ -73,3 +70,31 @@
 #path button[data-review="Recheck"]:after{background:#ffedcb;color:#764e16}
 #labSplit #modelStatus{white-space:normal}
 @media(max-width:800px){#labTabs{display:grid;grid-template-columns:1fr 1fr}}
+
+#labMain,#labCanvas,#dashboard{max-width:100%}
+#labSplit #labCanvas>.v-metrics:first-child{grid-template-columns:repeat(3,minmax(0,1fr))}
+#targetSearch{position:relative}
+#targetSearch label,#structureControls label{display:block;font-weight:600;font-size:13px;color:#335850;min-width:0}
+.target-line,.source-grid{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) auto;margin:7px 0}
+#labSplit #targetQuery{width:100%;height:42px;border-radius:10px}
+#targetMatches{position:absolute;top:100%;left:0;right:0;background:white;border-radius:12px;border:1px solid #c6dcd6;box-shadow:0 12px 32px #153e3526;z-index:5;overflow-y:auto;max-height:min(320px,45vh)}
+#targetMatches button{display:grid;gap:4px;width:100%;cursor:pointer;border:0;border-bottom:1px solid #e0ece8;padding:12px 15px;background:white;font:inherit;font-size:14px;text-align:left;color:#153e35;overflow-wrap:anywhere}
+#targetMatches button span{font-size:12px;color:#49675e}
+#targetMatches button:is(:hover,:focus,[aria-selected=true]){background:#e5f6ef}
+#targetExamples{margin:18px 0 10px}
+#labSplit #targetExamples .v-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-width:430px}
+#targetExamples .btn{border-radius:20px;color:#006457;background:#eff8f4;border:1px solid #cce6db}
+#targetExamples .btn:hover{background:#d2efe4}
+#targetNotice:empty, #labPicker [hidden],#labPicker[hidden],#structureControls[hidden],#targetIds[hidden],#localPreview[hidden]{display:none!important}
+#localPreview{padding:12px;background:#e9f6f0;border-radius:12px;font-size:13px;overflow-wrap:anywhere}
+#localTools .btn{border:0;background:transparent;color:#006457;padding:0;text-decoration:underline;text-underline-offset:3px}
+.source-grid{grid-template-columns:minmax(0,1fr) minmax(74px,25%);margin:12px 0}
+.source-grid select{width:100%;margin-top:5px}
+#targetIds{display:flex;flex-wrap:wrap;gap:6px 16px;color:#49675e;font-size:12px;margin-bottom:12px}
+.ss-helix,.ss-sheet{font-weight:600}
+.ss-helix{color:#ae432e}.ss-sheet{color:#14625c}
+@media(max-width:540px){
+ #labSplit #labCanvas>.v-metrics:first-child{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #labSplit #targetExamples .v-row{grid-template-columns:1fr}
+ #targetExamples .btn{font-size:12px}
+}

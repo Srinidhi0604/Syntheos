@@ -36,8 +36,16 @@ function create(host,options={}){
 
   function loadFrame(){return frameLoad||=new Promise((resolve,reject)=>{
     frame=document.createElement('iframe');frame.title='3D structure';frame.style.mixBlendMode='multiply'; // the viewer draws on white; multiply blending lets the page's light ground show through
-    frame.src='/structure-viewer.html';
-    frame.onload=()=>{const w=frame.contentWindow;if(w.icn3d){w.alert=msg=>console.warn('iCn3D:',msg);w.open=()=>null;resolve(w)}else{frameLoad=null;frame.remove();reject(fail('viewer','The 3D viewer could not start'))}};
+    frame.src='/structure-viewer.html'+(options.browserOnly?'?browser-only':'');
+    frame.onload=()=>{const w=frame.contentWindow;if(w.icn3d){
+      if(options.browserOnly){
+        // The vendored parser normally posts coordinates to DSSP when headers are absent.
+        // Limit the override to this viewer's isolated iframe. Keep unassigned regions unassigned.
+        const parser=w.icn3d.PdbParser?.prototype;
+        if(!parser?.loadPdbDataRender)return reject(fail('viewer','Private rendering unavailable'));
+        parser.applyCommandDssp=function(append){return this.loadPdbDataRender(append)};
+      }
+      w.alert=msg=>console.warn('iCn3D:',msg);w.open=()=>null;resolve(w)}else{frameLoad=null;frame.remove();reject(fail('viewer','The 3D viewer could not start'))}};
     host.append(frame)})}
 
   // Release the renderer's WebGL context before a new instance is made.
@@ -74,7 +82,7 @@ function create(host,options={}){
    *  Rejects with an Error whose `code` is webgl, file, viewer, timeout, empty or load. */
   function load(entry){
     const mine=++token;saved=null;
-    queue=queue.then(()=>mine===token?render(entry,mine):undefined);
+    queue=queue.catch(()=>undefined).then(()=>mine===token?render(entry,mine):undefined);
     return queue;
   }
   async function render(entry,mine){
@@ -83,6 +91,7 @@ function create(host,options={}){
     if(mine!==token)return;
     const look={colour:entry.colour||defaultColour(entry.kind),style:entry.style||'cartoon'};
     let text=entry.text;
+    if(options.browserOnly&&!text)throw fail('empty','Private previews require local coordinates');
     if(text==null){
       try{text=await fetchText(fileUrl(entry))}
       catch(err){if(entry.file)throw err} // no text from our server: iCn3D can fetch a PDB or AlphaFold entry itself

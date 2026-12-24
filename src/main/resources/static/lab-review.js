@@ -127,11 +127,17 @@ const LabReview=(()=>{
     return lines;
   }
   // Retain a strict subset of a first-model PDB for rendering. Ignore comments, commands and links.
-  function coordinates(raw){
-    if(typeof raw!=='string'||raw.length>2000000)throw Error('Choose a PDB file under 2 MB.');
+  const previewLimit=12000000;
+  function coordinates(raw,includeHeaders=false){
+    if(typeof raw!=='string'||raw.length>(includeHeaders?previewLimit:2000000))throw Error('PDB exceeds the file size limit.');
     const out=[];let ca=false;
     for(const line of raw.split(/\r?\n/)){
       if(line.startsWith('ENDMDL'))break;
+      if(includeHeaders&&(/^(EXPDTA    [ A-Za-z0-9,.;-]+)$/.test(line)||/^REMARK   2 RESOLUTION\. +\d+(\.\d+)? +ANGSTROMS\. *$/.test(line)))out.push(line.slice(0,80));
+      if(includeHeaders&&/^(HELIX |SHEET |SSBOND)/.test(line)){
+        const header=line.slice(0,40);
+        if(/^[ A-Za-z0-9.+-]+$/.test(header))out.push(header);
+      }
       if(!line.startsWith('ATOM  '))continue;
       const record=line.slice(0,80);
       if(!/^[ A-Za-z0-9.*'+-]+$/.test(record)||!/^ *\d+$/.test(record.slice(6,11))||
@@ -144,14 +150,13 @@ const LabReview=(()=>{
     if(!ca)throw Error('No protein alpha carbons found in the first model.');
     return out.join('\n')+'\nEND\n';
   }
-  let viewer,owner,rendered,generation=0;
+  let viewer,rendered,generation=0;
   function reset(){
-    ++generation;owner=rendered=null;
+    ++generation;rendered=null;
     $('labUpload').value='';$('fileStatus').textContent='';$('fileViewer').hidden=true;
   }
   function showFile(v,touch){
-    const upload=$('labUpload'),info=$('fileStatus'),host=$('fileViewer');
-    owner=v;
+    const info=$('fileStatus'),host=$('fileViewer');
     async function draw(){
       const ref=v.reference;
       $('fileRemove').hidden=$('fileReset').hidden=!ref;
@@ -161,7 +166,7 @@ const LabReview=(()=>{
       try{
         const text=coordinates(ref.text);
         info.textContent=ref.name+' / SHA-256 '+ref.sha256;
-        viewer||=StructureViewer.create(host,{rotate:false});
+        viewer||=StructureViewer.create(host,{rotate:false,browserOnly:true});
         if(rendered!==ref){
           await viewer.load({id:'FILE',text,kind:'experimental',colour:'chain'});
           if(ticket!==generation)return;
@@ -175,26 +180,12 @@ const LabReview=(()=>{
         }
       }
     }
-    upload.onchange=async()=>{
-      const file=upload.files[0];if(!file)return;
-      const ticket=++generation;
-      try{
-        if(file.size>2000000||!/\.(pdb|ent)$/i.test(file.name))throw Error('Choose a .pdb or .ent file up to 2 MB.');
-        const bytes=await file.arrayBuffer(),text=coordinates(new TextDecoder().decode(bytes));
-        const digest=await crypto.subtle.digest('SHA-256',bytes);
-        if(ticket!==generation||owner!==v)return;
-        const sha256=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
-        v.reference={name:file.name.slice(0,200),sha256,text};
-        touch();draw();
-      }catch(e){if(ticket===generation)info.textContent=e.message}
-      finally{upload.value=''}
-    };
     $('fileReset').onclick=()=>viewer?.reset();
     $('fileRemove').onclick=()=>{
       ++generation;delete v.reference;rendered=null;touch();draw();
     };
     draw();
   }
-  return {capture,render,overview,compare,markdown,showFile,reset,coordinates,state};
+  return {capture,render,overview,compare,markdown,showFile,reset,coordinates,previewLimit,state};
 })();
 if(typeof module!=='undefined')module.exports=LabReview;

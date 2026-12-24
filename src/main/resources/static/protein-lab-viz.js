@@ -9,18 +9,31 @@ const LabViz=(()=>{
   const link=(p,text,url)=>{const a=add(p,'a',text);a.href=url;return a};
   const stageTitles=['Target and sample lineage','Sequence and batch comparison','Regions and paper evidence','Structure records and lot timeline','Trace and review'];
   const tabs=[...$('labTabs').children],host=$('labCanvas');
-  const pdb=x=>/^[a-z0-9]{4}$/i.test(x||'');
-  const acc=x=>/^[a-z0-9]{6,10}(?:-\d+)?$/i.test(x||'');
+  const pdb=x=>/^[1-9][a-z0-9]{3}$/i.test(x||'');
+  const acc=x=>/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/i.test(x||'');
   let ctx,v,model,rows=[],meta,stats,token=0,loaded='',changed=false,selection=[],surface=false,drawn=false;
   let paperPins=[],selectedPaper=null,anchor=0,drawToken=0,comparison=[],first=true;
   const status=text=>$('labStatus').textContent=text;
   const target=()=>v.pdbId||v.uniprotAccession||'';
-  const targetKey=()=>[ctx.project.id,target(),v.uniprotAccession].join('/');
+  let local=null,retargeted=false;
+  const picker=LabPicker.create({read,pdb,acc,select:selectTarget,preview,restore});
+  function preview(file){
+    local={...file,previous:local?.previous||v};
+    v={pdbId:'',uniprotAccession:'',chainId:'',ph:7,pins:[],notes:''};
+    tab('labModel');refreshReview();load();
+  }
+  function restore(){
+    if(!local)return;
+    v=local.previous;local=null;
+    picker.reset();tab('labModel');refreshReview();load();
+  }
+  const targetKey=()=>local?'local':[ctx.project.id,target(),v.uniprotAccession].join('/');
   const byChain=()=>v.pins.filter(p=>p.target===target()&&p.chain===v.chainId);
-  const viewer=StructureViewer.create($('modelHost'),{rotate:false,onResidue:(atom,shift)=>{
+  const viewer=StructureViewer.create($('modelHost'),{rotate:false,browserOnly:true,onResidue:(atom,shift)=>{
     if(!model)return;
     const chain=String(atom.chain).trim();
-    if(model.chains.has(chain)&&chain!==v.chainId)setChain(chain);
+    if(!model.chains.has(chain)||!drawn)return;
+    if(chain!==v.chainId)setChain(chain);
     const i=rows.findIndex(r=>r.resi===String(atom.resi));
     if(i>=0)choose(i,shift);
   }});
@@ -37,7 +50,7 @@ const LabViz=(()=>{
     t.onclick=()=>tab(t.getAttribute('aria-controls'));
     t.onkeydown=e=>{
       if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
-      e.preventDefault();const other=tabs[(i+(e.key==='ArrowRight'?1:2))%3];other.click();other.focus();
+      e.preventDefault();const other=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];other.click();other.focus();
     };
   });
   tab('labModel');
@@ -57,6 +70,7 @@ const LabViz=(()=>{
     catch{status('Style unavailable for this structure.')}
   };
   function touch(){
+    if(local)return;
     changed=true;v.reviewedAt=null;$('saveView').textContent='Save changes';
     $('stageReview').update?.();
     if($('ack'))$('ack').checked=false;
@@ -74,12 +88,17 @@ const LabViz=(()=>{
       pins:Array.isArray(w.pins)?w.pins.filter(x=>x&&typeof x.label==='string'):[],notes:w.notes||''};
   }
   function refreshReview(){
-    LabReview.render(ctx,v,touch);
+    $('stageReview').hidden=!!local;
+    $('saveView').disabled=!!local;
+    if(!local)LabReview.render(ctx,v,touch);
+    else $('stageReview').update=null;
   }
   function render(c){
     const reset=c.project!==ctx?.project;
+    if(ctx&&c.stage!==ctx.stage)picker.reset();
     ctx=c;
     if(reset){
+      local=null;retargeted=false;picker.reset();
       v=defaults(c.project);changed=false;$('saveView').textContent='Save view';
       comparison=[];selectedPaper=null;
       LabReview.reset();
@@ -96,7 +115,7 @@ const LabViz=(()=>{
     $('labHeading').textContent=stageTitles[c.stage];
     refreshReview();
     if(loaded!==targetKey())load();
-    else paint();
+    else {picker.update(v,meta,local,ctx.stage);paint()}
   }
   async function read(url){
     const res=await fetch(url,{signal:AbortSignal.timeout(14000)});
@@ -129,56 +148,67 @@ const LabViz=(()=>{
   }
   $('labChain').onchange=e=>setChain(e.target.value);
   async function load(){
-    const mine=++token,id=target(),source=v.pdbId?'pdb':'af';
-    loaded=targetKey();meta=model=stats=null;drawn=surface=false;paperPins=[];rows=[];pick([]);
+    const mine=++token,id=local?'FILE':target(),source=local?'local':v.pdbId?'pdb':'af';
+    const known=meta?.accession===v.uniprotAccession?meta:null;
+    loaded=targetKey();meta=known;model=stats=selectedPaper=null;drawn=surface=false;paperPins=[];rows=[];pick([]);
     $('toggleStyle').textContent='Surface';$('labChain').replaceChildren();
     $('modelHost').classList.remove('v-ready');
-    $('modelLabel').textContent=id?(source==='pdb'?'PDB ':'Predicted ')+id:'No structure linked';
+    picker.update(v,meta,local,ctx.stage);
+    $('modelLabel').textContent=local?'Local preview':id?(source==='pdb'?'PDB ':'AlphaFold ')+id:'No structure linked';
     const info=$('modelStatus');info.textContent=id?'Loading coordinates...':'Choose a target in stage 01 or edit the project brief.';
     paint();
     if(!id)return;
-    if(!(source==='pdb'?pdb(id):acc(id))){info.textContent='Check the structure identifier.';return}
+    if(!local&&!(source==='pdb'?pdb(id):acc(id))){info.textContent='Check the structure identifier.';return}
     const file='/api/structures/file/'+source+'/'+encodeURIComponent(id)+'.pdb';
-    const extra=v.uniprotAccession?read('/api/structures/entry/'+encodeURIComponent(v.uniprotAccession)).catch(()=>null):Promise.resolve(null);
-    extra.then(data=>{if(mine===token)meta=data});
+    const extra=known?Promise.resolve(known):v.uniprotAccession?read('/api/structures/entry/'+encodeURIComponent(v.uniprotAccession)).catch(()=>null):Promise.resolve(null);
+    extra.then(data=>{
+      if(mine!==token)return;
+      meta=data;picker.update(v,meta,local,ctx.stage);
+      if(data&&(ctx.stage===0||ctx.stage===2&&paperPins.length))paint();
+      if(!data&&v.uniprotAccession)$('targetNotice').textContent='UniProt metadata unavailable. Retry the public lookup to see other structures.';
+    });
     try{
-      const res=await fetch(file,{signal:AbortSignal.timeout(24000)});
-      if(!res.ok)throw Error();
-      const text=await res.text();if(mine!==token)return;
-      model=LabMath.parse(text);if(!model.chains.size)throw Error();
+      let text=local?.text;
+      if(!local){
+        const res=await fetch(file,{signal:AbortSignal.timeout(24000)});
+        if(!res.ok)throw Error();
+        text=await res.text();
+      }
+      if(mine!==token)return;
+      model=local?.model||LabMath.parse(text);if(!model.chains.size)throw Error();
       for(const chain of model.chains.keys())$('labChain').add(new Option(chain||'Blank',chain));
-      const chain=model.chains.has(v.chainId)?v.chainId:model.chains.keys().next().value;
+      const protein=[...model.chains].find(([,residues])=>residues.some(r=>r.aa!=='X'));
+      const chain=model.chains.has(v.chainId)?v.chainId:protein?.[0]??model.chains.keys().next().value;
       const missing=v.chainId&&chain!==v.chainId;
       setChain(chain,false);
       info.textContent='Drawing structure...';
-      const result=await viewer.load({text,id,source,kind:source==='af'?'predicted':'experimental',colour:'chain'});
+      const result=await viewer.load({text,id,source,kind:source==='af'?'predicted':'experimental',colour:'secondary structure'});
       if(mine!==token||!result)return;
       drawn=true;$('modelHost').classList.add('v-ready');viewer.resize();pick(selection);
       info.textContent=missing?'Requested chain absent. Showing '+chain+'.':'';
     }catch{
       if(mine!==token)return;
-      info.textContent=rows.length?'3D unavailable. Coordinate charts remain accessible.':'Coordinates unavailable. Check the identifier or retry.';
+      info.textContent=rows.length?'3D unavailable. Coordinate charts remain accessible.':source==='af'?'AlphaFold coordinates unavailable. Try a listed PDB structure or retry.':'Coordinates unavailable. Check the identifier or retry.';
       button(info,'Retry',load);
     }
-    const data=await extra;if(mine!==token)return;
-    meta=data;
-    if(meta&&ctx.stage===0&&!host.contains(document.activeElement))paint();
-    if(!data&&v.uniprotAccession&&ctx.stage===0)msg(host,'UniProt metadata unavailable. Retry the public lookup with Load structure.');
-    if(meta&&ctx.stage===2&&paperPins.length)paint();
   }
   function selectTarget(id,accession=''){
     id=id.trim().toUpperCase();accession=accession.trim().toUpperCase();
     if(!(pdb(id)||acc(id))||accession&&!acc(accession)){status('Enter a four-character PDB ID or UniProt accession.');return}
-    if(ctx.blocked()){status('Finish the current edit first.');return}
+    if(ctx.targetBlocked()||local){status('Finish the current edit first.');return}
+    retargeted=true;
     v.pdbId=pdb(id)?id:'';v.uniprotAccession=pdb(id)?accession:id;v.chainId='';v.runId=null;
     if(!ctx.project.revision){
-      const f=$('projectForm').elements;f.protein.value=id;if(!f.title.value)f.title.value=id+' evidence review';
+      const f=$('projectForm').elements;
+      if(!f.title.value||f.title.value===f.protein.value+' evidence review')f.title.value=id+' evidence review';
+      f.protein.value=id;
     }
-    touch();load();
+    touch();tab('labModel');load();
     const ask=new URL($('labAsk').href);
     ask.searchParams.set('q',id+' / '+ctx.stages[ctx.stage][0]+' / Review the published evidence and cite sources.');
     $('labAsk').href=ask.href;
     $('askStage').href=ask.href;
+    return true;
   }
   function metrics(box,pairs){
     const grid=add(box,'div',null,'v-metrics');
@@ -187,27 +217,6 @@ const LabViz=(()=>{
     }
   }
   function explorer(){
-    const controls=row(host),input=add(controls,'input'),accession=add(controls,'input');
-    input.placeholder='Name, PDB or UniProt ID';input.setAttribute('aria-label',input.placeholder);input.value=target();
-    accession.placeholder='Linked UniProt (optional)';accession.setAttribute('aria-label',accession.placeholder);accession.value=v.uniprotAccession||'';
-    button(controls,'Load structure',()=>selectTarget(input.value,accession.value));
-    button(controls,'View local PDB',()=>tab('labFile'));
-    if(!target())button(controls,'Open 1LYZ',()=>selectTarget('1LYZ'));
-    const matches=add(host,'div',null,'v-row');
-    let timer;
-    input.oninput=()=>{
-      clearTimeout(timer);matches.replaceChildren();accession.value='';
-      const q=input.value.trim();if(q.length<3)return;
-      timer=setTimeout(async()=>{
-        try{
-          const hits=await read('/api/structures/search?q='+encodeURIComponent(q));
-          if(input.value.trim()!==q)return;
-          for(const item of hits.slice(0,6))button(matches,item.accession+' / '+item.name,()=>selectTarget(item.accession));
-          if(!hits.length)msg(matches,'No matches. Direct ID entry is still available.');
-        }catch{msg(matches,'Search unavailable. Try a direct identifier.')}
-      },380);
-    };
-    input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();selectTarget(input.value,accession.value)}};
     if(model){
       metrics(host,[['Chain residues',rows.length],['Chains in file',model.chains.size],['Method',model.method||'Unspecified'],['Resolution',model.resolution?model.resolution+' \u00c5':null],
         ['Helices / sheets',model.ranges.length?['HELIX','SHEET'].map(t=>model.ranges.filter(x=>x.type===t).length).join(' / '):null],['SSBOND records',model.bonds.length]]);
@@ -225,16 +234,7 @@ const LabViz=(()=>{
       msg(host,'Predicted structure confidence describes local coordinates. Synthesis outcomes require independent experimental records.');
     }
     if(meta){
-      const sourceBox=block(host,'Public structure records');
-      const sources=row(sourceBox),pickSource=add(sources,'select');
-      pickSource.setAttribute('aria-label','Public structure record');
-      pickSource.add(new Option('Predicted model / '+meta.accession,meta.accession));
-      for(const code of (meta.pdbIds||[]))if(pdb(code))pickSource.add(new Option('PDB / '+code,code));
-      if(v.pdbId&&!(meta.pdbIds||[]).includes(v.pdbId)){
-        msg(sourceBox,'The current PDB ID is not listed for this accession. Check the source association.');
-      }else pickSource.value=target();
-      button(sources,'View record',()=>selectTarget(pickSource.value,meta.accession));
-      msg(sourceBox,'UniProt lists '+(meta.pdbIds||[]).length+' PDB entries. Switching records changes the view. Save a revision to keep it.');
+      if(v.pdbId&&!meta.pdbIds?.includes(v.pdbId))msg(host,'This PDB ID is not listed for this accession. Check the source association.');
       msg(host,meta.accession+' / '+meta.organism+' / UniProt length '+meta.length+' / '+meta.name);
       const seq=rows.map(r=>r.aa).join(''),offset=meta.sequence?.indexOf(seq)??-1;
       if(rows.length)msg(host,offset>=0&&offset===meta.sequence.lastIndexOf(seq)?
@@ -255,6 +255,10 @@ const LabViz=(()=>{
     const g=svg('svg',{viewBox:'0 0 600 180',class:'v-chart',tabindex:0,role:'group','aria-label':title+' / arrow keys to inspect, Enter to select'},box);
     const lo=Math.min(0,...valid),hi=Math.max(0,...valid),last=values.length-1;
     const x=i=>50+532*i/Math.max(1,last),y=n=>142-120*(n-lo)/(hi-lo||1);
+    if(Number.isFinite(marker)){
+      const left=x(Math.max(0,marker-10)),right=x(Math.min(last,marker+10));
+      if(right>left)svg('rect',{x:left,y:18,width:right-left,height:124,fill:'#7c3ead',opacity:0.09,class:'pi-band'},g);
+    }
     for(const n of new Set([lo,0,hi])){
       svg('path',{d:'M50 '+y(n)+'H582',stroke:'#d5e4de'},g);
       svg('text',{x:1,y:y(n)+4},g).textContent=n.toFixed(1);
@@ -297,7 +301,7 @@ const LabViz=(()=>{
       button(host,'Highlight W/Y',()=>{pick(rows.filter(r=>'WY'.includes(r.aa)));tab('labModel')});
       const move=chart('Net charge vs. pH',Array.from({length:101},(_,i)=>stats.charge(2+i/10)),i=>'pH '+(2+i/10).toFixed(1),i=>{
         slider.value=2+i/10;slider.oninput();
-      },'Theoretical sequence-based estimate (EMBOSS pKa); folded-state shifts not modeled.',(stats.pi-2)*10);
+      },'Theoretical sequence-based estimate (EMBOSS pKa); folded-state shifts not modeled. Shading shows pI \u00b1 1.0.',(stats.pi-2)*10);
       const label=add(host,'label','Explore pH'),slider=add(label,'input'),out=add(label,'output');
       Object.assign(slider,{type:'range',min:3,max:11,step:0.1,value:v.ph});
       const update=()=>{
@@ -401,7 +405,7 @@ const LabViz=(()=>{
       }
     }
     const tools=row(host);
-    button(tools,'Load Paper Pins',async()=>{
+    if(!local)button(tools,'Load Paper Pins',async()=>{
       if(!v.uniprotAccession){status('Link a UniProt accession in stage 01.');return}
       const mine=token;
       try{
@@ -412,6 +416,7 @@ const LabViz=(()=>{
       }catch{status('Paper evidence unavailable. Existing annotations are retained.')}
     });
     const strip=add(host,'div',null,'v-strip');
+    strip.addEventListener('mousedown',e=>{if(e.shiftKey)e.preventDefault()});
     const detail=add(host,'div');
     function showQuote(p){
       selectedPaper=p;detail.replaceChildren();add(detail,'blockquote',p.quote);
@@ -419,6 +424,7 @@ const LabViz=(()=>{
     }
     rows.forEach((r,i)=>{
       const b=button(strip,r.aa,e=>{
+        if(e.shiftKey)e.preventDefault();
         selectedPaper=null;detail.replaceChildren();choose(i,e.shiftKey);
         const matches=paperMap.get(i)||[];
         if(matches.length){
@@ -443,7 +449,7 @@ const LabViz=(()=>{
         if(other){b.tabIndex=-1;other.tabIndex=0;other.focus();if(e.shiftKey)choose(next,true)}
       };
     });
-    msg(host,'Mint helix / blue sheet / gold SSBOND / violet border inter-chain proximity / underline annotation / diamond paper. Shift-select to extend. Contacts use C-alpha distances within 6 \u00c5 in the supplied file, not an inferred biological assembly.');
+    msg(host,'Coral helix / teal sheet / gold SSBOND / violet border inter-chain proximity / underline annotation / diamond paper. Shift-select to extend. Contacts use C-alpha distances within 6 \u00c5 in the supplied file, not an inferred biological assembly.');
     const mapped=new Set([...paperMap.values()].flat());
     if(paperPins.length>mapped.size){
       const list=add(host,'details');add(list,'summary','Unplaced quotes ('+(paperPins.length-mapped.size)+')');
@@ -527,8 +533,8 @@ const LabViz=(()=>{
     })().catch(()=>{note.textContent='Saved analysis service offline. Local charts and records remain available.'});
   }
   function lots(){
-    if(rows.length)chart(v.pdbId?'Mean ATOM B-factor / \u00c5\u00b2':'Predicted confidence / pLDDT',rows.map(r=>r.b),i=>rows[i].aa+rows[i].resi,i=>choose(i,false),
-      v.pdbId?'Mean B column per observed residue. Interpretation depends on the experiment. This is not a melting temperature.':'Confidence from predicted coordinates, not experimental motion.');
+    if(rows.length)chart(local?'Local file / Mean ATOM B column':v.pdbId?'Mean ATOM B-factor / \u00c5\u00b2':'AlphaFold pLDDT',rows.map(r=>r.b),i=>rows[i].aa+rows[i].resi,i=>choose(i,false),
+      local?'Interpret this column using the source file documentation.':v.pdbId?'Mean B column per observed residue. Interpretation depends on the experiment. This is not a melting temperature.':'Confidence from predicted coordinates, not experimental motion.');
     const box=block(host,'Reagent timeline');
     const lots=ctx.project.entries.filter(e=>e.stage===3).sort((a,b)=>(a.fields[2]||a.recorded||'').localeCompare(b.fields[2]||b.recorded||''));
     if(!lots.length)msg(box,'No saved lots. Add a record in the drawer below.');
@@ -539,7 +545,7 @@ const LabViz=(()=>{
       const b=button(timeline,[expiry||e.recorded?.slice(0,10),e.fields[0],e.fields[1],state].join(' / '),()=>{detail.replaceChildren();record(detail,e)});
       if(days!==null&&days<=30)b.classList.add('v-gap');
     }
-    history();
+    if(v.pdbId)history();
   }
   function review(){
     const box=block(host,'Residue locations'),tools=row(box);
@@ -572,6 +578,7 @@ const LabViz=(()=>{
       };
     }
     msg(media,ids.size?'Conceptual media do not establish scientific validity.':'Link a saved report in the project brief to view its media.');
+    if(local)return;
     LabReview.overview(host,ctx,v);
     const sign=block(host,'Human review');
     const input=add(sign,'textarea');input.rows=3;input.placeholder='Reviewer notes';input.setAttribute('aria-label',input.placeholder);input.value=v.notes;input.maxLength=4000;
@@ -597,7 +604,10 @@ const LabViz=(()=>{
     pins();
   }
   function snapshot(next,stamp){
+    if(local)throw Error('Close the local preview before saving.');
     const view=structuredClone(v);
+    if(retargeted&&next.protein===ctx.project.protein)next.protein=target();
+    if(retargeted&&next.protein===target())next.source=v.pdbId?'pdb':'af';
     if(next.protein!==ctx.project.protein){
       const id=next.protein.trim().toUpperCase();
       if(id!==target()){
@@ -609,5 +619,5 @@ const LabViz=(()=>{
     view.reviewedAt=stamp||null;
     return view;
   }
-  return {render,snapshot,refreshReview,dirty:()=>changed,markdown:()=>[...LabMath.markdown(v,summary()),...LabReview.markdown(v,ctx.stages,ctx)],tab};
+  return {render,snapshot,refreshReview,previewing:()=>!!local,dirty:()=>changed,markdown:()=>[...LabMath.markdown(v,summary()),...LabReview.markdown(v,ctx.stages,ctx)],tab};
 })();

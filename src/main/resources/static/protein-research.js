@@ -253,6 +253,7 @@ function renderStage(){
  renderPath();review();trace();agentPanel();
  LabViz.render({stage,project,stages,go,related,linkedRuns,reportUrl,
    blocked:()=>busy||dirty||briefDirty,
+   targetBlocked:()=>busy||dirty||(briefDirty&&!!project.revision),
    commit:stamp=>{
      if(busy||dirty||briefDirty||!project.revision){warn('Save your brief and finish any pending edits first.');if(!project.revision)$('setup').open=true;$('setup').scrollIntoView({block:'center'});return}
      save({...project},stamp);
@@ -370,8 +371,6 @@ async function show(){
      }
      s.append(list);
    }
-
-   localStorage.setItem('syntheos.protein.project',project.id);
  }
  EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||LabViz.dirty()||busy});
  renderStage();historyPanel();entry.hidden=!project.revision;
@@ -382,6 +381,7 @@ function choices(list){
 }
 async function save(next,stamp){
  if(busy)return;
+ if(LabViz.previewing()){warn('Return to the project before saving. Local previews stay in this tab.');return}
  next.workspaceView=LabViz.snapshot(next,stamp);
  if(new Blob([JSON.stringify(next)]).size>3999000){warn('Project exceeds 4 MB. Detach the PDB reference or choose a smaller file before saving.');return}
  $('labSplit').inert=true;
@@ -444,12 +444,13 @@ $('search').oninput=shelf;
 $('edit').onclick=()=>{if(!dirty&&!busy)brief();else warn('Finish your current record first.')};
 $('cancelBrief').onclick=()=>{$('setup').hidden=true;form.hidden=true;entry.hidden=false;briefDirty=false;$('edit').hidden=false;warn('')};
 $('cancelRecord').onclick=()=>{editRecord(null);warn('')};
-$('newProject').onclick=()=>{if(discard()){project=blank();$('projects').value='';history.replaceState(null,'',locationFor(stage));show();$('setup').open=true;form.elements.title.focus()}};
+$('newProject').onclick=()=>{if(discard()){project=blank();stage=0;$('projects').value='';history.replaceState(null,'',locationFor(stage));show();$('setup').open=true;form.elements.title.focus()}};
 $('projects').onchange=async e=>{
  const id=e.target.value;if(!id||!discard()){e.target.value=project.revision?project.id:'';return}
  try{project=await request(api+'/'+id);stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;await show()}catch(ex){warn(ex.message)}
 };
 $('export').onclick=()=>{
+ if(LabViz.previewing()){warn('Return to the project before exporting.');return}
  if(dirty||briefDirty||LabViz.dirty()||busy){warn('Finish your edits before exporting.');return}
  const p=project,lines=['# '+p.title,'Revision '+p.revision+' · '+p.updated,p.question,
    'Research documentation only. No determination of clinical readiness.',
@@ -483,7 +484,7 @@ async function init(){
  const select=form.elements.report;
  reports.filter(r=>r.phase==='complete').forEach(r=>select.add(new Option(r.question,r.id)));
  const from=!params.has('project')&&['protein','report','pdb','acc'].some(k=>params.has(k));
- const id=params.get('project')||(!from&&localStorage.getItem('syntheos.protein.project'));
+ const id=params.get('project');
  project=id&&list.some(x=>x.id===id)?await request(api+'/'+id):blank();
  if(!params.has('stage')&&stages[project.workspaceView?.lastStage])stage=Number(project.workspaceView.lastStage);
  if(from){

@@ -10,6 +10,7 @@
 <script src="/structure-viewer.js" defer></script>
 <script src="/protein-lab-math.js" defer></script>
 <script src="/lab-review.js" defer></script>
+<script src="/lab-picker.js" defer></script>
 <script src="/protein-lab-viz.js" defer></script>
 <script src="/protein-research.js?v=5" defer></script>
 </head>
@@ -44,6 +45,28 @@
 <div class="line"><small id="labPhase"></small><div class="v-row"><a id="labAsk" class="btn">Research agent</a><button class="primary" id="saveView">Save view</button></div></div>
 <h2 id="labHeading"></h2>
 <p role="status" id="labStatus"></p>
+<section id="labPicker" aria-label="Protein picker">
+<div id="targetSearch">
+<label for="targetQuery">Search by protein name, gene, UniProt accession, or PDB ID</label>
+<div class="target-line">
+<input type="search" id="targetQuery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="targetMatches" placeholder="Search public structures" autocomplete="off" maxlength="64">
+<button type="button" class="primary" id="resolveTarget">Search</button>
+</div>
+<div id="targetMatches" role="listbox" aria-label="UniProt matches" hidden></div>
+</div>
+<p id="targetNotice" class="v-help" role="status"></p>
+<div id="targetExamples" hidden><small>Try an example</small><div class="v-row"></div></div>
+<div class="v-row" id="localTools">
+<button type="button" id="openLocal" class="btn">Load local .pdb file</button>
+<input type="file" id="labUpload" accept=".pdb,.ent" hidden>
+<span class="v-help">Browser only &middot; Up to 12 MB</span>
+</div>
+</section>
+<div id="localPreview" hidden>
+<strong id="localName"></strong>
+<p>Private preview across all stages. Coordinates and preview edits stay in this tab. Return to the project to save changes.</p>
+<button type="button" class="btn" id="closeLocal">Return to project</button>
+</div>
 <div id="labCanvas"></div>
 <section id="stageReview" class="v-block" aria-label="Review this stage"></section>
 </section>
@@ -66,21 +89,28 @@
 <button role="tab" aria-controls="labFile">My PDB</button>
 </div>
 <section id="labModel" role="tabpanel">
-<div class="v-row"><strong id="modelLabel">No target</strong><label>Chain <select id="labChain"></select></label></div>
+<strong id="modelLabel">No target</strong>
+<div id="structureControls" hidden>
+<div class="source-grid">
+<label>Structure Source<select id="labSource"></select></label>
+<label>Chain<select id="labChain"></select></label>
+</div>
+<div id="targetIds"><span>PDB ID <b id="currentPdb"></b></span><span>UniProt Accession <b id="currentAcc"></b></span></div>
+</div>
 <div id="modelHost"></div>
 <div id="modelStatus" role="status"></div>
 <div class="v-row"><button id="resetModel" class="btn">Reset view</button><button class="btn" id="toggleStyle">Surface</button><button class="btn" id="focusModel">Zoom to selection</button></div>
-<p class="v-key">Chain colours &middot; Yellow outline = selection</p>
+<p class="v-key"><span class="ss-helix">Helix</span> &middot; <span class="ss-sheet">Sheet</span> &middot; Coil &middot; Yellow outline = selection</p>
 <div id="selectedLabel"></div>
 </section>
 <section id="labFile" role="tabpanel" hidden>
 <h3>Project reference</h3>
-<p>View a local PDB file across all five stages. Save the project to include the first model's protein coordinates in its history and evidence package. Only attach files you can share with this workspace.</p>
-<label>Choose a PDB file (up to 2 MB)<input type="file" id="labUpload" accept=".pdb,.ent"></label>
+<p>Open a private preview in all five stages. The first model stays in this browser tab and is excluded from project saves.</p>
+<button type="button" class="btn" id="previewFile">Load local .pdb file</button>
 <p id="fileStatus" role="status"></p>
 <div id="fileViewer" hidden></div>
 <div class="v-row"><button class="btn" id="fileReset">Reset</button><button class="btn" id="fileRemove">Detach reference</button></div>
-<p class="v-help">Separate visual reference. The public structure and its charts stay unchanged. File contents are never included in agent prompts.</p>
+<p class="v-help">Previously saved references remain part of project history.</p>
 </section>
 <section id="labPins" role="tabpanel" hidden></section>
 <section id="labPapers" role="tabpanel" hidden>
