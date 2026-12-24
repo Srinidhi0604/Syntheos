@@ -17,6 +17,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 public class WorkspaceService {
     private static final System.Logger LOG=System.getLogger(WorkspaceService.class.getName());
     private final Path file;
+    private final WorkspaceDatabase database;
     private final ObjectMapper mapper=new ObjectMapper();
     private final JsonStore store=new JsonStore(mapper,true);
     private final RestClient client=HttpClients.bounded();
@@ -25,7 +26,11 @@ public class WorkspaceService {
     private final DoiContentService content;
     private final LibraryEvents libraryEvents;
     @org.springframework.beans.factory.annotation.Autowired public WorkspaceService(DoiService dois,DoiContentService content,LibraryEvents libraryEvents){this(dois,content,libraryEvents,Path.of("data","workspace.json"));}
-    WorkspaceService(DoiService dois,DoiContentService content,LibraryEvents libraryEvents,Path file){this.file=file;this.dois=dois;this.content=content;this.libraryEvents=libraryEvents;try{state=Files.exists(file)?mapper.readValue(file.toFile(),WorkspaceState.class):new WorkspaceState();}catch(Exception e){throw new IllegalStateException("Cannot read saved workspace. Preserve data/workspace.json and repair it before restarting.",e);}}
+    WorkspaceService(DoiService dois,DoiContentService content,LibraryEvents libraryEvents,Path file){this.file=file;this.dois=dois;this.content=content;this.libraryEvents=libraryEvents;try{
+        var db=file.resolveSibling(file.getFileName()+".sqlite");
+        database=Files.exists(db)||Boolean.parseBoolean(System.getenv("SYNTHEOS_WORKSPACE_DB"))?new WorkspaceDatabase(db,mapper):null;
+        state=database!=null?database.load(file):Files.exists(file)?mapper.readValue(file.toFile(),WorkspaceState.class):new WorkspaceState();
+    }catch(Exception e){throw new IllegalStateException("Cannot read saved workspace. Preserve workspace.json and its SQLite database before restarting.",e);}}
     public synchronized WorkspaceState state(){return mapper.convertValue(state,WorkspaceState.class);}
     /** How long progress writes may wait. A kill -9 can lose this much progress (never a durable mutation: those call save() and are on disk before they return). Keep it small. */
     static final long FLUSH_DELAY_MS=300;
@@ -36,7 +41,7 @@ public class WorkspaceService {
     /** Writes pending progress now. Takes the same monitor as every mutator; there is no second lock. */
     synchronized void flush(){flushScheduled=false;if(dirty)save();}
     @jakarta.annotation.PreDestroy synchronized void shutdown(){flush();flusher.shutdown();}
-    private synchronized void save(){try{store.write(file,state);}catch(Exception e){throw new IllegalStateException("Cannot save workspace",e);}dirty=false;try{libraryEvents.changed();}catch(Exception ignored){/* a page that cannot be told about the change is not worth failing a save */}}
+    private synchronized void save(){try{if(database!=null)database.save(state);else store.write(file,state);}catch(Exception e){throw new IllegalStateException("Cannot save workspace",e);}dirty=false;try{libraryEvents.changed();}catch(Exception ignored){/* a page that cannot be told about the change is not worth failing a save */}}
     private final LiteratureSearchService searches=new LiteratureSearchService();
     private List<String> searchMessages=List.of();
     public synchronized List<String> searchMessages(){return searchMessages;}

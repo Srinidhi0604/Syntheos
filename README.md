@@ -579,7 +579,7 @@ Code: `VariantNotation`, `MutationService`, `MutationEvidence`, `MutationPropose
 
 ### Search history and workspace home
 
-- Paper searches run on the **Search** page are saved in `data/workspace.json` (`searchHistory`): newest first, one entry per query, at most 100. They appear on `/search`, where each can be removed or the whole list cleared, and on the workspace home. Searches before this date were only counted, never saved.
+- Paper searches run on the **Search** page are saved in the research workspace (`searchHistory`): newest first, one entry per query, at most 100. They appear on `/search`, where each can be removed or the whole list cleared, and on the workspace home. Searches before this date were only counted, never saved.
 - The workspace home shows **Continue research** (the five latest sessions) and **Recent searches** under the question box. Suggested questions appear only when there is no history. The launch cards and counters were removed.
 - The sidebar keeps the **Recent** list visible on short screens. Routines, Batch import, DOI & PDF ingestion and Team & usage are grouped under a collapsible **Tools**.
 
@@ -589,7 +589,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 
 | Path | Content |
 |---|---|
-| `data/workspace.json` | Library, reports, reviews, routines, sessions, members, counters, and the paper search history (`searchHistory`) |
+| `data/workspace.json.sqlite` (Compose) or `data/workspace.json` (legacy standalone) | Library, reports, reviews, routines, sessions, members, counters, and the paper search history (`searchHistory`) |
 | `data/pdfs/<paper-id>.pdf` | Source PDFs |
 | `data/agent-runs/<id>/` | `sources.json` and any `rejected-answer.md` |
 | `data/extraction-runs/` | Raw model extraction output |
@@ -599,7 +599,7 @@ The sample data already committed under `data/` stays tracked. New runtime files
 | `data/design-runs/<id>.json` | Saved benchmark runs (written by the Python service) |
 | `benchmark_summary_report.json` | Output of `run_benchmark_suite.py` at the project root |
 
-`workspace.json` is written to a temporary file and then moved into place. If it cannot be parsed at startup, the app stops and leaves the file for you to repair. Back up `data/` to back up the whole workspace.
+Compose imports workspace.json once and saves subsequent changes in workspace.json.sqlite. The original JSON is retained. Stop writers before backing up all data. See [migration and recovery](docs/platform.md#migrating-and-recovering-research-data) for export and rollback.
 
 ## Routes
 
@@ -759,7 +759,7 @@ Scope limits:
 | Only about 20 outside results | OpenAlex failed and the Crossref fallback was used |
 | "AI synthesis was unavailable: …" | Read the reason: missing key, rejected key, rate limit or usage cap |
 | Library appears empty | The app was started outside the project root |
-| "Cannot read saved workspace" at startup | Repair `data/workspace.json`, keeping a copy first |
+| "Cannot read saved workspace" at startup | Preserve both the JSON and SQLite files and check [recovery instructions](docs/platform.md#migrating-and-recovering-research-data) |
 | "This file needs OCR" | Run OCR on the PDF and upload it again |
 | Gemini check fails in `start-gemini.sh` | 400/401/403 means a bad key; 404 means set `GEMINI_MODEL` |
 | Port 8080 in use | Add `--server.port=8081` to the `java -jar` command |

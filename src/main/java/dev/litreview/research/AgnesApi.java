@@ -19,6 +19,8 @@ public final class AgnesApi {
             .header("Authorization","Bearer "+KEY).header("Content-Type","application/json")
             .timeout(Duration.ofSeconds(path.endsWith("systemone")?20:120));
         if(body!=null)request.POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(body)));
+        String counter=body==null?"Agnes polling":"Agnes media/API";
+        dev.litreview.service.ProviderLedger.count(counter,null);
         var response=HTTP.send(request.build(),HttpResponse.BodyHandlers.ofString());
         var data=JSON.readTree(response.body());
         if(response.statusCode()/100!=2){
@@ -29,6 +31,7 @@ public final class AgnesApi {
                 default -> "Agnes request failed (HTTP "+response.statusCode()+").";
             });
         }
+        if(data!=null)dev.litreview.service.ProviderLedger.count(counter,data);
         return data;
     }
 }

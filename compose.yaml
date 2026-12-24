@@ -27,6 +27,7 @@ services:
     build: .
     command: ["java","-XX:MaxRAMPercentage=65.0","-jar","app.jar","--server.address=0.0.0.0","--server.port=8081"]
     environment:
+      SYNTHEOS_WORKSPACE_DB: "true"
       SYNTHEOS_BENCHMARK_API: /
       SYNTHEOS_PROVIDER: ${SYNTHEOS_PROVIDER:-agnes}
       AGNES_API_KEY: ${AGNES_API_KEY:-}

@@ -24,6 +24,13 @@ public class WorkpadController {
     private final WorkpadAnalysis analysis;
     public WorkpadController(OcrService ocr,WorkpadAnalysis analysis){this.ocr=ocr;this.analysis=analysis;}
 
+    @GetMapping("/api/usage/providers")
+    @ResponseBody
+    public ResponseEntity<?> providerUsage(){
+        try{return ResponseEntity.ok(dev.litreview.service.ProviderLedger.summary());}
+        catch(Exception e){return ResponseEntity.status(503).body(Map.of("error","Counters unavailable"));}
+    }
+
     @GetMapping("/api/usage/gemini")
     @ResponseBody
     public ResponseEntity<?> quota(){
@@ -77,13 +84,18 @@ public class WorkpadController {
         var proposal=proposal(body);
         return output->{
             var mapper=new com.fasterxml.jackson.databind.ObjectMapper();
+            try(var receipt=new dev.litreview.service.SourceReceipt()){
             analysis.analyze(proposal,step->{
                 try{
-                    output.write(mapper.writeValueAsBytes(step));
+                    var sources=receipt.drain();
+                    com.fasterxml.jackson.databind.node.ObjectNode record=mapper.valueToTree(step);
+                    if(!sources.isEmpty())record.set("sourcesSincePreviousStep",mapper.valueToTree(sources));
+                    output.write(mapper.writeValueAsBytes(record));
                     output.write(10);
                     output.flush();
                 }catch(java.io.IOException e){throw new java.io.UncheckedIOException(e);}
             });
+            }
         };
     }
 

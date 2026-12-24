@@ -1,12 +1,12 @@
 # Syntheos: project context
 
-Reference notes as of **7 December 2026**. For setup details see [README.md](README.md).
+For current startup and recovery steps see [platform setup](docs/platform.md). Older standalone instructions follow below.
 
 ## What it is
 A literature-review web app styled after elicit.com, with its own "Syntheos" name and wording. You search for papers, save them, extract evidence, screen reviews and ask a research agent.
 
 - **Stack** — Node 22 gateway and SQLite boards, Python worker, Java 17 Spring Boot compatibility APIs and Thymeleaf. See [platform setup](docs/platform.md).
-- **Storage:** JSON files under `data/`. No database.
+- **Storage** — SQLite for research state and shared boards in Compose. Projects, reviewer records and usage counters use JSON.
 
 ## Run it (macOS)
 Store a Gemini API key from aistudio.google.com once (paste it at the prompt):
@@ -60,10 +60,10 @@ The shared interface uses a light mint theme (large quiet type, pill controls, s
 | `web/*Controller` | Routes |
 | `model/Paper` | Includes `venue`, `citedBy`, `openAccessUrl` |
 
-Front end: `templates/` and `static/`. The design is one dark system: `tokens.css` holds every colour, size and font role (values checked for WCAG AA in `replica/design/tokens.json`), `app.css` is the app shell and shared components, `marketing.css` the public pages, page stylesheets add layout only, and `/design.html` shows every component. `ribbon.js` (with three.js in `vendor/three/`) draws the display proteins on the landing page and workspace home; iCn3D stays the scientific viewer. Fonts are self-hosted in `static/fonts/`. `replica/` holds the recon notes and tokens from the redesign; its `screens/` folder is git-ignored.
+The light workspace shares navigation and controls through app.css and shell.js. Node renders the public pages and eight workspace shells from the shared templates. Spring still renders data-dependent views. The Syntheos gateway serves the assets in src/main/resources/static.
 
 ## AI settings
-Provider order: Gemini, then OpenRouter, then an OpenAI-compatible or local (Ollama) endpoint.
+Compose defaults to Agnes. Other model settings depend on the feature and the configured provider.
 
 | Variable | Default |
 |---|---|
@@ -74,7 +74,7 @@ Provider order: Gemini, then OpenRouter, then an OpenAI-compatible or local (Oll
 | `GEMINI_PRICE_INPUT_PER_M` / `OUTPUT_PER_M` | 0.25 / 1.50 |
 | `OPENALEX_API_KEY` | none |
 
-Usage is counted in `data/ai-usage.json`. One agent question takes about 4 requests plus up to 6 for per-paper analysis; finding gaps takes 1 more.
+Gemini budget data is in `data/ai-usage.json`. Spring provider counters are in `data/provider-usage.json`. One agent question takes about 4 requests plus up to 6 for per-paper analysis; finding gaps takes 1 more.
 
 ## How a research agent question works
 1. Gemini adds up to 3 search queries.

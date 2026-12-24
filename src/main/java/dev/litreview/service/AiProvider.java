@@ -69,7 +69,9 @@ public final class AiProvider {
                     RestClient.RequestBodySpec request=CLIENT.post().uri(c.endpoint()+"/chat/completions").contentType(MediaType.APPLICATION_JSON);
                     if(!c.key().isBlank())request.header("Authorization","Bearer "+c.key());
                     if(c.name().equals("OpenRouter"))request.header("X-Title","EvidenceLab Research");
+                    ProviderLedger.count(c.name(),null);
                     JsonNode root=MAPPER.readTree(request.body(body).retrieve().body(String.class));
+                    if(root!=null)ProviderLedger.count(c.name(),root);
                     if(c.gemini()){JsonNode usage=root.path("usage");long in=usage.path("prompt_tokens").asLong(),total=usage.path("total_tokens").asLong();GUARD.record(in,Math.max(0,total-in));}
                     String text=root.path("choices").path(0).path("message").path("content").asText("");
                     if(!text.isBlank())return text;

@@ -89,7 +89,8 @@ document.addEventListener('DOMContentLoaded',()=>{
    dialog.setAttribute('aria-label','Workspace status');
    close.onclick=()=>dialog.close();
    const services=el('div'),usage=el('div');
-   dialog.append(close,el('h2',null,'Workspace status'),services,usage);
+   const providers=el('div');
+   dialog.append(close,el('h2',null,'Workspace status'),services,usage,providers);
    dialog.onclose=()=>dialog.remove();
    document.body.append(dialog);dialog.showModal();
    services.textContent='Checking services…';usage.textContent='Loading usage…';
@@ -106,6 +107,15 @@ document.addEventListener('DOMContentLoaded',()=>{
      }
      services.append(el('p',null,ocr?.configured?'Handwriting relay configured · '+ocr.remaining+' of '+ocr.limit+' requests left this minute':'Handwriting relay unconfigured · Typed labels available'));
    }).catch(()=>services.textContent='Service status unavailable on this deployment.');
+   read('/api/usage/providers').then(({month,providers:counts})=>{
+     providers.append(el('h3',null,'Research API activity · '+month+' UTC'));
+     if(!Object.keys(counts).length)providers.append(el('p',null,'No provider calls recorded yet.'));
+     for(const [name,c] of Object.entries(counts)){
+       const tokens=c.tokenReports?c.tokens.toLocaleString()+' tokens across '+c.tokenReports+' usage reports':'No token totals reported';
+       providers.append(el('p',null,name+' · '+c.attempts+' attempts · '+c.responses+' parsed responses · '+tokens));
+     }
+     providers.append(el('small',null,'Spring chat and Agnes API calls since tracking began. Includes retries. Excludes benchmark worker calls. Provider invoices determine actual cost.'));
+   }).catch(()=>providers.textContent='Provider activity unavailable.');
    read('/api/usage/gemini').then(({usage:u,daily,monthly})=>{
      usage.replaceChildren(el('h3',null,'Gemini usage'));
      for(const [name,value,limit,unit] of [['Requests today',u.requestsToday,daily,''],['Estimated monthly spend',u.spentUsdThisMonth,monthly,'$']]){
@@ -253,4 +263,71 @@ document.addEventListener('DOMContentLoaded',()=>{
   const sample=Shell.el('button','outline','Open example library');
   sample.type='button';sample.onclick=window.openSampleLibrary;
   upload.after(sample);
+});
+
+// Keep native form actions and server-side validation on the saved workspace pages.
+document.addEventListener('DOMContentLoaded',()=>{
+  const section=document.querySelector('.main.app-main main > section');
+  const key=document.body.dataset.section;
+  const config={
+    reports:['Saved reports','New report','/app/reports'],
+    reviews:['Saved reviews','New review','/app/reviews'],
+    routines:['Search routines','Search papers','/search'],
+    admin:['Team and usage','Open library','/app/library']
+  };
+  if(!section||!Object.hasOwn(config,key))return;
+  const [title,action,href]=config[key],{el}=Shell;
+  section.classList.add('saved-workspace');
+  const head=document.querySelector('.main .app-head'),jump=el('a','saved-jump',action);
+  jump.href=href;
+  head.querySelector('h1').textContent=title;
+  head.append(jump);
+  const form=section.querySelector(':scope > form');
+  if(form){
+    const create=el('details','saved-create');
+    create.open=!section.querySelector('article,.review-card');
+    create.append(el('summary',null,key==='routines'?'Schedule a search':'Create from your library'));
+    form.before(create);create.append(form);
+  }
+  for(const input of section.querySelectorAll('input[placeholder],textarea[placeholder],select')){
+    if(!input.labels?.length&&!input.hasAttribute('aria-label'))input.setAttribute('aria-label',input.placeholder||input.name);
+  }
+  const rows=[...section.querySelectorAll(':scope > .list > article,:scope > .review-card')];
+  if(rows.length){
+    const tools=el('div','saved-tools'),filter=el('input'),count=el('span');
+    filter.type='search';filter.placeholder='Filter '+title.toLowerCase();
+    filter.setAttribute('aria-label',filter.placeholder);count.setAttribute('role','status');
+    const texts=rows.map(row=>row.textContent.toLowerCase());
+    const update=()=>{
+      const term=filter.value.trim().toLowerCase();
+      rows.forEach((row,i)=>{row.hidden=!texts[i].includes(term)});
+      count.textContent=rows.filter(row=>!row.hidden).length+' of '+rows.length;
+    };
+    filter.oninput=update;tools.append(filter,count);
+    (rows[0].closest('.list')||rows[0]).before(tools);
+    update();
+  }
+  for(const pre of section.querySelectorAll('pre.report-body')){
+    const view=el('details','saved-reading');
+    view.append(el('summary',null,'Read report'));
+    pre.before(view);view.append(pre);
+  }
+  if(key==='admin'){
+    const usage=el('button','saved-jump','View service usage');
+    usage.type='button';usage.onclick=()=>document.querySelector('.workspace-status')?.click();
+    section.querySelector('.admin-metrics')?.after(usage);
+  }
+  for(const form of section.querySelectorAll('form[method="post"]')){
+    form.addEventListener('submit',e=>{
+      if(form.getAttribute('aria-busy')==='true'){e.preventDefault();return}
+      if(e.defaultPrevented)return;
+      form.setAttribute('aria-busy','true');
+      form.append(el('span','saved-progress','Saving…'));
+    });
+  }
+  window.addEventListener('pageshow',()=>{
+    for(const form of section.querySelectorAll('form[aria-busy]')){
+      form.removeAttribute('aria-busy');form.querySelector('.saved-progress')?.remove();
+    }
+  });
 });

@@ -327,7 +327,7 @@ function savedReceipt(){
 function receiptView(data){
   const panel=el('details','wp-receipt');
   panel.append(el('summary',null,'Evidence receipt · '+data.records.length+' responses · '+data.state));
-  panel.append(el('p','meta','Browser receipt from '+data.path+' · '+data.started+'. Contains processed Syntheos responses. Review source links separately.'));
+  panel.append(el('p','meta','Browser receipt from '+data.path+' · '+data.started+'. May include public source response text. Verify claims against the original sources.'));
   for(const r of data.records){
     const block=el('details');
     block.append(el('summary',null,r.title+' · '+r.received),el('pre',null,r.raw));
@@ -388,6 +388,15 @@ async function runFullAnalysis(){
         const received=new Date().toISOString();
         data.records.push({title:String(step.title||step.id||count),received,raw:line});
         const details=el('details');details.append(el('summary',null,'Evidence · '+received),el('pre',null,line));
+        for(const source of step.sourcesSincePreviousStep||[]){
+          const panel=el('details');
+          const url=new URL(source.url);
+          panel.append(el('summary',null,url.hostname+' · '+(source.cached?'Cached':'Fetched')+' · '+source.fetched),
+            el('p','meta','Retrieved since the previous result. This source may support several checks.'),
+            link(source.url,'Open original source','btn',true),
+            el('pre',null,'SHA-256 · '+source.sha256+'\n'+(source.response??'Response omitted because of the receipt size limit.')));
+          card.append(panel);
+        }
         card.append(details);list.append(card);status.textContent=count+' checks received…';
       }
     }

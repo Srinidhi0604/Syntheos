@@ -134,17 +134,22 @@ public class WebProteinSources implements ProteinSources {
         for(JsonNode x:e.path("uniProtKBCrossReferences"))if("PDB".equals(x.path("database").asText()))ids.add(x.path("id").asText());
         return ids;
     }
-    private record Cached(String value,long timestamp){}
+    private record Cached(String value,long timestamp,java.time.Instant fetched){}
     private final java.util.Map<String,Cached> cache=java.util.Collections.synchronizedMap(
         new java.util.LinkedHashMap<String,Cached>(64,0.75f,true){
             protected boolean removeEldestEntry(java.util.Map.Entry<String,Cached> entry){return size()>64;}
         });
     private String within(String url,long ms){
         var hit=cache.get(url);
-        if(hit!=null&&System.nanoTime()-hit.timestamp()<TimeUnit.MINUTES.toNanos(15))return hit.value();
+        if(hit!=null&&System.nanoTime()-hit.timestamp()<TimeUnit.MINUTES.toNanos(15)){
+            SourceReceipt.capture(url,hit.value(),hit.fetched(),true);
+            return hit.value();
+        }
         try{
             String value=CompletableFuture.supplyAsync(()->http.apply(url),lookups).orTimeout(ms,TimeUnit.MILLISECONDS).join();
-            if(value!=null&&value.length()<512000&&!url.contains("/search?"))cache.put(url,new Cached(value,System.nanoTime()));
+            var fetched=java.time.Instant.now();
+            SourceReceipt.capture(url,value,fetched,false);
+            if(value!=null&&value.length()<512000&&!url.contains("/search?"))cache.put(url,new Cached(value,System.nanoTime(),fetched));
             return value;
         }
         catch(Exception e){throw new Unavailable(e);}
