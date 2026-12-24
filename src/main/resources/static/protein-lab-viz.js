@@ -681,9 +681,9 @@ const LabViz=(()=>{
       msg(host,'No coordinate data loaded. Saved records remain accessible.');
       button(host,'Choose a structure',()=>ctx.go(0));
     }
-    if(!local&&v.pdbId&&rows.length&&[2,3].includes(ctx.stage)){
+    if(!local&&target()&&rows.length&&[2,3].includes(ctx.stage)){
       const target=row(host);
-      const bench=link(target,'Review saved benchmarks',RunReview.url('benchmarks',reportContext()));
+      const bench=link(target,v.pdbId?'Review saved benchmarks':'Open benchmark viewer',RunReview.url('benchmarks',reportContext()));
       bench.className='btn primary';bench.target='_blank';bench.rel='noopener';
       link(target,'Protein structures',RunReview.url('proteins',reportContext())).className='btn';
     }

@@ -49,7 +49,18 @@ Open a structure, select a chain, and adjust the controls below the stage headin
 
 1. In Workpad, look up a public identifier and select **Open in Protein Lab**. A public structure ID or UniProt accession travels in the URL. Browser-only coordinates stay in the local tab.
 2. Choose an experimental structure and chain. In Stage 03 or 04, **Review saved benchmarks** opens a separate tab filtered to the current PDB and chain. Save project changes first if you want the new tab to reopen that revision.
-3. Select a saved report. Its **3D structure** panel opens the public PDB file on demand. The audit counts come from the rounds present in the saved file. An absent round is never reconstructed. Select a scorecard row to find the corresponding saved commentary. **Search literature** prepares a question about the original structure and its primary publication. The researcher decides whether to submit it.
+3. Select a saved report. Its **3D structure** panel opens the public PDB file alongside the report. The audit counts come from the rounds present in the saved file. An absent round is never reconstructed. Select a scorecard row to find the corresponding saved commentary. **Search literature** prepares a question about the original structure and its primary publication. The researcher decides whether to submit it.
 4. **View run in Protein Lab 3D** returns to Stage 04. The run selector accepts full IDs or unambiguous prefixes of at least eight characters. A mismatched chain, structure or ambiguous ID cannot select a different report. Use **Save view** to retain the selection. Direct links with a run ID open the saved-analysis stage. Ordinary project links retain the existing zero-based stage convention.
 
 The archive uses the existing GET routes for the run list and individual records. Opening a report never starts a new benchmark. Links use identifiers only and omit project annotations, engineering goals and uploaded files.
+
+## Benchmark workspace
+
+Open **Stability benchmarks** at `/app/benchmarks`. The initial page has no selected structure. Use public search, select a saved report or open a fixed-column PDB or ENT file up to 12 MB. Local previews stay in the browser. Close a private preview before switching back to a public report. The separate configuration form stays collapsed during review.
+
+- **Overview** shows the current chain and structure metadata. For an archived report, expand the round counts and the original benchmark data. A missing round or value is left unavailable.
+- **Coordinates** plots observed sequence positions, the mean ATOM B column or the X, Y and Z coordinates of alpha carbons. Change the axes, swap them or limit the interval. Select a point or use the arrow keys to highlight a position in the viewer. The plot excludes missing values. A local B column is interpreted according to the source file.
+- **Report notes** presents one saved entry at a time. The review status applies to the report and stays in this browser, keyed by run ID. It does not modify the archive.
+- **Compare runs** compares saved metadata, record counts and runtime. The suite table contains reference proteins and additional PDB entries represented in the archive. Unavailable reports are marked. Two distinct saved reports are required for a difference table.
+
+Public links can open `/app/benchmarks?pdb=1UBQ&chain=A` or `/app/benchmarks?acc=P04637`. The report links also accept the existing run ID parameter. Viewing a structure alone creates no report. Structure browsing remains available if the report service is offline.

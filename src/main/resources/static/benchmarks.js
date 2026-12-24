@@ -66,166 +66,392 @@ function renderPresets(){
   });
 }
 
-const query=new URLSearchParams(location.search);
-const ref=RunReview.context(query);
-const archive=query.get('view')==='history'||query.has('runId')||!!ref.pdb;
-let active=null,viewer,viewSerial=0,loadSerial=0;
+const query=new URLSearchParams(location.search),ref=RunReview.context(query);
+
+let active=null,viewer,run=null,model=null,rows=[],meta=null,local=null,drawn=false,selected=-1;
+let token=0,loadSerial=0,records=[],offline=false,reading=true,surface=false,previous=null;
 const link=(label,url)=>{const a=el('a','btn',label);a.href=url;return a};
 const labLink=c=>link('View run in Protein Lab 3D',RunReview.url('protein-research',c));
-function researchLink(c){
-  const a=link('Search literature',RunReview.url('agent',c));
-  a.title='Find the primary publication for this structure';return a;
+const researchLink=c=>link('Search literature',RunReview.url('agent',c));
+const pdb=x=>/^[1-9][A-Z0-9]{3}$/i.test(x||'');
+const acc=x=>!!RunReview.context(new URLSearchParams({acc:x})).acc;
+const num=BenchmarkExplorer.num;
+const plot=BenchmarkExplorer.create(pick);
+const add=(p,tag,cls,text)=>{const n=el(tag,cls,text);p.append(n);return n};
+const buttons=[...document.querySelectorAll('.bench-tabs button')];
+function tab(index){
+  buttons.forEach((b,i)=>{
+    const on=i===index;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
+    $(b.getAttribute('aria-controls')).hidden=!on;
+  });
+  viewer?.resize();
 }
-const bound=c=>ref.pdb&&c.pdb===ref.pdb&&(!ref.chain||ref.chain===c.chain);
-function setupReview(){
-  if(ref.project){
-    const back=document.querySelector('a[data-section="protein-research"]');
-    if(back)back.href=RunReview.url('protein-research',{project:ref.project,stage:3});
-  }
-  if(!archive)return;
-  $('newBenchmark').hidden=true;
-  const context=$('historyContext');context.hidden=false;
-  const target=[ref.pdb,ref.chain?'Chain '+ref.chain:''].filter(Boolean).join(' / ');
-  context.append(el('span','eyebrow','Saved reports'),el('h2',null,target||'Benchmark archive'),
-    link('Back to Protein Lab',RunReview.url('protein-research',{...ref,runId:'',stage:3})));
-  $('stage').firstElementChild.replaceChildren(el('h2',null,'Benchmark history'),el('p','hint','Loading saved reports\u2026'));
+buttons.forEach((b,i)=>{
+  b.onclick=()=>tab(i);
+  b.onkeydown=e=>{
+    if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();const j=(i+(e.key==='ArrowRight'?1:3))%4;tab(j);buttons[j].focus();
+  };
+});
+function search(open){
+  $('searchCard').hidden=!open;
+  $('changeProtein').setAttribute('aria-expanded',String(open));
+  $('changeProtein').textContent=open&&active?'Close search':'Change protein';
+  if(open&&!local)$('targetQuery').focus({preventScroll:true});
 }
-async function loadRuns(){
-  const head=$('runsHead'),list=$('runList'),ticket=++loadSerial;
-  const empty=text=>{if(archive)$('stage').querySelector('p').textContent=text};
-  try{
-    const data=await call('/api/v1/design');
-    const ids=(data.runs||[]).filter(id=>/^[a-f0-9-]{8,64}$/i.test(id)).reverse();
-    if(ticket!==loadSerial)return false;
-    const wanted=RunReview.resolve(ids,ref.runId);
-    head.hidden=false;head.textContent=archive?'Saved runs':'Recent runs';
-    list.hidden=false;list.replaceChildren();
-    let shown=0,skipped=0;
-    const itemFor=(id,run)=>{
-      const li=el('li'),button=el('button');
-      button.type='button';button.dataset.run=id;
-      const stamp=run?.generated_at?.slice(0,10);
-      button.append(el('span','n',id.slice(0,8)),el('span','m',stamp||'Open saved run'));
-      button.onclick=async()=>{
-        const mine=++viewSerial;
-        setNote('Loading saved report\u2026');
-        try{
-          const record=run||await call('/api/v1/design/'+id);
-          if(mine!==viewSerial)return;
-          if(record?.run_id!==id||!RunReview.matches(record,ref))throw Error('The requested record does not match this view.');
-          render(record);setNote('Opened saved run '+id.slice(0,8)+'.');
-        }catch(err){if(mine===viewSerial)setNote(err.message,true)}
-      };
-      li.append(button);list.append(li);shown++;
-      if(wanted===id&&!active)button.click();
-    };
-    if(archive){
-      if(query.has('pdb')&&!ref.pdb||query.has('chain')&&!ref.chain){
-        head.hidden=list.hidden=true;empty('Invalid structure identifier or chain.');return false;
-      }
-      if(wanted)ids.splice(0,0,...ids.splice(ids.indexOf(wanted),1));
-      for(let i=0;i<ids.length;i+=3){
-        const group=ids.slice(i,i+3);
-        const batch=await Promise.all(group.map(id=>call('/api/v1/design/'+id).catch(()=>null)));
-        if(ticket!==loadSerial)return;
-        batch.forEach((run,j)=>{
-          if(!run?.protein||run.run_id!==group[j]){skipped++;return}
-          if(RunReview.matches(run,ref))itemFor(run.run_id,run);
-        });
-      }
-      empty(query.has('runId')&&!active?'This run is unavailable, ambiguous or belongs to another structure.':
-        shown?'Select a saved report to review.':'No saved runs match this structure and chain.');
-      if(skipped)setNote(skipped+' saved report(s) could not be read.',true);
-    }else ids.forEach(id=>itemFor(id));
-    list.hidden=head.hidden=!shown;
-    return true;
-  }catch(err){
-    head.hidden=list.hidden=true;
-    if(archive)empty(err.message);else $('stageHint').textContent=err.message;
-    return false;
-  }
+function configure(open){
+  $('newBenchmark').hidden=!open;$('configure').setAttribute('aria-expanded',String(open));
 }
-function showHistory(run){
-  const section=$('roundReview');section.replaceChildren(el('h3','bench-h','3D gate audit trail'));
-  const groups=run.recorded_rounds||[];
-  if(!groups.length){section.append(el('p','hint','No round history was recorded.'));return}
-  const grid=el('ol','rounds');section.append(grid);
-  for(const item of groups){
-    const row=el('li');
-    row.append(el('strong',null,'Round '+item.round),el('span',null,item.total+' recorded'),
-      el('span',null,item.passed+' passed'),el('span',null,item.rejected+' rejected'));
-    const unknown=item.total-item.passed-item.rejected;
-    if(unknown)row.append(el('span',null,unknown+' other'));
-    grid.append(row);
-  }
-  if(groups.length===1)section.append(el('p','hint','Only one round has recorded entries.'));
+$('configure').onclick=()=>configure($('newBenchmark').hidden);
+$('changeProtein').onclick=()=>search(!active||$('searchCard').hidden);
+const picker=LabPicker.create({
+  read:async path=>{
+    const r=await fetch(path,{signal:AbortSignal.timeout(18000)});
+    if(!r.ok)throw Error();return r.json();
+  },pdb,acc,
+  select(id,accession){
+    const next=RunReview.context(new URLSearchParams({pdb:pdb(id)?id:'',acc:pdb(id)?accession:id}));
+    if(!next.pdb&&!next.acc){setNote('Check this identifier.',true);return false}
+    openTarget(next);return true;
+  },
+  preview(file){
+    if(!local)previous={active,run};
+    openTarget({},null,file);
+  },
+  restore(){const saved=previous;previous=null;openTarget(saved?.active||null,saved?.run||null)}
+});
+function updatePicker(){
+  picker.update({pdbId:active?.pdb||'',uniprotAccession:active?.acc||''},meta,local,0);
+  $('openLocal').textContent=local?'Choose another file':'Load local .pdb file';
 }
-let viewToken=0,loadedPdb='';
-async function showModel(){
-  if(!$('runStructure').open||!active?.pdb)return;
-  const pdb=active.pdb,token=++viewToken,host=$('runModel');
-  if(pdb===loadedPdb){viewer.resize();return}
-  host.hidden=false;host.style.visibility='hidden';
-  $('viewerStatus').textContent='Loading public coordinates\u2026';
-  try{
-    const response=await fetch('/api/structures/file/pdb/'+pdb+'.pdb',{signal:AbortSignal.timeout(24000)});
-    if(!response.ok)throw Error();
-    const text=await response.text();
-    if(token!==viewToken)return;
-    viewer||=StructureViewer.create(host,{rotate:false,browserOnly:true});
-    await viewer.load({id:pdb,text,source:'pdb',kind:'experimental',colour:'secondary structure'});
-    if(token!==viewToken)return;
-    host.style.visibility='visible';viewer.resize();loadedPdb=pdb;
-    $('viewerStatus').textContent='Original PDB coordinates. All chains shown.';
-  }catch{
-    if(token!==viewToken)return;
-    host.hidden=true;$('viewerStatus').textContent='3D view unavailable. Reopen to retry. The report is still available.';
-  }
+function selectReport(record){
+  if(!record)return;
+  const identity=RunReview.context(new URLSearchParams({pdb:record.protein.pdb_id,chain:record.protein.chain_id||'',runId:record.run_id}));
+  if(!identity.pdb||!identity.runId){setNote('Invalid report identifier.',true);return}
+  if(active?.pdb===identity.pdb)identity.acc=active.acc;
+  else if(ref.pdb===identity.pdb)identity.acc=ref.acc;
+  openTarget(identity,record);
 }
-$('runStructure').ontoggle=showModel;
-$('resetStructure').onclick=()=>viewer?.reset();
-function reportNavigation(run){
-  const identity=RunReview.context(new URLSearchParams({pdb:run.protein?.pdb_id||'',chain:run.protein?.chain_id||'',runId:run.run_id}));
-  active={...identity,project:bound(identity)||!ref.pdb?ref.project:'',acc:bound(identity)?ref.acc:''};
+function navigation(){
   const links=$('runLinks');links.replaceChildren();
-  if(active.pdb){
-    links.append(labLink(active),link('Protein structures',RunReview.url('proteins',active)),researchLink(active));
-    const url=RunReview.url('benchmarks',active);
-    if(archive)history.replaceState(null,'',url);
-    else links.append(link('Report permalink',url));
+  $('openStructures').href='/app/proteins';
+  $('sumPdb').textContent=local?'Private file':active?(active.pdb||active.acc)+(active.chain?' / Chain '+active.chain:''):'Choose a protein';
+  $('runStamp').textContent=local?'Browser only':run?'Run '+run.run_id.slice(0,8):active?'Structure only':'';
+  $('viewerId').textContent=local?'Local PDB':active?.pdb||active?.acc||'No target';
+  $('runList').value=run?.run_id||'';
+  if(local)return;
+  if(!active)return;
+  const target=RunReview.url('proteins',active);
+  $('openStructures').href=target;
+  links.append(run?labLink(active):link('Open in Protein Lab',RunReview.url('protein-research',active)),link('Protein structures',target));
+  if(active.pdb)links.append(researchLink(active));
+  else if(active.acc)links.append(link('Search literature','/app/agent?'+new URLSearchParams({q:'Find primary literature for UniProt '+active.acc+' and cite the sources.'})));
+  history.replaceState(null,'',RunReview.url('benchmarks',active));
+}
+function summary(){
+  const box=$('structureSummary');box.replaceChildren();
+  if(!active){
+    add(box,'span','eyebrow','Workspace');add(box,'h2',null,'Start with a structure or saved report');
+    add(box,'p','hint','Search by name or identifier to explore recorded coordinates. Open a saved report for its review history, or compare the available records.');
+    return;
   }
-  $('runStructure').hidden=!active.pdb;
-  $('viewerId').textContent=active.pdb;
-  ++viewToken;
-  loadedPdb='';showModel();
-  for(const btn of $('runList').querySelectorAll('button'))btn.setAttribute('aria-current',String(btn.dataset.run===active.runId));
+  add(box,'span','eyebrow',local?'Private preview':active.pdb?'PDB entry':'AlphaFold model');
+  add(box,'h2',null,local?.name||meta?.name||active.pdb||active.acc);
+  if(meta)add(box,'p','hint',[meta.accession,meta.organism,meta.length&&meta.length+' aa'].filter(Boolean).join(' / '));
+  if(!model||!rows.length){add(box,'p','hint',$('viewerStatus').textContent||'No chain loaded.');return}
+  const grid=add(box,'div','measurements');
+  const items=[['Chain residues',rows.length],['Chains',model.chains.size],['C\u03b1 positions',rows.filter(r=>r.xyz).length]];
+  for(const [title,n] of items){const cell=add(grid,'div');add(cell,'small',null,title);add(cell,'strong',null,n)}
+  add(box,'p','hint',[model.method,model.resolution&&model.resolution+' \u00c5',model.ranges.length?model.ranges.length+' secondary structure records':'No HELIX or SHEET records'].filter(Boolean).join(' / '));
+  const b=add(box,'button','btn','Explore coordinates');b.onclick=()=>tab(1);
+}
+function showMatches(){
+  $('stage').hidden=!!run;
+  if(run)return;
+  const box=$('matches');box.replaceChildren();
+  const available=local||active&&!active.pdb?[]:records.filter(r=>!active||RunReview.matches(r,active));
+  $('stageHint').textContent=local?'Private files are excluded from saved report matching.':active&&!active.pdb?'Choose a listed experimental structure to match a PDB report.':
+    reading?'Reading saved reports\u2026':offline?'Report service unavailable. Structure browsing remains available.':
+    available.length?'Open a report to inspect the recorded rounds and commentary.':'No saved runs match this structure and chain.';
+  for(const item of available.slice(0,5)){
+    const b=add(box,'button','saved-row');b.onclick=()=>selectReport(item);
+    add(b,'strong',null,item.protein.pdb_id+' / '+item.protein.chain_id);
+    add(b,'span',null,item.run_id.slice(0,8));add(b,'span',null,item.generated_at?.slice(0,10)||'Open');
+  }
+}
+function pick(i){
+  selected=rows[i]?i:-1;
+  const r=rows[selected];
+  $('zoomStructure').disabled=!drawn||!r;plot.mark(selected);
+  if(drawn){if(r)viewer.highlightRange([r]);else viewer.highlight(null)}
+  $('positionInfo').textContent=r?[r.chain+' '+r.aa+r.resi,r.ss,
+    r.xyz?'C\u03b1 ('+r.xyz.map(num).join(', ')+') \u00c5':'C\u03b1 missing',
+    (active?.acc&&!active.pdb?'pLDDT ':'B column ')+num(r.b)].filter(Boolean).join(' / '):
+    rows.length?'Select a residue in 3D or on the coordinate plot.':'';
+}
+function chainChanged(chain){
+  active.chain=chain;$('labChain').value=chain;rows=model.chains.get(chain)||[];
+  if(run&&run.protein.chain_id!==chain){run=null;active.runId='';reportPanels()}
+  plot.set(rows,local?'local':active.pdb?'pdb':'af');pick(-1);
+  navigation();summary();showMatches();
+}
+$('labChain').onchange=e=>chainChanged(e.target.value);
+$('resetStructure').onclick=()=>{viewer?.reset();pick(-1)};
+$('zoomStructure').onclick=()=>{if(drawn&&selected>=0)viewer.instance?.transformCls.zoominSelection()};
+$('styleStructure').onclick=async()=>{
+  if(!drawn)return;
+  const mine=token;
+  try{
+    await viewer.setStyle(surface?'cartoon':'surface');
+    if(mine!==token)return;
+    surface=!surface;$('styleStructure').textContent=surface?'Cartoon':'Surface';
+  }catch{setNote('This style is unavailable for the current file.',true)}
+};
+function viewerMessage(text){
+  $('viewerStatus').textContent=text;$('viewerStatus').hidden=!text;
+}
+async function openTarget(next,record=null,file=null){
+  const mine=++token;
+  picker.reset();setNote('');configure(false);
+  active=next?{...next}:null;local=file;run=record;
+  if(active&&!local&&ref.project&&(!ref.pdb||ref.pdb===active.pdb)&&(!ref.chain||!active.chain||ref.chain===active.chain))active.project=ref.project;
+  meta=active?.acc&&meta?.accession===active.acc?meta:null;
+  drawn=surface=false;model=null;rows=[];pick(-1);plot.set([],'');
+  $('styleStructure').textContent='Surface';$('labChain').replaceChildren();
+  $('resetStructure').disabled=$('styleStructure').disabled=true;
+  $('runModel').style.visibility='hidden';
+  viewerMessage(active?'Reading coordinates\u2026':'Choose a public structure or a local PDB file.');
+  $('configure').hidden=!!local;
+  $('runList').disabled=!!local||!records.length;
+  updatePicker();search(!active||!!file);$('changeProtein').hidden=!active||!!file;
+  navigation();reportPanels();summary();showMatches();tab(0);
+  if(!active)return;
+  const {acc:accession,pdb:id}=active;
+  if(accession&&!meta){
+    fetch('/api/structures/entry/'+accession,{signal:AbortSignal.timeout(18000)})
+      .then(r=>r.ok?r.json():Promise.reject()).then(d=>{
+        if(mine!==token)return;meta=d;updatePicker();summary();
+      }).catch(()=>{if(mine===token)setNote('UniProt details unavailable. Other views remain accessible.',true)});
+  }
+  const source=file?'local':id?'pdb':'af';
+  try{
+    let text=file?.text;
+    if(!file){
+      const response=await fetch('/api/structures/file/'+source+'/'+(id||accession)+'.pdb',{signal:AbortSignal.timeout(24000)});
+      if(!response.ok)throw Error();
+      text=await response.text();
+    }
+    if(mine!==token)return;
+    model=file?.model||LabMath.parse(text);
+    if(!model.chains.size)throw Error();
+    for(const c of model.chains.keys())$('labChain').add(new Option(c||'Blank',c));
+    const preferred=[...model.chains].find(([,rr])=>rr.some(r=>r.aa!=='X'))?.[0]??model.chains.keys().next().value;
+    if(active.chain&&!model.chains.has(active.chain)&&run){
+      $('labChain').add(new Option(active.chain+' (absent)',active.chain));
+      setNote('The saved chain is absent from these coordinates. Choose another chain for an independent view.',true);
+      chainChanged(active.chain);
+    }else{
+      if(active.chain&&!model.chains.has(active.chain))setNote('Requested chain absent. Showing the first available protein chain.',true);
+      chainChanged(model.chains.has(active.chain)?active.chain:preferred);
+    }
+    viewerMessage('Drawing structure\u2026');
+    viewer||=StructureViewer.create($('runModel'),{rotate:false,browserOnly:true,onResidue:atom=>{
+      if(!drawn)return;
+      const c=String(atom.chain).trim();
+      if(!model.chains.has(c))return;
+      if(c!==active.chain)chainChanged(c);
+      pick(rows.findIndex(r=>r.resi===String(atom.resi)));
+    }});
+    await viewer.load({text,id:file?'FILE':id||accession,source,kind:source==='af'?'predicted':'experimental',colour:'secondary structure'});
+    if(mine!==token)return;
+    drawn=true;$('runModel').style.visibility='visible';viewerMessage('');
+    $('resetStructure').disabled=$('styleStructure').disabled=false;
+    viewer.resize();pick(selected);
+  }catch{
+    if(mine!==token)return;
+    viewerMessage(rows.length?'3D view unavailable. Coordinate plots remain accessible.':'Coordinates unavailable. Try another source or file.');
+    summary();const retry=add($('viewerStatus'),'button','btn','Retry');
+    retry.onclick=()=>openTarget(active,run,local);
+  }
+}
+
+function reportLabel(r){return [r.protein.pdb_id,r.protein.chain_id,r.run_id.slice(0,8),r.generated_at?.slice(0,10)].filter(Boolean).join(' / ')}
+function runMenus(){
+  for(const [name,empty] of [['runList','Choose saved report'],['leftRun','Select first report'],['rightRun','Select second report']]){
+    const menu=$(name),prior=menu.value;
+    menu.replaceChildren(new Option(records.length?empty:'No saved reports',''));
+    records.forEach(r=>menu.add(new Option(reportLabel(r),r.run_id)));
+    menu.disabled=!records.length||(name==='runList'&&!!local);
+    if(records.some(r=>r.run_id===prior))menu.value=prior;
+    else if(name==='leftRun'&&records.length)menu.value=records[0].run_id;
+    else if(name==='rightRun'&&records.length>1)menu.value=records[1].run_id;
+  }
+  $('runList').value=run?.run_id||'';
+  compare();suite();
+}
+function lookup(name){return records.find(r=>r.run_id===$(name).value)}
+$('runList').onchange=()=>{const r=lookup('runList');if(r)selectReport(r);else $('runList').value=run?.run_id||''};
+async function loadRuns(initial=false){
+  const ticket=++loadSerial,started=token;reading=true;
+  try{
+    const index=await call('/api/v1/design');
+    const ids=(index.runs||[]).filter(id=>typeof id==='string'&&/^[a-f0-9-]{8,64}$/i.test(id));
+    const wanted=initial&&RunReview.resolve(ids,ref.runId);
+    if(wanted)ids.splice(0,0,...ids.splice(ids.indexOf(wanted),1));
+    const list=[];
+    for(let i=0;i<ids.length;i+=4){
+      const batch=ids.slice(i,i+4);
+      const result=await Promise.all(batch.map(id=>call('/api/v1/design/'+id).catch(()=>null)));
+      if(ticket!==loadSerial)return;
+      result.forEach((r,j)=>{
+        if(r?.run_id===batch[j]&&pdb(r.protein?.pdb_id))list.push(r);
+      });
+    }
+    if(ticket!==loadSerial)return;
+    records=list.sort((a,b)=>String(b.generated_at||'').localeCompare(String(a.generated_at||'')));
+    offline=false;reading=false;runMenus();
+    if(initial&&query.has('runId')&&started===token){
+      const record=records.find(r=>r.run_id===wanted);
+      if(record&&RunReview.matches(record,ref)&&(!query.has('pdb')||ref.pdb)&&(!query.has('chain')||ref.chain))selectReport(record);
+      else{
+        openTarget(ref.pdb||ref.acc?{...ref,runId:''}:null);
+        setNote('Run unavailable, ambiguous or mismatched. Choose an available report.',true);
+      }
+    }else if(list.length<ids.length)setNote((ids.length-list.length)+' saved reports could not be read.',true);
+    showMatches();
+  }catch{
+    if(ticket!==loadSerial)return;
+    reading=false;offline=true;runMenus();
+    if(initial&&query.has('runId')&&started===token)openTarget(ref.pdb||ref.acc?{...ref,runId:''}:null);
+    showMatches();setNote('Saved reports unavailable. Public structure search and private files still work.',true);
+  }
+}
+function table(host,headings){
+  host.replaceChildren();const wrap=add(host,'div','bench-tablewrap'),t=add(wrap,'table','bench-table');
+  const tr=add(add(t,'thead'),'tr');
+  for(const title of headings)add(tr,'th',null,title);
+  return add(t,'tbody');
+}
+function compare(){
+  const box=$('comparison'),a=lookup('leftRun'),b=lookup('rightRun');
+  if(!a||!b||a===b){box.textContent=records.length<2?'A second saved report is needed to compare two runs.':'Choose two different reports.';return}
+  const body=table(box,['Reported field','A','B','B minus A']);
+  const left=BenchmarkExplorer.comparison(a),right=BenchmarkExplorer.comparison(b);
+  for(const [name,n] of Object.entries(left)){
+    const row=add(body,'tr'),m=right[name];
+    const delta=Number.isFinite(n)&&Number.isFinite(m)?num(m-n):null;
+    for(const col of [name,n,m,delta])add(row,'td',null,col??'\u2014');
+  }
+}
+$('leftRun').onchange=$('rightRun').onchange=compare;
+function suite(){
+  const body=table($('matrix'),['Structure','Chain','Rounds','Runtime','Report']);
+  const latest=new Map();
+  for(const item of records){
+    const k=item.protein.pdb_id+' / '+item.protein.chain_id;
+    if(!latest.has(k))latest.set(k,item);
+  }
+  const sources=new Set([...PRESETS.map(p=>p.pdb),...records.map(r=>r.protein.pdb_id)]);
+  for(const id of sources){
+    const group=[...latest.values()].filter(r=>r.protein.pdb_id===id);
+    if(!group.length)group.push(null);
+    for(const item of group){
+      const row=add(body,'tr');add(row,'td',null,id);
+      const data=item?BenchmarkExplorer.comparison(item):{};
+      for(const name of ['Chain','Recorded rounds','Runtime (s)'])add(row,'td',null,data[name]??'\u2014');
+      const cell=add(row,'td');
+      if(!item){
+        cell.textContent=offline?'Offline':'No report';
+        const inspect=add(row.firstElementChild,'button','note-link','View');
+        inspect.disabled=!!local;inspect.onclick=()=>openTarget({pdb:id});
+      }
+      else{
+        const b=add(cell,'button','note-link',item.run_id.slice(0,8));
+        b.disabled=!!local;b.onclick=()=>selectReport(item);
+      }
+    }
+  }
+}
+function showHistory(record){
+  const box=$('roundReview');box.replaceChildren();
+  add(box,'span','eyebrow','Saved report / '+record.run_id.slice(0,8));
+  add(box,'h2',null,'3D gate audit trail');
+  const groups=record.recorded_rounds||[];
+  for(const item of groups){
+    const section=add(box,'details','round');
+    const label=add(section,'summary');
+    add(label,'strong',null,'Round '+item.round);
+    add(label,'span',null,item.total+' recorded');
+    const graph=add(label,'span','round-bar');
+    for(const key of ['passed','rejected']){
+      const seg=add(graph,'span',key);seg.style.width=(item.total?item[key]*100/item.total:0)+'%';
+    }
+    add(label,'span',null,item.passed+' passed / '+item.rejected+' rejected');
+    add(section,'p','hint',(item.total?num(100*item.passed/item.total)+'% passed. ':'')+(item.total-item.passed-item.rejected)+' entries with another status. Counts reflect the stored record.');
+  }
+  if(groups.length<2)add(box,'p','hint',groups.length?'Only one round has recorded entries.':'No recorded round data.');
+  const details=record.benchmarks||{},box2=$('baselines');box2.replaceChildren();
+  for(const [i,title] of ['Recorded geometry checks','Quality checks','Runtime'].entries()){
+    const spec=CARDS[i],data=details[spec.key]||{};
+    add(box2,'h3',null,title);
+    const fields=spec.fields.slice(0,2);
+    const max=i===2?Math.max(1,...fields.map(([k])=>Number.isFinite(data[k])?data[k]:0)):100;
+    for(const [key,name,unit] of fields){
+      const n=data[key],bar=add(box2,'div','baseline');
+      add(bar,'span',null,name);
+      const track=add(bar,'span','track');
+      if(Number.isFinite(n))add(track,'span').style.width=Math.max(0,Math.min(100,n*100/max))+'%';
+      add(bar,'b',null,Number.isFinite(n)?num(n)+(unit==='pct'?'%':' s'):'\u2014');
+    }
+  }
 }
 function goToNotes(key){
-  const matches=[];
-  for(const card of document.querySelectorAll('.vcard')){
-    const found=key&&card.dataset.record===key;
-    card.classList.toggle('linked-note',!!found);
-    if(found)matches.push(card);
+  const option=[...$('entryList').options].find(o=>o.value===key);
+  if(!option){setNote('No matching commentary was recorded.');return}
+  $('entryList').value=key;showEntry();tab(2);
+  $('entryList').focus();
+}
+function showEntry(){
+  const key=$('entryList').value;
+  for(const id of ['verdicts','behavioral']){
+    const host=$(id);let visible=0;
+    for(const card of host.querySelectorAll('.vcard')){
+      card.hidden=card.dataset.record!==key;
+      if(!card.hidden)visible++;
+    }
+    host.hidden=!visible&&!!host.querySelector('.vcard');
   }
-  if(!matches.length){setNote('No matching notes were recorded.');return}
-  document.querySelectorAll('.note-jump').forEach(button=>button.remove());
-  if(matches.length>1)matches.forEach((card,i)=>{
-    const next=matches[(i+1)%matches.length];
-    const jump=el('button','btn note-jump',next.parentElement.id==='behavioral'?'View behavioral notes':'View verdict');
-    jump.type='button';
-    jump.onclick=()=>{next.tabIndex=-1;next.focus({preventScroll:true});next.scrollIntoView({block:'center'})};
-    card.append(jump);
-  });
-  const first=matches[0];
-  first.tabIndex=-1;first.focus({preventScroll:true});
-  first.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+$('entryList').onchange=showEntry;
+function statusKey(){return 'syntheos.report.review.'+run.run_id}
+$('reviewStatus').onchange=()=>{
+  try{localStorage.setItem(statusKey(),$('reviewStatus').value);$('reviewNotice').textContent='Saved in this browser for this report.'}
+  catch{$('reviewNotice').textContent='Browser storage unavailable. Change was not saved.'}
+};
+function reportPanels(){
+  $('result').hidden=$('noteReader').hidden=!run;
+  $('noNotes').hidden=!!run;
+  configure(false);
+  $('scoreDetails').open=false;
+  suite();
+  if(!run)return;
+  renderReport(run);
+  const menu=$('entryList');menu.replaceChildren();
+  for(const name of new Set([...$('noteReader').querySelectorAll('.vcard')].map(n=>n.dataset.record)))menu.add(new Option(name||'Unnamed record',name));
+  menu.disabled=!menu.length;
+  showEntry();
+  $('reviewStatus').selectedIndex=0;$('reviewNotice').textContent='Stored in this browser only. This is a report review status.';
+  try{
+    const saved=localStorage.getItem(statusKey());
+    if([...$('reviewStatus').options].some(o=>o.value===saved))$('reviewStatus').value=saved;
+  }catch{$('reviewNotice').textContent='Local storage unavailable.'}
 }
 function renderCards(benchmarks){
   const box=$('cards');box.replaceChildren();
   CARDS.forEach(spec=>{
     const data=(benchmarks&&benchmarks[spec.key])||{};
-    const card=el('div','bcard');
-    card.append(el('h4',null,spec.label));
+    const card=el('details','bcard');
+    card.append(el('summary',null,spec.label));
     const list=el('dl');
     spec.fields.forEach(([key,label,kind])=>{
       list.append(el('dt',null,label),el('dd',null,fmt(data[key],kind)));
@@ -279,6 +505,7 @@ function renderVerdicts(run){
   }
   verdicts.forEach(verdict=>{
     const card=el('div','vcard'),head=el('div','vhead');
+    add(card,'small','eyebrow','Saved verdict');
     head.append(el('span','rank','#'+(verdict.rank||'')));
     head.append(el('span','mut',verdict.mutation||''));
     head.append(el('span','pill',formatFieldValue(verdict.tier||'').replace(/_/g,' ').toLowerCase()));
@@ -287,7 +514,7 @@ function renderVerdicts(run){
     card.dataset.record=verdict.mutation||'';
     if(verdict.biophysical_summary)card.append(el('p',null,verdict.biophysical_summary));
     if(verdict.tradeoff_note)card.append(el('p','trade',verdict.tradeoff_note));
-    if(active?.pdb)card.append(researchLink(active));
+
     box.append(card);
   });
 }
@@ -305,6 +532,7 @@ function renderBehavioral(run){
     const triage=entry.stage_a_triage||{};
     const profile=synthesis.operating_behavior_profile||{};
     const card=el('div','vcard'),head=el('div','vhead');
+    add(card,'small','eyebrow','Behavioral analysis');
     head.append(el('span','mut',entry.mutation||''));
     card.dataset.record=entry.mutation||'';
     if(synthesis.final_disposition)head.append(el('span','pill',formatFieldValue(synthesis.final_disposition).replace(/_/g,' ').toLowerCase()));
@@ -312,15 +540,22 @@ function renderBehavioral(run){
     if(synthesis.behavioral_confidence_100!==undefined&&synthesis.behavioral_confidence_100!==null)
       head.append(el('span','conf','confidence '+fmt(synthesis.behavioral_confidence_100,'n')));
     card.append(head);
-    if(triage.stress_scenario)
-      card.append(el('p','trade','Stage A · '+formatFieldValue(triage.stress_scenario)+(triage.target_stress_temp_C?' at '+formatFieldValue(triage.target_stress_temp_C)+' °C':'')+(triage.triage_reason?' — '+formatFieldValue(triage.triage_reason):'')));
-    else if(triage.triage_reason)
-      card.append(el('p','trade','Stage A · '+formatFieldValue(triage.triage_reason)));
-    if(typeof profile==='string'||Array.isArray(profile)||profile.summary||profile.details||profile.effect)card.append(el('p','trade',profile));
-    if(profile.thermal_unfolding_behavior)card.append(el('p','trade','Thermal — '+formatFieldValue(profile.thermal_unfolding_behavior)));
-    if(profile.ph_and_ionic_sensitivity)card.append(el('p','trade','pH & ionic — '+formatFieldValue(profile.ph_and_ionic_sensitivity)));
-    if(profile.allosteric_and_catalytic_impact)card.append(el('p','trade','Allosteric & catalytic — '+formatFieldValue(profile.allosteric_and_catalytic_impact)));
-    if(synthesis.key_risk_caveat)card.append(el('p','trade','Risk — '+formatFieldValue(synthesis.key_risk_caveat)));
+    const section=(title,value)=>{
+      if(value==null||value==='')return;
+      const details=add(card,'details','comment-section');
+      add(details,'summary',null,title);
+      add(details,'p','trade',formatFieldValue(value));
+    };
+    if(Object.keys(triage).length)section('Recorded triage',triage);
+    if(typeof profile==='string'||Array.isArray(profile))section('Profile',profile);
+    else{
+      const {thermal_unfolding_behavior,ph_and_ionic_sensitivity,allosteric_and_catalytic_impact,...other}=profile;
+      section('Thermal',thermal_unfolding_behavior);
+      section('pH and ionic sensitivity',ph_and_ionic_sensitivity);
+      section('Allosteric and catalytic commentary',allosteric_and_catalytic_impact);
+      if(Object.keys(other).length)section('Profile',other);
+    }
+    section('Limitations',synthesis.key_risk_caveat);
     if(synthesis.synthesized_summary)card.append(el('p',null,synthesis.synthesized_summary));
     if(entry.reason)card.append(el('p','trade',entry.reason));
     const micro=entry.micro_environment||{};
@@ -332,8 +567,8 @@ function renderBehavioral(run){
     if(micro.site_wt_bfactor_A2!==null&&micro.site_wt_bfactor_A2!==undefined)
       parts.push('site B-factor '+fmt(micro.site_wt_bfactor_A2,'num')+' Å²');
     if(micro.adjacent_strain_propagation!==undefined)parts.push('strain propagation '+(micro.adjacent_strain_propagation?'yes':'no'));
-    if(active?.pdb)card.append(researchLink(active));
-    if(parts.length)card.append(el('p','trade',parts.join(' · ')));
+
+    if(parts.length)section('Other recorded fields',parts);
     box.append(card);
   });
 }
@@ -356,8 +591,8 @@ function renderHighlights(run){
   });
 }
 
-function render(run){
-  reportNavigation(run);showHistory(run);
+function renderReport(run){
+  showHistory(run);
   const protein=run.protein||{},ai=run.ai||{},judge=run.judge||{};
   $('sumPdb').textContent=formatFieldValue(protein.pdb_id)+' · chain '+(protein.chain_id||'');
   $('sumGoal').textContent=formatFieldValue(protein.goal);
@@ -380,7 +615,7 @@ function render(run){
   renderHighlights(run);
   $('stage').hidden=true;
   $('result').hidden=false;
-  document.querySelector('.bench-main').scrollTop=0;
+
 }
 
 async function runBenchmark(){
@@ -398,7 +633,7 @@ async function runBenchmark(){
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
     });
     const run=await call('/api/v1/design/'+created.run_id);
-    render(run);
+    selectReport(run);
     setNote('Completed in '+fmt(run.latency_s,'s')+' · '+((run.scorecards||[]).length)+' candidate(s) scored.',false);
     loadRuns();
   }catch(err){
@@ -410,7 +645,14 @@ async function runBenchmark(){
 
 document.addEventListener('DOMContentLoaded',()=>{
   $('runForm').addEventListener('submit',event=>{event.preventDefault();runBenchmark()});
-  setupReview();renderPresets();
-  loadRuns();
+  renderPresets();
+  if(ref.project){
+    const back=document.querySelector('a[data-section="protein-research"]');
+    if(back)back.href=RunReview.url('protein-research',{project:ref.project,stage:3});
+  }
+  if(query.has('runId')){
+    plot.set([], '');tab(0);$('stageHint').textContent='Opening saved report...';search(false);
+  }else openTarget(ref.pdb||ref.acc?ref:null);
+  loadRuns(true);
 });
 })();

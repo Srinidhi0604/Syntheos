@@ -88,7 +88,8 @@ const LabPicker=(()=>{
       $('targetExamples').querySelector('.v-row').append(chip);
     }
     source.onchange=()=>open(source.value,accession);
-    $('openLocal').onclick=$('previewFile').onclick=()=>$('labUpload').click();
+    $('openLocal').onclick=()=>$('labUpload').click();
+    if($('previewFile'))$('previewFile').onclick=$('openLocal').onclick;
     $('closeLocal').onclick=restore;
     $('labUpload').onchange=e=>{
       const file=e.target.files[0];e.target.value='';
@@ -96,7 +97,7 @@ const LabPicker=(()=>{
       close();const ticket=request;
       function fail(message){
         if(ticket!==request)return;
-        notice(message);$('fileStatus').textContent=message;
+        notice(message);if($('fileStatus'))$('fileStatus').textContent=message;
       }
       if(file.size>LabReview.previewLimit||!/\.(pdb|ent)$/i.test(file.name))return fail('Choose a .pdb or .ent file up to 12 MB.');
       const reader=new FileReader();

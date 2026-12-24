@@ -1,79 +1,137 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stability benchmarks · EvidenceLab</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/benchmarks.css?v=1"><script src="/shell.js"></script><script src="/run-review.js" defer></script><script src="/structure-viewer.js" defer></script><script src="/benchmarks.js?v=3" defer></script></head>
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stability benchmarks · Syntheos</title>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/benchmarks.css?v=4"><script src="/shell.js"></script><script src="/run-review.js" defer></script><script src="/structure-viewer.js" defer></script>
+<script src="/protein-lab-math.js" defer></script><script src="/lab-review.js" defer></script>
+<script src="/lab-picker.js" defer></script><script src="/benchmark-explorer.js" defer></script>
+<script src="/benchmarks.js?v=4" defer></script></head>
 <body th:with="nav='benchmarks'" data-section="benchmarks" th:attr="data-api=${benchmarkApi}">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main bench-app">
 <header class="app-head"><h1>Stability benchmarks</h1>
 <div class="actions">
-<a class="btn" href="/app/proteins" title="Protein structures"><svg class="i"><use href="/icons.svg#protein"/></svg><span class="t">Protein structures</span></a>
+<a class="btn" id="openStructures" href="/app/proteins">Protein structures</a>
+<button class="btn" id="configure" aria-controls="newBenchmark" aria-expanded="false">Configure</button>
 </div></header>
-<div class="bench-layout">
-
-<aside class="bench-side" aria-label="Run a benchmark">
-<div id="historyContext" hidden></div>
-<div id="newBenchmark">
+<main class="bench-main">
+<div class="bench-width">
+<div id="newBenchmark" class="card" hidden>
+<p class="hint">Separate configuration. Browsing structures and saved reports leaves this form unchanged.</p>
 <form id="runForm">
 <label for="pdbId">PDB ID</label>
-<input id="pdbId" value="1LYZ" maxlength="4" pattern="[0-9][A-Za-z0-9]{3}" title="Four characters, e.g. 1LYZ" autocomplete="off" required>
+<input id="pdbId" placeholder="PDB ID" maxlength="4" pattern="[0-9][A-Za-z0-9]{3}" title="Four characters, e.g. 1LYZ" autocomplete="off" required>
 <label for="chainId">Chain</label>
 <input id="chainId" value="A" maxlength="2" autocomplete="off">
 <label for="goal">Engineering goal</label>
-<input id="goal" value="Enhance thermostability without losing catalytic activity" autocomplete="off" required>
+<input id="goal" autocomplete="off" required>
 <label for="sites">Protected sites</label>
-<input id="sites" value="35, 52" placeholder="35, 52" autocomplete="off">
+<input id="sites" autocomplete="off">
 <label class="check"><input type="checkbox" id="useJudge" checked><span>Rank with Agnes AI reasoning</span></label>
 <button type="submit" class="primary wide" id="runBtn">Run benchmark</button>
 </form>
 
 <h2>Benchmark proteins</h2><ul class="rows" id="presetList"></ul>
 </div>
+
+<div class="runbar card">
+<div class="identity"><span class="eyebrow">Current view</span><strong id="sumPdb">Choose a protein</strong><span class="hint" id="runStamp"></span></div>
+<label>Saved report<select id="runList"><option value="">Loading reports...</option></select></label>
+<button id="changeProtein" class="primary" aria-expanded="true" aria-controls="labPicker">Find protein</button>
+</div>
 <p class="hint" id="note" role="status"></p>
-<h2 id="runsHead" hidden>Recent runs</h2><ul class="rows" id="runList" hidden></ul>
-</aside>
-
-<main class="bench-main">
-<div class="bench-stage" id="stage">
-<div class="state">
-<svg class="i glyph"><use href="/icons.svg#chart"/></svg>
-<h2>Post-screening validation</h2>
-<p>Every mutation that clears the 3D geometry gate is scored on eight biophysical benchmarks, then ranked by Agnes AI reasoning against your engineering goal.</p>
-<ol><li><b>1–3</b> System-level safety, QC pass rate and design latency across five benchmark proteins.</li><li><b>4–8</b> ΔΔG proxy, ΔTm, salt bridges, surface solubility and evolutionary fit for each candidate.</li></ol>
-<p class="hint" id="stageHint"></p>
+<section id="searchCard" class="card">
+<section id="labPicker" aria-label="Protein picker">
+<div id="targetSearch">
+<label for="targetQuery">Search by protein name, gene, UniProt accession, or PDB ID</label>
+<div class="target-line">
+<input type="search" id="targetQuery" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="targetMatches" placeholder="Search public structures" autocomplete="off" maxlength="64">
+<button type="button" class="primary" id="resolveTarget">Search</button>
 </div>
+<div id="targetMatches" role="listbox" aria-label="UniProt matches" hidden></div>
+</div>
+<p id="targetNotice" class="v-help" role="status"></p>
+<div id="targetExamples" hidden><small>Try an example</small><div class="v-row"></div></div>
+<div class="v-row" id="localTools">
+<button type="button" id="openLocal" class="btn">Load local .pdb file</button>
+<input type="file" id="labUpload" accept=".pdb,.ent" hidden>
+<span class="v-help">Browser only &middot; Up to 12 MB</span>
+</div>
+</section>
+<div id="localPreview" hidden>
+<strong id="localName"></strong>
+<p>Private preview. Coordinates stay in this tab.</p>
+<button type="button" class="btn" id="closeLocal">Close preview</button>
 </div>
 
-<div class="bench-result" id="result" hidden>
-<div class="bench-summary card">
-<div class="sum-main"><span class="pill" id="sumPdb"></span><h2 id="sumGoal"></h2><p class="meta" id="sumMeta"></p><nav id="runLinks" aria-label="Review this report"></nav></div>
-<div class="sum-judge"><span class="eyebrow">Agnes AI judge</span><p id="judgeLine"></p><p class="rec" id="recLine"></p></div>
+</section>
+<div class="bench-layout">
+<div class="analysis-column">
+<nav class="bench-tabs" aria-label="Benchmark views" role="tablist">
+<button type="button" role="tab" aria-controls="overview">Overview</button>
+<button type="button" role="tab" aria-controls="plotView">Coordinates</button>
+<button type="button" role="tab" aria-controls="notesView">Report notes</button>
+<button type="button" role="tab" aria-controls="matrixView">Compare runs</button>
+</nav>
+<section id="overview" role="tabpanel">
+<div id="structureSummary" class="card panel-content"></div>
+<div id="stage" class="card panel-content"><h2>Saved reports</h2><p id="stageHint" class="hint"></p><div id="matches"></div></div>
+<div id="result" hidden>
+<section id="roundReview" class="card panel-content" aria-label="Recorded rounds"></section>
+<section class="card panel-content"><h2>Recorded baselines</h2><div id="baselines"></div>
+<p class="hint">Reported rates are aggregated across this run. Missing observations are left blank.</p></section>
+<details class="card panel-content"><summary>Benchmark data &amp; proxy estimates</summary>
+<p class="hint">Heuristic estimates require review. The stability proxies ranked near chance on S669 and do not establish experimental performance.</p>
+<div id="cards"></div></details>
 </div>
-
-<details id="runStructure" class="card">
-<summary>3D structure <span id="viewerId"></span></summary>
-<p class="hint" id="viewerStatus" role="status"></p>
-<div id="runModel"></div>
-<button class="btn" type="button" id="resetStructure">Reset view</button>
-</details>
-<p class="hint">Saved estimates and model interpretations require independent review. Proxy scores do not establish experimental stability.</p>
-<h3 class="bench-h">Eight benchmarks</h3>
-<div class="bench-cards" id="cards"></div>
-
-<section id="roundReview" aria-label="Recorded rounds"></section>
-<h3 class="bench-h">Candidate scorecard</h3>
+</section>
+<section id="plotView" role="tabpanel" hidden>
+<div class="card panel-content"><h2>Coordinate explorer</h2>
+<div id="plotTools" hidden><div class="two"><label>Horizontal axis<select id="plotX"></select></label><label>Vertical axis<select id="plotY"></select></label></div>
+<div id="scatter"></div>
+<div class="two"><label>First position <input id="plotStart" type="range" min="1"></label><label>Last position <input id="plotEnd" type="range" min="1"></label></div>
+<p class="hint" id="plotted"></p><div class="line"><button class="btn" id="fullRange">Full range</button><button class="btn" id="swapAxes">Swap axes</button></div></div>
+<p id="plotHelp" class="hint"></p></div>
+</section>
+<section id="notesView" role="tabpanel" hidden>
+<p id="noNotes" class="card panel-content">Open a saved report to read its notes.</p>
+<div id="noteReader" hidden>
+<section class="card panel-content">
+<span class="eyebrow">Saved report</span><h2 id="sumGoal"></h2><p class="hint" id="sumMeta"></p>
+<p id="judgeLine"></p><p id="recLine"></p>
+<label>Review status for this report<select id="reviewStatus"><option>Unreviewed</option><option>In review</option><option>Reviewed</option><option>Needs correction</option></select></label>
+<p class="hint" id="reviewNotice"></p>
+</section>
+<section class="card panel-content"><h2>Recorded commentary</h2>
+<label>Report entry<select id="entryList"></select></label><div id="verdicts"></div><div id="behavioral"></div>
+<p class="hint">Model-generated commentary. Verify claims against primary evidence.</p>
+</section>
+<details class="card panel-content" id="scoreDetails"><summary>Original scorecard</summary>
 <div class="bench-tablewrap"><table class="bench-table">
 <thead><tr><th>#</th><th>Mutation</th><th>Composite</th><th>ΔΔG<br><small>kcal/mol</small></th><th>ΔTm<br><small>°C</small></th><th>Salt bridges</th><th>Solubility</th><th>BLOSUM62</th><th>Structure</th><th>Clearance<br><small>Å</small></th><th>Protein Lab</th></tr></thead>
 <tbody id="candBody"></tbody></table></div>
 <p class="empty" id="candEmpty" hidden>No mutation passed the 3D geometry gate for this run.</p>
 
-<h3 class="bench-h">Agnes AI verdicts</h3>
-<div class="verdicts" id="verdicts"></div>
-
-<h3 class="bench-h">Behavioral analysis</h3>
-<div class="verdicts" id="behavioral"></div>
-
-<h3 class="bench-h">Structure highlights</h3>
-<div class="highlights" id="highlights"></div>
+<h3>Recorded highlights</h3><div class="highlights" id="highlights"></div></details>
+</div></section>
+<section id="matrixView" role="tabpanel" hidden>
+<div class="card panel-content"><h2>Report comparison</h2><p class="hint">Select two saved reports to compare their coverage and runtime.</p>
+<div class="two"><label>Report A<select id="leftRun"></select></label><label>Report B<select id="rightRun"></select></label></div>
+<div id="comparison"></div></div>
+<div class="card panel-content"><h2>Suite overview</h2><p class="hint">Latest saved report per structure and chain. Reference proteins without saved data remain visible.</p>
+<div id="matrix"></div></div>
+</section>
 </div>
-</main>
+<aside class="card panel-content" id="runStructure" aria-label="3D structure">
+<div class="line between"><h2>3D structure</h2><span class="tag" id="viewerId">No target</span></div>
+<div id="structureControls" hidden>
+<div class="source-grid">
+<label>Structure Source<select id="labSource"></select></label>
+<label>Chain<select id="labChain"></select></label>
+</div>
+<div id="targetIds"><span>PDB ID <b id="currentPdb"></b></span><span>UniProt Accession <b id="currentAcc"></b></span></div>
+</div>
 
-</div></div></body></html>
+<div id="viewerBox"><div id="runModel"></div><div id="viewerStatus" role="status">Choose a structure or load a local PDB file.</div></div>
+<div class="line"><button class="btn" id="resetStructure">Reset view</button><button class="btn" id="styleStructure">Surface</button><button class="btn" id="zoomStructure">Focus</button></div>
+<div id="positionInfo" class="hint" role="status"></div>
+<nav id="runLinks" class="line" aria-label="Review this report"></nav>
+</aside>
+</div></div></main></div></body></html>

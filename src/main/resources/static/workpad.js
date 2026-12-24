@@ -461,7 +461,7 @@ function workflowLinks(id,source,acc,hasAf,variant){
   if((board.get('model')||board.get('protein'))===id)context.chain=board.get('chain');
   row.append(link(RunReview.url('proteins',context),'View 3D structure','btn'));
   row.append(link(RunReview.url('protein-research',context),'Open in Protein Lab','btn'));
-  if(context.pdb)row.append(link(RunReview.url('benchmarks',context),'Benchmark history','btn'));
+  row.append(link(RunReview.url('benchmarks',context),context.pdb?'Benchmark history':'Benchmark viewer','btn'));
   // mutations.js only enters mutation mode for an AlphaFold model of a UniProt entry (source=af + accession).
   if(acc&&hasAf){const p={id:acc,source:'af',mode:'mutations'};if(variant)p.variant=variant;row.append(link('/app/proteins?'+new URLSearchParams(p),variant?`Check ${variant} stability`:'Mutation / stability check','btn'))}
   return row;
