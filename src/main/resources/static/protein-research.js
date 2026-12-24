@@ -62,7 +62,7 @@ async function changeRun(run,attach){
  try{
    await request('/api/agent/sessions/'+run.id+'/lab?'+new URLSearchParams({project:project.id,stage,attach}),{method:'POST'});
    run.labLinks=(run.labLinks||[]).filter(k=>k!==key);if(attach)run.labLinks.push(key);
-   agentPanel();LabExplorer.refreshSources();EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||LabViz.dirty()||busy});warn('');
+   agentPanel();LabViz.refreshReview();LabExplorer.refreshSources();EvidenceDesk.open(project,{stages,go,issue,linkedRuns,reportUrl,dirty:()=>dirty||briefDirty||LabViz.dirty()||busy});warn('');
  }catch(e){warn(e.message)}finally{busy=false}
 }
 $('attachRun').onclick=()=>{if(!$('savedRuns').value)warn('Select a saved run first.');else changeRun(reports.find(r=>r.id===$('savedRuns').value),true)};
@@ -207,6 +207,7 @@ function historyPanel(){
        const row=node('div');row.append(node('strong',label),node('p',(before||'—')+' → '+(after||'—')));changes.append(row);
      };
      for(const k of ['title','question','protein','report'])diff(k,old[k],project[k]);
+     LabReview.compare(old,project,stages,diff);
      const prior=new Map(old.entries.map(e=>[e.id,e]));
      for(const e of project.entries){
        const was=prior.get(e.id),label=stages[e.stage][0]+' · '+e.fields[0];
@@ -340,6 +341,8 @@ function reviewTitle(r){
 }
 async function show(){
  briefDirty=false;warn('');$('summary').replaceChildren();$('export').disabled=!project.revision;
+ $('handoff').hidden=!!project.revision||!project.report;
+ $('handoff').textContent='Saving creates a project with this report in every literature shelf and links this stage back to the Research Agent.';
  $('revision').textContent=project.revision?'PROJECT BRIEF   /   REVISION '+project.revision:'PROJECT BRIEF';
  const reportMenu=form.elements.report;
  if(project.report&&![...reportMenu.options].some(o=>o.value===project.report))reportMenu.add(new Option('Linked review (unavailable)',project.report));
@@ -380,13 +383,25 @@ function choices(list){
 async function save(next,stamp){
  if(busy)return;
  next.workspaceView=LabViz.snapshot(next,stamp);
+ if(new Blob([JSON.stringify(next)]).size>3999000){warn('Project exceeds 4 MB. Detach the PDB reference or choose a smaller file before saving.');return}
  $('labSplit').inert=true;
  busy=true;warn('');
  document.querySelectorAll('#bench form :is(input,textarea,select,button)').forEach(n=>n.disabled=true);
  try{
    project=await request(api+'/'+next.id,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(next)});
    const list=[...$('projects').options].filter(x=>x.value&&x.value!==project.id).map(x=>({title:x.text,id:x.value}));
+   const origin=reports.find(r=>r.id===project.report);
+   let linkFailed=false;
+   if(!next.revision&&origin&&origin.phase==='complete'){
+     const key=project.id+'/'+stage;
+     try{
+       await request('/api/agent/sessions/'+encodeURIComponent(origin.id)+'/lab?'+new URLSearchParams({project:project.id,stage}),{method:'POST'});
+       origin.labLinks=[...new Set([...(origin.labLinks||[]),key])];
+     }catch{linkFailed=true}
+   }
    choices([project,...list]);EvidenceDesk.portfolio([project,...list]);await show();
+   if(linkFailed)warn('Project saved with the report. Use Phase Literature to retry the stage link.');
+   else warn('Saved revision '+project.revision+'.');
  }catch(e){warn(e.message)}
  finally{busy=false;$('labSplit').inert=false;document.querySelectorAll('#bench form :is(input,textarea,select,button)').forEach(n=>n.disabled=false)}
 }
@@ -432,7 +447,7 @@ $('cancelRecord').onclick=()=>{editRecord(null);warn('')};
 $('newProject').onclick=()=>{if(discard()){project=blank();$('projects').value='';history.replaceState(null,'',locationFor(stage));show();$('setup').open=true;form.elements.title.focus()}};
 $('projects').onchange=async e=>{
  const id=e.target.value;if(!id||!discard()){e.target.value=project.revision?project.id:'';return}
- try{project=await request(api+'/'+id);await show()}catch(ex){warn(ex.message)}
+ try{project=await request(api+'/'+id);stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;await show()}catch(ex){warn(ex.message)}
 };
 $('export').onclick=()=>{
  if(dirty||briefDirty||LabViz.dirty()||busy){warn('Finish your edits before exporting.');return}
@@ -470,6 +485,7 @@ async function init(){
  const from=!params.has('project')&&['protein','report','pdb','acc'].some(k=>params.has(k));
  const id=params.get('project')||(!from&&localStorage.getItem('syntheos.protein.project'));
  project=id&&list.some(x=>x.id===id)?await request(api+'/'+id):blank();
+ if(!params.has('stage')&&stages[project.workspaceView?.lastStage])stage=Number(project.workspaceView.lastStage);
  if(from){
    project.protein=(params.get('pdb')||params.get('protein')||params.get('acc')||'').slice(0,64);project.source=params.get('pdb')?'pdb':params.get('source')||'';
    project.report=params.get('report')||'';project.question=reports.find(r=>r.id===project.report)?.question||'';

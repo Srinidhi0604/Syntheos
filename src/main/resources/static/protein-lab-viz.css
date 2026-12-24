@@ -59,3 +59,17 @@
 #labPins blockquote,#labCanvas blockquote{border-left:3px solid #208575;margin:10px 0;padding:10px;overflow-wrap:anywhere}
 @media(max-width:1090px){#labSplit{grid-template-columns:minmax(0,1fr)}#labSide{position:static;max-height:none}#modelHost{height:350px}}
 @media(max-width:640px){#labSide,#dashboard{padding:12px}#labSplit .line{flex-wrap:wrap}#labSplit .v-row{gap:5px}#modelHost{height:285px}#labTabs button{font-size:11px}#labSplit #labHeading{font-size:20px}}
+
+#fileViewer{position:relative;height:clamp(265px,40vh,480px);background:#f4faf7;border:1px solid #d3e5dd;border-radius:14px;overflow:hidden}
+#fileViewer iframe{border:0;display:block;width:100%;height:100%}
+#fileStatus,#handoff,.review-step p{overflow-wrap:anywhere;font-size:13px;white-space:pre-wrap}
+#labSplit #stageReview{margin-top:22px;padding-top:14px}
+#labSplit #stageReview h3{margin:0}
+.review-step{padding:12px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.review-step p{flex-basis:100%}
+.review-badge{font-size:12px;border-radius:14px;background:#e6f3ed;color:#115749;padding:5px 10px}
+#path button[data-review]{position:relative}
+#path button:is([data-review="Reviewed"],[data-review="Recheck"],[data-review="Draft"]):after{content:attr(data-review);position:absolute;top:8px;right:6px;padding:3px 6px;background:#deefe7;color:#15594c;border-radius:12px;font-size:10px}
+#path button[data-review="Recheck"]:after{background:#ffedcb;color:#764e16}
+#labSplit #modelStatus{white-space:normal}
+@media(max-width:800px){#labTabs{display:grid;grid-template-columns:1fr 1fr}}

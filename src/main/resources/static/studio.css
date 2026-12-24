@@ -23,3 +23,7 @@
 #labContext a{color:inherit;font-weight:550;text-decoration:underline}
 
 .studio-create textarea{display:block;width:100%;padding:10px;margin:10px 0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-input);border-radius:10px}.studio-create textarea[hidden]{display:none}
+
+#labContext{align-items:center;max-height:106px;overflow:auto}
+#labContext .lab-start{display:inline-flex;align-items:center;gap:7px;background:#e2f4ec;border-radius:18px;padding:7px 13px;color:#12584b;text-decoration:none}
+#labContext .lab-start:hover{background:#c9e8dc}

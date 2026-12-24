@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/protein-lab-viz.css">
 <script src="/structure-viewer.js" defer></script>
 <script src="/protein-lab-math.js" defer></script>
+<script src="/lab-review.js" defer></script>
 <script src="/protein-lab-viz.js" defer></script>
 <script src="/protein-research.js?v=5" defer></script>
 </head>
@@ -32,6 +33,7 @@
 <label>Protein or structure ID<input name="protein" maxlength="64" placeholder="UniProt or PDB accession"></label></div>
 <label>Research question<textarea name="question" rows="2" maxlength="3000" placeholder="What would you like to establish from the evidence?"></textarea></label>
 <label>Link a literature review<select name="report"><option value="">No report linked</option></select></label>
+<p id="handoff" hidden></p>
 <div class="line"><button class="primary">Save brief</button><button type="button" id="cancelBrief" class="btn">Cancel</button></div>
 </form></details></section>
 <div id="reportScan"></div>
@@ -43,6 +45,7 @@
 <h2 id="labHeading"></h2>
 <p role="status" id="labStatus"></p>
 <div id="labCanvas"></div>
+<section id="stageReview" class="v-block" aria-label="Review this stage"></section>
 </section>
 <details id="rawLab"><summary>Lab Records, Custody &amp; CSV Import</summary>
 <section class="paper" id="explorer"  aria-label="Phase analysis">
@@ -60,6 +63,7 @@
 <button role="tab" aria-controls="labModel">3D Structure View</button>
 <button role="tab" aria-controls="labPapers">Phase Literature</button>
 <button role="tab" aria-controls="labPins">Pinned Annotations</button>
+<button role="tab" aria-controls="labFile">My PDB</button>
 </div>
 <section id="labModel" role="tabpanel">
 <div class="v-row"><strong id="modelLabel">No target</strong><label>Chain <select id="labChain"></select></label></div>
@@ -68,6 +72,15 @@
 <div class="v-row"><button id="resetModel" class="btn">Reset view</button><button class="btn" id="toggleStyle">Surface</button><button class="btn" id="focusModel">Zoom to selection</button></div>
 <p class="v-key">Chain colours &middot; Yellow outline = selection</p>
 <div id="selectedLabel"></div>
+</section>
+<section id="labFile" role="tabpanel" hidden>
+<h3>Project reference</h3>
+<p>View a local PDB file across all five stages. Save the project to include the first model's protein coordinates in its history and evidence package. Only attach files you can share with this workspace.</p>
+<label>Choose a PDB file (up to 2 MB)<input type="file" id="labUpload" accept=".pdb,.ent"></label>
+<p id="fileStatus" role="status"></p>
+<div id="fileViewer" hidden></div>
+<div class="v-row"><button class="btn" id="fileReset">Reset</button><button class="btn" id="fileRemove">Detach reference</button></div>
+<p class="v-help">Separate visual reference. The public structure and its charts stay unchanged. File contents are never included in agent prompts.</p>
 </section>
 <section id="labPins" role="tabpanel" hidden></section>
 <section id="labPapers" role="tabpanel" hidden>

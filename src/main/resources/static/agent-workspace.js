@@ -8,6 +8,11 @@ function showLabContext(session){
  const host=$('labContext');host.replaceChildren();
  const links=session?[...(session.labLinks||[])]:labTarget&&new URLSearchParams(location.search).has("project")?[labTarget.get('project')+'/'+labTarget.get('stage')]:[];
  host.hidden=!links.length;
+ if(session&&phaseOf(session)==='complete'){
+   const start=make('a','lab-start',links.length?'New lab project':'Start Protein Lab project');
+   start.href='/app/protein-research?'+new URLSearchParams({report:session.id,stage:0});
+   start.prepend(Shell.icon('protein'));host.append(start);host.hidden=false;
+ }
  for(const key of links){
    const [project,stage]=key.split('/');
    const a=make('a',null,'Protein Lab · '+labStages[stage]+' ↗');

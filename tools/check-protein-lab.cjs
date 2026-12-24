@@ -35,3 +35,30 @@ test('Markdown includes view, review and source context',()=>{
   for(const s of ['Structure & Sequence Dashboard Summary','1LYZ','P00698','Region','Exact text','10.1234/test','r12','Reviewed','MW summary'])assert.ok(md.includes(s));
   assert.ok(markdown({},'').includes('Sequence estimates unavailable.'));
 });
+const review=require('../src/main/resources/static/lab-review.js');
+test('reference view keeps only validated first-model ATOM records',()=>{
+  const sample=review.coordinates(text);
+  assert.ok(sample.startsWith('ATOM'));
+  assert.ok(!sample.includes('HEADER'));
+  assert.equal(review.coordinates(sample+'ENDMDL\n'+sample),sample);
+  assert.throws(()=>review.coordinates('HEADER no coordinates'));
+  assert.throws(()=>review.coordinates('ATOM  <script>'));
+  assert.throws(()=>review.coordinates('A'.repeat(2000001)));
+});
+test('stage review is tied to saved records and evidence context',()=>{
+  const p={protein:'1LYZ',revision:4,entries:[]};
+  const c={project:p,stage:1,linkedRuns:()=>[]};
+  const v={ph:7,stageReviews:{1:{note:'Source checked',pending:'review'}}};
+  review.capture(c,p,v);
+  assert.equal(v.stageReviews[1].revision,5);
+  assert.equal(review.state(c,v,1),'Reviewed');
+  assert.equal(review.state(c,v,3),'Open');
+  v.ph=7.5;
+  assert.equal(review.state(c,v,1),'Recheck');
+  v.ph=7;
+  p.entries.push({stage:3,id:'elsewhere',recorded:'today'});
+  assert.equal(review.state(c,v,1),'Reviewed');
+  p.entries.push({stage:1,id:'current',recorded:'today'});
+  assert.equal(review.state(c,v,1),'Recheck');
+  assert.ok(review.markdown(v,[['One'],['Two']]).includes('Source checked'));
+});

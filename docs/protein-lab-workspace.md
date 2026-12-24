@@ -22,3 +22,11 @@ The 3D pane uses the shared same-origin iCn3D wrapper. It loads one coordinate f
 6. Open a project without workspaceView and confirm records and prior revisions still render. Check all five drawers and stage-linked agent URLs on narrow and desktop layouts.
 
 Run the Java test suite with the supplied Maven wrapper and the dashboard unit tests with `node --test tools/check-protein-lab.cjs`. Run write-enabled integration checks only on disposable volumes.
+
+## From an Agent report to a later review
+
+On a completed Agent session select **Start Protein Lab project**, check the research question and linked report, and save the brief. The report appears in all five literature shelves. The initial stage links back to the originating Agent session. Additional sessions can be linked independently per stage.
+
+Stage 01 accepts a public identifier. With UniProt metadata available, the public record picker switches between the predicted model and listed experimental structures. These may cover different residues. Select **My PDB** for a separate visual reference from a fixed-width PDB or ENT file up to 2 MB. This viewer retains only first-model ATOM records, requires protein alpha carbons, and does not process mmCIF, ligands or later models. The original file digest, name and retained coordinates are included when saving the project. They are accessible to local workspace users and included in JSON evidence packages. Detaching a reference leaves prior revisions intact. Do not attach files you cannot share. Public charts use the public target only.
+
+Add review notes per stage. Save view keeps drafts. **Save stage review** stores a revision and its context. **Recheck** indicates a change in the target, file, linked sessions, record timestamps or relevant view settings. This check uses identifiers and timestamps and does not compare underlying paper text. Use Revision history to compare snapshots and **Save re-review** to record another assessment. Stage 05 lists recorded observations separately from review notes. Reopening a project without a stage parameter resumes the last saved stage. A stage review is a self-attestation, separate from assigned review decisions.

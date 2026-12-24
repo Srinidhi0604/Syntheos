@@ -30,6 +30,7 @@ const LabViz=(()=>{
       t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$(name).hidden=!on;
     }
     if(id==='labModel')requestAnimationFrame(()=>viewer.resize());
+    if(id==='labFile'&&v)LabReview.showFile(v,touch);
     $('labSide').scrollTop=0;
   }
   tabs.forEach((t,i)=>{
@@ -57,6 +58,7 @@ const LabViz=(()=>{
   };
   function touch(){
     changed=true;v.reviewedAt=null;$('saveView').textContent='Save changes';
+    $('stageReview').update?.();
     if($('ack'))$('ack').checked=false;
     if($('ackTime'))$('ackTime').textContent='Review pending';
   }
@@ -71,21 +73,28 @@ const LabViz=(()=>{
       chainId:w.chainId??(init?q.get('chain')||'':''),ph:Number.isFinite(w.ph)?w.ph:7,
       pins:Array.isArray(w.pins)?w.pins.filter(x=>x&&typeof x.label==='string'):[],notes:w.notes||''};
   }
+  function refreshReview(){
+    LabReview.render(ctx,v,touch);
+  }
   function render(c){
     const reset=c.project!==ctx?.project;
     ctx=c;
     if(reset){
       v=defaults(c.project);changed=false;$('saveView').textContent='Save view';
       comparison=[];selectedPaper=null;
+      LabReview.reset();
+      if(!$('labFile').hidden)LabReview.showFile(v,touch);
     }
     const agent=new URL($('askStage').href,location.href);
     const subject=target()||c.project.protein||c.project.title;
     if(subject&&subject!==c.project.protein)agent.searchParams.set('q',subject+' / '+c.stages[c.stage][0]+' / Review the published evidence and cite sources.');
     if(!c.project.revision){agent.searchParams.delete('project');agent.searchParams.delete('stage')}
     $('labAsk').href=agent.href;
+    $('askStage').href=agent.href;
     $('labAsk').title=c.project.revision?'Start a stage-linked review':'Save a brief to link new research';
     $('labPhase').textContent='0'+(c.stage+1)+' / '+c.stages[c.stage][0];
     $('labHeading').textContent=stageTitles[c.stage];
+    refreshReview();
     if(loaded!==targetKey())load();
     else paint();
   }
@@ -114,6 +123,7 @@ const LabViz=(()=>{
     v.chainId=chain;$('labChain').value=chain;
     rows=model.chains.get(chain);stats=LabMath.stats(rows.map(r=>r.aa).join(''));
     anchor=0;pick([]);selectedPaper=null;
+    $('stageReview').update?.();
     if(manual){v.runId=null;touch()}
     paint();
   }
@@ -153,6 +163,7 @@ const LabViz=(()=>{
     const data=await extra;if(mine!==token)return;
     meta=data;
     if(meta&&ctx.stage===0&&!host.contains(document.activeElement))paint();
+    if(!data&&v.uniprotAccession&&ctx.stage===0)msg(host,'UniProt metadata unavailable. Retry the public lookup with Load structure.');
     if(meta&&ctx.stage===2&&paperPins.length)paint();
   }
   function selectTarget(id,accession=''){
@@ -167,6 +178,7 @@ const LabViz=(()=>{
     const ask=new URL($('labAsk').href);
     ask.searchParams.set('q',id+' / '+ctx.stages[ctx.stage][0]+' / Review the published evidence and cite sources.');
     $('labAsk').href=ask.href;
+    $('askStage').href=ask.href;
   }
   function metrics(box,pairs){
     const grid=add(box,'div',null,'v-metrics');
@@ -179,6 +191,7 @@ const LabViz=(()=>{
     input.placeholder='Name, PDB or UniProt ID';input.setAttribute('aria-label',input.placeholder);input.value=target();
     accession.placeholder='Linked UniProt (optional)';accession.setAttribute('aria-label',accession.placeholder);accession.value=v.uniprotAccession||'';
     button(controls,'Load structure',()=>selectTarget(input.value,accession.value));
+    button(controls,'View local PDB',()=>tab('labFile'));
     if(!target())button(controls,'Open 1LYZ',()=>selectTarget('1LYZ'));
     const matches=add(host,'div',null,'v-row');
     let timer;
@@ -204,7 +217,24 @@ const LabViz=(()=>{
         pick(rows.slice(i-3,i+4));tab('labModel');$('focusModel').click();
       },'Seven observed residues per window. Gaps are left blank.');
     }
+    if(v.pdbId)link(host,'Open PDB record','https://www.rcsb.org/structure/'+encodeURIComponent(v.pdbId));
+    if(v.uniprotAccession){
+      const links=row(host);
+      link(links,'UniProt record','https://www.uniprot.org/uniprotkb/'+encodeURIComponent(v.uniprotAccession)+'/entry');
+      link(links,'AlphaFold DB prediction','https://alphafold.ebi.ac.uk/entry/'+encodeURIComponent(v.uniprotAccession));
+      msg(host,'Predicted structure confidence describes local coordinates. Synthesis outcomes require independent experimental records.');
+    }
     if(meta){
+      const sourceBox=block(host,'Public structure records');
+      const sources=row(sourceBox),pickSource=add(sources,'select');
+      pickSource.setAttribute('aria-label','Public structure record');
+      pickSource.add(new Option('Predicted model / '+meta.accession,meta.accession));
+      for(const code of (meta.pdbIds||[]))if(pdb(code))pickSource.add(new Option('PDB / '+code,code));
+      if(v.pdbId&&!(meta.pdbIds||[]).includes(v.pdbId)){
+        msg(sourceBox,'The current PDB ID is not listed for this accession. Check the source association.');
+      }else pickSource.value=target();
+      button(sources,'View record',()=>selectTarget(pickSource.value,meta.accession));
+      msg(sourceBox,'UniProt lists '+(meta.pdbIds||[]).length+' PDB entries. Switching records changes the view. Save a revision to keep it.');
       msg(host,meta.accession+' / '+meta.organism+' / UniProt length '+meta.length+' / '+meta.name);
       const seq=rows.map(r=>r.aa).join(''),offset=meta.sequence?.indexOf(seq)??-1;
       if(rows.length)msg(host,offset>=0&&offset===meta.sequence.lastIndexOf(seq)?
@@ -542,6 +572,7 @@ const LabViz=(()=>{
       };
     }
     msg(media,ids.size?'Conceptual media do not establish scientific validity.':'Link a saved report in the project brief to view its media.');
+    LabReview.overview(host,ctx,v);
     const sign=block(host,'Human review');
     const input=add(sign,'textarea');input.rows=3;input.placeholder='Reviewer notes';input.setAttribute('aria-label',input.placeholder);input.value=v.notes;input.maxLength=4000;
     input.oninput=()=>{v.notes=input.value;touch()};
@@ -574,8 +605,9 @@ const LabViz=(()=>{
         view.chainId='';view.runId=null;
       }
     }
+    LabReview.capture(ctx,next,view);
     view.reviewedAt=stamp||null;
     return view;
   }
-  return {render,snapshot,dirty:()=>changed,markdown:()=>LabMath.markdown(v,summary()),tab};
+  return {render,snapshot,refreshReview,dirty:()=>changed,markdown:()=>[...LabMath.markdown(v,summary()),...LabReview.markdown(v,ctx.stages,ctx)],tab};
 })();
