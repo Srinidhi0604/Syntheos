@@ -19,7 +19,8 @@ const viewer=StructureViewer.create($('viewerHost'),{rotate:true,onResidue:(a,ex
   const i=state.stripItems.findIndex(x=>x.chain===a.chain&&String(x.resi)===String(a.resi));
   if(i>=0){setCur(i,{scroll:true});if(i!==state.sel)select(i,extend)}
 }});
-const originalProject=new URLSearchParams(location.search).get('project');
+const incoming=RunReview.context(new URLSearchParams(location.search));
+const originalProject=incoming.project;
 const state={kind:null,accession:null,name:'',details:null,source:null,pdbId:null,text:null,residues:[],colour:null,predicted:false,token:0,cur:-1,sel:-1};
 
 /* ---------- small helpers ---------- */
@@ -146,7 +147,16 @@ async function showStructure({source,id,file},mine=++state.token){
   loading(`Loading ${source==='af'?'the predicted model of '+id:id}…`);hideModel();
   const entry={source,id,file,kind:source==='af'?'predicted':'experimental'};
   if(!await draw(mine,{entry,downloadName:(source==='af'?'AF-'+id:id)+'.pdb',retry:()=>showStructure({source,id,file},++state.token)}))return;
-  if(mine===state.token)history.replaceState(null,'',state.kind==='uniprot'?`?id=${state.accession}&source=${source}${source==='pdb'?'&pdb='+id:''}`:state.kind==='pdb'?`?id=${id}&source=pdb`:location.pathname);
+  if(mine===state.token){
+    history.replaceState(null,'',state.kind==='uniprot'?`?id=${state.accession}&source=${source}${source==='pdb'?'&pdb='+id:''}`:state.kind==='pdb'?`?id=${id}&source=pdb`:location.pathname);
+    const url=new URL(location.href);
+    if(originalProject)url.searchParams.set('project',originalProject);
+    if(incoming.runId&&state.source==='pdb'&&state.pdbId===incoming.pdb){
+      url.searchParams.set('runId',incoming.runId);
+      if(incoming.chain)url.searchParams.set('chain',incoming.chain);
+    }
+    history.replaceState(null,'',url);
+  }
 }
 // Fetches (when the entry has no text), draws and then fills the page. Returns true when the model is showing.
 async function draw(mine,{entry,downloadName,retry}){
@@ -311,6 +321,9 @@ $('imageBtn').onclick=()=>{
 };
 $('projectBtn').onclick=()=>{
   const params=new URLSearchParams(location.search);
+  if(incoming.runId&&state.source==='pdb'&&state.pdbId===incoming.pdb){
+    location.href=RunReview.url('protein-research',incoming);return;
+  }
   if(originalProject){location.href='/app/protein-research?project='+encodeURIComponent(originalProject);return}
   const lab=new URLSearchParams({protein:params.get('id')||state.accession||'',source:params.get('source')||''});
   if(state.source==='pdb'&&state.pdbId)lab.set('pdb',state.pdbId);

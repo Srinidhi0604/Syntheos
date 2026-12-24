@@ -44,3 +44,12 @@ Open a structure, select a chain, and adjust the controls below the stage headin
 | 03 | Select a residue or Shift-select a range. The ruler uses straight-line distances between recorded alpha carbons. The radius changes the 3D outline only. Use **Keep span** to include an endpoint distance in the next revision. For multiple chains the violet border uses the chosen distance cutoff in the supplied file. |
 | 04 | Compare values above or below a cutoff. Missing values and exact ties are excluded from the highlighted set. Percentages use all recorded values as the denominator. AlphaFold pLDDT represents model confidence. Local files retain the generic B-column label. |
 | 05 | Filter observed residue counts by annotation coverage or recorded secondary structure. Categories can overlap. Inspect the five-stage summary before saving a review. Counts alone do not establish accessibility or experimental outcomes. |
+
+## Review a saved report across pages
+
+1. In Workpad, look up a public identifier and select **Open in Protein Lab**. A public structure ID or UniProt accession travels in the URL. Browser-only coordinates stay in the local tab.
+2. Choose an experimental structure and chain. In Stage 03 or 04, **Review saved benchmarks** opens a separate tab filtered to the current PDB and chain. Save project changes first if you want the new tab to reopen that revision.
+3. Select a saved report. Its **3D structure** panel opens the public PDB file on demand. The audit counts come from the rounds present in the saved file. An absent round is never reconstructed. Select a scorecard row to find the corresponding saved commentary. **Search literature** prepares a question about the original structure and its primary publication. The researcher decides whether to submit it.
+4. **View run in Protein Lab 3D** returns to Stage 04. The run selector accepts full IDs or unambiguous prefixes of at least eight characters. A mismatched chain, structure or ambiguous ID cannot select a different report. Use **Save view** to retain the selection. Direct links with a run ID open the saved-analysis stage. Ordinary project links retain the existing zero-based stage convention.
+
+The archive uses the existing GET routes for the run list and individual records. Opening a report never starts a new benchmark. Links use identifiers only and omit project annotations, engineering goals and uploaded files.

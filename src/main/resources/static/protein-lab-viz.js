@@ -160,7 +160,7 @@ const LabViz=(()=>{
     rows=model.chains.get(chain);stats=LabMath.stats(rows.map(r=>r.aa).join(''));
     anchor=0;pick([]);selectedPaper=null;
     $('stageReview').update?.();
-    if(manual){v.runId=null;touch()}
+    if(manual){v.runId=null;if(!local)clearRunLink();touch()}
     paint();
   }
   $('labChain').onchange=e=>setChain(e.target.value);
@@ -213,7 +213,7 @@ const LabViz=(()=>{
     id=id.trim().toUpperCase();accession=accession.trim().toUpperCase();
     if(!(pdb(id)||acc(id))||accession&&!acc(accession)){status('Enter a four-character PDB ID or UniProt accession.');return}
     if(ctx.targetBlocked()||local){status('Finish the current edit first.');return}
-    retargeted=true;delete v.display;
+    retargeted=true;delete v.display;clearRunLink();
     v.pdbId=pdb(id)?id:'';v.uniprotAccession=pdb(id)?accession:id;v.chainId='';v.runId=null;
     if(!ctx.project.revision){
       const f=$('projectForm').elements;
@@ -528,6 +528,19 @@ const LabViz=(()=>{
     pick(selection);
   }
 
+  const archiveRef=RunReview.context(new URLSearchParams(location.search));
+  let initialRun=true;
+  function clearRunLink(){
+    initialRun=false;ctx.updateRun('');
+    const url=new URL(location.href);
+    if(!url.searchParams.has('runId'))return;
+    for(const key of ['runId','pdb','chain','acc'])url.searchParams.delete(key);
+    url.searchParams.set('stage',String(ctx.stage));
+    window.history.replaceState(null,'',url);
+  }
+  function reportContext(){
+    return {project:ctx.project.revision?ctx.project.id:'',pdb:v.pdbId,acc:v.uniprotAccession,chain:v.chainId};
+  }
   function history(){
     const box=block(host,'Saved analysis records');
     const base=($('bench').dataset.api||'/').replace(/\/$/,'')+'/api/v1/design';
@@ -535,14 +548,16 @@ const LabViz=(()=>{
     const select=add(box,'select');select.setAttribute('aria-label','Saved analysis');
     const panel=add(box,'div');
     const current=drawToken;
+    const request=initialRun&&archiveRef.runId&&(!archiveRef.project||!ctx.project.revision||archiveRef.project===ctx.project.id)?archiveRef:null;
     select.add(new Option('Choose a recorded run',''));
     const runs=new Map();
     function display(run){
       panel.replaceChildren();if(!run)return;
+      link(panel,'Open full report in Benchmarks',RunReview.url('benchmarks',{...reportContext(),runId:run.run_id})).className='btn';
       msg(panel,'Saved output only. Heuristic proxies are unvalidated estimates. Reported S669 ranking performance was near chance. Model commentary requires review.');
       msg(panel,'Run '+run.run_id+' / '+(run.generated_at||'Date unavailable'));
       for(const card of run.scorecards||[]){
-        const m=card.metrics||{},label=String(card.mutation||'Recorded row');
+        const m=card.metrics||{},label=RunReview.formatFieldValue(card.mutation||'Recorded row');
         const entry=add(panel,'details');
         add(entry,'summary',label);
         const pos=label.match(/^([A-Z])(-?\d+)[A-Z]$/);
@@ -551,13 +566,20 @@ const LabViz=(()=>{
         if(!r)msg(entry,'No unambiguous coordinate match.');
         for(const [title,names] of [['Recorded geometry',['active_site_clearance_A','steric_clash','disulfide_safe','oligomer_safe']],['Heuristic estimates',['ddG_kcal_mol','predicted_dTm_C','composite_score_100']]]){
           add(entry,'strong',title);
-          const values=names.filter(k=>m[k]!=null||card[k]!=null).map(k=>k+' = '+(m[k]??card[k]));
+          const values=names.filter(k=>m[k]!=null||card[k]!=null).map(k=>k+' = '+RunReview.formatFieldValue(m[k]??card[k]));
           msg(entry,values.join(' / ')||'Not recorded');
         }
       }
       if(!run.scorecards?.length)msg(panel,'No scorecards recorded.');
     }
-    select.onchange=()=>{v.runId=select.value;touch();display(runs.get(select.value))};
+    select.disabled=true;
+    select.onchange=()=>{
+      v.runId=select.value;initialRun=false;ctx.updateRun(select.value);touch();display(runs.get(select.value));
+      const url=new URL(location.href);
+      if(v.runId){url.searchParams.set('runId',v.runId);url.searchParams.set('stage','4')}
+      else{url.searchParams.delete('runId');url.searchParams.set('stage','3')}
+      window.history.replaceState(null,'',url);
+    };
     (async()=>{
       const result=await read(base);
       const ids=(result.runs||[]).filter(id=>/^[a-f0-9-]{1,64}$/i.test(id));
@@ -572,6 +594,21 @@ const LabViz=(()=>{
           if(!ids.includes(r.run_id)||String(r.protein?.pdb_id).toUpperCase()!==v.pdbId||String(r.protein?.chain_id)!==v.chainId)continue;
           runs.set(r.run_id,r);select.add(new Option(r.run_id,r.run_id));
         }
+      }
+      if(current!==drawToken)return;
+      select.disabled=false;
+      if(request){
+        initialRun=false;
+        const key=RunReview.resolve(ids,request.runId),record=runs.get(key);
+        if(!record||!RunReview.matches(record,request)){
+          note.textContent='Run unavailable, ambiguous or mismatched with this project and chain. No changes made.';
+          return;
+        }
+        if(v.runId!==key){
+          v.runId=key;v.reviewedAt=null;
+          $('stageReview').update?.();
+        }
+        tab('labModel');
       }
       note.textContent=runs.size+' matching saved runs.'+(skipped?' '+skipped+' unavailable.':'');
       if(v.runId&&runs.has(v.runId)){select.value=v.runId;display(runs.get(v.runId))}
@@ -590,7 +627,7 @@ const LabViz=(()=>{
       const b=button(timeline,[expiry||e.recorded?.slice(0,10),e.fields[0],e.fields[1],state].join(' / '),()=>{detail.replaceChildren();record(detail,e)});
       if(days!==null&&days<=30)b.classList.add('v-gap');
     }
-    if(v.pdbId)history();
+    if(v.pdbId&&rows.length)history();
   }
   function review(){
     controls();
@@ -643,6 +680,12 @@ const LabViz=(()=>{
     if(ctx.stage&&!rows.length){
       msg(host,'No coordinate data loaded. Saved records remain accessible.');
       button(host,'Choose a structure',()=>ctx.go(0));
+    }
+    if(!local&&v.pdbId&&rows.length&&[2,3].includes(ctx.stage)){
+      const target=row(host);
+      const bench=link(target,'Review saved benchmarks',RunReview.url('benchmarks',reportContext()));
+      bench.className='btn primary';bench.target='_blank';bench.rel='noopener';
+      link(target,'Protein structures',RunReview.url('proteins',reportContext())).className='btn';
     }
     [explorer,sequence,ribbon,lots,review][ctx.stage]();
     pins();

@@ -75,6 +75,23 @@ def create_design(request: DesignRequest):
     }
 
 
+def recorded_rounds(run):
+    """Summarize only rows present in the archive, without inferring later rounds."""
+    groups = {}
+    for entry in run.get("evaluated") or []:
+        if not isinstance(entry, dict):
+            continue
+        number = entry.get("round")
+        if type(number) is not int or number < 1:
+            continue
+        group = groups.setdefault(number, {"round": number, "total": 0, "passed": 0, "rejected": 0})
+        group["total"] += 1
+        status = str(entry.get("status", "")).lower()
+        if status in ("passed", "rejected"):
+            group[status] += 1
+    return [groups[key] for key in sorted(groups)]
+
+
 @app.get("/api/v1/design/{run_id}")
 def get_design(run_id: str):
     run = _load(run_id)
@@ -82,6 +99,7 @@ def get_design(run_id: str):
         "run_id": run["run_id"],
         "protein": run["protein"],
         "ai": run["ai"],
+        "recorded_rounds": recorded_rounds(run),
         "benchmarks": run["benchmarks"],
         "ranked_verdicts": run["ranked_verdicts"],
         "executive_recommendation": run["executive_recommendation"],

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stability benchmarks · EvidenceLab</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/benchmarks.css?v=1"><script src="/shell.js"></script><script src="/benchmarks.js?v=2" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/benchmarks.css?v=1"><script src="/shell.js"></script><script src="/run-review.js" defer></script><script src="/structure-viewer.js" defer></script><script src="/benchmarks.js?v=3" defer></script></head>
 <body th:with="nav='benchmarks'" data-section="benchmarks" th:attr="data-api=${benchmarkApi}">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main bench-app">
@@ -10,6 +10,8 @@
 <div class="bench-layout">
 
 <aside class="bench-side" aria-label="Run a benchmark">
+<div id="historyContext" hidden></div>
+<div id="newBenchmark">
 <form id="runForm">
 <label for="pdbId">PDB ID</label>
 <input id="pdbId" value="1LYZ" maxlength="4" pattern="[0-9][A-Za-z0-9]{3}" title="Four characters, e.g. 1LYZ" autocomplete="off" required>
@@ -22,8 +24,10 @@
 <label class="check"><input type="checkbox" id="useJudge" checked><span>Rank with Agnes AI reasoning</span></label>
 <button type="submit" class="primary wide" id="runBtn">Run benchmark</button>
 </form>
-<p class="hint" id="note" role="status"></p>
+
 <h2>Benchmark proteins</h2><ul class="rows" id="presetList"></ul>
+</div>
+<p class="hint" id="note" role="status"></p>
 <h2 id="runsHead" hidden>Recent runs</h2><ul class="rows" id="runList" hidden></ul>
 </aside>
 
@@ -40,16 +44,24 @@
 
 <div class="bench-result" id="result" hidden>
 <div class="bench-summary card">
-<div class="sum-main"><span class="pill" id="sumPdb">1LYZ</span><h2 id="sumGoal"></h2><p class="meta" id="sumMeta"></p></div>
+<div class="sum-main"><span class="pill" id="sumPdb"></span><h2 id="sumGoal"></h2><p class="meta" id="sumMeta"></p><nav id="runLinks" aria-label="Review this report"></nav></div>
 <div class="sum-judge"><span class="eyebrow">Agnes AI judge</span><p id="judgeLine"></p><p class="rec" id="recLine"></p></div>
 </div>
 
+<details id="runStructure" class="card">
+<summary>3D structure <span id="viewerId"></span></summary>
+<p class="hint" id="viewerStatus" role="status"></p>
+<div id="runModel"></div>
+<button class="btn" type="button" id="resetStructure">Reset view</button>
+</details>
+<p class="hint">Saved estimates and model interpretations require independent review. Proxy scores do not establish experimental stability.</p>
 <h3 class="bench-h">Eight benchmarks</h3>
 <div class="bench-cards" id="cards"></div>
 
+<section id="roundReview" aria-label="Recorded rounds"></section>
 <h3 class="bench-h">Candidate scorecard</h3>
 <div class="bench-tablewrap"><table class="bench-table">
-<thead><tr><th>#</th><th>Mutation</th><th>Composite</th><th>ΔΔG<br><small>kcal/mol</small></th><th>ΔTm<br><small>°C</small></th><th>Salt bridges</th><th>Solubility</th><th>BLOSUM62</th><th>Structure</th><th>Clearance<br><small>Å</small></th></tr></thead>
+<thead><tr><th>#</th><th>Mutation</th><th>Composite</th><th>ΔΔG<br><small>kcal/mol</small></th><th>ΔTm<br><small>°C</small></th><th>Salt bridges</th><th>Solubility</th><th>BLOSUM62</th><th>Structure</th><th>Clearance<br><small>Å</small></th><th>Protein Lab</th></tr></thead>
 <tbody id="candBody"></tbody></table></div>
 <p class="empty" id="candEmpty" hidden>No mutation passed the 3D geometry gate for this run.</p>
 

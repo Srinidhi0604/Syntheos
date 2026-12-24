@@ -72,3 +72,31 @@
   .bench-summary{grid-template-columns:1fr}
   .sum-judge{border-left:0;border-top:1px solid var(--line);padding:16px 0 0}
 }
+
+#newBenchmark[hidden],.bench-app [hidden]{display:none!important}
+#newBenchmark form{margin-bottom:12px}
+#historyContext{background:#edf7f2;border-radius:15px;padding:16px}
+#historyContext h2{color:#174e44;font-size:18px;margin:8px 0 12px}
+#runLinks{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+#runLinks a,.vcard a.btn,#historyContext a{font-size:13px;white-space:normal}
+.vcard,.bench-summary,.bcard{overflow-wrap:anywhere;min-width:0}
+.vcard p,.sum-judge p,.bcard dd{white-space:pre-line}
+.vcard a.btn{margin-top:10px}
+.vcard.linked-note{outline:2px solid #208675;background:#f0faf5}
+.bench-table tbody tr{cursor:pointer}
+.bench-table tbody tr:hover td{background:#eaf6ef}
+.note-link{border:0;background:transparent;color:#006756;text-decoration:underline;text-underline-offset:3px;padding:3px;cursor:pointer}
+#runStructure{padding:14px 18px;margin:12px 0 6px}
+#runStructure summary{cursor:pointer;font-weight:600}
+#viewerId{margin-left:8px;color:#06745f}
+#runModel{position:relative;height:clamp(300px,43vh,540px);margin-block:10px}
+#runModel iframe{display:block;width:100%;height:100%;border:0}
+.rounds{display:flex;gap:12px;flex-wrap:wrap;padding:0;margin:0;list-style:none}
+.rounds li{display:flex;align-items:center;flex-wrap:wrap;gap:8px 16px;border-radius:12px;padding:14px 18px;background:#eaf6f0;color:#194f43;font-size:13px}
+.rounds li+li:before{content:'\2192'}
+.bench-result{width:100%;max-width:1100px;min-width:0}
+.bench-main,.bench-tablewrap{max-width:100%;min-width:0}
+.note-jump{margin-left:8px}
+.bench-table .btn{font-size:12px;height:auto;padding:4px 8px}
+#historyContext .btn{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:900px){.bench-main{padding:14px}.bench-layout{grid-template-columns:minmax(0,1fr)}.bench-app:has(#historyContext:not([hidden])) .bench-main:has(#result[hidden]){order:1}.bench-stage{min-height:180px}}

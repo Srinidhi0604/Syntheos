@@ -284,7 +284,7 @@ window.EvidenceDesk=(()=>{
       for(const id of runs)if(/^[0-9a-f]{32}$/i.test(id))selector.add(new Option(id,id));
       hint.textContent=selector.length>1?'Selection applies to this export only.':'No saved runs available.';
     }).catch(()=>{hint.textContent='Benchmark history unavailable. Export without an attachment.'});
-    link(attachments,'View benchmark history','/app/benchmarks?project='+c.p.id);
+    link(attachments,'View benchmark history','/app/benchmarks?view=history&project='+c.p.id);
     const choices=group(parent);
     button(choices,'Printable dossier ↓',()=>save('html'));
     button(choices,'Download evidence package ↓',()=>save('json'));

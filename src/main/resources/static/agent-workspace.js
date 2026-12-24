@@ -8,6 +8,15 @@ function showLabContext(session){
  const host=$('labContext');host.replaceChildren();
  const links=session?[...(session.labLinks||[])]:labTarget&&new URLSearchParams(location.search).has("project")?[labTarget.get('project')+'/'+labTarget.get('stage')]:[];
  host.hidden=!links.length;
+ const archive=RunReview.context(new URLSearchParams(location.search));
+ if(!session&&archive.runId&&archive.pdb){
+   const back=make('a',null,'Back to saved benchmark');
+   back.href=RunReview.url('benchmarks',archive);host.append(back);host.hidden=false;
+   if(!links.length){
+     const lab=make('a',null,'View in Protein Lab');
+     lab.href=RunReview.url('protein-research',archive);host.append(lab);
+   }
+ }
  if(session&&phaseOf(session)==='complete'){
    const start=make('a','lab-start',links.length?'New lab project':'Start Protein Lab project');
    start.href='/app/protein-research?'+new URLSearchParams({report:session.id,stage:0});
@@ -16,7 +25,7 @@ function showLabContext(session){
  for(const key of links){
    const [project,stage]=key.split('/');
    const a=make('a',null,'Protein Lab · '+labStages[stage]+' ↗');
-   a.href='/app/protein-research?'+new URLSearchParams({project,stage});host.append(a);
+   a.href=!session&&archive.runId&&archive.pdb?RunReview.url('protein-research',archive):'/app/protein-research?'+new URLSearchParams({project,stage});host.append(a);
  }
 }
 const STRUCTURED=['review','pharma'];

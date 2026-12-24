@@ -1,0 +1,53 @@
+// Shared conventions for opening an existing report. Never submit a design from a URL.
+const RunReview=(()=>{
+  'use strict';
+  const idPattern=/^[a-f0-9-]{8,64}$/i;
+  function formatFieldValue(value,depth=0){
+    if(value==null||value==='')return '\u2014';
+    if(typeof value!=='object')return String(value).replace(/\[object Object\]/g,'\u2014');
+    if(depth>=8)return '\u2026';
+    const nested=v=>formatFieldValue(v,depth+1);
+    if(Array.isArray(value))return value.map(nested).join(' \u00b7 ')||'\u2014';
+    const entries=Object.entries(value).filter(([,x])=>x!=null&&x!=='');
+    if(entries.length===1&&['summary','effect','details'].includes(entries[0][0]))return nested(entries[0][1]);
+    return entries.map(([key,x])=>key.replace(/_/g,' ')+' \u2014 '+nested(x)).join('\n')||'\u2014';
+  }
+  function context(params){
+    const project=params.get('project')||params.get('projectId')||'';
+    const pdb=(params.get('pdb')||'').toUpperCase();
+    const acc=(params.get('acc')||'').toUpperCase();
+    const chain=params.get('chain')||'';
+    const runId=params.get('runId')||'';
+    return {project:/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(project)?project:'',
+      pdb:/^[1-9][A-Z0-9]{3}$/.test(pdb)?pdb:'',
+      acc:/^(?:[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})$/.test(acc)?acc:'',
+      chain:/^[a-z0-9]{1,2}$/i.test(chain)?chain:'',runId:idPattern.test(runId)?runId:''};
+  }
+  function resolve(ids,key){
+    if(!idPattern.test(key||''))return '';
+    const valid=ids.filter(id=>typeof id==='string'&&idPattern.test(id));
+    if(valid.includes(key))return key;
+    const matches=valid.filter(id=>id.startsWith(key));
+    return matches.length===1?matches[0]:'';
+  }
+  function matches(run,c){
+    return !!run?.protein&&(!c.pdb||String(run.protein.pdb_id).toUpperCase()===c.pdb)&&
+      (!c.chain||run.protein.chain_id===c.chain);
+  }
+  function url(page,c){
+    const p=new URLSearchParams();
+    for(const key of ['project','pdb','chain','acc','runId'])if(c[key])p.set(key,c[key]);
+    if(page==='protein-research')p.set('stage',c.runId?'4':String(c.stage??0));
+    if(page==='benchmarks')p.set('view','history');
+    if(page==='agent'){
+      if(c.project)p.set('stage','3');
+      p.set('q','Find published sources for the original structure of PDB '+c.pdb+(c.chain?', chain '+c.chain:'')+'. Cite the primary paper and describe the reported experimental limitations.');
+    }
+    if(page==='proteins'){
+      p.set('id',c.acc||c.pdb);p.set('source',c.pdb?'pdb':'af');
+    }
+    return '/app/'+page+'?'+p;
+  }
+  return {context,resolve,matches,url,formatFieldValue};
+})();
+if(typeof module!=='undefined')module.exports=RunReview;

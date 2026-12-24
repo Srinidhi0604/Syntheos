@@ -16,6 +16,9 @@ const $=id=>document.getElementById(id),form=$('projectForm'),entry=$('entry'),a
 const params=new URLSearchParams(location.search),uuid=()=>crypto.randomUUID();
 let stage=Number(params.get('stage')),project,reports=[],papers=[],editing=null,busy=false,dirty=false,briefDirty=false;
 if(!stages[stage])stage=0;
+// Run permalinks use the visible stage number. Legacy project URLs use zero-based indices.
+const requestedRun=RunReview.context(params);
+if(requestedRun.runId)stage=3;
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 const action=(label,fn)=>{const b=node('button',label,'text-action');b.type='button';b.onclick=fn;return b};
 const link=(label,url)=>{const a=node('a',label);a.href=url;return a};
@@ -108,7 +111,14 @@ function renderPath(){
    if(stage===i)b.setAttribute('aria-current','step');path.append(b);
  });
  const active=path.children[stage];path.scrollLeft=active.offsetLeft-path.children[0].offsetLeft;
- if(project.revision)history.replaceState(null,'',locationFor(stage));
+ if(project.revision){
+   const url=new URL(locationFor(stage),location.href);
+   if(stage===3&&requestedRun.runId&&requestedRun.project===project.id){
+     url.searchParams.set('stage','4');url.searchParams.set('runId',requestedRun.runId);
+     for(const key of ['pdb','chain','acc'])if(requestedRun[key])url.searchParams.set(key,requestedRun[key]);
+   }
+   history.replaceState(null,'',url);
+ }
 }
 function issue(e){
  const f=e.fields,missing=[];
@@ -257,6 +267,9 @@ function renderStage(){
  $('rawLab').open=false;
  renderPath();review();trace();agentPanel();
  LabViz.render({stage,project,stages,go,related,linkedRuns,reportUrl,
+   updateRun(id){
+     Object.assign(requestedRun,{runId:id,project:project.id});
+   },
    blocked:()=>busy||dirty||briefDirty,
    targetBlocked:()=>busy||dirty||(briefDirty&&!!project.revision),
    commit:stamp=>{
@@ -488,16 +501,17 @@ async function init(){
  reports=await request('/api/agent/sessions').catch(()=>[]);
  const select=form.elements.report;
  reports.filter(r=>r.phase==='complete').forEach(r=>select.add(new Option(r.question,r.id)));
- const from=!params.has('project')&&['protein','report','pdb','acc'].some(k=>params.has(k));
+ const from=(!params.has('project')||requestedRun.runId&&!list.some(x=>x.id===requestedRun.project))&&['protein','report','pdb','acc'].some(k=>params.has(k));
  const id=params.get('project');
  project=id&&list.some(x=>x.id===id)?await request(api+'/'+id):blank();
- if(!params.has('stage')&&stages[project.workspaceView?.lastStage])stage=Number(project.workspaceView.lastStage);
+ if(!requestedRun.runId&&!params.has('stage')&&stages[project.workspaceView?.lastStage])stage=Number(project.workspaceView.lastStage);
  if(from){
    project.protein=(params.get('pdb')||params.get('protein')||params.get('acc')||'').slice(0,64);project.source=params.get('pdb')?'pdb':params.get('source')||'';
    project.report=params.get('report')||'';project.question=reports.find(r=>r.id===project.report)?.question||'';
    project.title=(project.protein||project.question).slice(0,160);
  }
  choices(list);await show();
+ if(requestedRun.runId&&id&&!project.revision)warn('Project unavailable. Showing the public structure separately.');
 }
 init().catch(e=>warn(e.message));
 })();
