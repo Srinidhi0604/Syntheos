@@ -48,5 +48,12 @@ if(process.argv.includes('--write')){
   assert.deepEqual((await (await get(path)).json()).content.receipt,receipt);
   assert.equal((await (await get(path+'/1')).json()).content.text,'Draft 0');
   assert.equal((await (await get(path+'/history')).json()).length,2);
+  const topology={source:null,claim:'Review',target:'',evidence:'',nodes:[{id:'a',kind:'note',label:'Note',x:60,y:90}]};
+  const diagram=t=>json('PUT',{revision:2,content:{items:[],text:'',topology:t}});
+  await get(path,diagram({...topology,nodes:[{...topology.nodes[0],next:'a'}]}),400);
+  await get(path,diagram(topology),201);
+  await get(path,diagram(topology),409);
+  assert.deepEqual((await (await get(path+'/3')).json()).content.topology,topology);
+  assert.equal((await (await get(path+'/1')).json()).content.topology,undefined);
 }
 console.log('Platform checks passed.');

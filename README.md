@@ -145,9 +145,17 @@ To use another OpenAI-compatible service, such as an Agnes endpoint if it offers
 
 ## Workpad
 
-`/app/workpad` is a blank canvas. Draw a protein the way you would on paper — a coil for a helix, a straight line or arrow for a strand, a blob for a domain — write the names, accessions, mutations and the hypothesis beside it, and ask Syntheos what is already known about the thing you just drew and what it would take to test it.
+Open [Topology Studio](http://localhost:8080/app/workpad) to import a public structure or start an editable schematic. [1LYZ, chain A](http://localhost:8080/app/workpad?pdb=1LYZ&chain=A) is a quick example on an empty board. An existing diagram stays in place until you confirm a replacement.
 
-Nothing on the page is invented. Every number is either computed from your own input by a formula written in the code, or fetched live from UniProt, AlphaFold DB or the RCSB PDB. A step that cannot be answered says why and reports no number at all.
+1. Search for a protein or enter a PDB or UniProt identifier. Choose a structure and chain. The importer uses observed residues in the first model, maps matching `HELIX` and `SHEET` endpoints, and draws yellow links for same-chain `SSBOND` pairs. Inter-chain bonds show both endpoint labels. Unassigned spans remain explicit when header records are absent. Missing range endpoints are skipped.
+2. Select a mapped block to highlight its observed residues in iCn3D. Click a residue on the selected chain to find the block. Select a label to edit its text or type. The original range stays linked. Diagram positions, directions, annotations and motifs are schematic. Editing them leaves the coordinates unchanged.
+3. Choose **Motifs** or drag a block from the toolbar. Select a free end, choose **Link N to C**, then click the next block. Each path has one predecessor and one successor at most. Moving blocks reroutes the connectors. Use **Bridge to** for an illustrative disulfide link. Drag a domain container to move the enclosed block centers with it.
+4. Enter a claim, identifier and supporting citation under **Hypothesis & evidence**. The Research Agent link fills the Deep composer for review. The Protein Lab link opens the first stage with the specified structure. The Project board section opens saved projects and revisions.
+5. Export SVG or PNG for a clean figure with the ink and vector layers. Browser drafts and project revisions preserve the graph, sources and written claim. Reopening a linked board fetches the coordinates again. The diagram remains editable if 3D rendering is unavailable.
+
+**Snap / Beautify** is optional. Turn it on to convert new pen strokes into editable blocks or click a label on existing ink to correct its classification. **Type / Paste Notes & OCR** keeps handwriting tools and legacy sketch analysis separate from the diagram. Typed notes, vector editing and file export work without an OCR server.
+
+Run `node --test tools/check-workpad-topology.cjs` for the diagram tests.
 
 ### The goal
 
@@ -157,7 +165,7 @@ That is the target. This table is what the target needs against what the code do
 
 | Step of the goal | State today | How |
 |---|---|---|
-| Propose a structure by drawing it | **Built** | Vector canvas plus a geometry reader that names helices, strands, loops and domains and orders them N-to-C |
+| Propose a structure by drawing it | **Built** | Editable blocks with explicit N-to-C links, imported ranges and an optional ink reader |
 | Does it already exist in AlphaFold DB or the PDB? | **Built** | Live UniProt entry, AlphaFold mean pLDDT, PDB cross-references and the title, method and resolution of a named PDB entry |
 | Compare the proposed fold with the solved one | **Partly built** | Counts the `HELIX` and `SHEET` records in the real structure file and sets them against your drawn counts. There is no alignment and no per-residue correspondence |
 | Fold the proposed sequence de novo | **Unavailable upstream** | The public ESMFold endpoint this app folds with was retired; see [the fold step](#why-the-fold-step-is-unavailable) |
@@ -172,14 +180,15 @@ That is the target. This table is what the target needs against what the code do
 
 | Tool | Shortcut | Behaviour |
 |---|---|---|
+| Select | `V` | Inspect, drag and link diagram blocks |
 | Pen | `P` | Freehand stroke, kept as points rather than pixels, so the shape reader can measure it |
-| Eraser | `E` | Removes whole strokes; erased strokes never reach the shape reader |
+| Eraser | `E` | Masks ink with white strokes. Use Delete in the inspector for diagram blocks |
 | Text label | `T` | Click, then type. **Typed labels skip OCR entirely**, so the whole page works with no GPU and no OCR server |
-| Undo / redo | `Ctrl+Z` / `Ctrl+Shift+Z` or `Ctrl+Y` | Stroke-level |
+| Undo / redo | `Ctrl+Z` / `Ctrl+Shift+Z` or `Ctrl+Y` | Ink and diagram edits |
 | Clear | — | Asks first |
 | Download PNG | — | `workpad.png`, white background |
 
-The canvas uses pointer events, so a stylus or a touchscreen works as well as a mouse. It autosaves to `localStorage` under `syntheos.workpad.v1`, so a reload keeps the drawing. Nothing is sent to the server until you ask for it.
+The canvas uses pointer events, so a stylus or a touchscreen works as well as a mouse. It autosaves to `localStorage` under `syntheos.workpad.v1`, so a reload keeps the drawing. Search, structure lookup and linked project history use the server.
 
 ### How a sketch is read
 
@@ -194,7 +203,7 @@ The canvas uses pointer events, so a stylus or a touchscreen works as well as a 
 | **Arrow** | A short stroke within 22 px of a strand's end is folded into that strand and marks its direction, rather than counting as an element of its own |
 | **Unknown** | Anything fitting worse than 0.45 confidence is reported as unknown, not forced into the nearest class |
 
-Each element carries its own confidence. Reading order — left to right within a row, rows top to bottom — gives a topology string such as `β-α-β`, plus the plain form `strand-helix-strand`. A text label within 70 px of an element's box is attached to it. Strokes under 14 px are counted as noise and reported as ignored.
+The legacy ink reader assigns its own confidence. Its reading order — left to right within a row, rows top to bottom — gives a topology string such as `β-α-β`, plus the plain form `strand-helix-strand`. A text label within 70 px of an element's box is attached to it. Strokes under 14 px are counted as noise and reported as ignored.
 
 ### What one pass returns
 

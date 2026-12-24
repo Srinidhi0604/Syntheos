@@ -1,17 +1,34 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workpad · EvidenceLab</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/workpad.css?v=1"><script src="/shell.js"></script><script src="/workpad-shapes.js?v=1" defer></script><script src="/run-review.js" defer></script><script src="/workpad.js?v=2" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/workpad.css?v=1"><script src="/shell.js"></script><script src="/workpad-shapes.js?v=1" defer></script><script src="/run-review.js" defer></script><link rel="stylesheet" href="/workpad-studio.css">
+<script src="/protein-lab-math.js" defer></script><script src="/structure-viewer.js" defer></script>
+<script src="/workpad-topology.js" defer></script><script src="/workpad-studio.js" defer></script><script src="/workpad.js?v=3"  defer></script></head>
 <body th:with="nav='workpad'" data-section="workpad">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main wp-app">
-<header class="app-head"><h1>Workpad</h1>
+<header class="app-head"><h1>Workpad <span>Topology Studio</span></h1>
 <div class="actions">
-<button type="button" class="btn primary" id="analyzeBtn"><svg class="i"><use href="/icons.svg#search"/></svg><span class="t">Analyze sketch</span></button>
+<button class="btn" id="downloadBtn">Export PNG</button>
+<button class="btn primary" id="exportSvg"><svg class="i"><use href="/icons.svg#download"/></svg>Export Clean SVG</button>
 </div></header>
 <div class="wp-layout">
 <section class="wp-board" aria-label="Sketch board">
+<div class="ts-search">
+<label for="structureQuery">Load PDB / UniProt as 2D Diagram</label>
+<div class="ts-row">
+<div class="ts-combo"><input id="structureQuery" maxlength="140" type="search" autocomplete="off" placeholder="Search by protein, gene, PDB or UniProt ID" aria-controls="structureHits"><div id="structureHits" hidden></div></div>
+<button id="loadStructure" class="btn primary">Import</button>
+<select id="structureSource" aria-label="Structure source" hidden></select>
+<select id="diagramChain" aria-label="Chain" hidden></select>
+</div>
+<p class="hint" id="importStatus" role="status">Use a public structure, drop a motif or draw your own schematic.</p>
+</div>
+<div id="palette" role="toolbar" aria-label="Structural blocks">
+<details id="motifs"><summary>Motifs</summary><div><small>Illustrative templates</small></div></details>
+</div>
 <div class="wp-tools" role="toolbar" aria-label="Drawing tools">
 <div class="wp-group" role="group" aria-label="Tool">
-<button type="button" class="wp-tool" id="toolPen" data-tool="pen" aria-pressed="true" title="Pen (P)">Pen</button>
+<button type="button" class="wp-tool" data-tool="select" title="Select / move (V)">Select</button>
+<button type="button" class="wp-tool" id="toolPen"  data-tool="pen" aria-pressed="true" title="Pen (P)">Pen</button>
 <button type="button" class="wp-tool" id="toolEraser" data-tool="eraser" aria-pressed="false" title="Eraser (E)">Eraser</button>
 <button type="button" class="wp-tool" id="toolText" data-tool="text" aria-pressed="false" title="Text label (T)">Text</button>
 </div>
@@ -30,16 +47,32 @@
 <button type="button" class="wp-tool" id="undoBtn" aria-label="Undo (Ctrl+Z)" title="Undo (Ctrl+Z)">Undo</button>
 <button type="button" class="wp-tool" id="redoBtn" aria-label="Redo (Ctrl+Shift+Z)" title="Redo (Ctrl+Shift+Z)">Redo</button>
 <button type="button" class="wp-tool" id="clearBtn" aria-label="Clear the workpad" title="Clear">Clear</button>
-<button type="button" class="wp-tool" id="downloadBtn" aria-label="Download as PNG" title="Download PNG"><svg class="i"><use href="/icons.svg#download"/></svg></button>
 </div>
 </div>
-<div class="wp-canvas-wrap" id="canvasWrap">
+<label class="ts-snap"><input type="checkbox" id="snapInk"> Snap / Beautify</label>
+<div id="diagramScroll"><div class="wp-canvas-wrap"  id="canvasWrap">
 <canvas id="pad" aria-label="Drawing canvas. Sketch proteins and hypotheses with mouse, pen or touch." role="img"></canvas>
-<p class="wp-placeholder" id="padEmpty">Sketch a protein, write a UniProt or PDB ID, or note a hypothesis. Use Text (T) to type a label.</p>
-</div>
+<svg id="topology" aria-label="Editable topology diagram"></svg>
+<div class="wp-placeholder" id="padEmpty"><strong>Start a topology</strong>
+<span>Import a structure above or choose a schematic to edit</span>
+<div id="starterMotifs"></div></div>
+</div></div>
 <p class="hint" id="padNote" role="status"></p>
 </section>
 <aside class="wp-side" aria-label="Analysis">
+<section class="ts-panel">
+<div class="ts-row"><h2>Linked 3D preview</h2><button id="resetPreview" class="wp-tool" disabled>Reset</button></div>
+<div id="modelPreview" hidden></div>
+<p id="previewStatus" class="hint">Import a structure to select residues in either view.</p>
+</section>
+<section class="ts-panel" id="inspector"><h2>Topology inspector</h2>
+<div id="inspectorBody"></div></section>
+<section class="ts-panel" id="hypothesis"><h2>Hypothesis &amp; evidence</h2>
+<label>Claim<textarea id="claim" maxlength="1500" rows="2" placeholder="What claim should the literature review check?"></textarea></label>
+<label>Linked PDB or UniProt ID<input id="target" maxlength="16" placeholder="Use imported structure or enter ID"></label>
+<label>Evidence or citation<textarea id="evidence" maxlength="1500" rows="2" placeholder="Supporting passage, DOI or counterevidence"></textarea></label>
+<div class="ts-row"><a class="btn primary" id="testClaim">Test in Research Agent (Deep)</a><a class="btn" id="openLab">Open in Protein Lab</a></div>
+<p class="hint" id="claimStatus"></p></section>
 <section id="boardSync">
 <h2>Project board</h2>
 <select id="boardProject" aria-label="Board project"><option value="">New project</option></select>
@@ -57,6 +90,8 @@
 <div class="wp-row"><input id="pinValue" placeholder="DOI, PDB or UniProt ID" aria-label="Source to pin" style="width:60%">
 <button id="pinSource" type="button" class="btn">Pin source</button></div>
 <div id="pinnedSources" class="wp-chips"></div>
+<details id="inkNotes"><summary>Type / Paste Notes &amp; OCR</summary>
+<button type="button" class="btn primary" id="analyzeBtn"><svg class="i"><use href="/icons.svg#search"/></svg><span class="t">Analyze sketch</span></button>
 <h2>Recognized text</h2>
 <textarea id="recText" rows="7" aria-label="Recognized text, editable" placeholder="Analyze the sketch to fill this in, or type here directly."></textarea>
 <div class="wp-row"><button type="button" class="btn" id="reanalyzeBtn">Re-analyze</button><button type="button" class="btn" id="lookupSelBtn">Look up selection</button></div>
@@ -78,8 +113,7 @@
 <div id="steps" class="wp-steps" aria-live="polite" aria-label="Pre-wet-lab analysis steps"></div>
 <h2>Proteins</h2>
 <div id="proteins" class="wp-cards"><p class="empty">No proteins detected yet.</p></div>
-<h2>Hypotheses</h2>
-<div id="hypotheses" class="wp-cards"><p class="empty">No hypotheses detected yet. Lines with words like "hypothesis", "if … then", "increases" or "→" become cards.</p></div>
+</details>
 </aside>
 </div>
 </div>

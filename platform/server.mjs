@@ -1,3 +1,4 @@
+import topology from '../src/main/resources/static/workpad-topology.js';
 import {projectApi,projectExists} from './projects.mjs';
 import {ocr as recognize} from './ocr.mjs';
 import {servePage} from './pages.mjs';
@@ -38,7 +39,7 @@ async function board(req,res,project,revision){
   let payload;
   try{payload=JSON.parse(Buffer.concat(chunks).toString())}catch{return json(res,400,{})}
   const b=payload?.content;
-  if(!Array.isArray(b?.items)||b.items.length>10000||typeof b.text!=='string'||b.text.length>50000||
+  if((b?.topology!=null&&!topology.valid(b.topology))||!Array.isArray(b?.items)||b.items.length>10000||typeof b.text!=='string'||b.text.length>50000||
     b.items.some(i=>!i||!Number.isFinite(i.width??1)||typeof i.color!=='string'||
     (i.type==='stroke'?!Array.isArray(i.points)||i.points.some(p=>!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)):
     i.type!=='label'||typeof i.text!=='string'||!Number.isFinite(i.x)||!Number.isFinite(i.y))))return json(res,400,{error:'Invalid board'});

@@ -1,5 +1,4 @@
-/* Workpad: a sketch canvas whose handwriting (OCR) and typed labels are scanned for proteins, variants and hypotheses,
-   looked up in UniProt / AlphaFold DB through /api/structures, and linked to the app's existing workflows. */
+/* Workpad keeps the original ink layer alongside an editable topology graph. */
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id);
@@ -7,15 +6,16 @@ const board=new URLSearchParams(location.hash.slice(1)||location.search);
 const scope=board.get('project')||board.get('site')||'';
 const KEY='syntheos.workpad.v1'+(scope?'::'+scope:''),BG='#ffffff',PAD=24,ERASER_SCALE=4;
 const canvas=$('pad'),wrap=$('canvasWrap'),ctx=canvas.getContext('2d');
-const st={tool:'pen',color:'#111827',width:4,items:[],undo:[],redo:[],drawing:null,editor:null,shapes:null,found:null,sequence:null};
+let studio;
+const st={topology:WorkpadTopology.empty(),tool:'pen',color:'#111827',width:4,items:[],undo:[],redo:[],drawing:null,editor:null,shapes:null,found:null,sequence:null};
 
 /* ---------- persistence ---------- */
 function save(){
   showSources();
-  try{localStorage.setItem(KEY,JSON.stringify({items:st.items,text:$('recText').value,verified:st.verified}))}
+  try{localStorage.setItem(KEY,JSON.stringify({topology:st.topology,items:st.items,text:$('recText').value,verified:st.verified}))}
   catch{$('padNote').textContent='Browser storage is full. Download this board before leaving.'}
 }
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items)){st.items=d.items;st.verified=d.verified;}if(d&&typeof d.text==='string')$('recText').value=d.text}catch{}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.items)){st.items=d.items;if(WorkpadTopology.valid(d.topology))st.topology=d.topology;st.verified=d.verified;}if(d&&typeof d.text==='string')$('recText').value=d.text}catch{}}
 
 /* ---------- rendering (always from vector data) ---------- */
 function drawItem(c,it){
@@ -31,15 +31,17 @@ function drawItem(c,it){
   }
 }
 function render(){
-  const dpr=window.devicePixelRatio||1,w=canvas.width/dpr,h=canvas.height/dpr;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=BG;ctx.fillRect(0,0,w,h);
+  const dpr=st.dpr||1,w=canvas.width/dpr,h=canvas.height/dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
   for(const it of st.items)drawItem(ctx,it);
   if(st.drawing)drawItem(ctx,st.drawing);
-  $('padEmpty').hidden=st.items.length>0||!!st.drawing;
+  $('padEmpty').hidden=st.items.length>0||st.topology.nodes.length>0||!!st.drawing;
+  if(!st.drawing)studio?.render();
   $('undoBtn').disabled=!st.undo.length;$('redoBtn').disabled=!st.redo.length;
 }
 function resize(){
-  const r=wrap.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  const r=wrap.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1,8192/Math.max(r.width,r.height),Math.sqrt(16000000/(r.width*r.height)));
+  st.dpr=dpr;
   const w=Math.max(1,Math.floor(r.width)),h=Math.max(1,Math.floor(r.height));
   if(canvas.width===w*dpr&&canvas.height===h*dpr)return;
   canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';render();
@@ -47,15 +49,17 @@ function resize(){
 new ResizeObserver(resize).observe(wrap);window.addEventListener('resize',resize);
 
 /* ---------- history ---------- */
-function commit(next){st.verified=false;st.undo.push(st.items);if(st.undo.length>200)st.undo.shift();st.redo=[];st.items=next;save();render();scheduleShapes()}
-function undo(){st.verified=false;if(!st.undo.length)return;st.redo.push(st.items);st.items=st.undo.pop();save();render();scheduleShapes()}
-function redo(){st.verified=false;if(!st.redo.length)return;st.undo.push(st.items);st.items=st.redo.pop();save();render();scheduleShapes()}
+const state=()=>({items:st.items,topology:st.topology});
+const hasBoard=()=>st.items.length||st.topology.nodes.length||st.topology.claim||st.topology.evidence||st.topology.target;
+function commit(next,topology=st.topology){if(!WorkpadTopology.valid(topology)){note("padNote","Invalid links or diagram too large.",true);return}st.verified=false;st.undo.push(state());if(st.undo.length>200)st.undo.shift();st.redo=[];st.items=next;st.topology=topology;save();render();scheduleShapes()}
+function undo(){if(!st.undo.length)return;st.verified=false;st.redo.push(state());Object.assign(st,st.undo.pop());save();render();scheduleShapes()}
+function redo(){if(!st.redo.length)return;st.verified=false;st.undo.push(state());Object.assign(st,st.redo.pop());save();render();scheduleShapes()}
 
 /* ---------- tools ---------- */
 function setTool(t){
   closeEditor(true);st.tool=t;
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===t)));
-  canvas.dataset.tool=t;
+  canvas.dataset.tool=t;wrap.dataset.tool=t;
 }
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 function pick(group,attr,fn){group.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{group.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));fn(b.dataset[attr]);if(st.tool==='eraser')setTool('pen')}))}
@@ -77,7 +81,7 @@ canvas.addEventListener('pointermove',e=>{
   if(!st.drawing||!canvas.hasPointerCapture(e.pointerId))return;
   const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of evs)st.drawing.points.push(pos(x));render();
 });
-function endStroke(e){if(!st.drawing)return;const s=st.drawing;st.drawing=null;if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);commit([...st.items,s])}
+function endStroke(e){if(!st.drawing)return;const s=st.drawing;st.drawing=null;if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(!studio.beautify(s))commit([...st.items,s])}
 canvas.addEventListener('pointerup',endStroke);canvas.addEventListener('pointercancel',endStroke);
 
 /* inline text label editor */
@@ -92,16 +96,20 @@ function openEditor(x,y){
 function closeEditor(keep){
   const ed=st.editor;if(!ed)return;st.editor=null;
   const text=ed.inp.value.trim();ed.inp.remove();
-  if(keep&&text)commit([...st.items,{type:'label',text,x:ed.x,y:ed.y,color:ed.color,size:18}]);
+  if(keep&&text){
+    commit([...st.items,{type:'label',text,x:ed.x,y:ed.y,color:ed.color,size:18}]);
+    const id=RunReview.context(new URLSearchParams({pdb:text,acc:text}));
+    if((id.pdb||id.acc)&&!st.topology.nodes.length)studio.open(text);
+  }
 }
 
 $('undoBtn').addEventListener('click',undo);$('redoBtn').addEventListener('click',redo);
 let clearArmed=null;
 $('clearBtn').addEventListener('click',()=>{
   const b=$('clearBtn');
-  if(!st.items.length)return;
+  if(!hasBoard())return;
   if(!clearArmed){b.textContent='Confirm clear';b.classList.add('danger');clearArmed=setTimeout(()=>{clearArmed=null;b.textContent='Clear';b.classList.remove('danger')},3000);return}
-  clearTimeout(clearArmed);clearArmed=null;b.textContent='Clear';b.classList.remove('danger');commit([]);note('padNote','Cleared. Undo (Ctrl+Z) brings it back.');
+  clearTimeout(clearArmed);clearArmed=null;b.textContent='Clear';b.classList.remove('danger');commit([],WorkpadTopology.empty());note('padNote','Cleared. Undo (Ctrl+Z) brings it back.');
 });
 document.addEventListener('keydown',e=>{
   const tag=(e.target.tagName||'').toLowerCase();if(tag==='input'||tag==='textarea'||tag==='select'||e.target.isContentEditable)return;
@@ -109,7 +117,7 @@ document.addEventListener('keydown',e=>{
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&k==='y'){e.preventDefault();redo();return}
   if(mod||e.altKey)return;
-  if(k==='p')setTool('pen');else if(k==='e')setTool('eraser');else if(k==='t')setTool('text');
+  if(k==='v')setTool('select');else if(k==='p')setTool('pen');else if(k==='e')setTool('eraser');else if(k==='t')setTool('text');
 });
 
 /* ---------- export ---------- */
@@ -146,19 +154,19 @@ if(reviewParams.has('review')&&window.BroadcastChannel){
   channel.onmessage=({data})=>{
     if(data==='attached'){clearTimeout(timer);send.textContent='Attached · return to viewer';}
   };
-  send.onclick=()=>{
+  send.onclick=async()=>{
     const b=bbox();
-    if(!b){send.textContent='Draw first, then attach';return}
+    if(!b&&!st.topology.nodes.length){send.textContent='Draw first, then attach';return}
     const c=document.createElement('canvas');
-    let scale=Math.min(2,960/Math.max(b.w,b.h)),png;
+    let scale=1,png;
     do{
-      png=snapshot(c,b,scale);scale/=2;
+      png=st.topology.nodes.length?await studio.png(960*scale):snapshot(c,b,Math.min(2,960/Math.max(b.w,b.h))*scale);scale/=2;
     }while(png.length>400000);
     clearTimeout(timer);send.textContent='Attaching…';channel.postMessage({png,transcript:st.verified?$('recText').value.slice(0,2000):'',sources:st.items.filter(x=>safeRef(x.href)).map(x=>x.href).slice(0,20)});
     timer=setTimeout(()=>send.textContent='Reopen from the selected residue',2500);
   };
 }
-$('downloadBtn').addEventListener('click',()=>{const a=document.createElement('a');a.href=exportPng(false);a.download='workpad.png';a.click()});
+
 
 /* ---------- detection ---------- */
 // Accession alternation is identical to StructureService.UNIPROT_REF / structure-pane.js; the prefixed forms are reused as-is.
@@ -171,11 +179,10 @@ const PDB=/\b([1-9][A-Za-z0-9]{3})\b/g;
 const AA1='ACDEFGHIKLMNPQRSTVWY',AA3={Ala:'A',Arg:'R',Asn:'N',Asp:'D',Cys:'C',Gln:'Q',Glu:'E',Gly:'G',His:'H',Ile:'I',Leu:'L',Lys:'K',Met:'M',Phe:'F',Pro:'P',Ser:'S',Thr:'T',Trp:'W',Tyr:'Y',Val:'V'};
 const VAR1=new RegExp(`\\b(?:p\\.)?([${AA1}])(\\d{1,5})([${AA1}])\\b`,'g');
 const VAR3=/\bp\.((?:Ala|Arg|Asn|Asp|Cys|Gln|Glu|Gly|His|Ile|Leu|Lys|Met|Phe|Pro|Ser|Thr|Trp|Tyr|Val))(\d{1,5})((?:Ala|Arg|Asn|Asp|Cys|Gln|Glu|Gly|His|Ile|Leu|Lys|Met|Phe|Pro|Ser|Thr|Trp|Tyr|Val))\b/g;
-const HYP=/hypothes|^\s*H\d*\s*:|\bif\b[\s\S]*\bthen\b|\bbecause\b|\b(?:increase|decrease)s?\b|stabili[sz]|destabili[sz]|\bimproves?\b|\breduces?\b|→|->/i;
 const MAX_NAMES=5;
 
 function detect(text){
-  const ids=new Map(),variants=new Map(),hyps=[],names=[];
+  const ids=new Map(),variants=new Map(),names=[];
   const addId=(key,kind,q)=>{if(!ids.has(key))ids.set(key,{key,kind,q})};
   for(const m of text.matchAll(AF))addId(m[1].toUpperCase(),'af',m[1].toUpperCase());
   for(const m of text.matchAll(UNIPROT_REF))addId(m[1],'uniprot',m[1]);
@@ -188,12 +195,11 @@ function detect(text){
   for(const v of variants.keys())ids.delete(v);
   for(const raw of text.split(/\n+/)){
     const line=raw.trim();if(!line)continue;
-    if(HYP.test(line)){hyps.push(line);continue}
     let rest=line.replace(AF,' ').replace(UNIPROT_REF,' ').replace(PDB_REF,' ').replace(VAR3,' ').replace(VAR1,' ').replace(ACC,' ');
     rest=rest.replace(PDB,t=>/[A-Za-z]/.test(t)?' ':t).replace(/[^\p{L}\p{N}\s\-\/()]/gu,' ').replace(/\s+/g,' ').trim();
     if(rest.length>=3&&rest.length<=40&&rest.split(' ').length<=4&&/\p{L}{2}/u.test(rest)&&!/^(?:pdb|uniprot|alphafold|af)$/i.test(rest)&&!names.some(n=>n.toLowerCase()===rest.toLowerCase()))names.push(rest);
   }
-  return{ids:[...ids.values()],variants:[...variants.values()],hyps,names:names.slice(0,MAX_NAMES)};
+  return{ids:[...ids.values()],variants:[...variants.values()],names:names.slice(0,MAX_NAMES)};
 }
 
 /* An amino-acid sequence written on the pad: 20+ IUPAC letters across lines, ignoring whitespace, digits and FASTA headers. */
@@ -265,14 +271,17 @@ function runShapes(){
   }catch(e){st.shapes=null}
   const overlay=$('shapeOverlay')||document.createElement('div');
   overlay.id='shapeOverlay';overlay.replaceChildren();wrap.append(overlay);
+  if(!$('snapInk').checked)return st.shapes;
   for(const shape of st.shapes?.elements||[]){
     const {x,y,w,h}=shape.bbox,box=document.createElement('span');
     const label=learned(shape);box.textContent=label?'Personal · '+label:KIND_LABEL[shape.kind]||shape.kind;
     Object.assign(box.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-    overlay.append(box);
+    const fix=document.createElement('button');fix.textContent=box.textContent;
+    fix.onclick=()=>studio.correct(shape);box.replaceChildren(fix);overlay.append(box);
   }
   return st.shapes;
 }
+$('snapInk').onchange=runShapes;
 function hasElements(){return !!(st.shapes&&st.shapes.elements&&st.shapes.elements.length)}
 function renderStructure(){
   const card=$('structCard'),body=$('structBody'),empty=$('structEmpty');
@@ -319,7 +328,7 @@ function stepCard(step,n){
 }
 // Keep the exact returned lines separate from the displayed summaries.
 let receipt=null,activeRead=null;
-const draftKey=()=>JSON.stringify([st.items,$('recText').value,!!st.verified]);
+const draftKey=()=>JSON.stringify([st.items,st.topology,$('recText').value,!!st.verified]);
 function savedReceipt(){
   if(!receipt||receipt.key!==draftKey()||!receipt.data.records.length)return null;
   return structuredClone(receipt.data);
@@ -353,7 +362,7 @@ async function runFullAnalysis(){
     elements:{helix:counts.helix||0,strand:counts.strand||0,loop:counts.loop||0,domain:counts.domain||0},
     proteins:found.ids.map(i=>i.key),
     variants:found.variants.map(v=>v.short),
-    hypothesis:found.hyps[0]||''
+    hypothesis:st.topology.claim
   };
   if(st.sequence)body.sequence=st.sequence;
   btn.disabled=true;
@@ -496,17 +505,6 @@ function proteinCard(res,variant){
   return card;
 }
 
-function hypothesisCard(text,context){
-  const card=el('article','wp-card card wp-hyp');
-  card.append(el('span','eyebrow','Hypothesis'),el('p','wp-hyp-text',text));
-  const ctxText=context.length?' Context from my sketch: '+context.join(', ')+'.':'';
-  // "deep" is an existing modeSelect option in agent-workspace.html (screens 80 sources, reports on up to 24): best fit for checking a claim against the literature.
-  const a=link('/app/agent?'+new URLSearchParams({question:'Test this hypothesis against the literature: '+text+ctxText,mode:'deep'}),'Test hypothesis','btn primary');
-  a.setAttribute('aria-label','Test hypothesis: '+text);
-  const row=el('div','wp-actions');row.append(a);card.append(row);
-  return card;
-}
-
 async function analyzeText(extra){
   const token=++runToken,text=$('recText').value;
   const found=detect(text);
@@ -533,10 +531,7 @@ async function analyzeText(extra){
     for(const r of results){const acc=r.details&&r.details.accession;if(acc){if(seen.has(acc))continue;seen.add(acc)}out.push(proteinCard(r,variant))}
     host.replaceChildren(...out);
   }
-  // hypotheses
-  const hh=$('hypotheses');
-  const context=[...found.ids.map(i=>i.key),...found.names,...found.variants.map(v=>v.short)];
-  hh.replaceChildren(...(found.hyps.length?found.hyps.map(h=>hypothesisCard(h,context)):[el('p','empty','No hypotheses detected yet. Lines with words like "hypothesis", "if … then", "increases" or "→" become cards.')]));
+
 }
 
 let debounce=null;
@@ -600,7 +595,11 @@ function pinId(raw){
   else {$('padNote').textContent='Enter a DOI or a protein accession.';return}
   $('pinValue').value='';$('padNote').textContent='';
 }
-$('pinSource').onclick=()=>pinId($('pinValue').value);
+$('pinSource').onclick=()=>{
+  const q=$('pinValue').value.trim();pinId(q);
+  const ctx=RunReview.context(new URLSearchParams({pdb:q,acc:q}));
+  if((ctx.pdb||ctx.acc)&&!st.topology.nodes.length)studio.open(q);
+};
 $('confirmText').onclick=()=>{
   if(!$('recText').value.trim()){$('ocrNote').textContent='Review or type text first.';return}
   st.verified=true;save();$('ocrNote').textContent='Saved as reviewed text on this browser.';
@@ -620,9 +619,9 @@ function showProject(message){
   if(projectMenu.value)syncStatus.append(link('/app/protein-research?project='+projectMenu.value,'Open project'));
 }
 function applyBoard(b){
-  if((st.items.length||$('recText').value)&&!confirm('Replace this browser draft with the selected board?'))return false;
+  if((hasBoard()||$('recText').value)&&!confirm('Replace this browser draft with the selected board?'))return false;
   activeRead?.abort();receipt=null;
-  st.items=b.items;st.verified=b.verified;st.undo=[];st.redo=[];st.found=null;st.sequence=null;
+  st.items=b.items;st.topology=WorkpadTopology.valid(b.topology)?b.topology:WorkpadTopology.empty();st.verified=b.verified;st.undo=[];st.redo=[];st.found=null;st.sequence=null;
   $('recText').value=b.text;$('steps').replaceChildren();$('chips').replaceChildren();
   if(Array.isArray(b.receipt?.records)&&b.receipt.records.every(r=>typeof r?.raw==='string')){
     receipt={key:draftKey(),data:b.receipt};
@@ -655,7 +654,7 @@ $('loadBoard').onclick=async()=>{
 $('saveBoard').onclick=async()=>{
   const saveBtn=$('saveBoard');
   if(activeRead){showProject('Wait for the current checks or press Stop before saving.');return}
-  if(!st.items.length&&!$('recText').value.trim()){showProject('Draw or write something first.');return}
+  if(!hasBoard()&&!$('recText').value.trim()){showProject('Draw or write something first.');return}
   saveBtn.disabled=projectMenu.disabled=true;
   try{
     const available=await fetch('/healthz');
@@ -666,11 +665,16 @@ $('saveBoard').onclick=async()=>{
       await send(projectApi+'/'+id,{id,title,revision:0,entries:[],reviews:[],protein:board.get('protein')||'',source:'',question:'',report:''});
       projectMenu.add(new Option(title,id));projectMenu.value=id;$('boardTitle').hidden=true;
     }
-    const png=bbox()?exportPng(true):'';
-    const content={receipt:savedReceipt(),items:st.items,text:$('recText').value,verified:!!st.verified,image:png.length<1000000?png:''};
+    const draft=draftKey();
+    // A missing raster preview must never prevent saving the editable board.
+    let png='',previewFailed=false;
+    try{png=st.topology.nodes.length?await studio.png(1500):bbox()?exportPng(true):''}
+    catch{previewFailed=true}
+    if(draft!==draftKey())throw Error('The drawing changed during export. Save again.');
+    const content={receipt:savedReceipt(),topology:st.topology,items:st.items,text:$('recText').value,verified:!!st.verified,image:png.length<1000000?png:''};
     const result=await send(boardApi(),{revision:baseRevision,content});
     await historyList();baseRevision=result.revision;
-    showProject('Saved board r'+result.revision+(content.receipt?' · Evidence included':receipt?' · Evidence omitted because the draft changed or no results arrived.':'')+(png&&!content.image?' • Large snapshot omitted.':''));
+    showProject('Saved board r'+result.revision+(content.receipt?' · Evidence included':receipt?' · Evidence omitted because the draft changed or no results arrived.':'')+(previewFailed?' Preview unavailable.':'')+(png&&!content.image?' • Large snapshot omitted.':''));
   }catch(e){failBoard(e)}finally{saveBtn.disabled=projectMenu.disabled=false}
 };
 $('exampleBoard').onclick=()=>{
@@ -684,7 +688,7 @@ send(projectApi).then(list=>{
   if(list.some(p=>p.id===board.get('project')))projectMenu.value=board.get('project');
   return historyList();
 }).catch(failBoard);
-load();setTool('pen');resize();render();runShapes();renderStructure();
+load();studio=WorkpadStudio.create({st,commit,setTool,save,bbox});setTool('select');resize();render();runShapes();renderStructure();
 $('boardName').textContent=(board.get('site')||board.get('title')||'Personal board')+' · Saved in this browser';
 if(board.get('site')){
   const q=new URLSearchParams({id:board.get('protein')});
@@ -693,6 +697,12 @@ if(board.get('site')){
   pin('↗ '+board.get('site'),'/app/proteins?'+q);
 }else if(board.get('protein'))pinId(board.get('protein'));
 if(board.get('doi'))pinId(board.get('doi'));
+const initial=RunReview.context(board);
+const ref=initial.pdb||initial.acc||board.get('model')||board.get('protein');
+if(!st.topology.nodes.length&&ref&&/^[a-z0-9]{4,10}$/i.test(ref)){
+  if(initial.pdb||initial.acc&&initial.chain)studio.open(ref,{pdb:initial.pdb,acc:initial.acc,chain:initial.chain||null});
+  else studio.open(ref);
+}
 showSources();
 if($('recText').value.trim())analyzeText();
 })();
