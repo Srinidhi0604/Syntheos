@@ -33,7 +33,11 @@ jobs:
           node-version: '22'
       - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs
       - run: docker compose up --build -d --wait --wait-timeout 180
-      - run: node --test platform/ocr.test.mjs tools/check-protein-lab.cjs
+      - name: Gateway and workspace tests
+        run: >-
+          node --test platform/ocr.test.mjs tools/check-protein-lab.cjs
+          tools/check-benchmark-explorer.cjs tools/check-run-review.cjs
+          tools/check-workpad-topology.cjs
       - run: python3 tools/check-page-parity.py
       - run: node platform/check.mjs --write --check-limit
       - run: docker compose exec -T -e SYNTHEOS_BASE=http://core:8081 gateway node platform/project-check.mjs --write

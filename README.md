@@ -4,7 +4,9 @@ A self-hosted literature review workspace. It searches scholarly sources, keeps 
 
 Run **docker compose up -d --build --wait** for a new local workspace. For an existing Windows checkout use **./tools/start-platform.ps1** to keep your saved projects and sessions. See [Platform setup and migration](docs/platform.md) and [Protein Lab](docs/protein-intelligence.md).
 
-Node now serves four application pages, static assets and versioned SQLite boards. Spring Boot serves the remaining pages and research APIs. Python runs as a separate service. This is a trusted local workspace. Review accounts restrict decisions only. The standalone instructions below describe the compatibility services.
+**[Developer handoff and verification guide](README-HANDOFF.md)** covers the current architecture, page ownership, saved data, cross-page links, and checks to run before the next change.
+
+The Node gateway serves eight workspace pages, public routes, static assets, projects, reviews, OCR and versioned SQLite boards. Spring Boot serves the remaining pages and research APIs. Python runs as a separate service. This is a trusted local workspace. Review accounts restrict decisions only. The standalone instructions below describe the compatibility services.
 
 ## Contents
 
