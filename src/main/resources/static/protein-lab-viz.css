@@ -98,3 +98,30 @@
  #labSplit #targetExamples .v-row{grid-template-columns:1fr}
  #targetExamples .btn{font-size:12px}
 }
+
+#labCanvas .lab-live{background:linear-gradient(160deg,#f7fcf9,white 55%);border:1px solid #d6e7df;padding:16px;border-radius:16px;margin:16px 0}
+.lab-live h3{font-size:17px;margin:0 0 14px}
+.lab-live h4{font-size:14px;color:#1a5448;margin:14px 0 4px}
+.live-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#bench .live-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px;color:#294e47;font-size:13px;margin:6px 0}
+.live-field b{font-size:12px;color:#006250;background:#e4f3ec;padding:3px 7px;border-radius:6px;font-variant-numeric:tabular-nums}
+.live-field :is(select,input,output){grid-column:1/-1;min-width:0}
+#labCanvas .live-field output{font-size:13px}
+#labCanvas .live-field input[type=range]{cursor:pointer;min-height:26px;margin:1px 0}
+.live-note{display:flex;gap:6px 12px;flex-wrap:wrap;align-items:center;font-size:13px;background:#eaf6f0;color:#35574c;border-radius:10px;padding:10px 12px;margin:12px 0}
+.live-note strong{font-weight:650;font-size:16px;color:#00554d;font-variant-numeric:tabular-nums}
+.live-note button{margin-left:auto}
+.live-bars{display:grid;gap:4px;margin:14px 0}
+#labSplit .live-bars button{display:grid;width:100%;grid-template-columns:minmax(90px,1fr) minmax(0,1.5fr) 40px;align-items:center;gap:6px;border:1px solid transparent;border-radius:8px;background:white;color:#284c44;text-align:left;padding:6px 8px}
+#labSplit .live-bars button:is(:hover,[aria-pressed=true]){background:#eaf6f0;border-color:#96ccba}
+.live-bars b{text-align:right;font-variant-numeric:tabular-nums}
+.live-track{background:#e5ece9;height:8px;border-radius:5px;overflow:hidden}
+.live-track span{display:block;height:100%;background:#07816d;border-radius:inherit}
+.live-summary{display:flex;gap:14px;align-items:baseline;font-size:13px;line-height:1.55;padding:10px 0;border-bottom:1px solid #e1ede8}
+.live-summary b{color:#066f60}
+@media(max-width:650px){.live-pair{grid-template-columns:minmax(0,1fr);gap:0}#labCanvas .lab-live{padding:10px}.live-note button{margin-left:0}}
+@media(prefers-reduced-motion:no-preference){.live-track span{transition:width .18s ease-out}}
+
+.live-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#labSplit .live-heading .btn{font-size:12px;font-weight:500;min-height:25px;padding:5px 9px;color:#32615a;background:white}
+#bench #notice:not(:empty){background:#fff6dd}

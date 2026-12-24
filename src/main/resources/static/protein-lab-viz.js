@@ -95,7 +95,10 @@ const LabViz=(()=>{
   }
   function render(c){
     const reset=c.project!==ctx?.project;
-    if(ctx&&c.stage!==ctx.stage)picker.reset();
+    if(ctx&&c.stage!==ctx.stage){
+      picker.reset();
+      if([0,3,4].includes(ctx.stage)&&v.display?.[ctx.stage])selection=[];
+    }
     ctx=c;
     if(reset){
       local=null;retargeted=false;picker.reset();
@@ -122,13 +125,25 @@ const LabViz=(()=>{
     if(!res.ok)throw Error('HTTP '+res.status);
     return res.json();
   }
+  let onPick,highlightFrame=0;
+  function overlay(items){
+    cancelAnimationFrame(highlightFrame);
+    if(!drawn)return;
+    highlightFrame=requestAnimationFrame(()=>{
+      if(!drawn)return;
+      if(items.length)viewer.highlightRange(items);else viewer.highlight(null);
+    });
+  }
   function pick(items){
     selection=items;
-    if(drawn){if(items.length)viewer.highlightRange(items);else viewer.highlight(null)}
+    cancelAnimationFrame(highlightFrame);
+    if(onPick)onPick(items);
+    else if(drawn){if(items.length)viewer.highlightRange(items);else viewer.highlight(null)}
     $('selectedLabel').textContent=items.length?items.length+' selected / '+items.slice(0,6).map(r=>r.chain+' '+r.aa+r.resi).join(', ')+(items.length>6?' ...':''):'Select a point or residue to inspect it in 3D.';
     const selected=new Set(items);
     for(const b of host.querySelectorAll('[data-index]'))b.setAttribute('aria-pressed',String(selected.has(rows[+b.dataset.index])));
     $('focusModel').disabled=!items.length||!drawn;
+    if($('regionChoice'))$('regionChoice').textContent=$('selectedLabel').textContent;
   }
   function choose(i,extend=false){
     if(!rows[i])return;
@@ -139,6 +154,8 @@ const LabViz=(()=>{
   }
   function setChain(chain,manual=true){
     if(!model?.chains.has(chain))return;
+    onPick=null;
+    if(manual||v.chainId&&v.chainId!==chain)delete v.display;
     v.chainId=chain;$('labChain').value=chain;
     rows=model.chains.get(chain);stats=LabMath.stats(rows.map(r=>r.aa).join(''));
     anchor=0;pick([]);selectedPaper=null;
@@ -150,7 +167,7 @@ const LabViz=(()=>{
   async function load(){
     const mine=++token,id=local?'FILE':target(),source=local?'local':v.pdbId?'pdb':'af';
     const known=meta?.accession===v.uniprotAccession?meta:null;
-    loaded=targetKey();meta=known;model=stats=selectedPaper=null;drawn=surface=false;paperPins=[];rows=[];pick([]);
+    onPick=null;loaded=targetKey();meta=known;model=stats=selectedPaper=null;drawn=surface=false;paperPins=[];rows=[];pick([]);
     $('toggleStyle').textContent='Surface';$('labChain').replaceChildren();
     $('modelHost').classList.remove('v-ready');
     picker.update(v,meta,local,ctx.stage);
@@ -196,7 +213,7 @@ const LabViz=(()=>{
     id=id.trim().toUpperCase();accession=accession.trim().toUpperCase();
     if(!(pdb(id)||acc(id))||accession&&!acc(accession)){status('Enter a four-character PDB ID or UniProt accession.');return}
     if(ctx.targetBlocked()||local){status('Finish the current edit first.');return}
-    retargeted=true;
+    retargeted=true;delete v.display;
     v.pdbId=pdb(id)?id:'';v.uniprotAccession=pdb(id)?accession:id;v.chainId='';v.runId=null;
     if(!ctx.project.revision){
       const f=$('projectForm').elements;
@@ -216,15 +233,36 @@ const LabViz=(()=>{
       const cell=add(grid,'div');add(cell,'small',label);add(cell,'strong',value??'Unavailable');
     }
   }
+  const sourceKind=()=>local?'local':v.pdbId?'pdb':'af';
+  const pinnedRows=()=>new Set(byChain().flatMap(pinRange));
+  function controls(){
+    if(!rows.length)return;
+    onPick=LabDisplay.create({host,stage:ctx.stage,v,rows,stats,kind:sourceKind(),pinned:pinnedRows(),
+      multi:model.chains.size>1,chart,add,block,button,msg,touch,choose,overlay,
+      reset(){
+        if(v.display)delete v.display[ctx.stage];
+        if(ctx.stage===1)v.ph=7;
+        pick([]);touch();paint();
+        host.querySelector('.live-heading button')?.focus({preventScroll:true});
+      },
+      select(items,reveal=false){
+        if(reveal){pick(items);tab('labModel');return}
+        selection=items;
+        cancelAnimationFrame(highlightFrame);
+        highlightFrame=requestAnimationFrame(()=>pick(items));
+      }
+    });
+  }
+  function displaySummary(){
+    return LabDisplay.summary(v,rows,sourceKind(),stats,pinnedRows());
+  }
   function explorer(){
     if(model){
       metrics(host,[['Chain residues',rows.length],['Chains in file',model.chains.size],['Method',model.method||'Unspecified'],['Resolution',model.resolution?model.resolution+' \u00c5':null],
         ['Helices / sheets',model.ranges.length?['HELIX','SHEET'].map(t=>model.ranges.filter(x=>x.type===t).length).join(' / '):null],['SSBOND records',model.bonds.length]]);
       if(!model.ranges.length)msg(host,'No HELIX/SHEET records in this file. Secondary structure is unassigned.');
       if(model.bonds.length)button(host,'Show recorded disulfides',()=>{pick(rows.filter(r=>r.bond));tab('labModel')});
-      chart('Hydropathy / Kyte-Doolittle',LabMath.profile(rows),i=>rows[i].aa+rows[i].resi,i=>{
-        pick(rows.slice(i-3,i+4));tab('labModel');$('focusModel').click();
-      },'Seven observed residues per window. Gaps are left blank.');
+      controls();
     }
     if(v.pdbId)link(host,'Open PDB record','https://www.rcsb.org/structure/'+encodeURIComponent(v.pdbId));
     if(v.uniprotAccession){
@@ -244,8 +282,9 @@ const LabViz=(()=>{
     traceGraph(false);
   }
 
-  function chart(title,values,label,select,note,marker){
-    const box=block(host,title),valid=values.filter(Number.isFinite);
+  function chart(title,values,label,select,note,marker,{parent,threshold,below}={}){
+    const box=parent||block(host,title),valid=values.filter(Number.isFinite);
+    if(parent)add(box,'h4',title);
     if(!valid.length){msg(box,'No values available for this chain.');return}
     const svg=(tag,attrs,parent)=>{
       const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -253,8 +292,14 @@ const LabViz=(()=>{
       parent.append(n);return n;
     };
     const g=svg('svg',{viewBox:'0 0 600 180',class:'v-chart',tabindex:0,role:'group','aria-label':title+' / arrow keys to inspect, Enter to select'},box);
-    const lo=Math.min(0,...valid),hi=Math.max(0,...valid),last=values.length-1;
+    const cut=Number.isFinite(threshold)?threshold:0;
+    const lo=Math.min(0,cut,...valid),hi=Math.max(0,cut,...valid),last=values.length-1;
     const x=i=>50+532*i/Math.max(1,last),y=n=>142-120*(n-lo)/(hi-lo||1);
+    if(Number.isFinite(threshold)){
+      const boundary=y(threshold);
+      svg('rect',{x:50,y:below?boundary:22,width:532,height:Math.max(0,below?142-boundary:boundary-22),fill:'#e1f4eb'},g);
+      svg('line',{x1:50,x2:582,y1:boundary,y2:boundary,stroke:'#965608','stroke-dasharray':'5 4',class:'live-cut'},g);
+    }
     if(Number.isFinite(marker)){
       const left=x(Math.max(0,marker-10)),right=x(Math.min(last,marker+10));
       if(right>left)svg('rect',{x:left,y:18,width:right-left,height:124,fill:'#7c3ead',opacity:0.09,class:'pi-band'},g);
@@ -267,7 +312,7 @@ const LabViz=(()=>{
     values.forEach((n,i)=>{if(!Number.isFinite(n)){start=true;return}d+=(start?'M':'L')+x(i)+' '+y(n);start=false});
     svg('path',{d,stroke:'#007664','stroke-width':2.5,fill:'none'},g);
     for(const i of [0,last])svg('text',{x:x(i),y:169,'text-anchor':i?'end':'start'},g).textContent=label(i);
-    if(marker>=0&&marker<=last){
+    if(Number.isFinite(marker)&&marker>=0&&marker<=last){
       svg('path',{d:'M'+x(marker)+' 14V144',stroke:'#7c3ead','stroke-dasharray':'4 3'},g);
       svg('text',{x:x(marker)-5,y:12},g).textContent='pI';
     }
@@ -288,6 +333,15 @@ const LabViz=(()=>{
       if(e.key==='Enter'&&Number.isFinite(values[i]))select(i);
       if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(i+(e.key==='ArrowRight'?1:-1))}
     };
+    if(Number.isFinite(marker)){
+      const reference=svg('line',{y1:20,y2:142,stroke:'#35566c','stroke-width':2,'stroke-dasharray':'6 4'},g);
+      const point=svg('circle',{r:4,fill:'#35566c'},g);
+      move.compare=idx=>{
+        const j=Math.round(idx);
+        for(const a of ['x1','x2'])reference.setAttribute(a,x(j));
+        point.setAttribute('cx',x(j));point.setAttribute('cy',y(values[j]));
+      };
+    }
     move(values.findIndex(Number.isFinite));return move;
   }
   function summary(){
@@ -299,16 +353,7 @@ const LabViz=(()=>{
         ['W / Y / F',[stats.W,stats.Y,stats.F].join(' / ')],['Reduced \u03b5280',stats.epsilon+' M\u207b\u00b9 cm\u207b\u00b9']]);
       msg(host,'Observed chain only. Missing residues may differ from the full sequence. Average residue masses plus water. Reduced Pace estimate excludes cystines.');
       button(host,'Highlight W/Y',()=>{pick(rows.filter(r=>'WY'.includes(r.aa)));tab('labModel')});
-      const move=chart('Net charge vs. pH',Array.from({length:101},(_,i)=>stats.charge(2+i/10)),i=>'pH '+(2+i/10).toFixed(1),i=>{
-        slider.value=2+i/10;slider.oninput();
-      },'Theoretical sequence-based estimate (EMBOSS pKa); folded-state shifts not modeled. Shading shows pI \u00b1 1.0.',(stats.pi-2)*10);
-      const label=add(host,'label','Explore pH'),slider=add(label,'input'),out=add(label,'output');
-      Object.assign(slider,{type:'range',min:3,max:11,step:0.1,value:v.ph});
-      const update=()=>{
-        const ph=+slider.value;move((ph-2)*10);
-        out.textContent='pH '+ph.toFixed(1)+' / Net charge '+stats.charge(ph).toFixed(3)+' / Distance from pI '+Math.abs(ph-stats.pi).toFixed(3);
-      };
-      slider.oninput=()=>{v.ph=+slider.value;touch();update()};update();
+      controls();
     }else msg(host,'Sequence estimates need a loaded chain containing only standard amino acid codes.');
     const box=block(host,'Reported batch purity'),items=ctx.project.entries.filter(r=>r.stage===1);
     if(!items.length)msg(box,'No batch records. Add a record or import CSV below.');
@@ -437,9 +482,9 @@ const LabViz=(()=>{
         }
       });
       b.dataset.index=i;b.tabIndex=i? -1:0;
-      b.title=[r.aa+r.resi,r.ss,r.contact?'Inter-chain proximity':'',r.bond?'SSBOND':'',marked.has(r)?'Annotation':'',paperMap.has(i)?'Paper quote':''].filter(Boolean).join(' / ');
+      b.title=[r.aa+r.resi,r.ss,r.bond?'SSBOND':'',marked.has(r)?'Annotation':'',paperMap.has(i)?'Paper quote':''].filter(Boolean).join(' / ');
       b.setAttribute('aria-label',b.title);
-      b.classList.add(r.ss||'other');if(r.bond)b.classList.add('bond');if(r.contact)b.classList.add('contact');
+      b.classList.add(r.ss||'other');if(r.bond)b.classList.add('bond');
       if(marked.has(r))b.classList.add('marked');
       if(paperMap.has(i))b.classList.add('quoted');
       add(b,'small',r.resi);
@@ -449,7 +494,8 @@ const LabViz=(()=>{
         if(other){b.tabIndex=-1;other.tabIndex=0;other.focus();if(e.shiftKey)choose(next,true)}
       };
     });
-    msg(host,'Coral helix / teal sheet / gold SSBOND / violet border inter-chain proximity / underline annotation / diamond paper. Shift-select to extend. Contacts use C-alpha distances within 6 \u00c5 in the supplied file, not an inferred biological assembly.');
+    msg(host,'Coral helix / teal sheet / gold SSBOND / underline annotation / diamond paper. Shift-select to extend.');
+    controls();
     const mapped=new Set([...paperMap.values()].flat());
     if(paperPins.length>mapped.size){
       const list=add(host,'details');add(list,'summary','Unplaced quotes ('+(paperPins.length-mapped.size)+')');
@@ -533,8 +579,7 @@ const LabViz=(()=>{
     })().catch(()=>{note.textContent='Saved analysis service offline. Local charts and records remain available.'});
   }
   function lots(){
-    if(rows.length)chart(local?'Local file / Mean ATOM B column':v.pdbId?'Mean ATOM B-factor / \u00c5\u00b2':'AlphaFold pLDDT',rows.map(r=>r.b),i=>rows[i].aa+rows[i].resi,i=>choose(i,false),
-      local?'Interpret this column using the source file documentation.':v.pdbId?'Mean B column per observed residue. Interpretation depends on the experiment. This is not a melting temperature.':'Confidence from predicted coordinates, not experimental motion.');
+    controls();
     const box=block(host,'Reagent timeline');
     const lots=ctx.project.entries.filter(e=>e.stage===3).sort((a,b)=>(a.fields[2]||a.recorded||'').localeCompare(b.fields[2]||b.recorded||''));
     if(!lots.length)msg(box,'No saved lots. Add a record in the drawer below.');
@@ -548,11 +593,9 @@ const LabViz=(()=>{
     if(v.pdbId)history();
   }
   function review(){
+    controls();
     const box=block(host,'Residue locations'),tools=row(box);
-    for(const [label,filter] of [['Cysteines',r=>r.aa==='C'],['SSBOND',r=>r.bond],['Lysines',r=>r.aa==='K'],['Aromatics W/Y',r=>'WY'.includes(r.aa)],['Observed ends',r=>!r.index||r.index===rows.length-1],['Pinned regions',r=>byChain().some(p=>pinRange(p).includes(r))]]){
-      const found=rows.filter(filter);
-      button(tools,label+' ('+found.length+')',()=>{pick(found);tab('labModel')}).disabled=!found.length;
-    }
+    if(rows.length)button(tools,'Observed ends',()=>{pick([...new Set([rows[0],rows.at(-1)])]);tab('labModel')});
     traceGraph(true);
     const media=block(host,'Report visuals');
     const ids=new Set([ctx.project.report,...ctx.stages.flatMap((_,i)=>ctx.linkedRuns(i).map(x=>x.id))].filter(Boolean));
@@ -595,7 +638,8 @@ const LabViz=(()=>{
     msg(sign,'This records a review acknowledgement only. For an assigned reviewer decision use Scientific review.');
   }
   function paint(){
-    drawToken++;host.replaceChildren();status('');
+    drawToken++;onPick=null;host.replaceChildren();status('');
+    if(drawn)pick(selection);
     if(ctx.stage&&!rows.length){
       msg(host,'No coordinate data loaded. Saved records remain accessible.');
       button(host,'Choose a structure',()=>ctx.go(0));
@@ -612,12 +656,14 @@ const LabViz=(()=>{
       const id=next.protein.trim().toUpperCase();
       if(id!==target()){
         view.pdbId=pdb(id)?id:'';view.uniprotAccession=acc(id)?id:'';
-        view.chainId='';view.runId=null;
+        view.chainId='';view.runId=null;delete view.display;
       }
     }
     LabReview.capture(ctx,next,view);
     view.reviewedAt=stamp||null;
     return view;
   }
-  return {render,snapshot,refreshReview,previewing:()=>!!local,dirty:()=>changed,markdown:()=>[...LabMath.markdown(v,summary()),...LabReview.markdown(v,ctx.stages,ctx)],tab};
+  return {render,snapshot,refreshReview,previewing:()=>!!local,dirty:()=>changed,markdown:()=>[...LabMath.markdown(v,summary()),
+    ...(rows.length?['## Interactive views','Display settings and observed data only. No experimental outcomes are inferred.',
+      ...displaySummary().map((line,i)=>'0'+(i+1)+' / '+line)]:[]),...LabReview.markdown(v,ctx.stages,ctx)],tab};
 })();

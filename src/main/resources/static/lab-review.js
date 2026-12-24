@@ -10,7 +10,8 @@ const LabReview=(()=>{
       target:[p.protein,v.pdbId,v.uniprotAccession,v.chainId,v.reference?.sha256],
       reports:[p.report,...ctx.linkedRuns(i).map(r=>r.id).sort()],
       records:p.entries.filter(e=>e.stage===i).map(e=>[e.id,e.recorded]),
-      ph:i===1?v.ph:null,pins:i===2?v.pins:null,run:i===3?v.runId:null
+      ph:i===1?v.ph:null,pins:i===2?v.pins:null,run:i===3?v.runId:null,
+      display:i===4?v.display:v.display?.[i],distributionPins:i===4&&v.display?v.pins:undefined
     });
   }
   function state(ctx,v,i){
@@ -114,6 +115,7 @@ const LabReview=(()=>{
     diff('Annotations',annotations(a),annotations(b));
     stages.forEach(([title],i)=>{
       const describe=r=>r?[r.revision?'Revision '+r.revision:'Draft',r.note].join(' / '):'';
+      diff(title+' display',JSON.stringify(a.display?.[i]||{}),JSON.stringify(b.display?.[i]||{}));
       diff(title+' review',describe(a.stageReviews?.[i]),describe(b.stageReviews?.[i]));
     });
   }

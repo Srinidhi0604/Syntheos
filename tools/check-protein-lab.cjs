@@ -73,3 +73,31 @@ test('stage review is tied to saved records and evidence context',()=>{
   assert.equal(review.state(c,v,1),'Recheck');
   assert.ok(review.markdown(v,[['One'],['Two']]).includes('Source checked'));
 });
+
+const {distance,filter}=require('../src/main/resources/static/protein-lab-math.js');
+test('display scales use complete windows only and leave input rows unchanged',()=>{
+  const sample=Array.from({length:9},(_,i)=>({resi:String(i+1),aa:'A'}));
+  assert.equal(profile(sample,5,'Hopp-Woods')[2],-.5);
+  assert.ok(Math.abs(profile(sample,9,'Eisenberg')[4]-.62)<1e-10);
+  assert.equal(profile(sample,11).filter(Number.isFinite).length,0);
+  assert.throws(()=>profile(sample,6));
+  assert.throws(()=>profile(sample,7,'missing'));
+  sample[8].resi='12';
+  assert.equal(profile(sample,5)[6],null);
+  assert.deepEqual(sample[3],{resi:'4',aa:'A'});
+});
+test('chart counts exclude missing measurements and comparison is strict',()=>{
+  const sample=rows.slice(0,4),values=[null,0,1,2];
+  assert.deepEqual(filter(sample,values,1),{hits:[sample[3]],count:3,percent:'33.3%'});
+  assert.deepEqual(filter(sample,values,1,true).hits,[sample[1]]);
+  assert.equal(filter([],[],0).percent,'Unavailable');
+  assert.equal(distance({},sample[0]),null);
+  assert.equal(distance({xyz:[0,0,0]},{xyz:[0,3,4]}),5);
+});
+test('multi-chain proximity uses original coordinates and handles the cutoff boundary',()=>{
+  const line=text.split('\n').find(l=>l.startsWith('ATOM')&&l.slice(12,16).trim()==='CA');
+  const atom=(chain,x)=>line.slice(0,21)+chain+line.slice(22,30)+x.toFixed(3).padStart(8)+line.slice(38);
+  const m=parse([atom('A',-1),atom('B',9)].join('\n'));
+  assert.equal(m.chains.get('B')[0].nearestChain,10);
+  assert.equal(m.chains.get('A')[0].contact,false);
+});

@@ -19,13 +19,38 @@ const LabMath=(()=>{
     for(let i=0;i<20;i++){const mid=(lo+hi)/2;if(charge(mid)>0)lo=mid;else hi=mid}
     return {mw,gravy:sum/seq.length,pi:(lo+hi)/2,charge,W,Y,F,epsilon:5500*W+1490*Y};
   }
-  function profile(rows){
+  // ExPASy ProtScale, ordered as in letters above. Hopp-Woods runs in the hydrophilic direction.
+  const scales={
+    'Kyte-Doolittle':kd,
+    'Hopp-Woods':[-.5,-1,3,3,-2.5,0,-.5,-1.8,3,-1.8,-1.3,.2,0,.2,3,.3,-.4,-1.5,-3.4,-2.3],
+    'Eisenberg':[.62,.29,-.90,-.74,1.19,.48,-.40,1.38,-1.50,1.06,.64,-.78,.12,-.85,-2.53,-.18,-.05,1.08,.81,.26]
+  };
+  function profile(rows,width=7,scale='Kyte-Doolittle'){
+    if(!Number.isInteger(width)||width<1||!(width%2)||!Object.hasOwn(scales,scale))throw Error('Invalid profile settings');
+    const values=scales[scale],half=(width-1)/2;
     return rows.map((_,i)=>{
-      if(i<3||i+3>=rows.length)return null;
-      const window=rows.slice(i-3,i+4);
-      if(window.some((r,j)=>!letters.includes(r.aa)||(j&&parseInt(r.resi)-parseInt(window[j-1].resi)>1)))return null;
-      return window.reduce((v,r)=>v+kd[letters.indexOf(r.aa)],0)/7;
+      if(i<half||i+half>=rows.length)return null;
+      let sum=0;
+      for(let j=i-half;j<=i+half;j++){
+        const value=values[letters.indexOf(rows[j].aa)];
+        if(value===undefined||(j>i-half&&parseInt(rows[j].resi)-parseInt(rows[j-1].resi)>1))return null;
+        sum+=value;
+      }
+      return sum/width;
     });
+  }
+  function distance(a,b){
+    if(!a?.xyz||!b?.xyz)return null;
+    return Math.hypot(...a.xyz.map((x,i)=>x-b.xyz[i]));
+  }
+  function filter(rows,values,cutoff,below=false){
+    const hits=[];let count=0;
+    values.forEach((x,i)=>{
+      if(!Number.isFinite(x))return;
+      count++;
+      if(below?x<cutoff:x>cutoff)hits.push(rows[i]);
+    });
+    return {hits,count,percent:count?(100*hits.length/count).toFixed(1)+'%':'Unavailable'};
   }
   function parse(text){
     const chains=new Map(),byId=new Map(),ranges=[],bonds=[],cells=new Map();
@@ -64,10 +89,16 @@ const LabMath=(()=>{
     for(const row of byId.values()){
       row.b=row.n?row.sum/row.n:null;
       if(chains.size<2||!row.xyz)continue;
-      const [x,y,z]=row.xyz.map(v=>Math.floor(v/6));
+      const [x,y,z]=row.xyz.map(v=>Math.floor(v/10));
       for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++)for(let k=z-1;k<=z+1;k++){
         for(const other of cells.get([i,j,k].join())||[]){
-          if(other.chain!==row.chain&&row.xyz.reduce((d,v,n)=>d+(v-other.xyz[n])**2,0)<=36)row.contact=other.contact=true;
+          if(other.chain===row.chain)continue;
+          const gap=distance(row,other);
+          if(gap>10)continue;
+          for(const atom of [row,other]){
+            atom.nearestChain=Math.min(atom.nearestChain??Infinity,gap);
+            atom.contact=atom.nearestChain<=6;
+          }
         }
       }
       const cell=[x,y,z].join();
@@ -87,6 +118,6 @@ const LabMath=(()=>{
       'Review acknowledgement: '+(view.reviewedAt||'not recorded')+'. An acknowledgement does not validate the science.');
     return lines;
   }
-  return {stats,profile,parse,markdown};
+  return {stats,profile,parse,markdown,scaleNames:Object.keys(scales),distance,filter};
 })();
 if(typeof module!=='undefined')module.exports=LabMath;

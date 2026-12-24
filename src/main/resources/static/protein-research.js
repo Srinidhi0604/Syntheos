@@ -19,7 +19,12 @@ if(!stages[stage])stage=0;
 const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
 const action=(label,fn)=>{const b=node('button',label,'text-action');b.type='button';b.onclick=fn;return b};
 const link=(label,url)=>{const a=node('a',label);a.href=url;return a};
-const warn=msg=>{$('notice').textContent=msg};
+let noticeTimer;
+const warn=msg=>{
+ clearTimeout(noticeTimer);
+ $('notice').textContent=msg;
+ if(msg?.startsWith('Saved revision '))noticeTimer=setTimeout(()=>{$('notice').textContent=''},3500);
+};
 const reportUrl=id=>'/app/'+({report:'reports',review:'reviews',pharma:'pharma'}[reports.find(r=>r.id===id)?.kind]||'agent')+'?session='+encodeURIComponent(id);
 const topics=[
  'Which published studies document sample provenance and limitations of extraction evidence?',
