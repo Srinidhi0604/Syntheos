@@ -27,7 +27,7 @@ export default {
     ],
     [
       "routines",
-      "Routines",
+      "Scheduled searches",
       "Keep up with new research"
     ]
   ],

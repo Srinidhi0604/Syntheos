@@ -34,7 +34,8 @@
   try{if(localStorage.getItem(KEY)==='collapsed')root.classList.add('side-collapsed')}catch{}
   document.addEventListener('DOMContentLoaded',()=>{
     const tools=document.getElementById('toolsToggle');
-    if(tools)tools.addEventListener('click',()=>{const g=tools.closest('.side-group');tools.setAttribute('aria-expanded',String(g.classList.toggle('open')))});
+    if(tools)tools.addEventListener('click',()=>{const g=tools.closest('.side-group');tools.setAttribute('aria-expanded',String(g.classList.toggle('open')));g.scrollIntoView({block:'nearest'})});
+    document.querySelector('.side-sub a.active')?.scrollIntoView({block:'nearest'});
     const toggle=document.getElementById('sideToggle');if(!toggle)return;
     const sync=()=>{const collapsed=root.classList.contains('side-collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.title=toggle.ariaLabel=collapsed?'Expand sidebar':'Collapse sidebar'};
     toggle.addEventListener('click',()=>{root.classList.toggle('side-collapsed');try{localStorage.setItem(KEY,root.classList.contains('side-collapsed')?'collapsed':'open')}catch{}sync()});
@@ -44,13 +45,13 @@
   /* Command palette: Cmd+K or Ctrl+K, or the Jump to button in the sidebar. Pages, recent research sessions, and two typed actions. */
   document.addEventListener('DOMContentLoaded',()=>{
     const {icon,el}=window.Shell;let box=null,items=[],sel=0,input,list;
-    const pages=()=>[...document.querySelectorAll('.side-nav a')].map(a=>({label:a.querySelector('.t')?.textContent.trim()||a.title,hint:'Page',href:a.getAttribute('href'),icon:a.querySelector('use')?.getAttribute('href').split('#')[1]||'link'}));
+    const pages=()=>[...document.querySelectorAll('.side-nav a,.side-foot a')].map(a=>({label:a.querySelector('.t')?.textContent.trim()||a.title,hint:'Page',href:a.getAttribute('href'),icon:a.querySelector('use')?.getAttribute('href').split('#')[1]||'link'}));
     const recents=()=>[...document.querySelectorAll('#sessionList .session-link')].map(a=>({label:a.textContent.trim(),hint:'Recent',href:a.getAttribute('href'),icon:'agent'}));
     const build=q=>{
       const t=q.trim().toLowerCase(),all=[...pages(),...recents()];
       const out=all.filter(x=>!t||x.label.toLowerCase().includes(t));
       if(t){out.push({label:'Search papers for \u201c'+q.trim()+'\u201d',hint:'Search',href:'/search?q='+encodeURIComponent(q.trim()),icon:'search'},{label:'Find protein \u201c'+q.trim()+'\u201d',hint:'Structures',href:'/app/proteins?q='+encodeURIComponent(q.trim()),icon:'protein'},{label:'Ask the research agent \u201c'+q.trim()+'\u201d',hint:'Agent',href:'/app/agent?q='+encodeURIComponent(q.trim()),icon:'agent'})}
-      return out.slice(0,12);
+      return out.slice(0,24);
     };
     const paint=()=>{
       list.replaceChildren();
@@ -272,7 +273,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const config={
     reports:['Saved reports','New report','/app/reports'],
     reviews:['Saved reviews','New review','/app/reviews'],
-    routines:['Search routines','Search papers','/search'],
+    routines:['Scheduled searches','Search papers','/search'],
     admin:['Team and usage','Open library','/app/library']
   };
   if(!section||!Object.hasOwn(config,key))return;

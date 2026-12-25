@@ -463,7 +463,7 @@ All paths are under `src/main/java/dev/litreview/`.
 | `LiteratureReviewApplication` | Entry point, enables scheduling |
 | `web/MarketingController` | Landing, solution, industry and public pages |
 | `web/WorkspaceController` | Search, library, reports, reviews, routines, members |
-| `web/ReviewController` | `/ingest`, field corrections, CSV and BibTeX export |
+| `web/ReviewController` | Add papers uploads, Compare papers, field corrections, CSV and BibTeX export |
 | `web/CorpusController` | Spreadsheet import and status API |
 | `web/AgentWorkspaceController` | Agent page and JSON API |
 | `service/WorkspaceService` | Persistent state, library and session storage |
@@ -500,7 +500,7 @@ Front-end files are in `src/main/resources/templates/` and `static/`. `search.js
 |---|---|---|
 | Agent worker | 1 | Research runs, one at a time |
 | Import workers | 4 | Retrieval, publisher pass, PDF reparse |
-| Extraction worker | 1 | AI extraction from `/imports` |
+| Extraction worker | 1 | AI extraction from Add papers |
 | Scheduler | Spring | Checks routines every hour |
 
 ## End-to-end data flows
@@ -521,14 +521,14 @@ One search can make 11 OpenAlex requests, and an AI agent run makes up to 4 sear
 
 | Input | Where | Handling |
 |---|---|---|
-| DOI | `/library/add`, `/ingest` | BibTeX from doi.org, Crossref as fallback, then enrichment |
-| BibTeX | `/ingest`, agent attachments | Parsed with JBibTeX |
-| PDF | `/ingest`, agent attachments | Text, DOI, sections, extraction |
-| `.xlsx` | `/imports` | Batch retrieval, at most 500 rows |
+| DOI | `/library/add`, `/app/add-papers` | BibTeX from doi.org, Crossref as fallback, then enrichment |
+| BibTeX | `/app/add-papers`, agent attachments | Parsed with JBibTeX |
+| PDF | `/app/add-papers`, agent attachments | Text, DOI, sections, extraction |
+| `.xlsx` | `/app/add-papers` | Batch retrieval, at most 500 rows |
 
 **Enrichment** looks for an abstract in Crossref, then OpenAlex, then publisher metadata. It looks for full text in Europe PMC, then open-access PDFs listed by OpenAlex, then allowed publisher pages (MDPI, Nature, PMC, Frontiers, PLOS, ScienceDirect) whose DOI metadata matches.
 
-**PDF matching:** in `/ingest`, PDFs are paired with the DOI or BibTeX entries **by upload order**. A DOI found in the PDF that differs from the supplied one is kept and flagged with a citation warning. Scanned PDFs are rejected because there is no OCR.
+**PDF matching:** in `/app/add-papers`, a PDF joins the reference that has the DOI printed in it. Tick "These PDFs belong to the DOIs and references above" to pair them **by upload order** instead. A DOI found in the PDF that differs from the supplied one is kept and flagged with a citation warning. Scanned PDFs are rejected because there is no OCR.
 
 **Spreadsheet columns:** `Paper Title`, `Publication Year`, `DOI`, `Full-Text / Source Link`. Rows without a DOI are skipped.
 
@@ -564,11 +564,11 @@ Balanced and Deep runs:
 
 The page polls every 2.5 s through the phases `queued → searching → reading → drafting → complete` (or `failed`). Attaching files imports them first, which can call the model even in Fast mode. Each question is a separate session; there are no follow-up turns.
 
-### 5. Reviews, reports and routines
+### 5. Reviews, reports and scheduled searches
 
 - **Reviews:** record a question and criteria, then mark library papers include or exclude with a reason. Screening is manual.
 - **Reports:** assemble abstracts, conclusions and findings from the whole library. No model call, and the question is only used as the title.
-- **Routines:** rerun a query daily or weekly while the server is running and save new papers to the library.
+- **Scheduled searches:** rerun a query daily or weekly while the server is running and save new papers to the library.
 
 ## Mutation check and search history
 
@@ -592,7 +592,7 @@ Code: `VariantNotation`, `MutationService`, `MutationEvidence`, `MutationPropose
 
 - Paper searches run on the **Search** page are saved in the research workspace (`searchHistory`): newest first, one entry per query, at most 100. They appear on `/search`, where each can be removed or the whole list cleared, and on the workspace home. Searches before this date were only counted, never saved.
 - The workspace home shows **Continue research** (the five latest sessions) and **Recent searches** under the question box. Suggested questions appear only when there is no history. The launch cards and counters were removed.
-- The sidebar keeps the **Recent** list visible on short screens. Routines, Batch import, DOI & PDF ingestion and Team & usage are grouped under a collapsible **Tools**.
+- The sidebar keeps the **Recent** list visible on short screens. Read handwritten notes, Add papers, Compare papers and Scheduled searches are grouped under a collapsible **Tools**, each with a one-line description. Team & usage is at the bottom.
 
 ## Storage
 
@@ -627,7 +627,8 @@ Compose imports workspace.json once and saves subsequent changes in workspace.js
 | `/app/proteins` | Protein structures: find a protein, see its AlphaFold model or a lab structure in 3D, or fold a pasted sequence. `?id=P04637&source=af` opens one directly; add `&mode=mutations&variant=R175H` to open the mutation check on a human protein |
 | `/app/benchmarks` | Stability benchmarks: run the design pipeline for a PDB chain, then see the eight benchmark cards, candidate scorecards, Agnes AI verdicts, the behavioral analysis and structure highlights |
 | `/app/workpad` | [Workpad](#workpad): draw a protein structure with the mouse, have the sketch read as helices, strands and domains, look the named proteins up in UniProt and AlphaFold DB, and run the full pre-wet-lab analysis of the proposed structure |
-| `/ingest`, `/imports` | Imports |
+| `/app/add-papers` (also `/ingest`, `/imports`) | Add papers: DOIs, PDFs, reference lists and spreadsheets |
+| `/app/compare` | Compare papers: findings and gaps, with CSV and BibTeX export. `?added` shows the last upload only |
 
 ### JSON and download endpoints
 
@@ -670,7 +671,7 @@ curl -F "question=Does federated learning preserve accuracy on medical data?" -F
 
 ### Form actions (POST)
 
-`/library/add`, `/library/remove`, `/ingest`, `/save`, `/reports/create`, `/reviews/create`, `/reviews/screen`, `/routines/create`, `/routines/toggle`, `/routines/run`, `/agent/ask`, `/agent/remove`, `/admin/members/add`, `/admin/members/remove`, `/imports`, `/imports/retry`, `/imports/publishers`, `/imports/extract`, `/imports/reparse`, `/imports/resolve`
+`/library/add`, `/library/remove`, `/app/add-papers` (also `/ingest`, `/imports`), `/save`, `/reports/create`, `/reviews/create`, `/reviews/screen`, `/routines/create`, `/routines/toggle`, `/routines/run`, `/agent/ask`, `/agent/remove`, `/admin/members/add`, `/admin/members/remove`, `/imports/retry`, `/imports/publishers`, `/imports/extract`, `/imports/reparse`, `/imports/resolve`
 
 ## Build and test
 
@@ -746,8 +747,8 @@ No supported deployment path exposes the app. The `Dockerfile` binds `127.0.0.1`
 
 Found by reading the code:
 
-- **Routines save every result**, potentially around a thousand papers per run, without enrichment.
-- **Running a routine blocks the app** because the search happens while holding the workspace lock. Adding a DOI also holds it during network calls.
+- **Scheduled searches save every result**, potentially around a thousand papers per run, without enrichment.
+- **Running a scheduled search blocks the app** because the search happens while holding the workspace lock. Adding a DOI also holds it during network calls.
 - **Interrupted agent runs are not resumed** after a restart.
 - **Whole-state copies:** each read of the workspace deep-copies it, so a large library gets slow.
 

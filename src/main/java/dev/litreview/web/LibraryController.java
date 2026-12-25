@@ -41,7 +41,7 @@ public class LibraryController {
             case "markDuplicate" -> workspace.recordDuplicateDecision(str(input,"keepId"),str(input,"mergeId"),true,"Marked by reviewer","Human review");
             case "report" -> {workspace.reportSelected(str(input,"question"),ids);redirect="/reports?saved=1";}
             case "review" -> {workspace.reviewSelected(name,str(input,"question"),ids);redirect="/reviews?saved=1";}
-            case "extract" -> {for(String paperId:ids)imports.extract(paperId);redirect="/ingest";}
+            case "extract" -> {for(String paperId:ids)imports.extract(paperId);redirect="/app/compare";}
             default -> throw new IllegalArgumentException("Unknown library action");
         }return Map.of("ok",true,"id",id,"redirect",redirect,"shareUrl",shareUrl);
     }
@@ -69,5 +69,5 @@ public class LibraryController {
     private List<String> ids(Map<String,Object> map){Object raw=map.get("ids");if(!(raw instanceof List<?> list))return List.of();return list.stream().map(Object::toString).toList();}
     private String availability(Paper p){return !p.getFullText().isBlank()?"Full text available":!p.getAbstractText().isBlank()?"Abstract only":"Metadata only";}
     private Map<String,Object> summary(Paper p){Map<String,Object> m=new LinkedHashMap<>();m.put("id",p.getId());m.put("title",p.getTitle());m.put("authors",p.getAuthors());m.put("year",p.getYear());m.put("doi",p.getDoi());m.put("tags",p.getTags());m.put("availability",availability(p));m.put("status",p.getRetrievalStatus());m.put("abstract",p.getAbstractText());return m;}
-    private List<Paper> parseRis(String text){List<Paper> out=new ArrayList<>();String title="",year="",doi="";List<String> authors=new ArrayList<>();for(String line:text.split("\\R")){if(line.length()<6||!line.substring(2,6).equals("  - "))continue;String code=line.substring(0,2),value=line.substring(6).trim();switch(code){case "TI","T1" -> title=value;case "AU","A1" -> authors.add(value);case "PY","Y1" -> year=value.replaceAll("[^0-9].*","");case "DO" -> doi=dev.litreview.service.DoiService.stripResolver(value);case "ER" -> {out.add(new Paper(title.isBlank()?"Untitled paper":title,String.join(" and ",authors),year,doi));title="";year="";doi="";authors.clear();}}}return out;}
+    static List<Paper> parseRis(String text){List<Paper> out=new ArrayList<>();String title="",year="",doi="";List<String> authors=new ArrayList<>();for(String line:text.split("\\R")){if(line.length()<6||!line.substring(2,6).equals("  - "))continue;String code=line.substring(0,2),value=line.substring(6).trim();switch(code){case "TI","T1" -> title=value;case "AU","A1" -> authors.add(value);case "PY","Y1" -> year=value.replaceAll("[^0-9].*","");case "DO" -> doi=dev.litreview.service.DoiService.stripResolver(value);case "ER" -> {out.add(new Paper(title.isBlank()?"Untitled paper":title,String.join(" and ",authors),year,doi));title="";year="";doi="";authors.clear();}}}return out;}
 }

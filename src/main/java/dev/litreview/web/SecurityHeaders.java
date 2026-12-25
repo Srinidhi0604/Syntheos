@@ -35,7 +35,8 @@ public class SecurityHeaders extends OncePerRequestFilter {
         if("/structure-viewer.html".equals(req.getRequestURI()))policy=policy.replace("connect-src 'self'","connect-src 'self' blob:");
         res.setHeader("Content-Security-Policy",policy);
         res.setHeader("X-Content-Type-Options","nosniff");
-        res.setHeader("Referrer-Policy","no-referrer");
+        // Not "no-referrer": with that, browsers send "Origin: null" on this app's own forms and crossSiteWrite refuses them.
+        res.setHeader("Referrer-Policy","same-origin");
         chain.doFilter(req,res);
     }
 }

@@ -59,7 +59,7 @@ After that, plans within a tier are independent and may run in any order or in p
 | 017 | [Tests for the anti-fabrication seam](017-integrity-tests.md) | 5 | M | DONE |
 | 018 | [Documentation drift and orphaned checks](018-docs-and-orphans.md) | 4 | S | PARTIAL (orphan checks not wired in) |
 | 019 | [Architecture debt, staged](019-architecture-debt.md) | 6 | L | DONE |
-| 020 | [Handwritten notes, and a Tools section that explains itself](020-handwritten-notes.md) | – | L | IN PROGRESS (Part 1 built, Part 2 on `feature/clear-tools`) |
+| 020 | [Handwritten notes, and a Tools section that explains itself](020-handwritten-notes.md) | – | L | DONE |
 
 ## Considered and rejected
 
