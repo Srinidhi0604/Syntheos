@@ -38,17 +38,17 @@ function fmt(value,kind){
 function setNote(text,isError){
   const node=$('note');node.textContent=text||'';node.className='hint'+(isError?' error':'');
 }
+/** Shell.result does the fetch and the parse. Status 0 means the request never landed: this service is a
+ *  separate process on another port, so "unreachable" is a normal state with its own wording, and FastAPI
+ *  reports the reason in detail rather than message. */
 async function call(path,options){
-  let response;
-  try{response=await fetch(API+path,options||{signal:AbortSignal.timeout(15000)})}catch{
-    throw new Error('The benchmark service is unavailable. Saved reports remain accessible in the workspace.');
+  const r=await Shell.result(API+path,options||{signal:AbortSignal.timeout(15000)});
+  if(!r.status)throw new Error('The benchmark service is unavailable. Saved reports remain accessible in the workspace.');
+  if(!r.ok){
+    const detail=r.data&&r.data.detail;
+    throw new Error(typeof detail==='string'?detail:(detail?JSON.stringify(detail):'Request failed ('+r.status+')'));
   }
-  let data=null;try{data=await response.json()}catch{}
-  if(!response.ok){
-    const detail=data&&data.detail;
-    throw new Error(typeof detail==='string'?detail:(detail?JSON.stringify(detail):'Request failed ('+response.status+')'));
-  }
-  return data;
+  return r.data;
 }
 
 function renderPresets(){

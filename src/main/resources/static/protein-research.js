@@ -81,10 +81,11 @@ const clean=s=>String(s||'').trim().toLowerCase();
 const documented=e=>Boolean(e.source||e.digest);
 const discard=()=>!busy&&(!(dirty||briefDirty||LabViz.dirty())||confirm('Discard unsaved edits?'));
 window.onbeforeunload=e=>{if(dirty||briefDirty||LabViz.dirty()||busy){e.preventDefault();e.returnValue=''}};
+/** Shell.result does the fetch and the parse; this keeps the wording this page needs for a stale save. */
 async function request(url,options){
- const r=await fetch(url,options);
+ const r=await Shell.result(url,options);
  if(!r.ok)throw Error(r.status===409?'Another tab saved a newer version. Copy your edits and reload.':'Could not access the saved record. Check the local server and retry.');
- return r.json();
+ return r.data;
 }
 function blank(){return {id:uuid(),revision:0,title:'',protein:'',source:'',report:'',question:'',entries:[]}}
 function locationFor(i){
