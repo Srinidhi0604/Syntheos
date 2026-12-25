@@ -177,7 +177,8 @@ public class NotesService {
                 n = load(id);
                 if (n == null || !n.status.equals("reading")) return;
                 if (reading != null) {
-                    String typed = n.typed.isBlank() ? "" : n.typed + "\n\n";// what a Word file already held: re-read, so it is not lost when the pages are read again
+                    // What a Word file already held, kept in its own field so a second reading prepends it again. The readBy test is the fallback for notes saved before that field existed, whose typed text sits in text alone.
+                    String typed = !n.typed.isBlank() ? n.typed + "\n\n" : n.readBy.isEmpty() && !n.text.isBlank() ? n.text + "\n\n" : "";
                     var checked = NoteParts.check(typed + reading.text(), reading.parts());
                     n.text = typed + reading.text(); n.parts = checked.parts(); n.dropped = checked.dropped();
                     n.readBy = reading.model(); n.reusedFrom = ""; n.status = "ready"; n.confirmed = false;
