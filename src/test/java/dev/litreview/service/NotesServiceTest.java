@@ -119,6 +119,16 @@ class NotesServiceTest {
             "word/_rels/document.xml.rels","<Relationships><Relationship Id=\"r1\" Target=\"media/image1.png\"/></Relationships>".getBytes(),"word/media/image1.png",png(900,1200,true)))))));
         assertEquals(1,scanned.pages.size());assertTrue(scanned.text.startsWith("Hypothesis: R175H lowers stability."));assertEquals(1,readings);
     }
+    @Test void readingAWordFilesPagesAgainKeepsTheTextItAlreadyHeld()throws Exception{
+        String xml="<w:document xmlns:w=\"w\" xmlns:a=\"a\" xmlns:r=\"r\"><w:p><w:r><w:t>Hypothesis: R175H lowers stability.</w:t></w:r></w:p><w:p><a:blip r:embed=\"r1\"/></w:p></w:document>";
+        Note n=done(notes.create("a@x.org",List.of(file("mixed.docx",zip(Map.of("word/document.xml",xml.getBytes(),
+            "word/_rels/document.xml.rels","<Relationships><Relationship Id=\"r1\" Target=\"media/image1.png\"/></Relationships>".getBytes(),"word/media/image1.png",png(900,1200,true)))))));
+        assertTrue(n.text.startsWith("Hypothesis: R175H lowers stability."));assertEquals(1,readings);
+        Note again=done(notes.retry("a@x.org",UUID.fromString(n.id)));
+        assertEquals(2,readings);assertEquals("ready",again.status);
+        assertTrue(again.text.startsWith("Hypothesis: R175H lowers stability."),"the typed half must survive a second reading: "+again.text);
+        assertTrue(again.text.contains("R175H lowers the thermal stability of p53."),"and the re-read handwriting is there too");
+    }
     private static byte[] zip(Map<String,byte[]> files)throws Exception{var out=new ByteArrayOutputStream();try(var zip=new ZipOutputStream(out)){for(var f:files.entrySet()){zip.putNextEntry(new ZipEntry(f.getKey()));zip.write(f.getValue());}}return out.toByteArray();}
 
     @Test void aSidewaysPhonePhotoIsTurnedUpright()throws Exception{
