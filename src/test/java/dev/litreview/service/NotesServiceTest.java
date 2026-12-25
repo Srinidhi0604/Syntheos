@@ -73,6 +73,12 @@ class NotesServiceTest {
         again=notes.create("a@x.org",List.of(page));
         assertEquals("a",again.reusedFrom);assertEquals(2,readings);assertFalse(again.quickReading);assertEquals("",again.message);
     }
+    @Test void aQuickReadingKeepsItsWarningWhenAFailedRereadIsAbandoned()throws Exception{
+        quick=true;Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));UUID id=UUID.fromString(n.id);
+        refusal=new NoteReader.Failed("No.");assertEquals("failed",done(notes.retry("a@x.org",id)).status);
+        Note typed=notes.type("a@x.org",id);
+        assertEquals(n.text,typed.text);assertEquals(n.message,typed.message,"the quick reading is still the text on screen");
+    }
     @Test void onePersonCannotReachAnothersNotes()throws Exception{
         Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));UUID id=UUID.fromString(n.id);
         assertTrue(notes.list("b@x.org").isEmpty());

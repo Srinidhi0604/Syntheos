@@ -126,7 +126,7 @@ public class NotesService {
     }
     public synchronized Note type(String owner, UUID id) throws IOException {
         Note n = find(owner, id);
-        n.status = "ready"; n.message = ""; n.retryAt = null;
+        n.status = "ready"; n.message = n.quickReading ? QUICK : ""; n.retryAt = null;// after a failed second reading the quick one is still the text
         save(n);
         return n;
     }
