@@ -1,0 +1,9 @@
+{
+  "name": "syntheos-gateway",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "dependencies": {
+    "better-auth": "1.7.32"
+  }
+}

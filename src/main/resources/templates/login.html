@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="robots" content="noindex"><title>Sign in · Syntheos</title><link rel="stylesheet" href="/login.css"><link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><script src="/login.js" defer blocking="render"></script></head><body>
+<main class="card" data-mode="in">
+
+<form class="side enter" method="post" action="/api/auth/enter" aria-labelledby="inTitle">
+<h1 id="inTitle">Welcome back.</h1><p class="sub">Sign in to your workspace.</p>
+<label for="inEmail">Email address</label><input id="inEmail" name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@lab.org" required>
+<label for="inPass">Password</label><input id="inPass" name="password" type="password" autocomplete="current-password" placeholder="••••••••••" required>
+<p class="note" role="alert"></p>
+<button class="go" type="submit"><span>Sign in</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+<p class="swap">New to Syntheos?<button type="button" data-to="up">Create an account</button></p>
+</form>
+
+<form class="side create" method="post" action="/api/auth/enter" aria-labelledby="upTitle" inert>
+<h1 id="upTitle">Create account</h1><p class="sub">Let's get you started.</p>
+<label for="upEmail">Email address</label><input id="upEmail" name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@lab.org" required>
+<label for="upPass">Password</label><input id="upPass" name="password" type="password" autocomplete="new-password" placeholder="••••••••••" required>
+<p class="note" role="alert"></p>
+<button class="go" type="submit"><span>Create account</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
+<p class="swap">Already a member?<button type="button" data-to="in">Sign in</button></p>
+</form>
+
+<svg class="liquid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d7d73"/><stop offset=".45" stop-color="#14625c"/><stop offset="1" stop-color="#0e4c47"/></linearGradient></defs><path class="body" d="M0 0H48C46 25 54 45 54 65S50 90 49 100H0Z"/><g class="lines"></g></svg>
+
+<div class="hello hello-in"><a class="brand" href="/"><i></i>Syntheos</a><p class="big"><span><b>Good to</b></span><span><b>see you.</b></span></p><p class="small">Your evidence is where you left it.</p></div>
+<div class="hello hello-up" aria-hidden="true"><a class="brand" href="/" tabindex="-1"><i></i>Syntheos</a><p class="big"><span><b>Start with</b></span><span><b>a question.</b></span></p><p class="small">Every answer keeps its source.</p></div>
+<p class="opening" role="status"></p>
+</main></body></html>

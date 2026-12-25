@@ -32,10 +32,11 @@ jobs:
         with:
           node-version: '22'
       - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs
+      - run: npm ci --prefix platform --omit=dev --omit=peer
       - run: docker compose up --build -d --wait --wait-timeout 180
       - name: Gateway and workspace tests
         run: >-
-          node --test platform/ocr.test.mjs tools/check-protein-lab.cjs
+          node --test platform/ocr.test.mjs platform/auth.test.mjs tools/check-protein-lab.cjs
           tools/check-benchmark-explorer.cjs tools/check-run-review.cjs
           tools/check-workpad-topology.cjs
       - run: python3 tools/check-page-parity.py
