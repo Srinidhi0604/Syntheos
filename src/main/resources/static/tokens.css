@@ -39,11 +39,18 @@
 
 /* Page changes: the browser cross-fades between documents and lifts the new one in (cross-document view transitions; ignored where unsupported) */
 @view-transition{navigation:auto}
-::view-transition-old(root){animation:vt-out .28s var(--ease-io) both}
-::view-transition-new(root){animation:vt-in .5s var(--ease) both}
+::view-transition{background:var(--bg)}
+::view-transition-old(root),::view-transition-old(site){animation:vt-out .28s var(--ease-io) both}
+::view-transition-new(root),::view-transition-new(site){animation:vt-in .5s var(--ease) both}
+/* Public pages, sign-in and the workspace name their root differently (site, door, root). Going from one kind to another, the old page leaves
+   before the new one arrives: two unlike pages half faded over each other look like smeared glass. */
+::view-transition-old(*):only-child{animation:vt-leave .18s ease-in both}
+::view-transition-new(*):only-child{animation:vt-in .46s .18s var(--ease) both}
+::view-transition-group(site-nav){backdrop-filter:none}
+@keyframes vt-leave{to{opacity:0}}
 @keyframes vt-out{to{opacity:0;transform:scale(.985)}}
-@keyframes vt-in{from{opacity:0;transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation-duration:.01s}}
+@keyframes vt-in{from{opacity:.01;transform:translateY(14px)}}   /* not 0: the browser would put off drawing the page until the fade had begun */
+@media(prefers-reduced-motion:reduce){::view-transition-old(*),::view-transition-new(*),::view-transition-old(*):only-child,::view-transition-new(*):only-child{animation-duration:.01s;animation-delay:0s}}
 
 /* Display protein canvas (ribbon.js) fills whatever element it is mounted in */
 .ribbon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}

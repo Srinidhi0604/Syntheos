@@ -1,14 +1,15 @@
 /* Sign-in page. The liquid itself is drawn by login.js; without scripts the still curve in login.html stands in. */
 @import url('/tokens.css');
 *{box-sizing:border-box}
-html{background:var(--bg)}
+html{background:var(--bg);view-transition-name:door}
 body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;
   background:radial-gradient(48% 60% at 0 0,color-mix(in srgb,var(--lime) 75%,transparent),transparent),radial-gradient(46% 62% at 100% 92%,color-mix(in srgb,var(--lime-deep) 55%,transparent),transparent),var(--bg)}
 h1,p{margin:0}
 .card{position:relative;width:min(1080px,100%);height:clamp(580px,78svh,680px);border-radius:var(--r-xl);overflow:hidden;isolation:isolate;background:var(--surface);box-shadow:var(--shadow-pop)}
 
-/* The two forms sit side by side; the liquid covers whichever one is not in use */
+/* The two forms sit side by side; the liquid covers whichever one is not in use. It shows through the glass while the wave passes, then fades out. */
 .side{position:absolute;top:0;bottom:0;width:50%;display:flex;flex-direction:column;justify-content:center;padding:32px 56px}
+.side{transition:opacity .2s}.side[inert]{opacity:0;transition:opacity .25s .62s}
 .enter{right:0;padding-left:88px}.create{left:0;padding-right:88px}
 .side h1{font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.03em}
 .sub{margin:8px 0 14px;color:var(--muted)}
@@ -29,8 +30,24 @@ h1,p{margin:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}.go:focus-visible{border-radius:var(--r-pill)}
 
 .liquid{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.liquid .body{fill:url(#tide)}
-.liquid .lines path{fill:none;stroke:var(--lime);stroke-width:1.2}
+.liquid use{fill:none}#wave{vector-effect:non-scaling-stroke}
+/* The liquid is glass. .glass frosts what lies behind it, cut to the wave by an SVG mask (clip-path would let the blur spill
+   out as a rectangle). The tint above it is about 40% see-through and thins towards the surface. Once the liquid settles it deepens behind the words, so they stay readable.
+   .card::after adds the sheen and the lit border. */
+.glass{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-mask:url(#cut);mask:url(#cut);-webkit-backdrop-filter:blur(7px) saturate(150%);backdrop-filter:blur(7px) saturate(150%);transition:background-color .35s;--deep:rgba(0,56,50,.66)}
+.glass::before,.glass::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s}
+.glass::before{background:linear-gradient(90deg,var(--deep) 26%,transparent 47%)}.glass::after{background:linear-gradient(270deg,var(--deep) 40%,transparent 52%)}
+[data-mode=in] .glass::before,[data-mode=up] .glass::after{opacity:1;transition:opacity .45s .4s}[data-mode=open] .glass{background-color:var(--deep)}
+.card::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;-webkit-mask:url(#cut);mask:url(#cut);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 0 28px rgba(200,255,240,.32);
+  background:radial-gradient(14% 56% at 49% 0,rgba(214,255,226,.42),transparent),linear-gradient(114deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 15%,transparent 27%,transparent 41%,rgba(255,255,255,.13) 49%,rgba(255,255,255,.03) 56%,transparent 65%),linear-gradient(transparent 45%,rgba(0,82,74,.26))}
+.liquid .shade{stroke:#0d2822;stroke-opacity:.16;stroke-width:12;filter:blur(9px)}
+.liquid .tint{fill:url(#tint)}
+/* Without the script nothing fits the mask to the card: plain deep liquid instead of glass */
+.card:has(.glass[hidden])::after{display:none}.card:has(.glass[hidden]) .shade{fill:#003832;fill-opacity:.76;stroke:none;filter:none}
+.liquid .glow{stroke:#d8fff6;stroke-opacity:.6;stroke-width:16;filter:blur(8px)}
+.liquid .rim{stroke:url(#rim);stroke-width:1.6}
+.liquid .lines path{fill:none;stroke:#e6fff4;stroke-width:1.2}
 
 /* Words on the liquid */
 .hello{position:absolute;z-index:2;top:0;bottom:0;width:44%;padding:40px 24px 48px 48px;color:#fff;display:flex;flex-direction:column;transition:opacity .22s var(--ease-io),visibility 0s .22s;opacity:0;visibility:hidden;pointer-events:none}
@@ -39,7 +56,7 @@ h1,p{margin:0}
 .brand i{width:32px;height:32px;border-radius:9px;background:color-mix(in srgb,var(--lime) 16%,transparent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23eef4a6' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M7 3c0 5 10 4 10 9s-10 4-10 9M17 3c0 5-10 4-10 9s10 4 10 9M9.5 7.5h5M9.5 16.5h5'/%3E%3C/svg%3E") center/20px no-repeat}
 .big{margin-top:auto;font-size:clamp(40px,5vw,60px);line-height:1.04;font-weight:600;letter-spacing:-.035em;color:var(--lime)}
 .big span{display:block;overflow:hidden;padding-bottom:.12em;margin-bottom:-.12em}.big b{display:block;font-weight:inherit;transform:translateY(112%)}
-.small{margin:16px 0 auto;font-size:17px;color:#d9e8e2;opacity:0}
+.small{margin:16px 0 auto;font-size:17px;color:#f1fbf8;opacity:0}
 [data-mode=in] .hello-in,[data-mode=up] .hello-up{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s .5s,visibility 0s .5s}
 [data-mode=in] .hello-in b,[data-mode=up] .hello-up b{transform:none;transition:transform .9s cubic-bezier(.16,1,.3,1) .6s}
 [data-mode=in] .hello-in span+span b,[data-mode=up] .hello-up span+span b{transition-delay:.68s}
@@ -53,12 +70,14 @@ h1,p{margin:0}
   .card{height:max(660px,calc(100svh - 24px))}
   .side{width:100%;padding:0 24px;justify-content:center}
   .enter{top:36%;bottom:0;padding-left:24px}.create{top:0;bottom:36%;padding-right:24px}
+  .glass{--deep:rgba(0,56,50,.82)}.glass::before{background:linear-gradient(180deg,var(--deep) 30%,transparent 39%)}.glass::after{background:linear-gradient(0deg,var(--deep) 29%,transparent 38%)}
+  .card::after{background:linear-gradient(114deg,rgba(255,255,255,.08),transparent 40%,rgba(255,255,255,.08) 55%,transparent 72%)}
   /* The forms overlap here, so they trade places while the liquid covers both */
-  .side{transition:visibility 0s .4s}.side[inert]{visibility:hidden}
+  .side{transition:opacity .15s .42s}.side[inert]{transition:opacity .15s .3s}
   .side h1{font-size:28px}.sub{margin:4px 0 2px}.side label{margin-top:8px}.side input{height:48px}.note{margin:4px 0}.swap{margin-top:2px}
   .hello{width:100%;height:32%;padding:16px 24px}
   .hello-in{bottom:auto}.hello-up{top:auto;padding-top:36px}.hello-up .brand{display:none}
   .big{font-size:36px}.small{margin-top:6px;font-size:15px}
 }
-@media(max-width:760px) and (scripting:none){.liquid .body{d:path('M0 0H100V34C70 40 40 32 0 34Z')}}
+@media(max-width:760px) and (scripting:none){#wave{d:path('M-40 0H170V34C70 40 40 32 -40 34Z')}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

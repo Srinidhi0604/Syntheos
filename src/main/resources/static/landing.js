@@ -60,7 +60,7 @@ mm.add('(prefers-reduced-motion: no-preference)',()=>{
   /* Hero: lines rise out of a mask, then the rest follows, the way a page settles */
   const tl=gsap.timeline({defaults:{ease:'expo.out',duration:1.1}});
   tl.from('.dn-hero h1 .ln>span',{yPercent:110,stagger:.08})
-    .from('.dn-hero [data-in]',{y:18,opacity:0,stagger:.05,duration:.9},'-=.85');
+    .fromTo('.dn-hero [data-in]',{y:18,opacity:0},{y:0,opacity:1,stagger:.05,duration:.9,clearProps:'transform'},'-=.85'); // fromTo: the links' own CSS transition made from() stop 18px low
 
   /* Generic reveal, batched so neighbours arrive together with a short stagger */
   gsap.set('.reveal',{y:28,opacity:0});

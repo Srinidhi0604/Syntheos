@@ -19,7 +19,12 @@
 <p class="swap">Already a member?<button type="button" data-to="in">Sign in</button></p>
 </form>
 
-<svg class="liquid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="tide" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d7d73"/><stop offset=".45" stop-color="#14625c"/><stop offset="1" stop-color="#0e4c47"/></linearGradient></defs><path class="body" d="M0 0H48C46 25 54 45 54 65S50 90 49 100H0Z"/><g class="lines"></g></svg>
+<div class="glass" aria-hidden="true" hidden></div>
+<svg class="liquid" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs>
+<linearGradient id="tint"><stop offset="0" stop-color="#2accb6" stop-opacity=".28"/><stop offset=".05" stop-color="#23beaa" stop-opacity=".33"/><stop offset=".1" stop-color="#15a08f" stop-opacity=".44"/><stop offset=".15" stop-color="#078274" stop-opacity=".55"/><stop offset=".2" stop-color="#007468" stop-opacity=".60"/><stop offset=".66" stop-color="#007468" stop-opacity=".60"/><stop offset=".745" stop-color="#078274" stop-opacity=".55"/><stop offset=".83" stop-color="#15a08f" stop-opacity=".44"/><stop offset=".915" stop-color="#23beaa" stop-opacity=".33"/><stop offset="1" stop-color="#2accb6" stop-opacity=".28"/></linearGradient>
+<linearGradient id="rim" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".34" stop-color="#fff" stop-opacity=".45"/><stop offset=".64" stop-color="#eef4a6"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+<mask id="cut" fill="#fff"><path id="wave" d="M-24 0H48C46 25 54 45 54 65S50 90 49 100H-24Z"/></mask><clipPath id="inside"><use href="#wave"/></clipPath></defs>
+<use class="shade" href="#wave"/><use class="tint" href="#wave"/><g clip-path="url(#inside)"><g class="lines"></g><use class="glow" href="#wave"/></g><use class="rim" href="#wave"/></svg>
 
 <div class="hello hello-in"><a class="brand" href="/"><i></i>Syntheos</a><p class="big"><span><b>Good to</b></span><span><b>see you.</b></span></p><p class="small">Your evidence is where you left it.</p></div>
 <div class="hello hello-up" aria-hidden="true"><a class="brand" href="/" tabindex="-1"><i></i>Syntheos</a><p class="big"><span><b>Start with</b></span><span><b>a question.</b></span></p><p class="small">Every answer keeps its source.</p></div>

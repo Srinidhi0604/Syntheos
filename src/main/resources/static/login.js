@@ -2,8 +2,20 @@
    The page works without the motion: the swap, the request and the way in never wait for a frame to be drawn. */
 (function(){
 'use strict';
-const $=s=>document.querySelector(s),card=$('.card'),svg=$('.liquid'),body=svg.querySelector('.body');
+const $=s=>document.querySelector(s),card=$('.card'),svg=$('.liquid'),wave=$('#wave'),glass=$('.glass'),tint=$('#tint');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:760px)');
+
+/* On a first visit the graphics card needs up to a second before it can draw this page. Keep the previous page up until frames flow,
+   so the fade between the two never freezes halfway. */
+addEventListener('pagereveal',async e=>{
+  try{await e.viewTransition.ready}catch{return}
+  const fades=document.getAnimations().filter(a=>a.effect.pseudoElement?.startsWith('::view-transition'));
+  fades.forEach(a=>a.pause());
+  let frames=0;const end=performance.now()+1500;   // the wait shows up before the fifth frame; the limit is for a very slow machine
+  requestAnimationFrame(function look(now){
+    if(++frames<6&&now<end)requestAnimationFrame(look);else fades.forEach(a=>a.play());
+  });
+});
 
 /* ---------- The liquid ---------- */
 const N=30,DT=1/120,OUT=.24;                                   // nodes per surface, step, how far past the card a hidden surface rests
@@ -25,7 +37,8 @@ function step(e){
 }
 const swell=(e,u)=>(e.flip?-1:1)*(.034*Math.sin((u*1.3-.38)*Math.PI)+.006*Math.sin(u*5+clock*1.1))+.004*Math.sin(u*9-clock*.8);
 const surface=e=>Array.from({length:N},(_,i)=>e.p+e.x[i]+swell(e,i/(N-1)));
-const spot=(at,i)=>{const a=at*(phone.matches?H:W),b=i/(N-1)*(phone.matches?W:H);return phone.matches?[b,a]:[a,b]};
+const spot=(at,i)=>{const a=at*(phone.matches?H:W),b=i/(N-1)*((phone.matches?W:H)+48)-24;   // runs past the card, so its ends never show
+  return phone.matches?[b,a]:[a,b]};
 /* A smooth curve through the midpoints of the nodes */
 function trace(xs,back){
   const p=xs.map(spot);if(back)p.reverse();
@@ -35,7 +48,7 @@ function trace(xs,back){
 }
 function draw(){
   const a=surface(left),b=surface(right);
-  body.setAttribute('d','M'+trace(a)+'L'+trace(b,true)+'Z');
+  wave.setAttribute('d','M'+trace(a)+'L'+trace(b,true)+'Z');
   for(const {at,el} of lines){
     el.setAttribute('d','M'+trace(a.map((x,i)=>x+(b[i]-x)*at+.007*Math.sin(i*.33+at*9+clock*.6))));
     el.style.opacity=.06+.12*at;
@@ -55,10 +68,11 @@ function flow(){
 }
 function size(){
   W=card.clientWidth||1;H=card.clientHeight||1;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  tint.setAttribute('x2',phone.matches?0:1);tint.setAttribute('y2',phone.matches?1:0);   // the glass thins towards the surface, whichever way it faces
   [left.to,right.to]=rest();if(reduced.matches){left.p=left.to;right.p=right.to}
   clearTimeout(late);draw();
 }
-new ResizeObserver(size).observe(card);size();
+new ResizeObserver(size).observe(card);size();glass.hidden=false;
 if(!reduced.matches)requestAnimationFrame(t=>{last=t;frame(t)});
 
 /* ---------- Forms ---------- */
