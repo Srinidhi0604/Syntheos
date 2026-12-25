@@ -9,22 +9,25 @@ import java.util.regex.Pattern;
 final class NoteParts {
     static final List<String> KINDS = List.of("hypothesis", "protein", "variant", "sequence", "test");
     static final String UNCLEAR = "[unclear]";
+    /** The most parts of one kind looked for in a text. */
+    static final int MOST = 500;
     record Checked(List<Part> parts, int dropped) {}
     private static final Pattern HYPOTHESIS = labelled("hypothes[ei]s(?:\\s*\\d+)?|H\\d"), TEST = labelled("(?:planned\\s+)?(?:tests?|experiments?)");
     private static final Pattern SEQUENCE = Pattern.compile("(?<![A-Za-z])[" + VariantNotation.AMINO + "]{20,}(?![A-Za-z])");
     private NoteParts() {}
 
     private static Pattern labelled(String label) {
-        return Pattern.compile("(?ims)^[\\s#>*-]*(?:" + label + ")\\**\\s*(?:[:.)\\-]+\\**|\\R)\\s*(?:[-*]\\s+)?(.+?)(?=\\R\\s*\\R|\\R\\s*[-#*>]|\\z)");
+        return Pattern.compile("(?ims)^[\\h#>*-]*(?:" + label + ")\\**\\s*(?:[:.)\\-]+\\**|\\R)\\s*(?:[-*]\\s+)?(.+?)(?=\\R\\s*\\R|\\R\\s*[-#*>]|\\z)");
     }
     static String normal(String s) {
         return (s == null ? "" : s).replace('\u2019', '\'').replace('\u2018', '\'').replace('\u201c', '"').replace('\u201d', '"')
-                .replaceAll("(?m)^\\s*(?:#+|>|[-*])\\s+", "").replaceAll("[*`]", "").replaceAll("\\s+", " ").trim();
+                .replaceAll("(?m)^\\h*(?:#+|>|[-*])\\s+", "").replaceAll("[*`]", "").replaceAll("\\s+", " ").trim();
     }
     /** Whole words only: "p53" is not in "p533". */
-    static boolean inText(String part, String text) {
+    static boolean inText(String part, String text) { return inNormal(part, normal(text)); }
+    private static boolean inNormal(String part, String normalText) {
         String p = normal(part);
-        return !p.isEmpty() && Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(p) + "(?![\\p{L}\\p{N}])").matcher(normal(text)).find();
+        return !p.isEmpty() && Pattern.compile("(?<![\\p{L}\\p{N}])" + Pattern.quote(p) + "(?![\\p{L}\\p{N}])").matcher(normalText).find();
     }
 
     /** Drops every part that is not in the text. A hypothesis or test that was only reworded follows the text instead. */
@@ -32,12 +35,13 @@ final class NoteParts {
         List<Part> kept = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         int dropped = 0;
+        String normalText = normal(text);
         for (Part p : parts) {
             if (p == null || p.text == null || p.text.isBlank() || !KINDS.contains(p.kind)) continue;
             Part k = new Part(p.kind, p.text.trim());
             if (p.id != null && p.id.matches("[0-9a-f]{8}")) k.id = p.id;
             boolean sentence = k.kind.equals("hypothesis") || k.kind.equals("test");
-            if (!inText(k.text, text)) k.text = sentence ? closest(k.text, text) : "";
+            if (!inNormal(k.text, normalText)) k.text = sentence ? closest(k.text, text) : "";
             if (k.text.isEmpty() || (!sentence && k.text.contains(UNCLEAR))) { dropped++; continue; }
             if (seen.add(k.kind + "\n" + normal(k.text))) kept.add(k);
         }
@@ -63,10 +67,11 @@ final class NoteParts {
     /** What can be found without a model, for notes that were typed or came from a Word file. */
     static List<Part> find(String text) {
         List<Part> out = new ArrayList<>();
-        for (Matcher m = HYPOTHESIS.matcher(text); m.find();) out.add(new Part("hypothesis", normal(m.group(1))));
-        for (var mention : VariantNotation.scan(text)) out.add(new Part("variant", mention.written()));
-        for (Matcher m = SEQUENCE.matcher(text); m.find();) out.add(new Part("sequence", m.group()));
-        for (Matcher m = TEST.matcher(text); m.find();) out.add(new Part("test", normal(m.group(1))));
+        for (Matcher m = HYPOTHESIS.matcher(text); out.size() < MOST && m.find();) out.add(new Part("hypothesis", normal(m.group(1))));
+        for (var mention : VariantNotation.scan(text).stream().limit(MOST).toList()) out.add(new Part("variant", mention.written()));
+        int sequences = 0, tests = 0;
+        for (Matcher m = SEQUENCE.matcher(text); sequences++ < MOST && m.find();) out.add(new Part("sequence", m.group()));
+        for (Matcher m = TEST.matcher(text); tests++ < MOST && m.find();) out.add(new Part("test", normal(m.group(1))));
         return check(text, out).parts();
     }
 }

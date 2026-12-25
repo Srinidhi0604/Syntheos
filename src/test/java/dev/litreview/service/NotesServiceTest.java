@@ -158,6 +158,15 @@ class NotesServiceTest {
         var upload=docx("<w:p><w:t>Before</w:t><mc:AlternateContent><mc:Choice>"+box+"<a:blip r:embed=\"r1\"/></mc:Choice><mc:Fallback>"+box+"<v:imagedata r:id=\"r1\"/></mc:Fallback></mc:AlternateContent></w:p><w:p><w:t>After</w:t></w:p>");
         assertEquals("Before\n\nBox text\n\nAfter",upload.typed());assertEquals(1,upload.pages().size());
     }
+    /** Each of these kept a processor busy for minutes, or filled the memory. */
+    @Test void aHostileWordFileIsRefusedOrReadQuickly()throws Exception{
+        assertTimeoutPreemptively(java.time.Duration.ofSeconds(20),()->{
+            assertTrue(assertThrows(IllegalArgumentException.class,()->docx("<w:p><w:t>word</w:t></w:p>".repeat(300_000))).getMessage().contains("too long"));
+            assertTrue(assertThrows(IllegalArgumentException.class,()->docx("<w:x>".repeat(100_000)+"</w:x>".repeat(100_000))).getMessage().contains("could not be opened"));
+            NoteParts.find("x"+"\n".repeat(199_000)+"x");
+            assertTrue(NoteParts.find("A123V ".repeat(100)+java.util.stream.IntStream.range(100,30_000).mapToObj(i->"A"+i+"V").collect(java.util.stream.Collectors.joining(" "))).size()<=NoteParts.MOST);
+        });
+    }
     @Test void readingAWordFilesPagesAgainKeepsTheTextItAlreadyHeld()throws Exception{
         String xml="<w:document xmlns:w=\"w\" xmlns:a=\"a\" xmlns:r=\"r\"><w:p><w:r><w:t>Hypothesis: R175H lowers stability.</w:t></w:r></w:p><w:p><a:blip r:embed=\"r1\"/></w:p></w:document>";
         Note n=done(notes.create("a@x.org",List.of(file("mixed.docx",zip(Map.of("word/document.xml",xml.getBytes(),

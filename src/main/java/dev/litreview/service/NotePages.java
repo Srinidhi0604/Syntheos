@@ -24,7 +24,9 @@ import org.w3c.dom.*;
 final class NotePages {
     static final int MAX_PAGES = 20;
     static final long MAX_BYTES = 40L << 20;
-    private static final int SIDE = 2000, MAX_SIDE = 20000;
+    /** The most text one note holds. */
+    static final int MAX_TEXT = 200_000;
+    private static final int SIDE = 2000, MAX_SIDE = 20000, MAX_XML = 10 << 20;
     private static final String MARKUP_COMPATIBILITY = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     record Source(String name, byte[] bytes) {}
     record Image(byte[] jpeg, int width, int height, boolean blank) {}
@@ -78,9 +80,12 @@ final class NotePages {
         long total = 0;
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(bytes))) {
             for (var e = zip.getNextEntry(); e != null; e = zip.getNextEntry()) {
-                if (!e.getName().matches("word/(?:document\\.xml|_rels/document\\.xml\\.rels|media/.+)")) continue;
+                if (!e.getName().matches("word/(?:document\\.xml|_rels/document\\.xml\\.rels|media/.+)")) {
+                    if ((total += zip.skip(MAX_BYTES * 2 - total + 1)) > MAX_BYTES * 2) throw bad("This Word file is too large once opened. Upload fewer pages.");
+                    continue;
+                }
                 byte[] part = zip.readNBytes((int) (MAX_BYTES * 2 - total + 1));
-                if ((total += part.length) > MAX_BYTES * 2) throw bad("This Word file is too large once opened. Upload fewer pages.");
+                if ((total += part.length) > MAX_BYTES * 2 || !e.getName().startsWith("word/media/") && part.length > MAX_XML) throw bad("This Word file is too large once opened. Upload fewer pages.");
                 parts.put(e.getName(), part);
             }
         }
@@ -99,18 +104,21 @@ final class NotePages {
         NodeList all = body.getElementsByTagNameNS("*", "*");
         for (int i = 0; i < all.getLength(); i++) {
             Element e = (Element) all.item(i);
+            if (typed.length() > MAX_TEXT) throw bad("This Word file's text is too long. Split it into two notes.");
             switch (e.getLocalName()) {
-                case "p" -> { if (!typed.isEmpty() && !typed.toString().endsWith("\n\n")) typed.append("\n\n"); }
+                case "p" -> { if (!typed.isEmpty() && typed.lastIndexOf("\n\n") != typed.length() - 2) typed.append("\n\n"); }
                 case "t" -> typed.append(e.getTextContent());
                 case "tab" -> typed.append(' ');
                 case "br" -> typed.append('\n');
                 case "blip", "imagedata" -> {
                     String id = "";
                     for (int a = 0; a < e.getAttributes().getLength(); a++) if (Set.of("embed", "id").contains(String.valueOf(e.getAttributes().item(a).getLocalName())) && e.getAttributes().item(a).getPrefix() != null) id = e.getAttributes().item(a).getNodeValue();
-                    byte[] picture = parts.get("word/" + targets.getOrDefault(id, ""));
+                    String name = "word/" + targets.getOrDefault(id, "");
+                    byte[] picture = parts.get(name);
                     if (picture == null || !(starts(picture, 0xFF, 0xD8, 0xFF) || starts(picture, 0x89, 'P', 'N', 'G'))) continue;
                     BufferedImage image = photo(picture);
-                    if (Math.max(image.getWidth(), image.getHeight()) >= 300) add(pages, image);// smaller ones are logos and icons
+                    if (Math.max(image.getWidth(), image.getHeight()) >= 300) add(pages, image);
+                    else parts.remove(name);// a logo or icon: skipped, and not decoded again each time it is used
                 }
                 default -> {}
             }
@@ -120,6 +128,7 @@ final class NotePages {
         var factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
         factory.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+        factory.setAttribute("http://www.oracle.com/xml/jaxp/properties/maxElementDepth", "1000");// getTextContent recurses
         return factory.newDocumentBuilder().parse(new ByteArrayInputStream(bytes));
     }
 

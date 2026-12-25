@@ -22,7 +22,7 @@ import org.springframework.stereotype.Service;
 public class NotesService {
     public static final String NOT_SET_UP = "Reading pages is not set up on this computer yet. You can still type or paste notes.";
     private static final String QUICK = "This was a quick reading, because the careful reader was not available. Check numbers, variants and sequences letter by letter.";
-    private static final int MAX_TEXT = 200_000, MAX_ATTEMPTS = 8;
+    private static final int MAX_ATTEMPTS = 8;
     /** How often a waiting note is checked. A timer does not advance while the machine sleeps, so retryAt is the truth and the timer only the fast path. */
     private static final long SWEEP_SECONDS = 60;
     private static final System.Logger LOG = System.getLogger(NotesService.class.getName());
@@ -84,9 +84,10 @@ public class NotesService {
             n.pages.add(p);
             store.writeBytes(image(n.id, p.number), image.jpeg());
         }
+        List<Note.Part> found = writing ? List.of() : NoteParts.find(n.text);// before taking the lock: this can be slow on a long text
         synchronized (this) {
             Optional<Note> earlier = all().stream().filter(o -> o.owner.equals(owner) && o.fingerprint.equals(n.fingerprint) && o.status.equals("ready") && o.readBy.startsWith("gemini")).findFirst();
-            if (!writing) { n.status = "ready"; n.readBy = "Word file"; n.parts = NoteParts.find(n.text); }
+            if (!writing) { n.status = "ready"; n.readBy = "Word file"; n.parts = found; }
             else if (earlier.isPresent()) {
                 Note o = earlier.get();
                 n.status = "ready"; n.readBy = o.readBy; n.reusedFrom = o.title; n.text = o.text; n.parts = o.parts;
@@ -108,7 +109,7 @@ public class NotesService {
     public synchronized Note edit(String owner, UUID id, int revision, String title, String text, List<Note.Part> parts) throws IOException {
         Note n = current(owner, id, revision);
         if (!n.status.equals("ready")) throw new IllegalStateException("These pages are still being read. Choose Type it myself to write the text now.");
-        if (text == null || text.length() > MAX_TEXT) throw new IllegalArgumentException("The text is too long. Split it into two notes.");
+        if (text == null || text.length() > NotePages.MAX_TEXT) throw new IllegalArgumentException("The text is too long. Split it into two notes.");
         var checked = NoteParts.check(text, parts != null ? parts : !n.parts.isEmpty() ? n.parts : NoteParts.find(text));
         if (!text.equals(n.text) || !words(checked.parts()).equals(words(n.parts))) n.confirmed = false;
         if (!text.equals(n.text) && n.readBy.isEmpty()) n.readBy = "you";
