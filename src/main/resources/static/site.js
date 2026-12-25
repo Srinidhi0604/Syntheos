@@ -13,3 +13,11 @@ document.addEventListener('click', e => {
 
 // Top bar turns frosted once the page scrolls (every public page loads this file).
 {const nav=document.querySelector('.nav');if(nav){const f=()=>nav.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f()}}
+
+// Sign in / Sign out next to "Open workspace". Added only when the sign-in layer (platform/auth.mjs) answers, so there is never a dead link.
+{const right=document.querySelector('.nav-right');if(right)fetch('/api/auth/status').then(r=>r.ok?r.json():null).then(s=>{
+  if(typeof s?.in!=='boolean')return;
+  const a=document.createElement('a');a.className='signin';a.href='/login';a.textContent=s.in?'Sign out':'Sign in';
+  if(s.in)a.addEventListener('click',e=>{e.preventDefault();fetch('/api/auth/exit',{method:'POST'}).finally(()=>location.assign('/login'))});
+  right.prepend(a);
+}).catch(()=>{})}

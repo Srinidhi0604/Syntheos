@@ -4,3 +4,4 @@ data
 .env
 .codex
 *.dpapi
+platform/node_modules

@@ -1,0 +1,92 @@
+// Runs the real gateway with the sign-in layer on spare ports and throwaway data. No main application is needed.
+import test,{after} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {mkdtempSync,readFileSync,rmSync,writeFileSync,existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import net from 'node:net';
+
+const root=new URL('..',import.meta.url),running=new Set(),dirs=[];
+after(()=>{for(const p of running)p.kill();for(const d of dirs)try{rmSync(d,{recursive:true,force:true,maxRetries:5,retryDelay:100})}catch{}});
+const folder=()=>{const d=mkdtempSync(join(tmpdir(),'syntheos-auth-'));dirs.push(d);return d};
+const freePort=()=>new Promise(ok=>{const s=net.createServer().listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>ok(port))})});
+async function start(dir){
+  const port=await freePort(),dead=await freePort();
+  const p=spawn(process.execPath,['--import','./platform/auth.mjs','platform/server.mjs'],{cwd:root,stdio:['ignore','ignore','pipe'],
+    env:{...process.env,PORT:port,BIND:'127.0.0.1',CORE_URL:'http://127.0.0.1:'+dead,WORKER_URL:'http://127.0.0.1:'+dead,PLATFORM_DATA:dir,PROJECT_DATA:join(dir,'projects')}});
+  running.add(p);let log='';p.stderr.on('data',d=>log+=d);
+  const base='http://127.0.0.1:'+port;
+  for(let i=0;;i++){if(await fetch(base+'/api/auth/status').then(r=>r.ok,()=>false))break;if(i>150||p.exitCode!==null)throw Error('Gateway did not start: '+log);await new Promise(r=>setTimeout(r,100))}
+  return {base,log:()=>log,stop:()=>new Promise(ok=>{p.once('exit',ok);p.kill();running.delete(p)})};
+}
+const enter=(base,email,password,next)=>fetch(base+'/api/auth/enter',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password,next})});
+const cookie=r=>r.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
+const isIn=(base,c)=>fetch(base+'/api/auth/status',{headers:{cookie:c}}).then(r=>r.json()).then(s=>s.in);
+const visit=(base,path,c='')=>fetch(base+path,{redirect:'manual',headers:{accept:'text/html',cookie:c}});
+
+test('sign-in on a healthy gateway',async t=>{
+  const g=await start(folder()),{base}=g;
+  await t.test('any email and any password get in, with a real Better Auth session',async()=>{
+    const odd=['judge@example.com','JUDGE@Example.com','judge','a@b','a..b@x.com','  spaced@lab.org  ',"o'brien@lab.org","' OR 1=1 --",'<script>alert(1)</script>','名前@例え.jp','🧬','x'.repeat(5000),'null','\u0000\n'];
+    for(const email of odd)for(const password of ['x',' ','12345678','wrong-'+Math.random(),'p'.repeat(20000),'🔑"\\']){
+      const r=await enter(base,email,password);if(!email.trim())continue;
+      assert.equal(r.status,200,email.slice(0,40));
+      assert.match(cookie(r),/syntheos\.session_token=/);assert.ok(await isIn(base,cookie(r)),email.slice(0,40));
+    }
+  });
+  await t.test('the cookie lasts a year, so closing the browser keeps the session',async()=>{
+    const c=(await enter(base,'a@lab.org','x')).headers.getSetCookie().find(c=>c.startsWith('syntheos.session_token='));
+    assert.ok(Number(c.match(/Max-Age=(\d+)/i)[1])>=31536000);assert.match(c,/HttpOnly/i);assert.doesNotMatch(c,/Secure/i);
+  });
+  await t.test('80 people signing in at once, half of them as the same new person',async()=>{
+    const all=await Promise.all(Array.from({length:80},(_,i)=>enter(base,i%2?'same@lab.org':`p${i}@lab.org`,'x')));
+    assert.ok(all.every(r=>r.status===200&&/session_token/.test(cookie(r))));
+  });
+  await t.test('blank or broken requests get an answer, not a crash',async()=>{
+    for(const [e,p] of [['','x'],['   ','x'],['a@b.co',''],[null,'x'],[['a'],'x'],['a@b.co',{}]])assert.equal((await enter(base,e,p)).status,400);
+    for(const body of ['','{','null','[]','"x"','x'.repeat(200000)])assert.equal((await fetch(base+'/api/auth/enter',{method:'POST',headers:{'content-type':'application/json'},body})).status,400);
+    assert.equal((await enter(base,'still@alive.org','x')).status,200);
+  });
+  await t.test('the plain form works without scripts',async()=>{
+    const r=await fetch(base+'/api/auth/enter',{method:'POST',redirect:'manual',body:new URLSearchParams({email:'form@lab.org',password:'x'})});
+    assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/workspace');assert.ok(await isIn(base,cookie(r)));
+  });
+  await t.test('only paths on this site are followed after signing in',async()=>{
+    for(const bad of ['https://evil.com','//evil.com','/\\evil.com','\\\\evil.com','/.//evil.com','javascript:alert(1)','/login','/login?next=/login','/api/auth/exit','http://[',{},'\t//evil.com'])
+      assert.equal((await (await enter(base,'a@lab.org','x',bad)).json()).to,'/workspace',String(bad));
+    assert.equal((await (await enter(base,'a@lab.org','x','/app/agent?question=a%26b&mode=deep#s')).json()).to,'/app/agent?question=a%26b&mode=deep#s');
+  });
+  await t.test('app pages ask for sign-in, public pages, scripts and API calls do not',async()=>{
+    for(const p of ['/workspace','/app/agent?question=a%20b&mode=deep','/search?q=x','/admin']){
+      const r=await visit(base,p);assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location'),base).searchParams.get('next'),p);
+    }
+    for(const p of ['/','/pricing','/login','/login/'])assert.equal((await visit(base,p)).status,200,p);
+    assert.equal((await fetch(base+'/app/agent')).status,200);assert.equal((await fetch(base+'/login.js')).status,200);
+    const c=cookie(await enter(base,'a@lab.org','x'));
+    assert.equal((await visit(base,'/app/agent',c)).status,200);
+    const again=await visit(base,'/login?next=/app/workpad',c);assert.equal(again.status,303);assert.equal(again.headers.get('location'),'/app/workpad');
+  });
+  await t.test('a made-up cookie is not a session, and signing out ends a real one',async()=>{
+    assert.equal(await isIn(base,'syntheos.session_token=forged.value'),false);
+    const c=cookie(await enter(base,'out@lab.org','x'));assert.ok(await isIn(base,c));
+    await fetch(base+'/api/auth/exit',{method:'POST',headers:{cookie:c}});assert.equal(await isIn(base,c),false);
+    assert.equal((await fetch(base+'/api/auth/exit',{method:'POST'})).status,200);
+  });
+  await g.stop();
+});
+
+test('the session survives a restart, and no typed password is stored',async()=>{
+  const dir=folder();let g=await start(dir);
+  const c=cookie(await enter(g.base,'stay@lab.org','my-real-password-42'));await g.stop();
+  for(const f of ['auth.sqlite','auth.sqlite-wal'])if(existsSync(join(dir,f)))assert.ok(!readFileSync(join(dir,f)).includes('my-real-password-42'));
+  g=await start(dir);assert.ok(await isIn(g.base,c));await g.stop();
+});
+
+test('a damaged account database still lets people in and keeps them in',async()=>{
+  const dir=folder();writeFileSync(join(dir,'auth.sqlite'),'this is not a database '.repeat(200));
+  let g=await start(dir);assert.match(g.log(),/Better Auth is off/);
+  const c=cookie(await enter(g.base,'demo@lab.org','x'));assert.match(c,/syntheos\.demo=1/);
+  assert.equal((await visit(g.base,'/app/agent')).status,303);assert.equal((await visit(g.base,'/app/agent',c)).status,200);
+  await g.stop();g=await start(dir);assert.ok(await isIn(g.base,c));await g.stop();
+});
