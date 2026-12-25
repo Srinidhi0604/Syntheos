@@ -21,6 +21,27 @@ from compute_benchmark_pipeline import ComputeBenchmarkPipeline
 
 RCSB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
 AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
+PROPOSALS_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "proposals": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "chain": {"type": "string"},
+                    "res_num": {"type": "integer"},
+                    "mut_res3": {"type": "string"},
+                    "rationale": {"type": "string"},
+                },
+                "required": ["chain", "res_num", "mut_res3", "rationale"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["proposals"],
+    "additionalProperties": False,
+}
 
 
 class InputProcessor:
@@ -179,6 +200,11 @@ class LiveAgnesAIAgent:
         if self.provider == "gemini":
             self.model = model or os.environ.get("SYNTHEOS_AI_MODEL", "gemini-3.1-flash-lite")
             self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
+        elif self.provider == "claude":
+            self.model = model or os.environ.get("SYNTHEOS_AI_MODEL", "claude-opus-5-6")
+            # None lets the SDK use ANTHROPIC_API_KEY or an `ant auth login` profile.
+            self.api_key = api_key or os.environ.get("ANTHROPIC_API_KEY")
+            return
         else:
             self.model = model or os.environ.get("SYNTHEOS_AI_MODEL", "agnes-3.0-flash")
             self.api_key = agnes_api_key(api_key)
@@ -226,6 +252,21 @@ Rules:
                 ),
             )
             raw_text = response.text
+        elif self.provider == "claude":
+            import anthropic
+            client = anthropic.Anthropic(api_key=self.api_key) if self.api_key else anthropic.Anthropic()
+            # Opus 5.6 rejects temperature and cannot turn thinking off; medium is its default effort.
+            response = client.beta.messages.create(
+                model=self.model,
+                max_tokens=16000,
+                betas=["server-side-fallback-2026-07-01"],
+                fallbacks="default",
+                output_config={"effort": "medium", "format": {"type": "json_schema", "schema": PROPOSALS_SCHEMA}},
+                messages=[{"role": "user", "content": prompt}],
+            )
+            if response.stop_reason != "end_turn":
+                raise RuntimeError(f"Claude stopped with {response.stop_reason}; no proposals this round")
+            raw_text = "".join(b.text for b in response.content if b.type == "text")
         else:
             headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
             payload = {

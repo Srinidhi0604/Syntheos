@@ -115,7 +115,10 @@ async function openPdb(id,{file,name}={}){
   const mine=++state.token;hideModel();$('info').hidden=true;setSide('find');loading(`Loading ${id}…`);
   const r=await api('/api/structures/pdb/'+encodeURIComponent(id));
   if(mine!==state.token)return;
-  if(!r.ok&&!file){setStage('',stageMessage('info','No such PDB entry',`The Protein Data Bank has no entry ${id}.`));return}
+  // Only a 404 means the entry does not exist: a service outage said "no such entry" about perfectly real structures.
+  if(!r.ok&&!file){setStage('',r.status===404
+    ?stageMessage('info','No such PDB entry',`The Protein Data Bank has no entry ${id}.`)
+    :stageMessage('info','Lookup failed',r.data?.message||'The structure service did not answer.',button('Try again',()=>openPdb(id,{file,name}))));return}
   const info=r.ok?r.data:{id,title:name||id,method:'',resolution:null};
   Object.assign(state,{kind:'pdb',accession:null,name:name||info.title,details:{pdbInfo:info,pdbIds:[id]},text:null});
   remember({type:'pdb',id,name:name||info.title});
@@ -178,7 +181,7 @@ async function draw(mine,{entry,downloadName,retry}){
     return false;
   }
   if(!result||mine!==state.token)return false;
-  state.text=result.text;state.residues=viewer.residues();state.cur=-1;state.sel=-1;
+  state.text=result.text;state.computedSecondary=!!result.computedSecondary;state.residues=viewer.residues();state.cur=-1;state.sel=-1;
   setStage('');$('viewerHost').classList.add('ready');$('tools').hidden=false;
   $('colourCtl').hidden=false;$('styleCtl').hidden=false;
   renderLegend();renderFacts();renderStrip(state.residues.map(r=>({letter:ONE[r.resn]||'X',resi:r.resi,b:r.b,chain:r.chain})),predicted);$('info').hidden=false;
@@ -201,6 +204,13 @@ function shares(){
 const pct=x=>(x*100).toFixed(x>0&&x<.1?1:0)+'%';
 function renderLegend(){
   const box=$('legend');
+  // Where the file carried no HELIX or SHEET records, the ribbons come from this page's own calculation, not from the
+  // deposited structure or a published assignment. Say so wherever that colouring is on screen.
+  if(state.computedSecondary&&state.colour==='secondary structure'){
+    box.replaceChildren(el('b',null,'Secondary structure'),
+      el('div','item','Helices and strands calculated from the model\u2019s backbone angles. This file states none, so the assignment is computed, not experimental.'));
+    box.hidden=false;return;
+  }
   if(!state.predicted||state.colour!=='confidence'){box.hidden=true;return}
   const s=shares();box.replaceChildren(el('b',null,'Confidence (pLDDT)'));
   const bar=el('div','bar');for(const b of s){const seg=el('span');seg.style.cssText=`width:${b.share*100}%;background:${b.colour}`;bar.append(seg)}box.append(bar);

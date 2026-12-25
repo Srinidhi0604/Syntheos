@@ -1,4 +1,4 @@
-/* Agent pages: research agent, reports, systematic reviews and pharma. Tokens, sidebar, header bar and controls come from app.css. */
+/* Agent pages: research agent, reports and systematic reviews. Tokens, sidebar, header bar and controls come from app.css. */
 html,body{height:100%}
 .agent-app{height:100dvh;min-height:630px;display:grid;grid-template-columns:minmax(410px,45fr) minmax(460px,55fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
 .agent-app.canvas-closed{grid-template-columns:minmax(0,1fr)}

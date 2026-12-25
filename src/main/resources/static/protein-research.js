@@ -28,7 +28,7 @@ const warn=msg=>{
  $('notice').textContent=msg;
  if(msg?.startsWith('Saved revision '))noticeTimer=setTimeout(()=>{$('notice').textContent=''},3500);
 };
-const reportUrl=id=>'/app/'+({report:'reports',review:'reviews',pharma:'pharma'}[reports.find(r=>r.id===id)?.kind]||'agent')+'?session='+encodeURIComponent(id);
+const reportUrl=id=>'/app/'+({report:'reports',review:'reviews'}[reports.find(r=>r.id===id)?.kind]||'agent')+'?session='+encodeURIComponent(id);
 const topics=[
  'Which published studies document sample provenance and limitations of extraction evidence?',
  'How do published studies report batch identity, purity measurements and uncertainty?',

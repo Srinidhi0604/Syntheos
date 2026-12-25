@@ -22,13 +22,5 @@ export default {
     "Screen sources against your criteria, extract your columns, and get tables with counted findings.",
     "Does exercise reduce depressive symptoms in adolescents?",
     "Is intermittent fasting better than calorie restriction for weight loss in adults?"
-  ],
-  "pharma": [
-    "Pharma research",
-    "Ask about a drug, trial, safety signal or population…",
-    "Pharma evidence reports",
-    "Searches published papers and registered trials, then reports outcomes in tables with a forest plot where ratios are reported.",
-    "In adults with schizophrenia stabilized on oral aripiprazole, what are relapse and hospitalization outcomes, adherence, and metabolic AEs with monthly aripiprazole LAI vs other LAIs in real-world Spanish settings?",
-    "Compare published relapse and disability outcomes for ocrelizumab versus ofatumumab"
   ]
 };

@@ -64,6 +64,13 @@ let ocr=[];
 async function handle(req,res){
   const path=req.url.split('?')[0];
   if(!/^\/(?!\/)/.test(path))return json(res,400,{});
+  // A write asked for by another site is never the user's intent: forms and multipart posts carry no token,
+  // so the browser's own Origin is what separates them. A request with no Origin (curl, a tool) is left alone.
+  if(!['GET','HEAD','OPTIONS'].includes(req.method)&&req.headers.origin){
+    let sameSite=false;
+    try{sameSite=new URL(req.headers.origin).host===req.headers.host}catch{}
+    if(!sameSite)return json(res,403,{error:'Cross-site request blocked'});
+  }
   if(req.method==='GET'&&servePage(path,res))return;
   if(path==='/healthz'){
     const ready=async url=>fetch(url,{signal:AbortSignal.timeout(2400)}).then(r=>{r.body?.cancel();return r.ok}).catch(()=>false);
@@ -74,7 +81,9 @@ async function handle(req,res){
       ocr:{configured:!!process.env.SYNTHEOS_OCR_URL?.trim(),remaining:6-used,limit:6}});
   }
   const match=path.match(/^\/api\/boards\/([0-9a-f-]{36})(?:\/(history|\d+))?$/i);
-  if(match)return board(req,res,match[1],match[2]);
+  // Project ids are matched without case elsewhere, so the same board reached by a differently cased id
+  // must be the same row, not a second history of its own.
+  if(match)return board(req,res,match[1].toLowerCase(),match[2]);
   let normalized;
   try{normalized=decodeURIComponent(path).replace(/\/+/g,'/')}catch{return json(res,400,{})}
   if(/^\/api\/(protein-projects|scientific-review)(?:[;/]|$)/.test(normalized))

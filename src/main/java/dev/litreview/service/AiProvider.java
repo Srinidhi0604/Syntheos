@@ -14,6 +14,7 @@ import java.util.*;
 public final class AiProvider {
     public record Config(String name,String endpoint,String key,String model,List<String> fallbacks,String problem){
         public boolean gemini(){return name.equals("Gemini");}
+        public boolean claude(){return name.equals("Claude");}
         public boolean local(){return endpoint.startsWith("http://127.0.0.1:")||endpoint.startsWith("http://localhost:");}
     }
     public static class AiException extends Exception{public AiException(String message){super(message);}}
@@ -31,11 +32,13 @@ public final class AiProvider {
     private static final System.Logger LOG=System.getLogger(AiProvider.class.getName());
     private AiProvider(){}
 
-    /** The active provider, or null when no model is configured. Precedence: Gemini, OpenRouter, OpenAI/local endpoint. */
+    /** The active provider, or null when no model is configured. SYNTHEOS_PROVIDER=agnes or claude picks that one; otherwise Gemini, OpenRouter, OpenAI/local endpoint. */
     public static Config resolve(){
         String agnes=env("AGNES_API_KEY");
         if(!agnes.isBlank() && "agnes".equalsIgnoreCase(env("SYNTHEOS_PROVIDER")))
             return new Config("Agnes","https://apihub.agnes-ai.com/v1",agnes,"agnes-2.5-flash",List.of(),"");
+        if("claude".equalsIgnoreCase(env("SYNTHEOS_PROVIDER")))// the SDK finds the key or `ant auth login` profile itself
+            return new Config("Claude","https://api.anthropic.com",env("ANTHROPIC_API_KEY"),or(env("CLAUDE_MODEL"),"claude-opus-5-6"),List.of(),"");
         String gemini=env("GEMINI_API_KEY");
         if(!gemini.isBlank())return new Config("Gemini",GEMINI_ENDPOINT,gemini,or(env("GEMINI_MODEL"),"gemini-3.1-flash-lite"),List.of(or(env("GEMINI_FALLBACK_MODEL"),"gemini-flash-latest")),"");
         String router=env("OPENROUTER_API_KEY");
@@ -46,12 +49,15 @@ public final class AiProvider {
         String endpoint=or(base,"https://api.openai.com/v1");
         return new Config(base.isBlank()?"OpenAI":"Local model",endpoint,key,or(setting("OPENAI_MODEL","model"),"gpt-4o-mini"),List.of(),"");
     }
+    /** Extra system-prompt text that only the Claude path gets, for long written reports. */
+    public static String reportDetail(){Config c=resolve();return c!=null&&c.claude()?" "+ClaudeChat.FULL_DETAIL:"";}
     public static boolean configured(){Config c=resolve();return c!=null&&c.problem().isBlank();}
 
     /** Sends one chat request and returns the assistant text. schema may be null for free text. */
     public static String chat(Config c,String system,String user,String schemaName,Map<String,Object> schema,int maxTokens)throws AiException{
         if(c==null)throw new AiException("no AI model configured");
         if(!c.problem().isBlank())throw new AiException(c.problem());
+        if(c.claude())return ClaudeChat.chat(c.model(),system,user,schemaName,schema,maxTokens);
         List<String> models=new ArrayList<>();models.add(c.model());models.addAll(c.fallbacks());
         String reason="no response";boolean jsonObjectOnly=false;
         // before() is a rate gate (one unit per logical call, whatever the retry policy does); record() is a cost ledger (one per billed response).

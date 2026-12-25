@@ -29,7 +29,9 @@ public class WebProteinSources implements ProteinSources {
     private final Function<String,String> http; // URL -> body, or null on 404
     private final ObjectMapper mapper=new ObjectMapper();
     // Own threads: blocking lookups that outlive the budget must not starve the common pool the literature search uses.
-    private final ExecutorService lookups=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"structure-lookup");t.setDaemon(true);return t;});
+    // One page opens several lookups at once. With two threads the rest waited in the queue while their 4 s budget
+    // ran down, so a healthy service answered 503; these threads only wait on the network, so a wider pool is cheap.
+    private final ExecutorService lookups=Executors.newFixedThreadPool(8,r->{Thread t=new Thread(r,"structure-lookup");t.setDaemon(true);return t;});
 
     @Autowired
     public WebProteinSources(){this.http=webFetcher();this.localFiles=true;}
@@ -61,7 +63,8 @@ public class WebProteinSources implements ProteinSources {
         if(body==null)return Optional.empty();
         JsonNode e=read(body);
         String acc=e.path("primaryAccession").asText("");
-        if(acc.isEmpty())return Optional.empty();
+        // A withdrawn entry still answers, with no name, no sequence and length 0. That is not a protein to show.
+        if(acc.isEmpty()||"Inactive".equals(e.path("entryType").asText("")))return Optional.empty();
         return Optional.of(new Details(acc,nameOf(e,acc),geneOf(e),e.path("organism").path("scientificName").asText(""),e.path("sequence").path("length").asInt(),e.path("sequence").path("value").asText(""),pdbIdsOf(e),alphaFoldModel(acc).map(WebProteinSources::summary).orElse(null)));
     }
 

@@ -33,11 +33,6 @@ export default {
   ],
   "Industry": [
     [
-      "pharma",
-      "Pharma",
-      "Research for drug discovery and development"
-    ],
-    [
       "medtech",
       "Medtech",
       "Evidence for safer medical devices"

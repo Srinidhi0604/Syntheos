@@ -188,7 +188,10 @@ async function check(text){
   const c=r.data;s.checked=c.variant;s.pos=c.position;s.aa=c.variant.slice(-1);drawMap();focus3d(c.position);scrollTo(c.position);
   $('mutReadout').textContent=describe(s.pos,s.aa);
   show(c);
-  history.replaceState(null,'',`?id=${s.ctx.accession}&source=af&mode=mutations&variant=${c.variant}`);
+  // Keep the other query fields, project above all: rebuilding the string dropped it and a reload lost the project.
+  const url=new URL(location.href);
+  for(const [k,v] of [['id',s.ctx.accession],['source','af'],['mode','mutations'],['variant',c.variant]])url.searchParams.set(k,v);
+  history.replaceState(null,'',url);
 }
 function show(c){
   const box=$('mutResult');box.replaceChildren();

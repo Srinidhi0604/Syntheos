@@ -40,7 +40,7 @@ public class StructureService {
     private final Path file;
     private final ObjectMapper mapper=new ObjectMapper();
     // Own thread: a lookup that outlives its budget must not starve the common pool the literature search uses.
-    private final ExecutorService lookups=Executors.newFixedThreadPool(2,r->{Thread t=new Thread(r,"structure-resolve");t.setDaemon(true);return t;});
+    private final ExecutorService lookups=Executors.newFixedThreadPool(8,r->{Thread t=new Thread(r,"structure-resolve");t.setDaemon(true);return t;});
     private final LinkedHashMap<String,Cached> cache=new LinkedHashMap<>(16,.75f,true){
         @Override protected boolean removeEldestEntry(Map.Entry<String,Cached> eldest){return size()>CAPACITY;}
     };

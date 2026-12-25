@@ -55,7 +55,7 @@ public class WorkspaceService {
     public synchronized boolean add(String doi) {
         if(doi==null||doi.isBlank())return false;
         String wanted=DoiService.normalise(doi);
-        if(wanted.isEmpty())return false;
+        if(wanted.isEmpty()||!DoiService.isDoi(doi))return false;
         for(Paper p:state.library)if(DoiService.normalise(p.getDoi()).equals(wanted))return false;
         List<Paper> found=dois.fetch(DoiService.stripResolver(doi));if(found.isEmpty())return false;
         Paper p=found.get(0);content.enrich(p);state.library.add(p);save();return true;
@@ -100,9 +100,12 @@ public class WorkspaceService {
     }
     public synchronized void restorePaper(String id){state.deletedPapers.stream().filter(p->p.getId().equals(id)).findFirst().ifPresent(p->{state.deletedPapers.remove(p);state.library.add(p);save();});}
     public synchronized WorkspaceState.LibraryCollection createCollection(String name){if(name==null||name.isBlank())throw new IllegalArgumentException("Enter a collection name");var c=new WorkspaceState.LibraryCollection();c.name=name.trim();state.collections.add(c);save();return c;}
-    public synchronized void renameCollection(String id,String name){state.collections.stream().filter(c->c.id.equals(id)).findFirst().ifPresent(c->{c.name=name.trim();save();});}
+    public synchronized void renameCollection(String id,String name){if(name==null||name.isBlank())throw new IllegalArgumentException("Enter a collection name");state.collections.stream().filter(c->c.id.equals(id)).findFirst().ifPresent(c->{c.name=name.trim();save();});}
     public synchronized void deleteCollection(String id){state.collections.removeIf(c->c.id.equals(id));state.libraryComments.removeIf(c->c.collectionId.equals(id));save();}
-    public synchronized void assignCollection(String id,List<String> ids,boolean add){state.collections.stream().filter(c->c.id.equals(id)).findFirst().ifPresent(c->{for(String paperId:ids){if(add&&!c.paperIds.contains(paperId))c.paperIds.add(paperId);if(!add)c.paperIds.remove(paperId);}save();});}
+    public synchronized void assignCollection(String id,List<String> ids,boolean add){state.collections.stream().filter(c->c.id.equals(id)).findFirst().ifPresent(c->{for(String paperId:ids){
+        // A collection holds papers that exist: an unknown id was stored and then counted in the sidebar for ever.
+        if(add&&state.library.stream().anyMatch(p->p.getId().equals(paperId))&&!c.paperIds.contains(paperId))c.paperIds.add(paperId);
+        if(!add)c.paperIds.remove(paperId);}save();});}
     public synchronized WorkspaceState.LibraryCollection sharedCollection(String token){return state.collections.stream().filter(c->!c.shareToken.isBlank()&&c.shareToken.equals(token)).findFirst().orElseThrow(()->new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND,"Invitation not found"));}
     public synchronized WorkspaceState.LibraryCollection shareCollection(String id){var c=state.collections.stream().filter(x->x.id.equals(id)).findFirst().orElseThrow();if(c.shareToken.isBlank())c.shareToken=UUID.randomUUID().toString()+UUID.randomUUID();save();return c;}
     public synchronized void stopSharing(String id){var c=state.collections.stream().filter(x->x.id.equals(id)).findFirst().orElseThrow();c.shareToken="";save();}

@@ -38,7 +38,8 @@ jobs:
         run: >-
           node --test platform/ocr.test.mjs platform/auth.test.mjs tools/check-protein-lab.cjs
           tools/check-benchmark-explorer.cjs tools/check-run-review.cjs
-          tools/check-workpad-topology.cjs
+          tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs
+          tools/check-web-contracts.cjs
       - run: python3 tools/check-page-parity.py
       - run: node platform/check.mjs --write --check-limit
       - run: docker compose exec -T -e SYNTHEOS_BASE=http://core:8081 gateway node platform/project-check.mjs --write

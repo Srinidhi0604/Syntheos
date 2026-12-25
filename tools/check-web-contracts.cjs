@@ -1,0 +1,49 @@
+/* Contracts that are easy to break by editing one line, and expensive to notice: each pins a fault that reached a
+   user. Static checks on purpose, so they run without the stack; behaviour is covered by platform/check.mjs and the
+   page comparison. */
+const test=require('node:test'),assert=require('node:assert/strict');
+const {readFileSync,readdirSync}=require('node:fs');
+const {join}=require('node:path');
+const read=p=>readFileSync(join(__dirname,'..',p),'utf8');
+
+test('no template calls a static Java method inside a URL attribute',()=>{
+  // Thymeleaf forbids T(...) in a link expression: th:href="${T(SafeUrl).webLink(...)}" throws while the page is
+  // already streaming, so the reader gets a half-written page with HTTP 200. Compute it in th:with first.
+  const dir=join(__dirname,'../src/main/resources/templates');
+  const files=[];
+  (function walk(d){for(const e of readdirSync(d,{withFileTypes:true}))e.isDirectory()?walk(join(d,e.name)):e.name.endsWith('.html')&&files.push(join(d,e.name))})(dir);
+  assert.ok(files.length>=10,'templates found');
+  for(const file of files){
+    for(const attr of ['th:href','th:src','th:action'])
+      for(const m of readFileSync(file,'utf8').matchAll(new RegExp(attr+'="([^"]*)"','g')))
+        assert.ok(!m[1].includes('T('),`${file.split('/templates/')[1]} uses T( inside ${attr}: ${m[1].slice(0,60)}`);
+  }
+});
+
+test('a write from another site is refused on both runtimes',()=>{
+  // Forms and multipart posts carry no token, so the browser's Origin is the only thing separating a cross-site write.
+  const gateway=read('platform/server.mjs');
+  assert.ok(/headers\.origin/.test(gateway)&&/403/.test(gateway),'the gateway checks Origin on writes');
+  assert.ok(/'GET','HEAD','OPTIONS'/.test(gateway),'reads are left alone');
+  const headers=read('src/main/java/dev/litreview/web/SecurityHeaders.java');
+  assert.ok(/getHeader\("Origin"\)/.test(headers)&&/SC_FORBIDDEN/.test(headers),'the Java app checks Origin on writes');
+});
+
+test('board ids are matched without case, like project ids',()=>{
+  assert.ok(/board\(req,res,match\[1\]\.toLowerCase\(\)/.test(read('platform/server.mjs')),
+    'a differently cased id must not start a second board history');
+});
+
+test('the workspace APIs answer with a message the page can show',()=>{
+  const advice=read('src/main/java/dev/litreview/web/ApiErrors.java');
+  for(const controller of ['AgentWorkspaceController','LibraryController','CorpusController','ProteinProjectController'])
+    assert.ok(advice.includes(controller+'.class'),controller+' is covered');
+  assert.ok(advice.includes('ResponseStatusException.class'),'the reason a controller gave is passed on');
+  assert.ok(/startsWith\("\/api\/"\)/.test(advice),'page requests keep their error page');
+});
+
+test('a DOI must look like a DOI before anything is stored for it',()=>{
+  assert.ok(/isDoi/.test(read('src/main/java/dev/litreview/service/DoiService.java')),'DoiService.isDoi exists');
+  for(const path of ['src/main/java/dev/litreview/service/WorkspaceService.java','src/main/java/dev/litreview/web/LibraryController.java'])
+    assert.ok(read(path).includes('isDoi'),path+' uses it');
+});

@@ -492,7 +492,7 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/WorkpadAnalysis` | Turns a drawn structure into the step checklist: sequence validation, the locally computed sequence profile, the fold attempt, the drawn topology, the `HELIX`/`SHEET` comparison against a solved file, known structures, AlphaMissense verdicts, and the links onward to benchmarks, Protein Lab and the agent. Every step catches its own failure |
 | `model/` | `Paper`, `Insight`, `WorkspaceState` |
 
-Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research and pharma reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)). `benchmarks.js` drives the benchmark page (`benchmark-workspace.html`, `benchmarks.css`) and calls the Python service. `workpad.js` and `workpad.css` drive the [Workpad](#workpad) canvas (`workpad.html`), and `workpad-shapes.js` is the stroke reader it loads first: pure geometry, no DOM and no network, exposing only `window.WorkpadShapes.classify`.
+Front-end files are in `src/main/resources/templates/` and `static/`. `search.js` drives the results table and `agent-workspace.js` drives the agent screen. `shell.js` (loaded first on every app page) keeps the remembered sidebar state and the shared `Shell.icon` and `Shell.el` helpers, so page scripts do not carry their own copies. `structure-pane.js` drives the 3D structure pane on research reports; iCn3D runs in `structure-viewer.html` (an iframe), its vendored files are in `static/vendor/icn3d/`, and the structure catalog with offline PDB files is in `static/data/` (see the [structure pane guide](docs/icn3d-structure-pane.md)). `benchmarks.js` drives the benchmark page (`benchmark-workspace.html`, `benchmarks.css`) and calls the Python service. `workpad.js` and `workpad.css` drive the [Workpad](#workpad) canvas (`workpad.html`), and `workpad-shapes.js` is the stroke reader it loads first: pure geometry, no DOM and no network, exposing only `window.WorkpadShapes.classify`.
 
 ### Concurrency
 
@@ -620,7 +620,7 @@ Compose imports workspace.json once and saves subsequent changes in workspace.js
 |---|---|
 | `/`, `/welcome` | Landing |
 | `/solutions/{slug}` | `research-agent`, `reports`, `systematic-review`, `search`, `library`, `routines` |
-| `/industries/{slug}` | `pharma`, `medtech`, `consumer-goods` (`cpg`), `policy`, `academia` (`edu`) |
+| `/industries/{slug}` | `medtech`, `consumer-goods` (`cpg`), `policy`, `academia` (`edu`) |
 | `/pricing`, `/resources`, `/customer-stories`, `/ai-for-pharma` | Public pages |
 | `/workspace`, `/search?q=`, `/library`, `/reports`, `/reviews`, `/routines`, `/admin` | Workspace |
 | `/app/agent` (`/agent` redirects) | Research agent |
@@ -793,13 +793,13 @@ Scope limits:
 - [ELICIT_AUDIT.md](ELICIT_AUDIT.md): comparison notes
 - [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md): third-party notices
 
-## Library and pharma additions
+## Library additions
 
-The library workspace is at `/app/library` and the pharma use cases are at `/industries/pharma`. Pharma example links prefill the research agent composer; users submit the question to start a run. `/pharma/trials` queries public ClinicalTrials.gov records and links to the original trials. The existing `AiProvider` chooses Gemini when `GEMINI_API_KEY` is set; these routes add no separate secret and require no Gemini key to compile. Configure the key in the receiving environment before exercising the model-backed features: the research agent, the library's AI duplicate scan and the AI summary on `/pharma/trials`. Plain clinical trial search and local library actions do not use that key. The current clinical-trial results are a separate discovery page and are not yet included as sources in agent reports.
+The library workspace is at `/app/library`. The existing `AiProvider` chooses Gemini when `GEMINI_API_KEY` is set; these routes add no separate secret and require no Gemini key to compile. Configure the key in the receiving environment before exercising the model-backed features: the research agent, and the library's AI duplicate scan. Local library actions do not use that key.
 
 ## Agent pages
 
-`/app/agent`, `/app/reports`, `/app/reviews` and `/app/pharma` share one shell and each lists only its own runs. Reviews and pharma runs produce a structured report: study characteristics, one table per outcome with counted findings, comparison and summary. Search covers your library, OpenAlex, Semantic Scholar, PubMed, Europe PMC and, as a fallback, Crossref. Pharma runs also search ClinicalTrials.gov. Charts plot only numbers found in a quote from their source.
+`/app/agent`, `/app/reports` and `/app/reviews` share one shell and each lists only its own runs. Review runs produce a structured report: study characteristics, one table per outcome with counted findings, comparison and summary. Search covers your library, OpenAlex, Semantic Scholar, PubMed, Europe PMC and, as a fallback, Crossref. Charts plot only numbers found in a quote from their source.
 
 ## Research agent, Agnes and Protein Lab
 

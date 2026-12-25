@@ -64,7 +64,10 @@ html.side-collapsed .side a,html.side-collapsed .side .me,html.side-collapsed .s
 .app-main{margin-left:var(--side-w);min-height:100vh;transition:margin-left var(--t-base) var(--ease)}
 .app-head{height:var(--head-h);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 28px;border-bottom:1px solid var(--hair);background:var(--bg)}
 .app-head h1{margin:0;font-size:17px;font-weight:500;line-height:1.25;letter-spacing:-.01em;color:var(--ink)}
-.app-head .actions{display:flex;align-items:center;gap:8px}
+.app-head .actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;min-width:0}
+/* Narrow screens: the header keeps every action reachable by growing instead of pushing buttons off the side.
+   Same shape the Protein Lab header already uses (protein-research.css). */
+@media(max-width:760px){.app-head{height:auto;min-height:var(--head-h);padding:10px 16px;flex-wrap:wrap}}
 .lede{margin:0;color:var(--muted);font-size:15px;max-width:680px}
 
 /* Controls: 40px tall; buttons are pills, fields have radius 10. */

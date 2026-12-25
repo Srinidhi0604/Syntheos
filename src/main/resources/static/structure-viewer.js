@@ -97,7 +97,15 @@ function create(host,options={}){
       catch(err){if(entry.file)throw err} // no text from our server: iCn3D can fetch a PDB or AlphaFold entry itself
       if(mine!==token)return;
     }
-    const model=text==null?null:firstModel(text);
+    // A model file with no HELIX or SHEET records draws as bare coil, because the vendored parser's DSSP fallback
+    // posts the coordinates to NCBI, which connect-src forbids. Work the assignment out here instead, from this
+    // file's own backbone. It is COMPUTED, not deposited: `computedSecondary` tells the caller to label it, and the
+    // text handed back to the caller stays exactly as downloaded, so no saved record gains an invented assignment.
+    let model=text==null?null:firstModel(text),computedSecondary=false;
+    if(model!=null&&!SecondaryStructure.hasRecords(model)){
+      const enriched=SecondaryStructure.withRecords(model);
+      if(enriched!==model){model=enriched;computedSecondary=true}
+    }
     let loaded=false;
     if(ui&&model!=null){
       try{await loadInPlace(ui.icn3d,model,look);loaded=true}
@@ -136,7 +144,7 @@ function create(host,options={}){
         if(atom&&!atom.het)options.onResidue(atom,e.shiftKey);
       },true);
     }
-    return {text};
+    return {text,computedSecondary};
   }
 
   function applyRotation(){

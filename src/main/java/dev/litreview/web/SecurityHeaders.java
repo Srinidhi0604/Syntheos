@@ -19,9 +19,19 @@ public class SecurityHeaders extends OncePerRequestFilter {
         // Vega compiles its chart expressions with new Function(), which a CSP without 'unsafe-eval' blocks (found by walking /app/reports). Granted only to the pages that draw charts.
         cspWithEval=csp.replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
     }
-    private static boolean drawsCharts(String path){return path.startsWith("/app/agent")||path.startsWith("/app/reports")||path.startsWith("/app/reviews")||path.startsWith("/app/pharma");}
+    private static boolean drawsCharts(String path){return path.startsWith("/app/agent")||path.startsWith("/app/reports")||path.startsWith("/app/reviews");}
+    /** A browser write sent from another site. Forms and multipart posts carry no token, so the browser's own
+     *  Origin is what separates them; a request with no Origin (curl, a tool, the gateway's own proxying) is left alone.
+     *  The gateway repeats this check for the Compose runtime. */
+    private static boolean crossSiteWrite(HttpServletRequest req){
+        String origin=req.getHeader("Origin");
+        if(origin==null||java.util.List.of("GET","HEAD","OPTIONS").contains(req.getMethod()))return false;
+        try{return !java.util.Objects.equals(java.net.URI.create(origin).getAuthority(),req.getHeader("Host"));}
+        catch(IllegalArgumentException malformed){return true;}
+    }
     @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws ServletException,IOException{
         String policy=drawsCharts(req.getRequestURI())?cspWithEval:csp;
+        if(crossSiteWrite(req)){res.setHeader("Content-Security-Policy",policy);res.sendError(HttpServletResponse.SC_FORBIDDEN,"Cross-site request blocked");return;}
         if("/structure-viewer.html".equals(req.getRequestURI()))policy=policy.replace("connect-src 'self'","connect-src 'self' blob:");
         res.setHeader("Content-Security-Policy",policy);
         res.setHeader("X-Content-Type-Options","nosniff");

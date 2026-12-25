@@ -568,7 +568,11 @@ $('analyzeBtn').addEventListener('click',async()=>{
       else if(r.ok&&r.data&&r.data.configured===false)note('ocrNote',"Handwriting OCR (DeepSeek-OCR) isn't configured on this server; typed labels are still analyzed.");
       else note('ocrNote','OCR failed: '+((r.data&&(r.data.error||r.data.message))||('HTTP '+r.status))+'. Typed labels are still analyzed.',true);
     }else note('ocrNote','Only typed labels on the workpad; OCR skipped.');
-    st.verified=false;$('recText').value=[ocr,...labels].filter(Boolean).join('\n');save();
+    // Typed notes are the reviewer's own work: recognised text and drawn labels are added to them, never written over them.
+    // A label that carries an href is a pinned reference, not a protein name, so it stays out of the analysed text.
+    const typed=$('recText').value.trim(),
+      added=[ocr,...st.items.filter(i=>i.type==='label'&&!i.href).map(i=>i.text)].filter(Boolean).filter(line=>!typed.includes(line));
+    st.verified=false;$('recText').value=[typed,...added].filter(Boolean).join('\n');save();
     await analyzeText();
   }finally{btn.disabled=false}
 });
@@ -610,8 +614,8 @@ const projectApi='/api/protein-projects';
 function boardApi(){return '/api/boards/'+projectMenu.value}
 async function send(url,body){
   const r=await fetch(url,body?{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{cache:'no-store'});
-  if(!r.ok)throw Error(r.status===409?'Another version exists. Download your draft and reload the latest revision.':
-    r.status===404?'Project storage requires the Syntheos gateway. Your draft is still on this browser.':'Could not read or save the board.');
+  if(!r.ok)throw Object.assign(Error(r.status===409?'Another version was saved elsewhere. Your draft is kept here.':
+    r.status===404?'Project storage requires the Syntheos gateway. Your draft is still on this browser.':'Could not read or save the board.'),{status:r.status});
   return r.json();
 }
 function showProject(message){
@@ -629,7 +633,9 @@ function applyBoard(b){
   }
   save();render();runShapes();renderStructure();return true;
 }
-async function historyList(){
+/** Reads the saved revisions. After a failed save (conflict=true) the draft stays as it is and Save remains
+ *  available, so the reviewer can add it as the next revision; the revision saved elsewhere keeps its place in history. */
+async function historyList(conflict){
   const token=++versionToken;
   versions.replaceChildren();baseRevision=0;
   $('boardTitle').hidden=!!projectMenu.value;
@@ -637,7 +643,12 @@ async function historyList(){
   if(!projectMenu.value){$('saveBoard').disabled=false;showProject('Draft saved in this browser.');return}
   const list=await send(boardApi()+'/history');if(token!==versionToken)return;
   list.forEach(v=>versions.add(new Option('r'+v.revision+' · '+new Date(v.saved).toLocaleString(),v.revision)));
-  $('loadBoard').disabled=!list.length;$('saveBoard').disabled=!!list.length;
+  $('loadBoard').disabled=!list.length;$('saveBoard').disabled=!!list.length&&!conflict;
+  if(conflict&&list.length){
+    baseRevision=Number(list[0].revision);
+    showProject('r'+list[0].revision+' was saved elsewhere. Your draft is untouched: Save again to add it as r'+(list[0].revision+1)+', or Load to replace your draft with a saved revision.');
+    return;
+  }
   showProject(list.length?'Load a revision before saving changes.':'No saved revisions yet.');
 }
 const failBoard=e=>syncStatus.textContent=e.message;
@@ -675,7 +686,7 @@ $('saveBoard').onclick=async()=>{
     const result=await send(boardApi(),{revision:baseRevision,content});
     await historyList();baseRevision=result.revision;
     showProject('Saved board r'+result.revision+(content.receipt?' · Evidence included':receipt?' · Evidence omitted because the draft changed or no results arrived.':'')+(previewFailed?' Preview unavailable.':'')+(png&&!content.image?' • Large snapshot omitted.':''));
-  }catch(e){failBoard(e)}finally{saveBtn.disabled=projectMenu.disabled=false}
+  }catch(e){failBoard(e);if(e.status===409)await historyList(true).catch(failBoard)}finally{saveBtn.disabled=projectMenu.disabled=false}
 };
 $('exampleBoard').onclick=()=>{
   const label=(x,y,text)=>({type:'label',text,x,y,size:16,color:'#14625c'});

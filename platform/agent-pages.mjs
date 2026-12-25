@@ -3,7 +3,7 @@ import copy from './agent-copy.mjs';
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 export function agentPages(source,sidebar){
   const output=new Map();
-  for(const [feature,section] of Object.entries({research:'agent',report:'reports',review:'reviews',pharma:'pharma'})){
+  for(const [feature,section] of Object.entries({research:'agent',report:'reports',review:'reviews'})){
     const [title,placeholder,heading,blurb,...examples]=copy[feature].map(escape);
     const saved=['report','review'].includes(feature);
     const nav=sidebar.replace(' th:if="${recents}"','')

@@ -26,8 +26,8 @@ class Markup(HTMLParser):
 # The service is private to Compose. Read only public pages with no credentials.
 script = """
 const paths=['/', '/welcome','/pricing','/customer-stories','/resources','/ai-for-pharma',
-  ...['pharma','medtech','consumer-goods','policy','academia','edu','cpg'].map(x=>'/industries/'+x),
-  ...['agent','reports','reviews','pharma'].map(x=>'/app/'+x)];
+  ...['medtech','consumer-goods','policy','academia','edu','cpg'].map(x=>'/industries/'+x),
+  ...['agent','reports','reviews'].map(x=>'/app/'+x)];
 for(const path of paths){
   const [a,b]=await Promise.all([fetch('http://127.0.0.1:8080'+path),fetch(process.env.CORE_URL+path)]);
   if(!a.ok||!b.ok||a.headers.get('x-syntheos-renderer')!=='node')throw Error(path);

@@ -22,6 +22,7 @@ public class DoiService {
     public List<Paper> fetch(String input) {
         List<Paper> papers=new ArrayList<>();
         for(String doi:parseInput(input)) {
+            if(!isDoi(doi))continue;// text that is not a DOI was stored as a "Citation metadata unavailable" paper and flooded the duplicate review
             try {
                 String bib=fetchBibTeX(doi);
                 List<Paper> parsed=bib==null||bib.isBlank()?List.of():new BibService().parse(bib);
@@ -41,6 +42,8 @@ public class DoiService {
         if(raw==null)return "";
         return raw.strip().replaceFirst("(?i)^(?:https?://(?:dx\\.)?doi\\.org/|doi:)","").strip();
     }
+    /** Whether the value has a DOI's shape (registrant prefix and a suffix), once any resolver prefix is removed. */
+    public static boolean isDoi(String raw){return stripResolver(raw).matches("10\\.\\d{4,9}/.+");}
     /** A DOI as a comparison key: stripResolver, lower case. DOIs are case-insensitive, but the STORED DOI keeps the publisher's casing
      *  (Paper.getCiteKey() cites it verbatim), so use this for comparing, never for writing. */
     public static String normalise(String raw){return stripResolver(raw).toLowerCase(java.util.Locale.ROOT);}

@@ -47,4 +47,20 @@ class WorkspaceServiceTest {
         try(Stream<Path> files=Files.list(dir)){assertEquals(List.of("workspace.json"),files.map(p->p.getFileName().toString()).toList());}
         assertDoesNotThrow(()->open());
     }
+    /** Text that is not a DOI is refused before any lookup: this instance has no DoiService, so a lookup would throw. */
+    @Test void refusesToAddTextThatIsNotADoi(){
+        var w=open();
+        for(String junk:new String[]{"not a doi","hello","QA1junk","10.1234"})assertFalse(w.add(junk),junk);
+        assertEquals(0,w.state().library.size());
+    }
+    @Test void keepsCollectionsToRealNamesAndRealPapers(){
+        var w=open();
+        w.importPapers(List.of(new Paper("A paper","X","2024","10.1234/real")));
+        String paperId=w.state().library.get(0).getId();
+        var c=w.createCollection("Reading list");
+        assertThrows(IllegalArgumentException.class,()->w.renameCollection(c.id,"  "));
+        assertEquals("Reading list",w.state().collections.get(0).name);
+        w.assignCollection(c.id,List.of(paperId,"no-such-paper"),true);
+        assertEquals(List.of(paperId),w.state().collections.get(0).paperIds);
+    }
 }

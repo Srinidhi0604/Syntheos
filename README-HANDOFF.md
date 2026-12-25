@@ -36,14 +36,14 @@ Open [Workpad](http://localhost:8080/app/workpad) and [service status](http://lo
 
 | Component | Entry files | Owns |
 | --- | --- | --- |
-| Node 22 gateway, published on 8080 | [server.mjs](platform/server.mjs), [pages.mjs](platform/pages.mjs), [agent-pages.mjs](platform/agent-pages.mjs), [public-pages.mjs](platform/public-pages.mjs) | Static assets, eight workspace pages, public pages, health, board history, projects, reviewer sessions, OCR relay and reverse proxy |
+| Node 22 gateway, published on 8080 | [server.mjs](platform/server.mjs), [pages.mjs](platform/pages.mjs), [agent-pages.mjs](platform/agent-pages.mjs), [public-pages.mjs](platform/public-pages.mjs) | Static assets, seven workspace pages, public pages, health, board history, projects, reviewer sessions, OCR relay and reverse proxy |
 | Spring Boot 3.3.5, Java 17, internal 8081 | [Java source](src/main/java/dev/litreview), [pom.xml](pom.xml) | Research execution, sessions, library, papers, uploads, reports, structures, provider clients and remaining dynamic pages |
 | Python FastAPI, internal 8000 | [main.py](main.py), [worker image](platform/worker.Dockerfile) | Existing benchmark API and run archive. The review UI reads saved results via the gateway |
 | Browser | [templates](src/main/resources/templates), [static files](src/main/resources/static) | Vanilla JavaScript, CSS, shared sidebar, SVG diagrams, charts, file previews and vendored iCn3D |
 
 The migration is partial. Maven still builds the core. Use Compose for the integrated experience. The standalone Java app lacks the gateway board API. There is no frontend bundle step. Rebuild images after changing files copied into them.
 
-The gateway owns `/api/boards`, `/api/protein-projects`, `/api/scientific-review` and the Workpad OCR relay. It routes `/api/v1/` to the worker and remaining dynamic requests to Spring. The eight Node workspace routes are agent, reports, reviews, pharma, workpad, proteins, protein-research and benchmarks under `/app/`. When editing shared HTML, check the renderer's supported Thymeleaf attributes and the `x-syntheos-renderer` header. Unsupported markup can cause a fallback to Spring.
+The gateway owns `/api/boards`, `/api/protein-projects`, `/api/scientific-review` and the Workpad OCR relay. It routes `/api/v1/` to the worker and remaining dynamic requests to Spring. The seven Node workspace routes are agent, reports, reviews, workpad, proteins, protein-research and benchmarks under `/app/`. When editing shared HTML, check the renderer's supported Thymeleaf attributes and the `x-syntheos-renderer` header. Unsupported markup can cause a fallback to Spring.
 
 ## Where to make changes
 
@@ -105,7 +105,7 @@ Use JDK 17, Python 3.11 and Node 22 for the host-side checks. Windows uses `./mv
 ```sh
 ./mvnw -B clean package
 python3 tools/run_regressions.py
-node --test platform/ocr.test.mjs tools/check-protein-lab.cjs tools/check-benchmark-explorer.cjs tools/check-run-review.cjs tools/check-workpad-topology.cjs
+node --test platform/ocr.test.mjs tools/check-protein-lab.cjs tools/check-benchmark-explorer.cjs tools/check-run-review.cjs tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs tools/check-web-contracts.cjs
 node tools/check-lab-explorer.cjs
 node tools/check-evidence-desk.cjs
 ```
@@ -123,7 +123,7 @@ node platform/project-check.mjs --write
 docker compose -p syntheos-check down
 ```
 
-The page comparison covers 17 shared routes. The gateway checks separately assert the eight workspace renderers, board validation, historical reads and revision conflicts. The project suite exercises 100 concurrent writers against each implementation. See [CI](.github/workflows/ci.yml) for the executable sequence. Closing the disposable stack retains its volumes.
+The page comparison covers 15 shared routes. The gateway checks separately assert the seven workspace renderers, board validation, historical reads and revision conflicts. The project suite exercises 100 concurrent writers against each implementation. See [CI](.github/workflows/ci.yml) for the executable sequence. Closing the disposable stack retains its volumes.
 
 ## Good next changes
 

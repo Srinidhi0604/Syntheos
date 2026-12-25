@@ -12,7 +12,7 @@ assert.equal(health.ocr.limit,6);
 assert.ok(health.ocr.remaining>=0&&health.ocr.remaining<=6);
 const sample=await (await get('/sample-library.json')).json();
 assert.equal(new Set(sample.map(p=>p.doi)).size,10);
-for(const path of ['agent','reviews','reports','pharma','workpad','proteins','protein-research','benchmarks']){
+for(const path of ['agent','reviews','reports','workpad','proteins','protein-research','benchmarks']){
   const r=await get('/app/'+path);
   assert.equal(r.headers.get('x-syntheos-renderer'),'node');
   const page=await r.text();
