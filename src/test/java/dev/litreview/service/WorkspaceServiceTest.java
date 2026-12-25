@@ -1,5 +1,6 @@
 package dev.litreview.service;
 
+import dev.litreview.model.Insight;
 import dev.litreview.model.Paper;
 import dev.litreview.model.WorkspaceState;
 import org.junit.jupiter.api.Test;
@@ -68,6 +69,20 @@ class WorkspaceServiceTest {
         }finally{release.countDown();}
         assertTrue(first.get(5,TimeUnit.SECONDS)^second.get(5,TimeUnit.SECONDS),"only one of two adds of the same DOI wins");
         assertEquals(1,w.state().library.size());
+    }
+    @Test void slowWorkSavesOnlyCheckedEvidenceAndNeverErasesText()throws Exception{
+        var w=open();var p=new Paper("P","X","2024","10.1234/a");p.setConclusionText("Stored conclusion.");w.importPapers(List.of(p));String id=w.state().library.get(0).getId();
+        assertTrue(w.workOnPaper(id,false,x->{x.setConclusionText("");x.setAbstractText("The real abstract.");x.setInsights(List.of(new Insight("Conclusion","v","not in the paper","10.1234/a"),new Insight("Results","v","real abstract","10.1234/a")));}));
+        var saved=open().state();var stored=saved.library.get(0);// a fresh instance: the result is on disk at once
+        assertEquals("Stored conclusion.",stored.getConclusionText());assertEquals(1,saved.extractions);
+        assertEquals(List.of("","real abstract"),stored.getInsights().stream().map(Insight::getEvidence).toList(),"a quote that is not in the paper is never kept");
+    }
+    @Test void aPdfTheUserChoseWinsOverABackgroundResult()throws Exception{
+        var w=open();w.importPapers(List.of(new Paper("P","X","2024","10.1234/a")));String id=w.state().library.get(0).getId();
+        w.workOnPaper(id,true,x->{x.setFullText("Uploaded text");w.updatePaper(id,live->live.setFullText("Background text"));});
+        assertEquals("Uploaded text",w.state().library.get(0).getFullText());
+        w.workOnPaper(id,false,x->{x.setFullText("Late background text");w.updatePaper(id,live->live.setFullText("Newer text"));});
+        assertEquals("Newer text",w.state().library.get(0).getFullText());
     }
     @Test void keepsCollectionsToRealNamesAndRealPapers(){
         var w=open();

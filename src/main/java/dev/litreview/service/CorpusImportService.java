@@ -56,11 +56,21 @@ public class CorpusImportService {
                 if(titleOverlap(p.getRequestedTitle(),p.getTitle())<0.4)p.setCitationWarning("Supplied title differs substantially from the DOI record. Confirm the intended paper before using this evidence.");}
             content.enrich(p);
         }catch(Exception e){p.setRetrievalStatus("Retrieval failed; upload PDF or retry");}
-        fillMissing(stored.getId(),p);
+        try{fillMissing(stored.getId(),p);}catch(Exception e){LOG.log(System.Logger.Level.WARNING,"could not save a retrieved paper: "+e);}
+    }
+    /** Fills in Crossref metadata and open full text for freshly imported papers, by id: nothing may hold a Paper across a network call and write it back whole. */
+    public void enrichImported(List<String> ids){
+        for(String id:ids)workers.submit(()->workspace.workOnPaper(id,false,p->{
+            try{
+                List<Paper> found=doi.fetch(p.getDoi());
+                if(!found.isEmpty()&&found.get(0).isMetadataVerified()){Paper official=found.get(0);p.setTitle(official.getTitle());p.setAuthors(official.getAuthors());p.setYear(official.getYear());p.setMetadataVerified(true);p.setOriginalBibtex(official.getOriginalBibtex());}
+                content.enrich(p);
+            }catch(Exception e){p.setRetrievalStatus("Metadata lookup failed; retry by DOI");}
+        }));
     }
     private Paper saved(java.util.function.Predicate<Paper> match){return workspace.state().library.stream().filter(match).findFirst().orElse(null);}
-    private void fillMissing(String id,Paper found){
-        Paper s=saved(x->x.getId().equals(id));if(s==null)return;// removed while retrieving
+    private void fillMissing(String id,Paper found)throws Exception{
+        boolean kept=workspace.workOnPaper(id,false,s->{
         if(!s.isMetadataVerified()&&found.isMetadataVerified()){s.setTitle(found.getTitle());s.setAuthors(found.getAuthors());s.setYear(found.getYear());s.setDoi(found.getDoi());s.setOriginalBibtex(found.getOriginalBibtex());s.setRequestedDoi(found.getRequestedDoi());s.setCitationWarning(found.getCitationWarning());s.setMetadataVerified(true);}
         boolean newText=s.getFullText().isBlank()&&!found.getFullText().isBlank();
         if(newText){s.setFullText(found.getFullText());s.setSourceFile(found.getSourceFile());}
@@ -71,7 +81,8 @@ public class CorpusImportService {
         keepPdf(found.getId(),id,newText);
         String status=!s.getConclusionText().isBlank()?"Full text and conclusion available":found.getRetrievalStatus().startsWith("Retrieval failed")?found.getRetrievalStatus():!s.getAbstractText().isBlank()?"Abstract available; upload PDF for conclusion":"Metadata only; upload source PDF";
         s.setRetrievalStatus(s.isMetadataVerified()?status:"DOI metadata could not be verified; "+status);
-        workspace.importPapers(List.of(s));
+        });
+        if(!kept)keepPdf(found.getId(),id,false);// removed while retrieving
     }
     /** A downloaded PDF follows the saved paper only when its text was used and no PDF is stored yet. */
     private void keepPdf(String from,String to,boolean used){
@@ -121,8 +132,7 @@ public class CorpusImportService {
             String paperId=snap.getId();var path=java.nio.file.Path.of("data","pdfs",paperId+".pdf");
             if(!java.nio.file.Files.exists(path))continue;
             workers.submit(()->{
-                Paper work=workspace.paper(paperId).orElse(null);if(work==null)return;
-                try{pdf.process(work,java.nio.file.Files.readAllBytes(path),work.getSourceFile());if(workspace.paper(paperId).isPresent())workspace.importPapers(List.of(work));}
+                try{workspace.workOnPaper(paperId,false,x->pdf.process(x,java.nio.file.Files.readAllBytes(path),x.getSourceFile()));}
                 catch(Exception e){workspace.updatePaper(paperId,x->x.setRetrievalStatus("PDF reparse failed: "+e.getMessage()));}
             });
         }

@@ -192,6 +192,26 @@ public class WorkspaceService {
     public synchronized boolean updatePaper(String id,java.util.function.Consumer<Paper> change){for(Paper p:state.library)if(p.getId().equals(id)){change.accept(p);saveSoon();return true;}return false;}
     /** A detached copy of one library paper, for slow work done outside the lock. */
     public synchronized Optional<Paper> paper(String id){return state.library.stream().filter(p->p.getId().equals(id)).findFirst().map(p->mapper.convertValue(p,Paper.class));}
+    /** Slow work on a detached paper: a download, a PDF parse, a model call. */
+    public interface PaperWork{void on(Paper copy)throws Exception;}
+    /** Fields importPapers never lets a blank result erase; mergeFromStored holds the same list. */
+    private static final Set<String> KEPT_WHEN_BLANK=Set.of("zoteroKey","abstractText","fullText","conclusionText","sourceFile","sourceUrl","insights","originalBibtex");
+    /** Runs slow work on a copy outside the lock, then saves only the fields it changed. A field someone else changed meanwhile keeps their value, unless overwrite is set (a PDF the user just chose). Returns false when the paper is gone: a deleted paper must not come back. */
+    public boolean workOnPaper(String id,boolean overwrite,PaperWork work)throws Exception{
+        Paper copy=paper(id).orElse(null);if(copy==null)return false;
+        JsonNode before=mapper.valueToTree(copy);work.on(copy);JsonNode after=mapper.valueToTree(copy);
+        synchronized(this){
+            Paper live=state.library.stream().filter(p->p.getId().equals(id)).findFirst().orElse(null);if(live==null)return false;
+            JsonNode now=mapper.valueToTree(live);var changes=mapper.createObjectNode();
+            after.fields().forEachRemaining(f->{String k=f.getKey();JsonNode v=f.getValue();
+                boolean blank=v.isArray()?v.isEmpty():v.asText().isBlank();
+                if(!v.equals(before.get(k))&&(overwrite||before.get(k).equals(now.get(k)))&&!(blank&&KEPT_WHEN_BLANK.contains(k)))changes.set(k,v);});
+            mapper.readerForUpdating(live).readValue(changes);
+            blankUnverifiedEvidence(live);
+            state.extractions=state.library.stream().filter(p->!p.getInsights().isEmpty()).count();
+            save();return true;
+        }
+    }
     /** A copy of one session, if it exists. */
     public synchronized Optional<WorkspaceState.AgentSession> session(String id){return state.sessions.stream().filter(s->s.id.equals(id)).findFirst().map(s->mapper.convertValue(s,WorkspaceState.AgentSession.class));}
     /** Stores findings on a library paper only if it still has none, so newer findings and reviewer edits are never overwritten. */
