@@ -94,6 +94,7 @@ public final class AiProvider {
                     if(root!=null)ProviderLedger.count(c.name(),root);
                     if(c.gemini()){JsonNode usage=root.path("usage");long in=usage.path("prompt_tokens").asLong(),total=usage.path("total_tokens").asLong();GUARD.record(in,Math.max(0,total-in));}
                     String text=root.path("choices").path(0).path("message").path("content").asText("");
+                    if(ONLY.get()!=null&&(text.isBlank()||schema!=null&&damaged(text))){reason=model+" returned "+(text.isBlank()?"an empty":"a damaged")+" answer";continue;}// worth asking once more
                     if(!text.isBlank())return text;
                     reason=model+" returned an empty answer";break;
                 }catch(RestClientResponseException ex){
@@ -118,6 +119,7 @@ public final class AiProvider {
     }
 
     static String setting(String env,String property){String value=env(env);if(!value.isBlank())return value;try{Properties p=new Properties();try(var in=Files.newInputStream(Path.of("data","ai.properties"))){p.load(in);}return p.getProperty(property,"");}catch(Exception ignored){return "";/* no data/ai.properties: every setting then comes from the environment */}}
+    private static boolean damaged(String json){try{return MAPPER.readTree(json).isMissingNode();}catch(Exception e){return true;}}
     private static String env(String name){String v=System.getenv(name);return v==null?"":v.trim();}
     private static String or(String v,String fallback){return v==null||v.isBlank()?fallback:v;}
     private static double number(String name,double fallback){try{return Double.parseDouble(env(name));}catch(Exception e){return fallback;}}

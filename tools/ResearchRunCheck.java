@@ -125,15 +125,17 @@ public class ResearchRunCheck {
         var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext("/", x -> {
             sent.add(new com.fasterxml.jackson.databind.ObjectMapper().readTree(x.getRequestBody()).path("max_tokens").asInt());
-            byte[] answer = "{\"choices\":[{\"message\":{\"content\":\"ok\"}}]}".getBytes();
+            byte[] answer = ("{\"choices\":[{\"message\":{\"content\":\"" + (sent.size() == 3 ? "{ cut" : "{}") + "\"}}]}").getBytes();
             x.sendResponseHeaders(200, answer.length); x.getResponseBody().write(answer); x.close();
         });
         server.start();
         var local = new AiProvider.Config("Agnes", "http://127.0.0.1:" + server.getAddress().getPort(), "", "stand-in", List.of(), "");
         AiProvider.chat(local, "s", "u", null, null, 400);
         AiProvider.with(local, () -> { try { AiProvider.chat(AiProvider.resolve(), "s", "u", null, null, 400); } catch (AiProvider.AiException e) { throw new AssertionError(e); } });
+        var repaired = new ArrayList<String>();
+        AiProvider.with(local, () -> { try { repaired.add(AiProvider.chat(AiProvider.resolve(), "s", "u", "report_body", Map.of("type", "object"), 4000)); } catch (AiProvider.AiException e) { throw new AssertionError(e); } });
         server.stop(0);
-        require(sent.equals(List.of(400, 16000)), "Only runs from notes get the larger answer limit: " + sent);
+        require(sent.equals(List.of(400, 16000, 16000, 16000)) && repaired.equals(List.of("{}")), "Only runs from notes get the larger answer limit, and a damaged answer is asked for once more: " + sent + repaired);
 
         failing.add("screening_decisions");
         failing.add("extraction_rows");
