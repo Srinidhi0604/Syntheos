@@ -299,6 +299,8 @@ public class ResearchRun {
             try {
                 if (kept.isEmpty()) throw new IllegalStateException("no sources passed screening");
                 String asked = question + background(owner);
+                // The headline must not give its own verdict next to the one the rules pick.
+                if (!owner.owner.isBlank()) asked += "\n\nThe question is a hypothesis. A later step judges it paper by paper, so say what the records found and what is missing, and never say whether the evidence supports or contradicts the hypothesis.";
                 report = structured ? writer.writeStructured(asked, kept, columns) : writer.write(asked, kept, columns);
                 report.retrieved = retrieved;
                 report.screened = screened;

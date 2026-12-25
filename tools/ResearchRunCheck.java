@@ -27,10 +27,11 @@ public class ResearchRunCheck {
 
     public static void main(String[] args) throws Exception {
         AtomicInteger calls = new AtomicInteger();
-        Set<String> failing = new HashSet<>(), sawNotes = Collections.synchronizedSet(new TreeSet<>());
+        Set<String> failing = new HashSet<>(), sawNotes = Collections.synchronizedSet(new TreeSet<>()), sawJudgeLater = Collections.synchronizedSet(new TreeSet<>());
         Model fake = (system, user, name, schema, maxTokens) -> {
             calls.incrementAndGet();
             if (user.contains("private bench note")) sawNotes.add(String.valueOf(name));
+            if (user.contains("never say whether the evidence supports")) sawJudgeLater.add(String.valueOf(name));
             if (failing.contains(String.valueOf(name))) throw new AiProvider.AiException("fake model offline");
             if ("search_plan".equals(name)) return "{\"queries\":[\"exercise adolescent depression\"]}";
             if ("screening_criteria".equals(name)) return "{\"criteria\":[{\"name\":\"Exercise\",\"question\":\"Is exercise studied?\"},{\"name\":\"Depression\",\"question\":\"Is depression measured?\"}]}";
@@ -118,6 +119,21 @@ public class ResearchRunCheck {
         require(sawNotes.equals(Set.of("search_plan", "report_summary", "report_body")), "Notes guide the plan and the report only, never the judging: " + sawNotes);
         require(ResearchMarkdown.report(noted).contains("## Verdict on the hypothesis: Supported") && !ResearchMarkdown.report(noted).contains("private bench note"), "The download has the verdict and not the notes");
         require(deep.verdict == null && deep.owner.isEmpty(), "Ordinary runs have no verdict and no owner");
+        require(sawJudgeLater.equals(Set.of("report_summary", "report_body")), "Only the report of a run from notes is told to leave the verdict to the rules: " + sawJudgeLater);
+
+        var sent = new ArrayList<Integer>();
+        var server = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/", x -> {
+            sent.add(new com.fasterxml.jackson.databind.ObjectMapper().readTree(x.getRequestBody()).path("max_tokens").asInt());
+            byte[] answer = "{\"choices\":[{\"message\":{\"content\":\"ok\"}}]}".getBytes();
+            x.sendResponseHeaders(200, answer.length); x.getResponseBody().write(answer); x.close();
+        });
+        server.start();
+        var local = new AiProvider.Config("Agnes", "http://127.0.0.1:" + server.getAddress().getPort(), "", "stand-in", List.of(), "");
+        AiProvider.chat(local, "s", "u", null, null, 400);
+        AiProvider.with(local, () -> { try { AiProvider.chat(AiProvider.resolve(), "s", "u", null, null, 400); } catch (AiProvider.AiException e) { throw new AssertionError(e); } });
+        server.stop(0);
+        require(sent.equals(List.of(400, 16000)), "Only runs from notes get the larger answer limit: " + sent);
 
         failing.add("screening_decisions");
         failing.add("extraction_rows");

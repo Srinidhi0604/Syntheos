@@ -32,6 +32,8 @@ public final class AiProvider {
     private static final System.Logger LOG=System.getLogger(AiProvider.class.getName());
     /** Set while a run that came from handwritten notes works on this thread: those runs use Agnes whatever the app uses. */
     private static final ThreadLocal<Config> ONLY=new ThreadLocal<>();
+    /** Agnes ran out of room at limits up to 4,000: answers came back empty or cut off. Same floor as the Claude path. Only tokens actually written are billed. */
+    private static final int NOTES_TOKENS=16000;
     private AiProvider(){}
 
     /** Agnes for runs from notes: its own key, or the app's Agnes key when there is one. */
@@ -78,7 +80,7 @@ public final class AiProvider {
             for(int attempt=0;attempt<2;attempt++){
                 try{
                     Map<String,Object> body=new LinkedHashMap<>();
-                    body.put("model",model);body.put("temperature",0);body.put("max_tokens",maxTokens);
+                    body.put("model",model);body.put("temperature",0);body.put("max_tokens",ONLY.get()==null?maxTokens:Math.max(maxTokens,NOTES_TOKENS));
                     body.put("messages",List.of(Map.of("role","system","content",system),Map.of("role","user","content",user)));
                     if(schema!=null)body.put("response_format",jsonObjectOnly?Map.of("type","json_object"):Map.of("type","json_schema","json_schema",Map.of("name",schemaName,"strict",true,"schema",schema)));
                     if(c.name().equals("OpenRouter"))body.put("reasoning",Map.of("enabled",false));
