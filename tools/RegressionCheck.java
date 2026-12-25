@@ -9,6 +9,10 @@ import java.util.*;
 public class RegressionCheck {
     static void require(boolean condition,String message){if(!condition)throw new AssertionError(message);}
     public static void main(String[] args)throws Exception{
+        // Worker threads keep the JVM alive, so every exit is explicit: without this a failed assertion hangs CI instead of failing it.
+        try{ run(args); }catch(Throwable failure){ failure.printStackTrace(); System.exit(1); }
+    }
+    static void run(String[] args)throws Exception{
         require(DoiService.parseInput("10.1002/test;2-G,10.1234/ending(x)").equals(List.of("10.1002/test;2-G","10.1234/ending(x)")),"DOI punctuation preserved");
         var llm=new LlmExtractionService();var pdf=new PdfExtractionService(llm);
         ByteArrayOutputStream bytes=new ByteArrayOutputStream();
