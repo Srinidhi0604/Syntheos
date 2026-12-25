@@ -138,6 +138,16 @@ class NotesServiceTest {
             "word/_rels/document.xml.rels","<Relationships><Relationship Id=\"r1\" Target=\"media/image1.png\"/></Relationships>".getBytes(),"word/media/image1.png",png(900,1200,true)))))));
         assertEquals(1,scanned.pages.size());assertTrue(scanned.text.startsWith("Hypothesis: R175H lowers stability."));assertEquals(1,readings);
     }
+    private static NotePages.Upload docx(String body)throws Exception{
+        String xml="<w:document xmlns:w=\"w\" xmlns:a=\"a\" xmlns:v=\"v\" xmlns:r=\"r\" xmlns:mc=\"http://schemas.openxmlformats.org/markup-compatibility/2006\">"+body+"</w:document>";
+        return NotePages.read(List.of(new NotePages.Source("a.docx",zip(Map.of("word/document.xml",xml.getBytes(),
+            "word/_rels/document.xml.rels","<Relationships><Relationship Id=\"r1\" Target=\"media/image1.png\"/></Relationships>".getBytes(),"word/media/image1.png",png(900,1200,true))))));
+    }
+    @Test void aWordTextBoxIsNotReadTwice()throws Exception{
+        String box="<w:p><w:t>Box text</w:t></w:p>";
+        var upload=docx("<w:p><w:t>Before</w:t><mc:AlternateContent><mc:Choice>"+box+"<a:blip r:embed=\"r1\"/></mc:Choice><mc:Fallback>"+box+"<v:imagedata r:id=\"r1\"/></mc:Fallback></mc:AlternateContent></w:p><w:p><w:t>After</w:t></w:p>");
+        assertEquals("Before\n\nBox text\n\nAfter",upload.typed());assertEquals(1,upload.pages().size());
+    }
     @Test void readingAWordFilesPagesAgainKeepsTheTextItAlreadyHeld()throws Exception{
         String xml="<w:document xmlns:w=\"w\" xmlns:a=\"a\" xmlns:r=\"r\"><w:p><w:r><w:t>Hypothesis: R175H lowers stability.</w:t></w:r></w:p><w:p><a:blip r:embed=\"r1\"/></w:p></w:document>";
         Note n=done(notes.create("a@x.org",List.of(file("mixed.docx",zip(Map.of("word/document.xml",xml.getBytes(),

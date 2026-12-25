@@ -25,6 +25,7 @@ final class NotePages {
     static final int MAX_PAGES = 20;
     static final long MAX_BYTES = 40L << 20;
     private static final int SIDE = 2000, MAX_SIDE = 20000;
+    private static final String MARKUP_COMPATIBILITY = "http://schemas.openxmlformats.org/markup-compatibility/2006";
     record Source(String name, byte[] bytes) {}
     record Image(byte[] jpeg, int width, int height, boolean blank) {}
     /** typed is the text a Word file already holds, which needs no reading. */
@@ -89,7 +90,13 @@ final class NotePages {
             NodeList rels = xml(parts.get("word/_rels/document.xml.rels")).getElementsByTagNameNS("*", "Relationship");
             for (int i = 0; i < rels.getLength(); i++) targets.put(((Element) rels.item(i)).getAttribute("Id"), ((Element) rels.item(i)).getAttribute("Target"));
         }
-        NodeList all = xml(parts.get("word/document.xml")).getElementsByTagNameNS("*", "*");
+        Document body = xml(parts.get("word/document.xml"));
+        // Word stores a text box or shape twice, as an mc:Choice and an mc:Fallback of the same content. Reading both puts its text in the note twice and its picture on two pages.
+        NodeList second = body.getElementsByTagNameNS(MARKUP_COMPATIBILITY, "Fallback");
+        List<Node> copies = new ArrayList<>();
+        for (int i = 0; i < second.getLength(); i++) copies.add(second.item(i));
+        for (Node copy : copies) copy.getParentNode().removeChild(copy);
+        NodeList all = body.getElementsByTagNameNS("*", "*");
         for (int i = 0; i < all.getLength(); i++) {
             Element e = (Element) all.item(i);
             switch (e.getLocalName()) {
