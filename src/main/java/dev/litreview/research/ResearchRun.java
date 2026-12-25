@@ -112,7 +112,7 @@ public class ResearchRun {
 
     /** A restart kills the worker, and a run's half-built state lived only in that thread: there is nothing to resume, so an unfinished run is reported as stopped rather than left polling forever. Notes do the opposite in NotesService.resume(), because a note's pages are still on disk. */
     @PostConstruct public void recover() {
-        for (AgentSession stale : workspace.state().sessions) {
+        for (AgentSession stale : workspace.sessions()) {
             if (!Set.of("complete", "failed").contains(stale.phase)) workspace.updateSession(stale.id, s -> {
                 s.steps.stream().filter(x -> Set.of("running", "queued").contains(x.status)).forEach(x -> { x.status = "failed"; x.detail = "Stopped by a restart"; });
                 // An answer already written is the run's real work, so it is kept and the failed phase carries the news. Replacing only a placeholder also leaves the "Research failed:" prefix that phaseOf() in agent-workspace.js reads.
@@ -194,7 +194,7 @@ public class ResearchRun {
         Map<String, Paper> merged = new LinkedHashMap<>();
         Set<String> messages = new LinkedHashSet<>();
         if (owner.useLibrary) {
-            for (Paper p : workspace.state().library) merged.putIfAbsent(p.getId(), p);
+            for (Paper p : workspace.library()) merged.putIfAbsent(p.getId(), p);
             messages.add(merged.size() + " papers from your library");
         }
         for (String q : queries) {

@@ -96,7 +96,7 @@ public class NotesController {
         m.keySet().removeAll(Set.of("owner", "fingerprint", "attempts"));
         if (n.readBy.startsWith("gemini")) m.put("readBy", "handwriting");// which model it was stays in note.json and the logs
         m.put("unclear", n.text.split(java.util.regex.Pattern.quote("[unclear]"), -1).length - 1);
-        m.put("runs", workspace.state().sessions.stream().filter(s -> s.noteId.equals(n.id) && s.owner.equals(n.owner)).map(s -> Map.of("id", s.id, "question", s.question, "created", s.created)).toList());
+        m.put("runs", workspace.sessions().stream().filter(s -> s.noteId.equals(n.id) && s.owner.equals(n.owner)).map(s -> Map.of("id", s.id, "question", s.question, "created", s.created)).toList());
         return m;
     }
 

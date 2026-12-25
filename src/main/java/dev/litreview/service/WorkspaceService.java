@@ -29,6 +29,11 @@ public class WorkspaceService {
         state=database!=null?database.load(file):Files.exists(file)?mapper.readValue(file.toFile(),WorkspaceState.class):new WorkspaceState();
     }catch(Exception e){throw new IllegalStateException("Cannot read saved workspace. Preserve workspace.json and its SQLite database before restarting.",e);}}
     public synchronized WorkspaceState state(){return mapper.convertValue(state,WorkspaceState.class);}
+    /** Copies of the sessions alone, for readers that want no other part of the workspace: state() copies the whole of it, which the notes page polls every 1.5 s. */
+    public synchronized List<WorkspaceState.AgentSession> sessions(){return copies(state.sessions,WorkspaceState.AgentSession.class);}
+    /** Copies of the library alone. Changing one does not change the stored paper: use updatePaper or workOnPaper for that. */
+    public synchronized List<Paper> library(){return copies(state.library,Paper.class);}
+    private <T> List<T> copies(List<T> items,Class<T> type){List<T> out=new ArrayList<>(items.size());for(T item:items)out.add(mapper.convertValue(item,type));return out;}
     /** How long progress writes may wait. A kill -9 can lose this much progress (never a durable mutation: those call save() and are on disk before they return). Keep it small. */
     static final long FLUSH_DELAY_MS=300;
     private boolean dirty,flushScheduled;

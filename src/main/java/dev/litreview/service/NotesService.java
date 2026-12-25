@@ -147,7 +147,7 @@ public class NotesService {
         Files.delete(folder.resolve("note.json"));// first, so a half-finished delete can never show up as a note
         for (Path p : store.list(folder, "*")) Files.delete(p);
         Files.delete(folder);
-        for (var s : workspace.state().sessions) if (s.noteId.equals(id.toString())) workspace.updateSession(s.id, x -> { x.notes = ""; x.noteId = ""; });
+        for (var s : workspace.sessions()) if (s.noteId.equals(id.toString())) workspace.updateSession(s.id, x -> { x.notes = ""; x.noteId = ""; });
     }
 
     /** The file the agent gets and the researcher downloads: key parts first, then the full text. */

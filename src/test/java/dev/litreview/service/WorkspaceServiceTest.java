@@ -84,6 +84,14 @@ class WorkspaceServiceTest {
         w.workOnPaper(id,false,x->{x.setFullText("Late background text");w.updatePaper(id,live->live.setFullText("Newer text"));});
         assertEquals("Newer text",w.state().library.get(0).getFullText());
     }
+    @Test void readsOneListWithoutCopyingTheWholeWorkspace(){
+        var w=open();w.importPapers(List.of(new Paper("P","X","2024","10.1234/a")));var s=session("q");w.addSession(s);
+        assertEquals(List.of("P"),w.library().stream().map(Paper::getTitle).toList());
+        assertEquals(List.of("q"),w.sessions().stream().map(x->x.question).toList());
+        w.library().get(0).setTitle("Changed");w.sessions().get(0).question="changed";
+        assertEquals("P",w.state().library.get(0).getTitle(),"the caller got a copy, not the stored paper");
+        assertEquals("q",w.state().sessions.get(0).question);
+    }
     @Test void keepsCollectionsToRealNamesAndRealPapers(){
         var w=open();
         w.importPapers(List.of(new Paper("A paper","X","2024","10.1234/real")));

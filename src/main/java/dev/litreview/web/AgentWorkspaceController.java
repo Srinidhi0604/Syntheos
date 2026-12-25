@@ -50,7 +50,7 @@ public class AgentWorkspaceController {
     @GetMapping("/app/agent/{id}/report") public String print(@PathVariable String id,org.springframework.ui.Model model){var s=find(id);if(s.report==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"This run has no report to print");model.addAttribute("run",s);model.addAttribute("back",PAGES.getOrDefault(s.kind,"/app/agent"));return "agent-report";}
 
     @GetMapping("/api/agent/sessions") @ResponseBody
-    public List<Map<String,Object>> sessions(){return workspace.state().sessions.stream().filter(s->SignedIn.maySee(s,request)).map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);item.put("labLinks",s.labLinks);return item;}).toList();}
+    public List<Map<String,Object>> sessions(){return workspace.sessions().stream().filter(s->SignedIn.maySee(s,request)).map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);item.put("labLinks",s.labLinks);return item;}).toList();}
 
     @GetMapping("/api/agent/sessions/{id}") @ResponseBody
     public WorkspaceState.AgentSession session(@PathVariable String id){return find(id);}

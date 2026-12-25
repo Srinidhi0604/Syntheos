@@ -68,7 +68,7 @@ public class CorpusImportService {
             }catch(Exception e){p.setRetrievalStatus("Metadata lookup failed; retry by DOI");}
         }));
     }
-    private Paper saved(java.util.function.Predicate<Paper> match){return workspace.state().library.stream().filter(match).findFirst().orElse(null);}
+    private Paper saved(java.util.function.Predicate<Paper> match){return workspace.library().stream().filter(match).findFirst().orElse(null);}
     private void fillMissing(String id,Paper found)throws Exception{
         boolean kept=workspace.workOnPaper(id,false,s->{
         if(!s.isMetadataVerified()&&found.isMetadataVerified()){s.setTitle(found.getTitle());s.setAuthors(found.getAuthors());s.setYear(found.getYear());s.setDoi(found.getDoi());s.setOriginalBibtex(found.getOriginalBibtex());s.setRequestedDoi(found.getRequestedDoi());s.setCitationWarning(found.getCitationWarning());s.setMetadataVerified(true);}
@@ -91,7 +91,7 @@ public class CorpusImportService {
     }
     private double titleOverlap(String a,String b){Set<String>x=new HashSet<>(Arrays.asList(a.toLowerCase(Locale.ROOT).split("\\W+"))),y=new HashSet<>(Arrays.asList(b.toLowerCase(Locale.ROOT).split("\\W+")));Set<String>stop=Set.of("a","an","and","the","for","of","in","with","to","using");x.removeAll(stop);y.removeAll(stop);int size=Math.min(x.size(),y.size());x.retainAll(y);return size==0?1:(double)x.size()/size;}
     public void publishers(){
-        for(Paper snap:workspace.state().library){
+        for(Paper snap:workspace.library()){
             if(!snap.isMetadataVerified()||!snap.getConclusionText().isBlank()||snap.getSourceUrl().isBlank())continue;
             String id=snap.getId();
             workers.submit(()->{
@@ -109,7 +109,7 @@ public class CorpusImportService {
     }
     public void extract(String id){
         if(!llm.configured())throw new IllegalStateException("Configure an AI provider before extraction: store your Gemini key and start with tools/start-gemini.sh (see README).");
-        for(Paper snap:workspace.state().library){
+        for(Paper snap:workspace.library()){
             if(id!=null&&!id.equals(snap.getId()))continue;if(snap.getAbstractText().isBlank()&&snap.getFullText().isBlank())continue;
             String paperId=snap.getId();
             workspace.updatePaper(paperId,x->x.setExtractionMode("Queued AI extraction"));
@@ -128,7 +128,7 @@ public class CorpusImportService {
         }
     }
     public void reparse(){
-        for(Paper snap:workspace.state().library){
+        for(Paper snap:workspace.library()){
             String paperId=snap.getId();var path=java.nio.file.Path.of("data","pdfs",paperId+".pdf");
             if(!java.nio.file.Files.exists(path))continue;
             workers.submit(()->{
@@ -137,7 +137,7 @@ public class CorpusImportService {
             });
         }
     }
-    public void resolveUnverified(){for(Paper p:workspace.state().library)if(!p.isMetadataVerified())workers.submit(()->retrieve(p));}
+    public void resolveUnverified(){for(Paper p:workspace.library())if(!p.isMetadataVerified())workers.submit(()->retrieve(p));}
     private String passages(String text,String terms){int offset=0;for(String sentence:text.split("(?<=[.!?])\\s+")){int start=text.indexOf(sentence,offset);if(start<0)continue;offset=start+sentence.length();if(sentence.toLowerCase(Locale.ROOT).matches(".*(?:"+terms+").*"))return text.substring(start,Math.min(text.length(),start+1200));}return "";}
-    public int retry(){List<Seed> seeds=workspace.state().library.stream().filter(p->p.getConclusionText().isBlank()&&!p.getDoi().isBlank()&&!p.getRetrievalStatus().equals("Queued")&&!p.getRetrievalStatus().startsWith("Retrieving")).map(p->new Seed(p.getTitle(),p.getYear(),p.getDoi(),p.getSourceUrl())).toList();return start(seeds);}
+    public int retry(){List<Seed> seeds=workspace.library().stream().filter(p->p.getConclusionText().isBlank()&&!p.getDoi().isBlank()&&!p.getRetrievalStatus().equals("Queued")&&!p.getRetrievalStatus().startsWith("Retrieving")).map(p->new Seed(p.getTitle(),p.getYear(),p.getDoi(),p.getSourceUrl())).toList();return start(seeds);}
 }
