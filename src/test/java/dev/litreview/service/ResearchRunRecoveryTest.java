@@ -29,4 +29,19 @@ class ResearchRunRecoveryTest {
         var gaps=workspace.session(gapping.id).orElseThrow();
         assertEquals("complete",gaps.phase,"a finished run stays finished");assertEquals("failed",gaps.gapStatus);assertTrue(gaps.gapNote.contains("restarted"));
     }
+
+    /** An answer already written is the run's real work. phaseOf() in agent-workspace.js reads the failed phase once the response no longer starts with "Research failed:", so the news is not lost by keeping it. */
+    @Test void anAnswerAlreadyWrittenSurvivesTheRecovery(){
+        var workspace=new WorkspaceService(null,null,new LibraryEvents(),dir.resolve("workspace.json"));
+        var drafted=session("drafting","none");drafted.response="## Findings\n\nThe records report no melting temperature for R175H.";
+        var queued=session("queued","none");
+        workspace.addSession(drafted);workspace.addSession(queued);
+        new ResearchRun(workspace,q->null,(s,u,n,schema,max)->"",null).recover();
+        var kept=workspace.session(drafted.id).orElseThrow();
+        assertEquals("failed",kept.phase);
+        assertEquals("## Findings\n\nThe records report no melting temperature for R175H.",kept.response,"a written answer must not be overwritten");
+        assertEquals("Stopped by a restart",kept.steps.get(0).detail,"the step carries the news instead");
+        var replaced=workspace.session(queued.id).orElseThrow();
+        assertTrue(replaced.response.startsWith("Research failed:"),"a placeholder is still replaced: "+replaced.response);
+    }
 }
