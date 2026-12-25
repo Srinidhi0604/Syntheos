@@ -420,6 +420,8 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `SYNTHEOS_OCR_PROMPT`, `SYNTHEOS_OCR_FIGURE_PROMPT` | see [Workpad](#ocr) | Text-mode and figure-mode prompts |
 | `SYNTHEOS_OCR_TIMEOUT_SECONDS` | `120` | OCR read timeout |
 | `SYNTHEOS_OCR_EXTRA_BODY` | none | Extra JSON merged into the OCR request, for vLLM `vllm_xargs` |
+| `SYNTHEOS_NOTES_GEMINI_KEY` | none | Turns handwritten-note reading on: a Gemini API key for the page reader. Without it the notes page says so and still takes typed text |
+| `SYNTHEOS_NOTES_AGNES_KEY` | `AGNES_API_KEY` | Agnes key for research runs started from notes |
 
 `AGNES_*` and `SYNTHEOS_*` are read by the Python benchmark service and the benchmark page, not by the research agent. Set them in the terminal that runs uvicorn (`SYNTHEOS_BENCHMARK_API` in the one that runs the Java app). See [Stability benchmarks](#stability-benchmarks).
 
@@ -706,7 +708,7 @@ Run the JUnit tests:
 | `service/HostedVideoTest` | 2 tests: hosted video fallback |
 | `web/ProteinProjectControllerTest` | 3 tests: project save, revision and the 409 on a stale concurrent save |
 
-26 tests in total; all pass on Spring Boot 3.3.5 under JDK 17.
+Run `./mvnw -B test` for the current count; all pass on Spring Boot 3.3.5 under JDK 17.
 
 Most checks, however, live in `tools/` and need the packaged jar plus `data/test-corpus/research_papers_combined.xlsx` (in git):
 

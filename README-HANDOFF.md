@@ -106,7 +106,7 @@ Use JDK 17, Python 3.11 and Node 22 for the host-side checks. Windows uses `./mv
 ```sh
 ./mvnw -B clean package
 python3 tools/run_regressions.py
-node --test platform/ocr.test.mjs tools/check-protein-lab.cjs tools/check-benchmark-explorer.cjs tools/check-run-review.cjs tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs tools/check-web-contracts.cjs
+node --test platform/ocr.test.mjs platform/auth.test.mjs tools/check-protein-lab.cjs tools/check-benchmark-explorer.cjs tools/check-run-review.cjs tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs tools/check-web-contracts.cjs
 node tools/check-lab-explorer.cjs
 node tools/check-evidence-desk.cjs
 ```
