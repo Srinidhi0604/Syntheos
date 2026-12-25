@@ -55,11 +55,56 @@ After that, plans within a tier are independent and may run in any order or in p
 | 013 | [Cheap performance wins on hot read paths](013-cheap-perf-wins.md) | 3 | S | DONE |
 | 014 | [Workspace write amplification and session retention](014-workspace-writes.md) | 4 | M | DONE |
 | 015 | [Input-parsing robustness and stale import write-back](015-parsing-robustness.md) | 2 | M | DONE |
-| 016 | [Front-end consolidation](016-frontend-consolidation.md) | 4 | M | PARTIAL (see report) |
+| 016 | [Front-end consolidation](016-frontend-consolidation.md) | 4 | M | DONE (last two ad-hoc wrappers converted; Protein Lab and Benchmarks walked with the console, other pages checked for a 200 only) |
 | 017 | [Tests for the anti-fabrication seam](017-integrity-tests.md) | 5 | M | DONE |
-| 018 | [Documentation drift and orphaned checks](018-docs-and-orphans.md) | 4 | S | PARTIAL (orphan checks not wired in) |
+| 018 | [Documentation drift and orphaned checks](018-docs-and-orphans.md) | 4 | S | DONE (Option A: both export checks run against a jar started on a spare port over a seeded library) |
 | 019 | [Architecture debt, staged](019-architecture-debt.md) | 6 | L | DONE |
 | 020 | [Handwritten notes, and a Tools section that explains itself](020-handwritten-notes.md) | – | L | DONE |
+| 021 | [The verdict must not print "none contradict it" when a paper pointed the other way](021-verdict-unverified-counterclaim.md) | – | S | DONE |
+| 022 | [Private note runs must not leak through the protein evidence routes](022-private-runs-leak-through-evidence.md) | – | S | DONE |
+| 023 | [A Word upload's typed text must survive a second reading](023-word-typed-text-survives-reread.md) | – | S | DONE |
+| 024 | [An interrupted research run must be reported as failed, not left running forever](024-recover-interrupted-research-runs.md) | – | S | DONE |
+| 025 | [When both strong page readers hit their daily cap mid-read, try the lite ones](025-lite-readers-after-strong-cap.md) | – | S | DONE |
+| 026 | [Network calls must not run while the global workspace lock is held](026-workspace-lock-holds-network.md) | – | L | DONE |
+| 027 | [A routine saved as "monthly" silently runs weekly](027-monthly-routine-runs-weekly.md) | – | S | DONE |
+| 028 | [Background workers write stale `Paper` objects back](028-stale-paper-write-back.md) | – | M | DONE (one extra method on WorkspaceService; see the commit) |
+| 029 | [Reusing an earlier reading drops the "quick reading" warning](029-reused-reading-loses-warning.md) | – | S | DONE |
+| 030 | [Word text boxes are extracted twice](030-word-text-boxes-extracted-twice.md) | – | S | DONE (hand-written XML only: no Word on this machine) |
+| 031 | [A scheduled note retry fires hours late after the Mac sleeps](031-scheduled-retry-fires-late-after-sleep.md) | – | M | DONE (clock gap measured: 1,118,043 s behind) |
+| 032 | [The private-notes provider override rides a ThreadLocal](032-provider-override-rides-a-threadlocal.md) | 3 | M | TODO |
+| 033 | [`NotesController` has no test](033-notes-controller-has-no-test.md) | 3 | M | TODO |
+| 034 | [The Python benchmark service has no tests](034-python-service-has-no-tests.md) | 3 | M | TODO |
+| 035 | [Python dependencies float, and one import is undeclared](035-python-dependencies-unpinned-and-one-undeclared.md) | 4 | S | TODO |
+| 036 | [Neither server checks the Host header](036-no-host-allowlist-on-either-server.md) | 2 | M | TODO (not reproduced) |
+| 037 | [`pdb_id` reaches a file path unvalidated, `rounds` has no ceiling](037-unvalidated-pdb-id-and-unbounded-rounds.md) | 2 | S | TODO |
+
+### Plans 021–037 — a later audit, against `ae2d4f8`
+
+Plans 001–020 were written against commit `1a09731`. Plans 021–025 come from a **second,
+later read-only audit against commit `ae2d4f8`**, after the handwritten-notes feature of
+plan 020 had landed. That audit produced 21 verified findings; these five are the ones that
+are user-visible wrongness rather than technical debt. The deferred debt findings (a
+ThreadLocal provider seam, full-workspace deep copies on hot paths, god classes) were
+knowingly left out of this round.
+
+Each of 021–025 stands entirely on its own. They are independent of each other **and** of
+plans 001–020, touch disjoint files, and may be executed in any order or in parallel. They
+have no tier: the tier table above governs 001–019 only. Every one of them stamps commit
+`ae2d4f8` so an executor can detect drift.
+
+Reconciling with "Considered and rejected" below: that table dismisses *"interrupted runs
+not resumed"* as a documented known issue. Plan 024 supersedes that dismissal — the second
+audit established the concrete user-visible consequence (an endlessly polling browser and a
+run that can never be given up on or have gaps found), so it is now planned rather than
+accepted. The other rejected claims stand as written; do not re-audit them.
+
+**Plans 026–031** are the rest of that audit's user-visible findings, written and executed
+after 021–025 landed. **Plans 032–037** are the six findings the audit recorded but left
+unplanned: the deferred debt named above, the two test gaps, and three smaller items. They
+are written against commit `83550ca` rather than `ae2d4f8`, because the code had moved by
+then — every line reference in them was re-derived against that commit, not copied from the
+audit. Plan 036 is the only one in the set whose premise was never reproduced, and it says
+so in its own first section; its step 1 is to reproduce it or withdraw it.
 
 ## Considered and rejected
 
