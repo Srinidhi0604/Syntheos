@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title th:text="${run.question}">Research report</title>
-  <link rel="stylesheet" href="/agent-report.css">
+  <link rel="stylesheet" href="/agent-report.css?v=2">
   <script src="/agent-report.js" defer></script>
 </head>
 <body th:with="r=${run.report}">
@@ -69,6 +69,16 @@
     <figcaption>AI generated conceptual visual · <span th:text="${v['finding']}"></span>
     <span th:each="n : ${v['cites']}" th:text="| [${n}]|"></span></figcaption>
   </figure>
+  <section class="verdict" th:if="${run.verdict != null}" th:with="v=${run.verdict}">
+    <h2>Verdict on the hypothesis</h2>
+    <p class="verdict-label"><b th:text="${v.label}"></b> · For researcher review</p>
+    <p><i th:text="${v.hypothesis}"></i></p>
+    <p th:text="${v.reason}"></p>
+    <p th:text="${v.supports} + ' support · ' + ${v.contradicts} + ' contradict · ' + ${v.silent} + ' do not address it · ' + ${v.unverified} + ' not counted, quote not found'"></p>
+    <th:block th:each="p : ${v.papers}"><blockquote th:if="${p.stance == 'supports' or p.stance == 'contradicts'}"><b th:text="${p.stance == 'supports'} ? 'Supports it' : 'Contradicts it'"></b><br><span th:text="'“' + ${p.quote} + '”'"></span><br><span class="verdict-paper" th:with="href=${T(dev.litreview.web.SafeUrl).webLink(!#strings.isEmpty(p.url) ? p.url : (#strings.startsWith(p.doi,'10.') ? 'https://doi.org/' + p.doi : ''))}"><a th:if="${!#strings.isEmpty(href)}" th:href="${href}" th:text="${p.title}"></a><span th:if="${#strings.isEmpty(href)}" th:text="${p.title}"></span><span th:unless="${#strings.isEmpty(p.study)}" th:text="' · ' + ${p.study}"></span></span></blockquote></th:block>
+    <ul class="verdict-rest"><th:block th:each="p : ${v.papers}"><li th:if="${p.stance != 'supports' and p.stance != 'contradicts'}"><span th:text="${p.stance == 'silent'} ? 'Does not address it: ' : (${p.stance == 'unverified'} ? 'Not counted, quote not found in the paper: ' : 'Could not be judged: ')"></span><span class="verdict-paper" th:with="href=${T(dev.litreview.web.SafeUrl).webLink(!#strings.isEmpty(p.url) ? p.url : (#strings.startsWith(p.doi,'10.') ? 'https://doi.org/' + p.doi : ''))}"><a th:if="${!#strings.isEmpty(href)}" th:href="${href}" th:text="${p.title}"></a><span th:if="${#strings.isEmpty(href)}" th:text="${p.title}"></span><span th:unless="${#strings.isEmpty(p.study)}" th:text="' · ' + ${p.study}"></span></span></li></th:block></ul>
+    <p class="disclaimer"><span th:unless="${#strings.isEmpty(v.judgedBy)}" th:text="'Each paper was judged by ' + ${v.judgedBy} + '; fixed rules then picked the verdict. '"></span>It judges the papers found, not whether the hypothesis is true.</p>
+  </section>
   <p class="disclaimer">AI-generated draft. Check every claim against the cited sources before use.</p>
 </main>
 </body>

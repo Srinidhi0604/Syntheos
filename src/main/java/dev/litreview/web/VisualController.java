@@ -14,10 +14,11 @@ import org.springframework.web.server.ResponseStatusException;
 public class VisualController {
     private final WorkspaceService workspace;
     private final VisualService visuals;
+    private final jakarta.servlet.http.HttpServletRequest request;
 
-    public VisualController(WorkspaceService workspace,VisualService visuals){this.workspace=workspace;this.visuals=visuals;}
+    public VisualController(WorkspaceService workspace,VisualService visuals,jakarta.servlet.http.HttpServletRequest request){this.workspace=workspace;this.visuals=visuals;this.request=request;}
     private AgentSession session(String id){
-        return workspace.session(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
+        return workspace.session(id).filter(s->SignedIn.maySee(s,request)).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
     @ExceptionHandler(Exception.class)
     ResponseEntity<?> error(Exception e){

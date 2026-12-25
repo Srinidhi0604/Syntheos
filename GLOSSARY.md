@@ -27,3 +27,7 @@
 **Evidence pin**: A change found in a paper's text, shown on the map with the paper's own sentence. It appears only when the paper names the protein and the amino acid it writes is the one at that position. A circle means the paper agrees with AlphaMissense, a diamond that it conflicts, a hollow circle that there is no clear call.
 
 **Candidate round**: One pass of the AI loop. The AI proposes five changes, the fixed rules judge them, and when three or more do not pass, the reasons go back to the AI for a second round.
+
+**Key part**: A hypothesis, protein, variant, sequence or planned test found in a handwritten note. It must match the note's text word for word, or it is left out.
+
+**Hypothesis verdict**: The result of a run started from handwritten notes: Supported, Contradicted, Mixed or Not enough evidence. A model judges each paper with an exact quote, then fixed rules pick the verdict. It judges the papers found, not whether the hypothesis is true. Not the same as the mutation check's Verdict.

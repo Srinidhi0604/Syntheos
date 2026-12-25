@@ -79,5 +79,8 @@ public class WorkspaceState {
         /** Review runs: criteria and extraction columns the user wrote, one per line. */
         public String userCriteria="", userColumns="";
         public boolean useLibrary;
+        /** Set only on runs from handwritten notes: the email that may see the run, the notes as Markdown, and the note they came from. */
+        public String owner="", notes="", noteId="";
+        public Verdict verdict;
     }
 }

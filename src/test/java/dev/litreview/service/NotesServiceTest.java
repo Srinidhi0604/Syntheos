@@ -1,0 +1,131 @@
+package dev.litreview.service;
+
+import dev.litreview.model.Note;
+import org.apache.pdfbox.pdmodel.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.io.TempDir;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.net.URI;
+import java.nio.file.*;
+import java.time.Instant;
+import java.util.*;
+import java.util.zip.*;
+import javax.imageio.ImageIO;
+import static org.junit.jupiter.api.Assertions.*;
+
+class NotesServiceTest {
+    @TempDir Path dir;
+    private WorkspaceService workspace;
+    private NotesService notes;
+    private int readings;
+    private Exception refusal;
+
+    @BeforeEach void open(){
+        workspace=new WorkspaceService(new DoiService(),null,new LibraryEvents(),dir.resolve("workspace.json"));
+        notes=new NotesService(workspace,dir.resolve("notes"),new NoteReader(dir.resolve("allowance.json"),URI.create("http://127.0.0.1:1/"),"key",Instant::now){
+            @Override Reading read(List<Note.Page> pages,List<byte[]> images,int attempt)throws Later,Failed{
+                readings++;
+                if(refusal instanceof Failed f)throw f;
+                if(refusal instanceof Later l)throw l;
+                return new Reading("## Page 1\n\nHypothesis: R175H lowers the thermal stability of p53.",
+                    List.of(new Note.Part("hypothesis","R175H lowers the thermal stability of p53."),new Note.Part("protein","p533"),new Note.Part("variant","R175H")),"gemini-3.8-flash",false);
+            }
+        });
+    }
+    @AfterEach void close(){notes.stop();}
+
+    static byte[] png(int w,int h,boolean ink)throws Exception{
+        var image=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);var g=image.createGraphics();g.setColor(Color.WHITE);g.fillRect(0,0,w,h);
+        if(ink){g.setColor(Color.BLACK);g.fillRect(w/4,h/4,w/3,20);}g.dispose();
+        var out=new ByteArrayOutputStream();ImageIO.write(image,"png",out);return out.toByteArray();
+    }
+    private static Map.Entry<String,byte[]> file(String name,byte[] bytes){return Map.entry(name,bytes);}
+    private Note done(Note n)throws Exception{
+        for(int i=0;i<200;i++){Note now=notes.find(n.owner,UUID.fromString(n.id));if(!Set.of("queued","reading").contains(now.status))return now;Thread.sleep(25);}
+        throw new AssertionError("still reading");
+    }
+    private static String refused(String name,byte[] bytes){return assertThrows(IllegalArgumentException.class,()->NotePages.read(List.of(new NotePages.Source(name,bytes)))).getMessage();}
+
+    @Test void readsAPageAndDropsPartsThatAreNotWordForWord()throws Exception{
+        Note n=done(notes.create("a@x.org",List.of(file("bench notes.png",png(900,1200,true)))));
+        assertEquals("ready",n.status);assertEquals("bench notes",n.title);assertEquals("gemini-3.8-flash",n.readBy);
+        assertEquals(List.of("hypothesis","variant"),n.parts.stream().map(p->p.kind).toList());assertEquals(1,n.dropped);
+    }
+    @Test void theSamePagesNeverCostASecondReading()throws Exception{
+        var page=file("a.png",png(900,1200,true));
+        done(notes.create("a@x.org",List.of(page)));
+        Note again=notes.create("a@x.org",List.of(page));
+        assertEquals("ready",again.status);assertEquals("a",again.reusedFrom);assertEquals(1,readings);
+        assertEquals("",done(notes.create("b@x.org",List.of(page))).reusedFrom,"another person's reading is never used");assertEquals(2,readings);
+    }
+    @Test void onePersonCannotReachAnothersNotes()throws Exception{
+        Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));UUID id=UUID.fromString(n.id);
+        assertTrue(notes.list("b@x.org").isEmpty());
+        assertThrows(NoSuchElementException.class,()->notes.find("b@x.org",id));assertThrows(NoSuchElementException.class,()->notes.page("b@x.org",id,1));
+        assertThrows(NoSuchElementException.class,()->notes.delete("b@x.org",id));assertThrows(NoSuchElementException.class,()->notes.retry("b@x.org",id));
+        assertTrue(notes.page("a@x.org",id,1).length>0);
+    }
+    @Test void anEditRechecksThePartsAndNeedsConfirmingAgain()throws Exception{
+        Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));UUID id=UUID.fromString(n.id);
+        n=notes.confirm("a@x.org",id,n.revision,true);assertTrue(n.confirmed);
+        int stale=n.revision;
+        n=notes.edit("a@x.org",id,n.revision,"Bench",n.text.replace("lowers the thermal","raises the thermal"),null);
+        assertFalse(n.confirmed);assertEquals("R175H raises the thermal stability of p53.",n.parts.get(0).text,"the hypothesis follows a corrected word");
+        assertThrows(ConcurrentModificationException.class,()->notes.edit("a@x.org",id,stale,"x","y",null));
+        n=notes.edit("a@x.org",id,n.revision,"Bench","Nothing about it.",null);
+        assertTrue(n.parts.isEmpty());assertEquals(2,n.dropped);
+    }
+    @Test void aFailedReadCanBeRetriedAndAWaitingOneCanBeTyped()throws Exception{
+        refusal=new NoteReader.Failed("The connection dropped.");
+        Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));UUID id=UUID.fromString(n.id);
+        assertEquals("failed",n.status);assertEquals("The connection dropped.",n.message);
+        refusal=new NoteReader.Later("Used up.",Instant.now().plusSeconds(3600),true);
+        n=done(notes.retry("a@x.org",id));assertEquals("waiting",n.status);assertNotNull(n.retryAt);
+        n=notes.type("a@x.org",id);assertEquals("ready",n.status);
+        n=notes.edit("a@x.org",id,n.revision,null,"Hypothesis: T47D is a cell line.\n\nThe p.Arg175His change matters.",null);
+        assertEquals("you",n.readBy);assertEquals(List.of("T47D is a cell line.","p.Arg175His"),n.parts.stream().map(p->p.text).toList());
+        refusal=null;assertEquals("gemini-3.8-flash",done(notes.retry("a@x.org",id)).readBy);
+    }
+    @Test void aWaitingReadContinuesByItself()throws Exception{
+        refusal=new NoteReader.Later("Next in a moment.",Instant.now().plusMillis(900),true);
+        Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));assertEquals("waiting",n.status);
+        refusal=null;Thread.sleep(1600);
+        assertEquals("ready",done(n).status);
+    }
+    @Test void deletingRemovesTheFilesAndTheNotesOnItsRuns()throws Exception{
+        Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));
+        var s=new dev.litreview.model.WorkspaceState.AgentSession();s.owner="a@x.org";s.notes="private";s.noteId=n.id;s.response="report";workspace.addSession(s);
+        notes.delete("a@x.org",UUID.fromString(n.id));
+        assertFalse(Files.exists(dir.resolve("notes").resolve(n.id)));
+        var left=workspace.session(s.id).orElseThrow();assertEquals("",left.notes);assertEquals("report",left.response);
+    }
+    @Test void checksFileTypesAndLimits()throws Exception{
+        assertTrue(refused("IMG_1.HEIC","\0\0\0\30ftypheic0000".getBytes()).contains("JPG"));
+        assertTrue(refused("old.doc",new byte[]{(byte)0xD0,(byte)0xCF,0x11,(byte)0xE0,0}).contains(".docx"));
+        assertTrue(refused("a.txt","hello".getBytes()).contains("not a JPG"));
+        assertTrue(refused("cut.png",Arrays.copyOf(png(400,400,true),60)).contains("could not be opened"));
+        assertTrue(refused("big.png",new byte[(int)NotePages.MAX_BYTES+1]).contains("40 MB"));
+        var out=new ByteArrayOutputStream();try(var doc=new PDDocument()){for(int i=0;i<21;i++)doc.addPage(new PDPage());doc.save(out);}
+        assertTrue(refused("long.pdf",out.toByteArray()).contains("20 pages"));
+        assertTrue(assertThrows(IllegalArgumentException.class,()->notes.create("a@x.org",List.of(file("w.png",png(400,400,false))))).getMessage().contains("blank"));assertEquals(0,readings);
+    }
+    @Test void aTypedWordFileNeedsNoReadingAndItsPicturesBecomePages()throws Exception{
+        String xml="<w:document xmlns:w=\"w\" xmlns:a=\"a\" xmlns:r=\"r\"><w:p><w:r><w:t>Hypothesis: R175H lowers stability.</w:t></w:r></w:p>%s</w:document>";
+        Note typed=notes.create("a@x.org",List.of(file("plan.docx",zip(Map.of("word/document.xml",xml.formatted("").getBytes())))));
+        assertEquals("ready",typed.status);assertEquals("Word file",typed.readBy);assertEquals("R175H lowers stability.",typed.parts.get(0).text);assertEquals(0,readings);
+        Note scanned=done(notes.create("a@x.org",List.of(file("scan.docx",zip(Map.of("word/document.xml",xml.formatted("<w:p><a:blip r:embed=\"r1\"/></w:p>").getBytes(),
+            "word/_rels/document.xml.rels","<Relationships><Relationship Id=\"r1\" Target=\"media/image1.png\"/></Relationships>".getBytes(),"word/media/image1.png",png(900,1200,true)))))));
+        assertEquals(1,scanned.pages.size());assertTrue(scanned.text.startsWith("Hypothesis: R175H lowers stability."));assertEquals(1,readings);
+    }
+    private static byte[] zip(Map<String,byte[]> files)throws Exception{var out=new ByteArrayOutputStream();try(var zip=new ZipOutputStream(out)){for(var f:files.entrySet()){zip.putNextEntry(new ZipEntry(f.getKey()));zip.write(f.getValue());}}return out.toByteArray();}
+
+    @Test void aSidewaysPhonePhotoIsTurnedUpright()throws Exception{
+        var plain=new ByteArrayOutputStream();ImageIO.write(ImageIO.read(new java.io.ByteArrayInputStream(png(800,600,true))),"jpg",plain);
+        byte[] b=plain.toByteArray(),exif={(byte)0xFF,(byte)0xE1,0,34,'E','x','i','f',0,0,'M','M',0,42,0,0,0,8,0,1,1,0x12,0,3,0,0,0,1,0,6,0,0,0,0,0,0};
+        var out=new ByteArrayOutputStream();out.write(b,0,2);out.write(exif);out.write(b,2,b.length-2);
+        var page=NotePages.read(List.of(new NotePages.Source("p.jpg",out.toByteArray()))).pages().get(0);
+        assertEquals(600,page.width());assertEquals(800,page.height());
+    }
+}

@@ -14,7 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
  *  Spring's default body carries no message, which left every failure as "Request failed (400)" on screen.
  *  Pages read data.message (Shell.request). Only /api/ paths answer in JSON: a page request keeps the normal
  *  error page, and an unmapped exception keeps its 500 without exposing its message. */
-@RestControllerAdvice(assignableTypes={AgentWorkspaceController.class,LibraryController.class,CorpusController.class,ProteinProjectController.class})
+@RestControllerAdvice(assignableTypes={AgentWorkspaceController.class,LibraryController.class,CorpusController.class,ProteinProjectController.class,NotesController.class})
 class ApiErrors {
     private static ResponseEntity<Map<String,String>> reply(int status,String message){
         return ResponseEntity.status(status).body(Map.of("message",message));

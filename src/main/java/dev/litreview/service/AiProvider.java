@@ -30,13 +30,27 @@ public final class AiProvider {
             (int)number("GEMINI_MAX_REQUESTS_PER_DAY",200),number("GEMINI_MONTHLY_BUDGET_USD",5.00),
             number("GEMINI_PRICE_INPUT_PER_M",0.25),number("GEMINI_PRICE_OUTPUT_PER_M",1.50));
     private static final System.Logger LOG=System.getLogger(AiProvider.class.getName());
+    /** Set while a run that came from handwritten notes works on this thread: those runs use Agnes whatever the app uses. */
+    private static final ThreadLocal<Config> ONLY=new ThreadLocal<>();
+    /** Agnes ran out of room at limits up to 4,000: answers came back empty or cut off. Same floor as the Claude path. Only tokens actually written are billed. */
+    private static final int NOTES_TOKENS=16000;
     private AiProvider(){}
+
+    /** Agnes for runs from notes: its own key, or the app's Agnes key when there is one. */
+    public static Config notesAgnes(){
+        String key=or(env("SYNTHEOS_NOTES_AGNES_KEY"),env("AGNES_API_KEY"));
+        return agnes(key,key.isBlank()?"No Agnes key is set, so the agent cannot run on notes. Download still works.":"");
+    }
+    private static Config agnes(String key,String problem){return new Config("Agnes","https://apihub.agnes-ai.com/v1",key,"agnes-2.5-flash",List.of(),problem);}
+    /** Runs work with every model call on this thread going to c. */
+    public static void with(Config c,Runnable work){ONLY.set(c);try{work.run();}finally{ONLY.remove();}}
 
     /** The active provider, or null when no model is configured. SYNTHEOS_PROVIDER=agnes or claude picks that one; otherwise Gemini, OpenRouter, OpenAI/local endpoint. */
     public static Config resolve(){
+        if(ONLY.get()!=null)return ONLY.get();
         String agnes=env("AGNES_API_KEY");
         if(!agnes.isBlank() && "agnes".equalsIgnoreCase(env("SYNTHEOS_PROVIDER")))
-            return new Config("Agnes","https://apihub.agnes-ai.com/v1",agnes,"agnes-2.5-flash",List.of(),"");
+            return agnes(agnes,"");
         if("claude".equalsIgnoreCase(env("SYNTHEOS_PROVIDER")))// the SDK finds the key or `ant auth login` profile itself
             return new Config("Claude","https://api.anthropic.com",env("ANTHROPIC_API_KEY"),or(env("CLAUDE_MODEL"),"claude-opus-5-6"),List.of(),"");
         String gemini=env("GEMINI_API_KEY");
@@ -66,7 +80,7 @@ public final class AiProvider {
             for(int attempt=0;attempt<2;attempt++){
                 try{
                     Map<String,Object> body=new LinkedHashMap<>();
-                    body.put("model",model);body.put("temperature",0);body.put("max_tokens",maxTokens);
+                    body.put("model",model);body.put("temperature",0);body.put("max_tokens",ONLY.get()==null?maxTokens:Math.max(maxTokens,NOTES_TOKENS));
                     body.put("messages",List.of(Map.of("role","system","content",system),Map.of("role","user","content",user)));
                     if(schema!=null)body.put("response_format",jsonObjectOnly?Map.of("type","json_object"):Map.of("type","json_schema","json_schema",Map.of("name",schemaName,"strict",true,"schema",schema)));
                     if(c.name().equals("OpenRouter"))body.put("reasoning",Map.of("enabled",false));
@@ -80,6 +94,7 @@ public final class AiProvider {
                     if(root!=null)ProviderLedger.count(c.name(),root);
                     if(c.gemini()){JsonNode usage=root.path("usage");long in=usage.path("prompt_tokens").asLong(),total=usage.path("total_tokens").asLong();GUARD.record(in,Math.max(0,total-in));}
                     String text=root.path("choices").path(0).path("message").path("content").asText("");
+                    if(ONLY.get()!=null&&(text.isBlank()||schema!=null&&damaged(text))){reason=model+" returned "+(text.isBlank()?"an empty":"a damaged")+" answer";continue;}// worth asking once more
                     if(!text.isBlank())return text;
                     reason=model+" returned an empty answer";break;
                 }catch(RestClientResponseException ex){
@@ -104,6 +119,7 @@ public final class AiProvider {
     }
 
     static String setting(String env,String property){String value=env(env);if(!value.isBlank())return value;try{Properties p=new Properties();try(var in=Files.newInputStream(Path.of("data","ai.properties"))){p.load(in);}return p.getProperty(property,"");}catch(Exception ignored){return "";/* no data/ai.properties: every setting then comes from the environment */}}
+    private static boolean damaged(String json){try{return MAPPER.readTree(json).isMissingNode();}catch(Exception e){return true;}}
     private static String env(String name){String v=System.getenv(name);return v==null?"":v.trim();}
     private static String or(String v,String fallback){return v==null||v.isBlank()?fallback:v;}
     private static double number(String name,double fallback){try{return Double.parseDouble(env(name));}catch(Exception e){return fallback;}}
