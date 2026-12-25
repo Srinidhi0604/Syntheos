@@ -24,12 +24,12 @@ class ResearchAgent {
     ResearchAgent(Model model) { this.model = model; }
 
     /** The question itself plus up to 3 model-written search queries. Falls back to the question alone. */
-    List<String> plan(String question) {
+    List<String> plan(String question, String background) {
         List<String> queries = new ArrayList<>(List.of(question.trim()));
         Map<String, Object> schema = Map.of("type", "object", "properties", Map.of("queries", Map.of("type", "array", "items", Map.of("type", "string"))), "required", List.of("queries"), "additionalProperties", false);
         try {
             String text = model.chat("You turn research questions into scholarly database search queries. Return JSON only.",
-                    "Write 3 distinct keyword search queries (under 10 words each, no boolean operators) that together would find the papers needed to answer this question. Cover the key concepts and common synonyms.\nQuestion: " + question,
+                    "Write 3 distinct keyword search queries (under 10 words each, no boolean operators) that together would find the papers needed to answer this question. Cover the key concepts and common synonyms.\nQuestion: " + question + background,
                     "search_plan", schema, 400);
             for (JsonNode q : mapper.readTree(text).path("queries")) {
                 String s = q.asText("").trim();

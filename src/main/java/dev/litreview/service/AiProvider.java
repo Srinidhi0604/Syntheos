@@ -30,13 +30,25 @@ public final class AiProvider {
             (int)number("GEMINI_MAX_REQUESTS_PER_DAY",200),number("GEMINI_MONTHLY_BUDGET_USD",5.00),
             number("GEMINI_PRICE_INPUT_PER_M",0.25),number("GEMINI_PRICE_OUTPUT_PER_M",1.50));
     private static final System.Logger LOG=System.getLogger(AiProvider.class.getName());
+    /** Set while a run that came from handwritten notes works on this thread: those runs use Agnes whatever the app uses. */
+    private static final ThreadLocal<Config> ONLY=new ThreadLocal<>();
     private AiProvider(){}
+
+    /** Agnes for runs from notes: its own key, or the app's Agnes key when there is one. */
+    public static Config notesAgnes(){
+        String key=or(env("SYNTHEOS_NOTES_AGNES_KEY"),env("AGNES_API_KEY"));
+        return agnes(key,key.isBlank()?"No Agnes key is set, so the agent cannot run on notes. Download still works.":"");
+    }
+    private static Config agnes(String key,String problem){return new Config("Agnes","https://apihub.agnes-ai.com/v1",key,"agnes-2.5-flash",List.of(),problem);}
+    /** Runs work with every model call on this thread going to c. */
+    public static void with(Config c,Runnable work){ONLY.set(c);try{work.run();}finally{ONLY.remove();}}
 
     /** The active provider, or null when no model is configured. SYNTHEOS_PROVIDER=agnes or claude picks that one; otherwise Gemini, OpenRouter, OpenAI/local endpoint. */
     public static Config resolve(){
+        if(ONLY.get()!=null)return ONLY.get();
         String agnes=env("AGNES_API_KEY");
         if(!agnes.isBlank() && "agnes".equalsIgnoreCase(env("SYNTHEOS_PROVIDER")))
-            return new Config("Agnes","https://apihub.agnes-ai.com/v1",agnes,"agnes-2.5-flash",List.of(),"");
+            return agnes(agnes,"");
         if("claude".equalsIgnoreCase(env("SYNTHEOS_PROVIDER")))// the SDK finds the key or `ant auth login` profile itself
             return new Config("Claude","https://api.anthropic.com",env("ANTHROPIC_API_KEY"),or(env("CLAUDE_MODEL"),"claude-opus-5-6"),List.of(),"");
         String gemini=env("GEMINI_API_KEY");

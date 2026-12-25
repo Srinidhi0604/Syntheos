@@ -27,9 +27,10 @@ public class ResearchRunCheck {
 
     public static void main(String[] args) throws Exception {
         AtomicInteger calls = new AtomicInteger();
-        Set<String> failing = new HashSet<>();
+        Set<String> failing = new HashSet<>(), sawNotes = Collections.synchronizedSet(new TreeSet<>());
         Model fake = (system, user, name, schema, maxTokens) -> {
             calls.incrementAndGet();
+            if (user.contains("private bench note")) sawNotes.add(String.valueOf(name));
             if (failing.contains(String.valueOf(name))) throw new AiProvider.AiException("fake model offline");
             if ("search_plan".equals(name)) return "{\"queries\":[\"exercise adolescent depression\"]}";
             if ("screening_criteria".equals(name)) return "{\"criteria\":[{\"name\":\"Exercise\",\"question\":\"Is exercise studied?\"},{\"name\":\"Depression\",\"question\":\"Is depression measured?\"}]}";
@@ -53,6 +54,11 @@ public class ResearchRunCheck {
                 for (String[] x : new String[][]{{"Aerobic exercise", "10.5555/ex.0", "b"}, {"depressive symptoms", "10.5555/ex.0", "a"}, {"school settings", "10.5555/ex.0", "unclear"}, {"Invented drug", "10.5555/ex.0", "a"}, {"exercise", "10.9999/outside", "a"}})
                     b.append("{\"name\":\"").append(x[0]).append("\",\"kind\":\"K\",\"direction\":\"").append(x[2]).append("\",\"doi\":\"").append(x[1]).append("\",\"quote\":\"Aerobic exercise reduced depressive symptoms\"},");
                 b.setLength(b.length() - 1);
+                return b.append("]}").toString();
+            }
+            if ("verdict".equals(name)) {
+                StringBuilder b = new StringBuilder("{\"papers\":[");
+                for (Matcher m = Pattern.compile("\"number\":(\\d+)").matcher(user); m.find();) b.append(b.charAt(b.length() - 1) == '[' ? "" : ",").append("{\"number\":").append(m.group(1)).append(",\"stance\":\"").append(m.group(1).equals("0") ? "contradicts" : "supports").append("\",\"quote\":\"").append(m.group(1).equals("0") ? "Exercise made it worse in every school." : "Aerobic exercise reduced depressive symptoms in school settings.").append("\"}");
                 return b.append("]}").toString();
             }
             if ("screening".equals(name)) { StringBuilder b = new StringBuilder("{\"relevant\":["); for (int i = 0; i < 40; i++) b.append(i == 0 ? "" : ",").append(i); return b.append("]}").toString(); }
@@ -104,6 +110,14 @@ public class ResearchRunCheck {
         ResearchGap gap = withGaps.gaps.get(0);
         require(gap.title.equals("Rural adolescents") && gap.proposal.method.equals("RCT") && gap.outline.relatedWork.contains("10.5555/ex.0"), "Proposal and outline kept");
         require(ResearchMarkdown.gaps(withGaps).contains("### Paper outline"), "Gaps download has the outline");
+
+        var noted = wait(workspace, run.startFromNotes("Exercise reduces adolescent depression.", "balanced", "research", false, "", "", "ana@x.org", "A private bench note.", "").id, false);
+        require("complete".equals(noted.phase) && noted.steps.size() == 5 && noted.steps.stream().allMatch(x -> x.status.equals("done")), "A run from notes ends with the verdict step: " + noted.response);
+        require(noted.verdict != null && noted.verdict.result.equals("supported") && noted.verdict.supports == 11 && noted.verdict.unverified == 1 && noted.verdict.contradicts == 0, "An invented quote does not count against the hypothesis");
+        require(noted.verdict.papers.stream().allMatch(x -> x.reference > 0), "Every judged paper points at its reference");
+        require(sawNotes.equals(Set.of("search_plan", "report_summary", "report_body")), "Notes guide the plan and the report only, never the judging: " + sawNotes);
+        require(ResearchMarkdown.report(noted).contains("## Verdict on the hypothesis: Supported") && !ResearchMarkdown.report(noted).contains("private bench note"), "The download has the verdict and not the notes");
+        require(deep.verdict == null && deep.owner.isEmpty(), "Ordinary runs have no verdict and no owner");
 
         failing.add("screening_decisions");
         failing.add("extraction_rows");

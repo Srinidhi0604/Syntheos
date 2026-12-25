@@ -4,6 +4,7 @@ import dev.litreview.model.Paper;
 import dev.litreview.model.WorkspaceState;
 import dev.litreview.research.ResearchMarkdown;
 import dev.litreview.research.ResearchRun;
+import dev.litreview.service.AiProvider;
 import dev.litreview.service.BibService;
 import dev.litreview.service.DoiService;
 import dev.litreview.service.PdfExtractionService;
@@ -25,7 +26,8 @@ public class AgentWorkspaceController {
     private final DoiService dois;
     private final ResearchRun research;
     private final ProteinProjectController projects;
-    public AgentWorkspaceController(WorkspaceService workspace,PdfExtractionService pdf,BibService bib,DoiService dois,ResearchRun research,ProteinProjectController projects){this.projects=projects;this.workspace=workspace;this.pdf=pdf;this.bib=bib;this.dois=dois;this.research=research;}
+    private final jakarta.servlet.http.HttpServletRequest request;
+    public AgentWorkspaceController(WorkspaceService workspace,PdfExtractionService pdf,BibService bib,DoiService dois,ResearchRun research,ProteinProjectController projects,jakarta.servlet.http.HttpServletRequest request){this.request=request;this.projects=projects;this.workspace=workspace;this.pdf=pdf;this.bib=bib;this.dois=dois;this.research=research;}
 
     /** One shell, three pages. The feature name decides the title, composer fields and which runs are listed. */
     @GetMapping({"/app/agent","/app/reports","/app/reviews"}) public String page(jakarta.servlet.http.HttpServletRequest request,org.springframework.ui.Model model){
@@ -48,7 +50,7 @@ public class AgentWorkspaceController {
     @GetMapping("/app/agent/{id}/report") public String print(@PathVariable String id,org.springframework.ui.Model model){var s=find(id);if(s.report==null)throw new ResponseStatusException(HttpStatus.NOT_FOUND,"This run has no report to print");model.addAttribute("run",s);model.addAttribute("back",PAGES.getOrDefault(s.kind,"/app/agent"));return "agent-report";}
 
     @GetMapping("/api/agent/sessions") @ResponseBody
-    public List<Map<String,Object>> sessions(){return workspace.state().sessions.stream().map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);item.put("labLinks",s.labLinks);return item;}).toList();}
+    public List<Map<String,Object>> sessions(){return workspace.state().sessions.stream().filter(s->SignedIn.maySee(s,request)).map(s->{Map<String,Object> item=new LinkedHashMap<>();item.put("id",s.id);item.put("question",s.question);item.put("phase",s.phase);item.put("created",s.created);item.put("sourceCount",s.sources.size());item.put("kind",s.kind);item.put("labLinks",s.labLinks);return item;}).toList();}
 
     @GetMapping("/api/agent/sessions/{id}") @ResponseBody
     public WorkspaceState.AgentSession session(@PathVariable String id){return find(id);}
@@ -62,6 +64,7 @@ public class AgentWorkspaceController {
         if(stage<0||stage>4)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         projects.read(project);
         String link=project+"/"+stage;
+        find(id);
         if(!workspace.updateSession(id,s->{if(attach)s.labLinks.add(link);else s.labLinks.remove(link);}))
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return Map.of("linked",attach);
@@ -71,13 +74,21 @@ public class AgentWorkspaceController {
     public Map<String,String> ask(@RequestParam String question,@RequestParam(defaultValue="balanced") String mode,@RequestParam(defaultValue="research") String kind,@RequestParam(defaultValue="false") boolean useLibrary,@RequestParam(defaultValue="") String criteria,@RequestParam(defaultValue="") String columns,@RequestParam(name="files",required=false) List<MultipartFile> files){
         if(question==null||question.isBlank())throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Enter a research question");
         List<Paper> imported=new ArrayList<>();
+        String notes="",owner=SignedIn.email(request);
         try {
             List<MultipartFile> pdfFiles=new ArrayList<>();
             if(files!=null)for(MultipartFile file:files)if(!file.isEmpty()){
                 String name=Optional.ofNullable(file.getOriginalFilename()).orElse("upload").toLowerCase(Locale.ROOT);
                 if(name.endsWith(".bib"))imported.addAll(bib.parse(new String(file.getBytes(),StandardCharsets.UTF_8)));
                 else if(name.endsWith(".pdf"))pdfFiles.add(file);
-                else throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Attach PDF or BibTeX files only");
+                else if(name.endsWith(".md")){
+                    if(!notes.isEmpty())throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Attach one notes (.md) file at a time");
+                    if(file.getSize()>400_000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"This notes file is too large");
+                    if(owner.isEmpty())throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Sign in to attach notes, so only you can see them");
+                    if(!AiProvider.notesAgnes().problem().isBlank())throw new ResponseStatusException(HttpStatus.CONFLICT,AiProvider.notesAgnes().problem());
+                    notes=new String(file.getBytes(),StandardCharsets.UTF_8).trim();
+                }
+                else throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Attach PDF, BibTeX or notes (.md) files only");
             }
             for(int i=0;i<pdfFiles.size();i++){
                 Paper paper=i<imported.size()?imported.get(i):new Paper("PDF paper "+(i+1),"Unknown authors","—","");
@@ -93,7 +104,7 @@ public class AgentWorkspaceController {
             if(!imported.isEmpty())workspace.importPapers(imported);
         }catch(ResponseStatusException e){throw e;}catch(Exception e){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Could not import attachment: "+e.getMessage(),e);}
         WorkspaceState.AgentSession session;
-        try{session=research.start(question,mode,kind,useLibrary,criteria,columns);}catch(IllegalArgumentException e){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,e.getMessage());}
+        try{session=notes.isEmpty()?research.start(question,mode,kind,useLibrary,criteria,columns):research.startFromNotes(question,mode.equals("fast")?"balanced":mode,kind,useLibrary,criteria,columns,owner,notes,"");}catch(IllegalArgumentException e){throw new ResponseStatusException(HttpStatus.BAD_REQUEST,e.getMessage());}
         return Map.of("id",session.id,"attached",String.valueOf(imported.size()));
     }
 
@@ -160,6 +171,6 @@ public class AgentWorkspaceController {
         catch(IllegalStateException e){throw new ResponseStatusException(HttpStatus.CONFLICT,"Select papers first");}
     }
 
-    private WorkspaceState.AgentSession find(String id){return workspace.session(id).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Session not found"));}
+    private WorkspaceState.AgentSession find(String id){return workspace.session(id).filter(s->SignedIn.maySee(s,request)).orElseThrow(()->new ResponseStatusException(HttpStatus.NOT_FOUND,"Session not found"));}
     private static String csv(String value){return Csv.field(value);}
 }

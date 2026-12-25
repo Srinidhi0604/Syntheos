@@ -3,6 +3,7 @@ package dev.litreview.research;
 import dev.litreview.model.ResearchGap;
 import dev.litreview.model.RunAnalysis;
 import dev.litreview.model.RunReport;
+import dev.litreview.model.Verdict;
 import dev.litreview.model.WorkspaceState.AgentSession;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ public final class ResearchMarkdown {
 
     public static String report(AgentSession s) {
         StringBuilder b = new StringBuilder("# ").append(s.question).append("\n\n").append(s.response).append("\n");
+        verdict(b, s.verdict);
         RunAnalysis a = s.analysis;
         if (a == null) return b.toString();
         b.append("\n## Analysis across sources\n\n_").append(a.note).append("_\n");
@@ -23,6 +25,14 @@ public final class ResearchMarkdown {
         section(b, "Gaps", a.gaps);
         section(b, "Future work", a.futureWork);
         return b.toString();
+    }
+
+    private static void verdict(StringBuilder b, Verdict v) {
+        if (v == null) return;
+        b.append("\n## Verdict on the hypothesis: ").append(v.label).append("\n\n> ").append(v.hypothesis).append("\n\n").append(v.reason)
+                .append(" ").append(v.silent).append(" did not address it.").append(v.unverified == 0 ? "" : " " + v.unverified + " did not count, because the quote given was not found in the paper.")
+                .append("\n\n_For researcher review. ").append(v.judgedBy).append(" judged each paper found and fixed rules picked the verdict. It does not say whether the hypothesis is true._\n\n");
+        for (Verdict.Finding f : v.papers) if (!f.quote.isBlank()) b.append("- **").append(f.stance.equals("supports") ? "Supports" : "Contradicts").append(":** \"").append(f.quote).append("\" (").append(f.study).append(", ").append(f.title).append(f.url.isBlank() ? "" : ", " + f.url).append(")\n");
     }
 
     /** The written report as markdown, with numbered references. */

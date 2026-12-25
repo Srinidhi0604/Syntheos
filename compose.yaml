@@ -32,6 +32,8 @@ services:
       SYNTHEOS_PROVIDER: ${SYNTHEOS_PROVIDER:-agnes}
       AGNES_API_KEY: ${AGNES_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      SYNTHEOS_NOTES_GEMINI_KEY: ${SYNTHEOS_NOTES_GEMINI_KEY:-}
+      SYNTHEOS_NOTES_AGNES_KEY: ${SYNTHEOS_NOTES_AGNES_KEY:-}
     volumes: [workspace:/app/data]
   worker:
     build:
