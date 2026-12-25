@@ -3,12 +3,14 @@ import csv
 import io
 import json
 import re
+import os
 import sys
 import tempfile
 import urllib.request
 from pathlib import Path
 
-BASE = 'http://localhost:8080'
+# The server to check. run_regressions.py points this at the jar it started on a spare port.
+BASE = os.environ.get('SYNTHEOS_BASE', 'http://localhost:8080').rstrip('/')
 csv.field_size_limit(10_000_000)
 papers = json.load(urllib.request.urlopen(BASE + '/api/papers', timeout=20))
 expected = len(papers)
