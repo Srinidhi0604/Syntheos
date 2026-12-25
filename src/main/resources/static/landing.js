@@ -85,7 +85,7 @@ mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)',()=>{
   const rail=$('#rail'),wrap=$('.dn-services');
   if(rail&&wrap){
     const dist=()=>Math.max(0,rail.scrollWidth-rail.parentElement.clientWidth);
-    gsap.to(rail,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:wrap,start:'top top',end:()=>'+='+dist(),pin:true,scrub:.8,invalidateOnRefresh:true,anticipatePin:1}});
+    gsap.to(rail,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:wrap,start:'top top',end:()=>'+='+dist()*1.15,pin:true,scrub:true,invalidateOnRefresh:true,anticipatePin:1}}); // Lenis already smooths; a scrub delay left the cards sliding after the page let go
   }
   all('.dn-block').forEach((b,i,list)=>{
     const nextB=list[i+1];if(!nextB)return;

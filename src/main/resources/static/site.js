@@ -21,3 +21,9 @@ document.addEventListener('click', e => {
   if(s.in)a.addEventListener('click',e=>{e.preventDefault();fetch('/api/auth/exit',{method:'POST'}).finally(()=>location.assign('/login'))});
   right.prepend(a);
 }).catch(()=>{})}
+
+// Smooth wheel scrolling on public pages. Without Lenis, or with reduced motion, pages scroll natively.
+if(window.Lenis&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const lenis=new Lenis({autoRaf:true,anchors:true,allowNestedScroll:true,stopInertiaOnNavigate:true});
+  if(window.ScrollTrigger)lenis.on('scroll',ScrollTrigger.update);
+}
