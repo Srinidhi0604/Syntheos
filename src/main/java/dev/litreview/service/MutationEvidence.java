@@ -61,7 +61,8 @@ public class MutationEvidence {
         List<Doc> docs=new ArrayList<>();
         WorkspaceState state=workspace.state();
         for(Paper p:state.library)docs.add(doc(p,"library"));
-        for(var session:state.sessions)for(Paper p:session.sources)docs.add(doc(p,"research session"));
+        // These routes carry no requester identity (platform/auth.mjs sets X-Syntheos-User only for the notes, agent and page paths), so a run that is private to one person is left out entirely.
+        for(var session:state.sessions){if(!session.owner.isBlank())continue;for(Paper p:session.sources)docs.add(doc(p,"research session"));}
         return docs;
     }
 

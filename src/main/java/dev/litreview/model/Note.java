@@ -26,6 +26,8 @@ public class Note {
     public String readBy = "", reusedFrom = "";
     public List<Page> pages = new ArrayList<>();
     public String text = "";
+    /** The text a Word file already held, kept so a second reading can prepend it again: the uploaded file itself is never stored. */
+    public String typed = "";
     public List<Part> parts = new ArrayList<>();
     public int dropped;
     public boolean confirmed;

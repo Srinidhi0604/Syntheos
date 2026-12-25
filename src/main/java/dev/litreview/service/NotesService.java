@@ -66,7 +66,7 @@ public class NotesService {
         n.files = files.stream().map(Map.Entry::getKey).toList();
         n.title = clip(n.files.get(0).replaceFirst("\\.[A-Za-z0-9]{1,5}$", ""), 120);
         n.fingerprint = fingerprint(files);
-        n.text = upload.typed();
+        n.text = n.typed = upload.typed();
         for (NotePages.Image image : upload.pages()) {
             Note.Page p = new Note.Page();
             p.number = n.pages.size() + 1; p.width = image.width(); p.height = image.height(); p.blank = image.blank();
@@ -177,7 +177,8 @@ public class NotesService {
                 n = load(id);
                 if (n == null || !n.status.equals("reading")) return;
                 if (reading != null) {
-                    String typed = n.readBy.isEmpty() && !n.text.isBlank() ? n.text + "\n\n" : "";// what a Word file already held
+                    // What a Word file already held, kept in its own field so a second reading prepends it again. The readBy test is the fallback for notes saved before that field existed, whose typed text sits in text alone.
+                    String typed = !n.typed.isBlank() ? n.typed + "\n\n" : n.readBy.isEmpty() && !n.text.isBlank() ? n.text + "\n\n" : "";
                     var checked = NoteParts.check(typed + reading.text(), reading.parts());
                     n.text = typed + reading.text(); n.parts = checked.parts(); n.dropped = checked.dropped();
                     n.readBy = reading.model(); n.reusedFrom = ""; n.status = "ready"; n.confirmed = false;

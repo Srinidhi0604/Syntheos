@@ -13,6 +13,7 @@ import dev.litreview.service.WorkspaceService;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -108,6 +109,24 @@ public class ResearchRun {
     private void submit(AgentSession session, Runnable work) {
         worker.submit(session.owner.isBlank() ? work : () -> AiProvider.with(AiProvider.notesAgnes(), work));
     }
+
+    /** A restart kills the worker, and a run's half-built state lived only in that thread: there is nothing to resume, so an unfinished run is reported as stopped rather than left polling forever. Notes do the opposite in NotesService.resume(), because a note's pages are still on disk. */
+    @PostConstruct public void recover() {
+        for (AgentSession stale : workspace.state().sessions) {
+            if (!Set.of("complete", "failed").contains(stale.phase)) workspace.updateSession(stale.id, s -> {
+                s.steps.stream().filter(x -> Set.of("running", "queued").contains(x.status)).forEach(x -> { x.status = "failed"; x.detail = "Stopped by a restart"; });
+                // An answer already written is the run's real work, so it is kept and the failed phase carries the news. Replacing only a placeholder also leaves the "Research failed:" prefix that phaseOf() in agent-workspace.js reads.
+                if (placeholder(s.response)) s.response = "Research failed: the app restarted while this run was still working, so it stopped. Ask the question again to run it.";
+                s.phase = "failed";
+            });
+            if (Set.of("queued", "running").contains(stale.gapStatus)) workspace.updateSession(stale.id, s -> {
+                s.gapStatus = "failed";
+                s.gapNote = "Gap finding stopped because the app restarted. Find gaps again.";
+            });
+        }
+    }
+    /** True when the response holds nothing a researcher would want back: blank, or one of the two stand-ins start() and regenerate() write before any answer exists. */
+    private static boolean placeholder(String response) { return response == null || response.isBlank() || response.startsWith("Queued") || response.equals("Rebuilding from reviewed papers"); }
 
     /** The notes as labelled background for a prompt, or "". They are never a source: only supplied papers can be cited. */
     private static String background(AgentSession session) {
