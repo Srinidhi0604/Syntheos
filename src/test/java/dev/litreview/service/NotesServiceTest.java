@@ -196,9 +196,38 @@ class NotesServiceTest {
 
     @Test void aSidewaysPhonePhotoIsTurnedUpright()throws Exception{
         var plain=new ByteArrayOutputStream();ImageIO.write(ImageIO.read(new java.io.ByteArrayInputStream(png(800,600,true))),"jpg",plain);
-        byte[] b=plain.toByteArray(),exif={(byte)0xFF,(byte)0xE1,0,34,'E','x','i','f',0,0,'M','M',0,42,0,0,0,8,0,1,1,0x12,0,3,0,0,0,1,0,6,0,0,0,0,0,0};
-        var out=new ByteArrayOutputStream();out.write(b,0,2);out.write(exif);out.write(b,2,b.length-2);
-        var page=NotePages.read(List.of(new NotePages.Source("p.jpg",out.toByteArray()))).pages().get(0);
-        assertEquals(600,page.width());assertEquals(800,page.height());
+        // The ink sits left of the middle and above it, so where it lands says which way the page was turned.
+        for(var turn:Map.of(1,"800x600 left top",3,"800x600 right bottom",6,"600x800 right top",8,"600x800 left bottom").entrySet()){
+            byte[] b=plain.toByteArray(),exif={(byte)0xFF,(byte)0xE1,0,34,'E','x','i','f',0,0,'M','M',0,42,0,0,0,8,0,1,1,0x12,0,3,0,0,0,1,0,turn.getKey().byteValue(),0,0,0,0,0,0};
+            var out=new ByteArrayOutputStream();out.write(b,0,2);out.write(exif);out.write(b,2,b.length-2);
+            var page=NotePages.read(List.of(new NotePages.Source("p.jpg",out.toByteArray()))).pages().get(0);
+            assertEquals(turn.getValue(),page.width()+"x"+page.height()+" "+ink(page),"orientation "+turn.getKey());
+        }
+    }
+    /** Which quarter of the page its dark pixels are centred in. */
+    private static String ink(NotePages.Image page)throws Exception{
+        var image=ImageIO.read(new java.io.ByteArrayInputStream(page.jpeg()));long x=0,y=0,n=0;
+        for(int i=0;i<image.getHeight();i++)for(int j=0;j<image.getWidth();j++)if((image.getRGB(j,i)&255)<100){x+=j;y+=i;n++;}
+        return(x/n<image.getWidth()/2?"left":"right")+" "+(y/n<image.getHeight()/2?"top":"bottom");
+    }
+    private static byte[] pdf(int pages,boolean ink)throws Exception{
+        var out=new ByteArrayOutputStream();
+        try(var doc=new PDDocument()){
+            for(int i=0;i<pages;i++){var page=new PDPage();doc.addPage(page);if(ink)try(var c=new org.apache.pdfbox.pdmodel.PDPageContentStream(doc,page)){c.addRect(100,600,200,20);c.fill();}}
+            doc.save(out);
+        }
+        return out.toByteArray();
+    }
+    @Test void aPdfBecomesUprightPagesInOrder()throws Exception{
+        var pages=NotePages.read(List.of(new NotePages.Source("a.pdf",pdf(2,true)),new NotePages.Source("b.pdf",pdf(1,false)))).pages();
+        assertEquals(List.of(false,false,true),pages.stream().map(NotePages.Image::blank).toList());
+        assertEquals(2000,pages.get(0).height());assertEquals("left top",ink(pages.get(0)));
+    }
+    @Test void thePageLimitCountsEveryFileTogether()throws Exception{
+        var eleven=new NotePages.Source("a.pdf",pdf(11,false));
+        assertEquals(11,NotePages.read(List.of(eleven)).pages().size());
+        assertTrue(assertThrows(IllegalArgumentException.class,()->NotePages.read(List.of(eleven,eleven))).getMessage().contains("20 pages"));
+        var photo=new NotePages.Source("p.png",png(400,400,true));
+        assertTrue(assertThrows(IllegalArgumentException.class,()->NotePages.read(List.of(new NotePages.Source("b.pdf",pdf(20,false)),photo))).getMessage().contains("20 pages"));
     }
 }
