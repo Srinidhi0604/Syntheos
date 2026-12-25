@@ -728,11 +728,7 @@ Two further checks need a running app holding the 101-paper corpus: `tools/valid
 ## Security and privacy
 
 - **No authentication, authorization or CSRF protection.** The member list at `/admin` is only a roster.
-- **The server listens on all network interfaces by default**, so others on your network may reach it and read the library. To restrict it to this machine:
-
-  ```bash
-  java -jar target/literature-review-0.1.0.jar --server.address=127.0.0.1
-  ```
+- **The server listens on this machine only** (`server.address=127.0.0.1` in `application.properties`). Keep it that way: the port trusts the `X-Syntheos-User` header that the gateway sets, so anyone who can reach it directly can read and edit anyone's notes and runs. Compose overrides the address for the container network, where only the gateway can reach it.
 
 - With a hosted provider, questions and paper excerpts, including uploaded PDFs, are sent to that provider.
 - Search queries and DOIs are sent to the scholarly services listed above.

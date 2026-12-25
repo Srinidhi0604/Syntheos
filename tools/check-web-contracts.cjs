@@ -29,6 +29,13 @@ test('a write from another site is refused on both runtimes',()=>{
   assert.ok(/getHeader\("Origin"\)/.test(headers)&&/SC_FORBIDDEN/.test(headers),'the Java app checks Origin on writes');
 });
 
+test('the app listens on this machine only, because it trusts the signed-in header',()=>{
+  // Anyone who can reach this port is anyone they name in X-Syntheos-User, so the address is part of the privacy story.
+  assert.match(read('src/main/resources/application.properties'),/^server\.address=127\.0\.0\.1$/m,
+    'application.properties must pin the app to loopback');
+  assert.ok(read('src/main/java/dev/litreview/web/SignedIn.java').includes('X-Syntheos-User'),'the header is still the identity');
+});
+
 test('board ids are matched without case, like project ids',()=>{
   assert.ok(/board\(req,res,match\[1\]\.toLowerCase\(\)/.test(read('platform/server.mjs')),
     'a differently cased id must not start a second board history');
