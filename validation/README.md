@@ -50,6 +50,23 @@ mutations average -2.09.
 indexes a gapless reference sequence and disagrees with the deposited structures
 on 52 of the 669 variants, silently scoring the wrong residue.
 
-**Cross-validation folds.** Any refit must split folds by protein, not by
+**Cross-validation folds.** Any refit must split folds by sequence cluster (`folds.py`, ~30% identity), not by PDB ID and not by
 variant. Several proteins contribute dozens of variants each, so a variant-level
 split puts the same structure in train and test and inflates the result.
+
+## Scale programme tools
+
+| Script | What it does |
+| --- | --- |
+| `datasets/run.py <tier> fetch\|inspect\|normalize` | one fetcher per tier into a normalized schema (`datasets/__init__.py`); `sign_evidence.json` and `sources.json` (sha256, date) per tier |
+| `score.py <normalized.jsonl> . <out.jsonl>` | parallel, resumable scoring over structures, JSONL out; replaces `score_s669.py` |
+| `compare_scored.py old.json new.jsonl` | exact regression diff against the legacy scorer |
+| `folds.py` | 30% identity clusters, variant-balanced folds (used by `combine.py`, `nonlinear.py` with `seqs.json` as a third argument) |
+| `frame.py` | Pfam / CATH (Gene3D) coverage of the benchmark against Swiss-Prot |
+| `prepare_structures.py`, `antisymmetry.py`, `tier_report.py`, `af_vs_crystal.py` | attach PDB/AlphaFold structures to a tier, Ssym antisymmetry, per-tier table with pLDDT bands, S669 crystal vs AlphaFold |
+| `sample.py`, `generalize.py`, `power.py`, `strata.py` | stratified draw, rho vs training families, CI/power, strata with controls |
+
+S669 end to end: `python datasets/run.py s669 normalize --dest data`, then
+`python score.py data/s669/normalized.jsonl .. data/s669/scored.jsonl`. These scripts need
+`scikit-learn`, `scipy` and (for ESM) `torch fair-esm` on top of requirements.txt.
+Assays are never pooled: ddG, fitness and Tm each get their own table.

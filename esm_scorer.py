@@ -28,7 +28,10 @@ DEFAULT_MODEL = "esm2_t12_35M_UR50D"
 _LOCK = threading.Lock()
 _STATE = {"tried": False, "model": None, "alphabet": None, "error": None}
 _LOGPROB_CACHE = {}
-_CACHE_LIMIT = 32
+# Per-process cache of per-sequence log-probs (~L x 33 floats each, ~40 KB at L=300).
+# 32 was fine for one scorecard; a multi-protein validation worker re-ran the model
+# whenever the working set exceeded it. Override with SYNTHEOS_ESM_CACHE.
+_CACHE_LIMIT = int(os.environ.get("SYNTHEOS_ESM_CACHE", "4096"))
 
 
 def model_name():

@@ -23,7 +23,7 @@ import java.util.function.Function;
 public class WebProteinSources implements ProteinSources {
     static final long BUDGET_MS=4000,MODEL_BUDGET_MS=25_000;
     static final int MAX_MODEL_CHARS=30_000_000,MAX_SUBSTITUTION_CHARS=12_000_000;
-    private static final String UNIPROT_FIELDS="accession,protein_name,gene_names,organism_name,length,xref_pdb";
+    private static final String UNIPROT_FIELDS="accession,protein_name,gene_names,organism_name,length,xref_pdb,xref_pfam,xref_gene3d";
     private static final String ALPHAFOLD_FILES="https://alphafold.ebi.ac.uk/files/";
 
     private final Function<String,String> http; // URL -> body, or null on 404

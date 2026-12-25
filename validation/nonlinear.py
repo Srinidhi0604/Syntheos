@@ -2,13 +2,18 @@
 
 Same grouped 5-fold CV as combine.py: folds are split by protein, so no
 structure appears in both train and test. Usage:
-    python nonlinear.py <scored_full.json> <esm.json>
+    python nonlinear.py <scored_full.json> <esm.json> [seqs.json]
+With seqs.json, results are reported for both the original PDB-ID folds and
+sequence-cluster (~30% identity) folds.
 """
 import json
 import math
 import sys
 
 import numpy as np
+sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__)))
+from stats import auc, pearson, ranks, spearman  # noqa: E402,F401
+from folds import cluster_folds, pdb_id_folds  # noqa: E402
 from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
 
 scored = json.load(open(sys.argv[1]))["scored"]
@@ -16,37 +21,6 @@ esm_scores = json.load(open(sys.argv[2]))["scores"]
 rows = [r for r in scored if r["variant"] in esm_scores]
 exp = np.array([r["experimental_ddg"] for r in rows])
 stab = exp > 0
-
-
-def ranks(xs):
-    xs = list(xs)
-    order = sorted(range(len(xs)), key=lambda i: xs[i])
-    out = [0.0] * len(xs)
-    i = 0
-    while i < len(order):
-        j = i
-        while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
-            j += 1
-        for k in range(i, j + 1):
-            out[order[k]] = (i + j) / 2.0 + 1.0
-        i = j + 1
-    return np.array(out)
-
-
-def pearson(a, b):
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    a, b = a - a.mean(), b - b.mean()
-    d = math.sqrt((a**2).sum() * (b**2).sum())
-    return float((a * b).sum() / d) if d else float("nan")
-
-
-def spearman(a, b):
-    return pearson(ranks(a), ranks(b))
-
-
-def auc(s, l):
-    pos, neg = [x for x, y in zip(s, l) if y], [x for x, y in zip(s, l) if not y]
-    return sum((p > n) + 0.5 * (p == n) for p in pos for n in neg) / (len(pos) * len(neg))
 
 
 NAMES = [
@@ -67,12 +41,15 @@ def feature_row(r):
 
 
 X = np.array([feature_row(r) for r in rows])
-groups = np.array([r["variant"].split()[0][:4] for r in rows])
+fold_old, groups = pdb_id_folds([r["variant"] for r in rows])
 uniq = sorted(set(groups))
-fold_of = np.array([{p: i % 5 for i, p in enumerate(uniq)}[g] for g in groups])
+FOLDS = {"PDB-ID folds (old)": fold_old}
+if len(sys.argv) > 3:
+    seqs = {k: v["seq"] for k, v in json.load(open(sys.argv[3]))["proteins"].items()}
+    FOLDS["cluster folds (30% id)"], _ = cluster_folds([r["variant"] for r in rows], seqs)
 
 
-def cv(model_factory, cols):
+def cv(model_factory, cols, fold_of):
     pred = np.zeros(len(rows))
     for f in range(5):
         tr, te = fold_of != f, fold_of == f
@@ -87,18 +64,21 @@ GEOM = list(range(9))
 ESM = [9]
 ALL = list(range(10))
 
-print(f"n={len(rows)}, {len(uniq)} proteins, grouped 5-fold CV\n")
-print(f"{'model':44s} {'rho':>7s} {'AUC':>6s}")
-print("-" * 60)
-for label, factory, cols in [
-    ("GBM, geometry only", lambda: GradientBoostingRegressor(random_state=0), GEOM),
-    ("GBM, ESM-2 only", lambda: GradientBoostingRegressor(random_state=0), ESM),
-    ("GBM, geometry + ESM-2", lambda: GradientBoostingRegressor(random_state=0), ALL),
-    ("Random forest, geometry + ESM-2",
-     lambda: RandomForestRegressor(n_estimators=400, random_state=0, n_jobs=-1), ALL),
-]:
-    p = cv(factory, cols)
-    print(f"{label:44s} {spearman(p, exp):+7.3f} {auc(p, stab):6.3f}")
+print(f"n={len(rows)}, {len(uniq)} PDB IDs, grouped 5-fold CV\n")
+for fname, fold_of in FOLDS.items():
+    print(f"== {fname}; fold sizes {np.bincount(fold_of).tolist()}")
+    print(f"{'model':44s} {'rho':>7s} {'AUC':>6s}")
+    print("-" * 60)
+    for label, factory, cols in [
+        ("GBM, geometry only", lambda: GradientBoostingRegressor(random_state=0), GEOM),
+        ("GBM, ESM-2 only", lambda: GradientBoostingRegressor(random_state=0), ESM),
+        ("GBM, geometry + ESM-2", lambda: GradientBoostingRegressor(random_state=0), ALL),
+        ("Random forest, geometry + ESM-2",
+         lambda: RandomForestRegressor(n_estimators=400, random_state=0, n_jobs=-1), ALL),
+    ]:
+        p = cv(factory, cols, fold_of)
+        print(f"{label:44s} {spearman(p, exp):+7.3f} {auc(p, stab):6.3f}")
+    print()
 
 full = GradientBoostingRegressor(random_state=0).fit(X, exp)
 print("\nGBM feature importance (fit on all data, for reading only):")
