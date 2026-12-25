@@ -331,6 +331,29 @@ cluster-CV) to +0.391, a gain well inside the intervals, and it stays about 0.07
 ten features the limit is the features, not the number of measurements: a run at 3M variants would
 land on the same plateau. Closing the gap needs new inputs, not more rows.
 
+### New-features experiment: ESM-2 per-site information (`embed_experiment.py`)
+
+The learning curve said the limit is the features, so I gave the model more of ESM-2 35M: the 480-d
+hidden state at the mutated site, the full 20-amino-acid predicted substitution profile (esm_llr is one
+entry of it) and wild-type/mutant one-hots, all from one forward pass per sequence. Trained on
+de-duplicated Tsuboyama (148,042 variants, 515 proteins, at most 300 per protein), tested on all 669
+S669 variants; 95% intervals from resampling S669 clusters (about +/-0.17 for every row).
+
+| Features | Linear rho | Gradient boosting rho |
+| --- | --- | --- |
+| 10 original features | +0.390 | +0.401 (AUC 0.675) |
+| + 20-d profile + one-hots (70) | +0.381 | +0.359 |
+| + 480-d site embedding + profile + one-hots (550) | +0.326 | +0.405 (AUC 0.671) |
+
+**No gain.** Nothing beats the 10-feature model, and none comes near MAESTRO (+0.463). To separate "features
+are useless" from "the Tsuboyama-trained model does not transfer", the same feature sets were run as
+S669-only cluster-grouped 5-fold CV: linear +0.352 (10 features), +0.406 (with profile), +0.106 (with
+embedding, which overfits 669 rows); boosting +0.267, +0.269, +0.316. The profile may help linear
+models a little and the embedding may help boosting a little in-distribution, but each difference is
+smaller than the intervals, and neither carries over to training on Tsuboyama. So adding more ESM-2 35M
+output is not the missing ingredient. Untried: larger ESM checkpoints, evolutionary alignments (MSA) and
+structure-aware embeddings, none of which I downloaded or ran.
+
 ### What is not done
 
 Not done: Pfam-reweighted metrics on scored variants beyond S669 (the family frame
