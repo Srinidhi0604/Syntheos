@@ -11,6 +11,8 @@ public class Verdict {
         public int reference;
         /** supports, contradicts, silent, unverified (its quote is not in the paper) or unread (the model gave no answer). */
         public String stance = "unread", quote = "";
+        /** The direction the model gave, kept even when the quote failed its check, so a counter-claim is never reported as an absence. "" when it gave none. */
+        public String claimed = "";
     }
     /** supported, contradicted, mixed, insufficient or unavailable. */
     public String result = "unavailable", label = "No verdict", reason = "", hypothesis = "", judgedBy = "";

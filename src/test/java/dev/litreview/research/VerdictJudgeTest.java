@@ -36,4 +36,18 @@ class VerdictJudgeTest {
         var part=new VerdictJudge((s,u,n,schema,max)->answer("supports","supports")).judge("H",papers(3),null,"agnes");
         assertEquals("unavailable",part.result,"nobody can say none contradict it while one is unread");
     }
+    private static String answer(int broken,String... stances){StringBuilder b=new StringBuilder("{\"papers\":[");for(int i=0;i<stances.length;i++)b.append(i==0?"":",").append("{\"number\":").append(i).append(",\"stance\":\"").append(stances[i]).append("\",\"quote\":\"").append(i==broken?QUOTE.replace("lowered","doubled"):QUOTE).append("\"}");return b.append("]}").toString();}
+    private static Verdict judge(int broken,String... stances){return new VerdictJudge((s,u,n,schema,max)->answer(broken,stances)).judge("H",papers(stances.length),null,"agnes");}
+    @Test void aCounterClaimThatCouldNotBeCheckedIsNeverReportedAsNoneContradictIt(){
+        var v=judge(2,"supports","supports","contradicts");
+        assertEquals("supported",v.result);assertEquals(2,v.supports);assertEquals(0,v.contradicts);assertEquals(1,v.unverified);
+        assertEquals("contradicts",v.papers.get(2).claimed);
+        assertFalse(v.reason.endsWith("and none contradict it."),"a paper pointed the other way: "+v.reason);
+    }
+    @Test void aSupportClaimThatCouldNotBeCheckedIsNeverReportedAsNoneSupportIt(){
+        var v=judge(2,"contradicts","contradicts","supports");
+        assertEquals("contradicted",v.result);assertEquals(0,v.supports);assertEquals(2,v.contradicts);
+        assertEquals("supports",v.papers.get(2).claimed);
+        assertFalse(v.reason.endsWith("and none support it."),"a paper pointed the other way: "+v.reason);
+    }
 }

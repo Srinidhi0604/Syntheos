@@ -44,17 +44,21 @@ class VerdictJudge {
         v.silent = count(v, "silent");
         v.unverified = count(v, "unverified");
         int unread = count(v, "unread");
-        String counts = papers(v.supports) + (v.supports == 1 ? " supports it and " : " support it and ") + (v.contradicts == 0 ? "none contradict it." : papers(v.contradicts) + (v.contradicts == 1 ? " contradicts it." : " contradict it."));
+        // A paper whose counter-claim failed its quote check still pointed the other way, so "none contradict it" would be false.
+        int counterClaims = claimed(v, "contradicts"), supportClaims = claimed(v, "supports");
+        String none = counterClaims == 0 ? "none contradict it." : "none contradict it with a quote that could be checked.";
+        String counts = papers(v.supports) + (v.supports == 1 ? " supports it and " : " support it and ") + (v.contradicts == 0 ? none : papers(v.contradicts) + (v.contradicts == 1 ? " contradicts it." : " contradict it."));
         if (v.supports > 0 && v.contradicts > 0) set(v, "mixed", "Mixed", counts);
         // "None contradict it" cannot be said while papers are still unread.
         else if (unread > 0) set(v, "unavailable", "No verdict", "The model gave no answer for " + unread + " of " + v.papers.size() + " papers, so the counts are not complete. Regenerate the report to try again.");
         else if (v.supports >= 2) set(v, "supported", "Supported", counts);
-        else if (v.contradicts >= 2) set(v, "contradicted", "Contradicted", papers(v.contradicts) + " contradict it and none support it.");
+        else if (v.contradicts >= 2) set(v, "contradicted", "Contradicted", papers(v.contradicts) + " contradict it and " + (supportClaims == 0 ? "none support it." : "none support it with a quote that could be checked."));
         else set(v, "insufficient", "Not enough evidence", v.supports + v.contradicts == 0 ? "None of the papers found support or contradict it with a quote that could be checked."
                 : "Only one paper " + (v.supports == 1 ? "supports" : "contradicts") + " it. A verdict needs at least two.");
     }
     private static void set(Verdict v, String result, String label, String reason) { v.result = result; v.label = label; v.reason = reason; }
     private static int count(Verdict v, String stance) { return (int) v.papers.stream().filter(p -> p.stance.equals(stance)).count(); }
+    private static int claimed(Verdict v, String stance) { return (int) v.papers.stream().filter(p -> p.stance.equals("unverified") && p.claimed.equals(stance)).count(); }
     private static String papers(int n) { return n == 0 ? "No papers" : n + (n == 1 ? " paper" : " papers"); }
 
     private static Verdict.Finding finding(Paper p, RunReport report) {
@@ -94,6 +98,7 @@ class VerdictJudge {
                     boolean found = Citations.quoteFound(quote, papers.get(i));
                     f.stance = found ? stance : "unverified";
                     f.quote = found ? quote : "";
+                    f.claimed = stance;
                 }
             }
         } catch (Exception unanswered) { /* these papers stay "unread": asked once more, then reported */ }
