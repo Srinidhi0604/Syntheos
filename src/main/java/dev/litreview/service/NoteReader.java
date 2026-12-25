@@ -148,7 +148,9 @@ class NoteReader {
             StringBuilder text = new StringBuilder();
             for (Note.Page p : pages) text.append("## Page ").append(p.number).append("\n\n").append(found.getOrDefault(p.number, "").isBlank() ? NoteParts.UNCLEAR : found.get(p.number)).append("\n\n");
             List<Note.Part> parts = new ArrayList<>();
-            for (JsonNode p : read.path("parts")) parts.add(new Note.Part(p.path("kind").asText(), p.path("text").asText()));
+            for (JsonNode p : read.path("parts"))
+                // C176 is a position, not a change. A person may still label one by hand.
+                if (!(p.path("kind").asText().equals("variant") && p.path("text").asText().trim().matches("[A-Z][a-z]{0,2}\\d+"))) parts.add(new Note.Part(p.path("kind").asText(), p.path("text").asText()));
             return new Reading(text.toString().trim(), parts, model, second);
         } catch (IOException e) { throw new Failed("The reading came back damaged. Try again, or type the text yourself."); }
     }

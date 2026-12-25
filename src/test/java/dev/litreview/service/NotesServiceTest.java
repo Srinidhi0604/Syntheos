@@ -30,7 +30,7 @@ class NotesServiceTest {
                 if(refusal instanceof Failed f)throw f;
                 if(refusal instanceof Later l)throw l;
                 return new Reading("## Page 1\n\nHypothesis: R175H lowers the thermal stability of p53.",
-                    List.of(new Note.Part("hypothesis","R175H lowers the thermal stability of p53."),new Note.Part("protein","p533"),new Note.Part("variant","R175H"),new Note.Part("variant","R175")),"gemini-3.8-flash",false);
+                    List.of(new Note.Part("hypothesis","R175H lowers the thermal stability of p53."),new Note.Part("protein","p533"),new Note.Part("variant","R175H")),"gemini-3.8-flash",false);
             }
         });
     }

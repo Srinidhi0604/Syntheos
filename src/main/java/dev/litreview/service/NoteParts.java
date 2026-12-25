@@ -34,7 +34,6 @@ final class NoteParts {
         int dropped = 0;
         for (Part p : parts) {
             if (p == null || p.text == null || p.text.isBlank() || !KINDS.contains(p.kind)) continue;
-            if (p.kind.equals("variant") && p.text.trim().matches("[A-Z][a-z]{0,2}\\d+")) continue;// C176 is a position, not a change
             Part k = new Part(p.kind, p.text.trim());
             if (p.id != null && p.id.matches("[0-9a-f]{8}")) k.id = p.id;
             boolean sentence = k.kind.equals("hypothesis") || k.kind.equals("test");

@@ -33,7 +33,7 @@ class NoteReaderTest {
     }
     @AfterEach void stop(){google.stop(0);}
     private static String read(String text){
-        try{ObjectMapper m=new ObjectMapper();String answer=m.writeValueAsString(Map.of("pages",List.of(Map.of("page",1,"markdown",text)),"parts",List.of(Map.of("kind","variant","text","R175H"))));
+        try{ObjectMapper m=new ObjectMapper();String answer=m.writeValueAsString(Map.of("pages",List.of(Map.of("page",1,"markdown",text)),"parts",List.of(Map.of("kind","variant","text","R175H"),Map.of("kind","variant","text","C176"))));
             return m.writeValueAsString(Map.of("status","completed","steps",List.of(Map.of("type","thought"),Map.of("type","model_output","content",List.of(Map.of("type","text","text",answer))))));}catch(Exception e){throw new AssertionError(e);}
     }
     private NoteReader reader(){return new NoteReader(dir.resolve("allowance.json"),URI.create("http://127.0.0.1:"+google.getAddress().getPort()+"/"),"key",()->now);}
@@ -43,6 +43,7 @@ class NoteReaderTest {
     @Test void readsWithTheBestModelInOneRequest()throws Exception{
         var got=read(reader(),1);
         assertEquals("## Page 1\n\nR175H lowers p53 stability.",got.text());assertEquals("gemini-3.8-flash",got.model());assertEquals(List.of("gemini-3.8-flash"),asked);
+        assertEquals(List.of("R175H"),got.parts().stream().map(p->p.text).toList(),"a lone residue is not a variant");
     }
     @Test void aUsedUpDayMovesToTheNextModelAndIsNotAskedAgain()throws Exception{
         answers.put("gemini-3.8-flash",new Object[]{429,DAILY});
