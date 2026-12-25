@@ -715,5 +715,15 @@ if(!st.topology.nodes.length&&ref&&/^[a-z0-9]{4,10}$/i.test(ref)){
   else studio.open(ref);
 }
 showSources();
+/* Text handed over by Handwritten notes (notes.js), used once. The drawing stays. */
+{let sent=null;try{sent=sessionStorage.getItem('syntheos.notes.workpad');sessionStorage.removeItem('syntheos.notes.workpad')}catch{}
+if(sent){
+  const old=$('recText').value,LIMIT=50000;
+  if(!old.trim()||old===sent||confirm('Replace the text in this browser draft with your handwritten notes?')){
+    $('recText').value=sent.slice(0,LIMIT);st.verified=false;save();
+    $('ocrNote').textContent=sent.length>LIMIT?'From your handwritten notes. Only the first 50,000 characters fit here.':'From your handwritten notes.';
+  }
+  $('inkNotes').open=true;$('inkNotes').scrollIntoView({block:'start'});
+}}
 if($('recText').value.trim())analyzeText();
 })();

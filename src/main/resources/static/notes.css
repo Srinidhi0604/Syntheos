@@ -1,0 +1,113 @@
+/* Handwritten notes. Tokens, sidebar, header bar and controls come from app.css. */
+.notes-app{--soft-ease:cubic-bezier(.16,1,.3,1)}
+.notes-app h2{font-size:16px;font-weight:600;margin:0 0 8px}
+.notes-app p{margin:0}
+.quiet{color:var(--muted);font-size:13px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.btn.small{height:var(--h-sm);padding:0 12px;font-size:13px}
+.btn.strong{border-color:var(--accent);color:var(--accent)}
+.problem{color:var(--risk);font-size:14px}
+.notes-app .notice{border-color:var(--line);overflow-wrap:anywhere}
+.notes-app .notice .row{margin-top:10px}
+#start,.narrow{max-width:1080px;margin:0 auto;padding:24px 32px 80px}
+.narrow{display:grid;justify-items:start;gap:12px;padding-top:64px;max-width:640px}
+.narrow p{color:var(--muted)}
+
+/* Start: drop box, saved notes */
+#start .lede{margin-bottom:24px}
+.add{padding:16px;margin-bottom:32px;display:grid;gap:16px}
+.drop{display:grid;justify-items:center;gap:8px;padding:36px 24px;text-align:center;border:1.5px dashed var(--line-input);border-radius:var(--r-control);cursor:pointer;transition:border-color .2s var(--soft-ease),background-color .2s var(--soft-ease)}
+.drop .i{width:24px;height:24px;color:var(--accent);transition:transform .3s var(--soft-ease)}
+.drop b{font-size:16px;font-weight:600}
+.drop span{color:var(--muted);font-size:13px;max-width:440px}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.drop.over .i{transform:translateY(4px)}
+.drop:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.drop.off{cursor:default;opacity:.7;border-color:var(--line);background:none}
+#pickedList{list-style:none;margin:0 0 12px;padding:0}
+#pickedList li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--hair);animation:rise .28s var(--soft-ease)}
+#pickedList .name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pickedList .icon{width:32px;height:32px}
+.or{border-top:1px solid var(--hair);padding-top:16px;justify-content:space-between}
+.note-list{list-style:none;margin:0;padding:0}
+.note-list li+li{border-top:1px solid var(--hair)}
+.note-list a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;padding:14px 12px;border-radius:var(--r-control);text-decoration:none;transition:background-color .15s var(--soft-ease)}
+.note-list a:hover{background:var(--raised)}
+.note-list b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-list small{color:var(--muted);font-size:12px}
+.note-list .state{color:var(--ink-2);font-size:13px;text-align:right}
+.note-list .failed{color:var(--risk)}.note-list .confirmed{color:var(--ok)}.note-list .waiting{color:var(--warn)}
+
+/* One note: the original on the left, the work on the right, each scrolling on its own */
+.note-name{display:flex;align-items:center;gap:8px;flex:1;min-width:0}
+.note-name input{flex:1;min-width:0;max-width:460px;border-color:transparent;background:transparent;font-size:16px;font-weight:500;text-overflow:ellipsis}
+#note{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);height:calc(100dvh - var(--head-h));min-height:480px}
+#note.no-pages{grid-template-columns:minmax(0,1fr)}
+#note.no-pages .pages{display:none}
+#note.no-pages .work{width:min(820px,100%);margin:0 auto}
+.pages,.work{min-width:0;min-height:0;display:flex;flex-direction:column}
+.pages{border-right:1px solid var(--hair);background:var(--raised)}
+.page-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 12px;border-bottom:1px solid var(--hair);background:var(--bg)}
+.page-tabs,.zoom{display:flex;gap:4px}
+.page-tabs{overflow-x:auto;padding:3px}
+.page-bar .btn{height:var(--h-sm);min-width:var(--h-sm);padding:0 10px;font-size:13px;flex:none}
+.page-tabs [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--on-btn)}
+.page-stage{flex:1;min-height:0;overflow:auto;padding:16px;cursor:grab}
+.page-stage.dragging{cursor:grabbing}
+.page-stage:focus-visible{outline-offset:-3px}
+.page-stage img{display:block;width:calc(var(--zoom,1)*100%);height:auto;background:var(--surface);box-shadow:var(--shadow-soft);border-radius:3px}
+.page-stage img.turn{animation:rise .28s var(--soft-ease)}
+.page-stage p{text-align:center;padding:8px}
+.work-scroll{flex:1;min-height:0;overflow:auto;padding:20px 24px 24px;display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.work-scroll>*{flex:none}
+.work-scroll>.btn{align-self:start}
+#waitPanel p:not(.notice){color:var(--ink-2)}
+#waitPanel h2{font-size:20px;margin:0}
+.countdown{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.countdown strong{font-size:36px;font-weight:450;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.countdown span{color:var(--muted)}
+/* The text that is on its way: ruled lines written one after another */
+.ghost{padding:20px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--surface);display:grid;gap:14px}
+.ghost i{height:9px;border-radius:5px;background:var(--hover);transform-origin:left;animation:write 4.2s var(--soft-ease) infinite}
+.ghost i:nth-child(1){width:46%}.ghost i:nth-child(2){width:92%;animation-delay:.25s}.ghost i:nth-child(3){width:84%;animation-delay:.5s}.ghost i:nth-child(4){width:95%;animation-delay:.75s}.ghost i:nth-child(5){width:38%;animation-delay:1s}.ghost i:nth-child(6){width:88%;animation-delay:1.25s}.ghost i:nth-child(7){width:70%;animation-delay:1.5s}
+.ghost.still i{animation:none}
+@keyframes write{0%{transform:scaleX(0);opacity:0}25%,85%{transform:none;opacity:1}100%{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+
+/* Review */
+.source{color:var(--ink-2);font-size:13px}
+.edit-head{display:flex;align-items:center;gap:12px}
+.edit-head .btn{margin-left:auto}
+.editor{position:relative;height:clamp(200px,38vh,460px);background:var(--surface);border-radius:var(--r-control)}
+.editor .marks,.editor textarea{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r-control);font:400 15px/1.65 var(--font);letter-spacing:.005em;white-space:pre-wrap;overflow-wrap:break-word;overflow-x:hidden;scrollbar-gutter:stable;scrollbar-width:thin;resize:none}
+.editor .marks{overflow:hidden;color:transparent;border-color:transparent;pointer-events:none}
+.marks mark{background:var(--warn-soft);box-shadow:0 0 0 2px var(--warn-soft);border-radius:3px;color:transparent}
+.editor textarea{background:transparent;overflow-y:auto}
+.part{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-top:1px solid var(--hair);animation:rise .28s var(--soft-ease)}
+.part label{display:flex;align-items:flex-start;gap:10px;flex:1;min-width:0;cursor:pointer}
+.part .words{flex:1;min-width:0;overflow-wrap:anywhere;padding-top:2px}
+.part input{margin:6px 0 0;flex:none}
+.part .tag{flex:none}
+.part .icon{width:28px;height:28px;flex:none}
+.runs{margin:0;padding-left:20px}.runs a{color:var(--accent)}
+.use-bar .row{gap:6px}
+.use-bar{border-top:1px solid var(--line);padding:12px 18px 16px 24px;display:grid;gap:8px;background:var(--bg)}
+.confirm{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}
+.confirm input{width:18px;height:18px}
+.use-bar .btn,.use-bar select{padding:0 12px;font-size:13px}
+
+/* Hold to delete: the red takes the full hold to arrive and drains faster than it came */
+.hold{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hold:active{transform:none}
+.hold-fill{position:absolute;inset:-1px;display:grid;place-items:center;background:var(--risk);color:var(--on-btn);clip-path:inset(0 100% 0 0);transition:clip-path .3s var(--soft-ease)}
+.hold-fill::after{content:attr(data-label)}
+.hold.holding .hold-fill{clip-path:inset(0);transition:clip-path 1.5s linear}
+/* Without motion the fill cannot show progress, so the outline and wording say that the hold is running. */
+@media(prefers-reduced-motion:reduce){.hold.holding .hold-fill{clip-path:inset(0 100% 0 0)}.hold.holding{border-color:var(--risk);box-shadow:inset 0 0 0 1px var(--risk)}.hold.holding .hold-label{color:var(--risk)}.ghost i{animation:none}}
+
+@media(max-width:900px){
+  #note{grid-template-columns:minmax(0,1fr);height:auto}
+  .pages{border-right:0;border-bottom:1px solid var(--hair);height:46vh}
+  .work-scroll{overflow:visible;padding:16px}.use-bar{padding:12px 16px 20px}}
+@media(max-width:600px){#start,.narrow{padding:16px 16px 64px}.drop{padding:28px 12px}.note-name{flex-basis:100%}
+  .note-list a{grid-template-columns:minmax(0,1fr)}.note-list .state{text-align:left}}

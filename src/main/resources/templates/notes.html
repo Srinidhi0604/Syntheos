@@ -1,0 +1,70 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Handwritten notes · Syntheos</title><link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/notes.css?v=1"><script src="/shell.js"></script><script src="/notes.js?v=1" defer></script></head>
+<body th:with="nav='notes'"><aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside><div class="app-main notes-app">
+<header class="app-head">
+  <h1 id="pageTitle">Handwritten notes</h1>
+  <div class="note-name" id="noteName" hidden><a class="btn" id="backLink" href="/app/notes">All notes</a><input id="title" maxlength="120" aria-label="Title of this note"></div>
+  <div class="actions" id="noteActions" hidden><span id="saveState" class="quiet" role="status"></span>
+    <button type="button" class="btn hold" id="deleteBtn" aria-describedby="holdHelp"><span class="hold-label">Hold to delete</span><span class="hold-fill" aria-hidden="true"></span></button>
+    <span class="sr" id="holdHelp">Hold Enter, Space or the pointer for one and a half seconds. Letting go early cancels. This removes the pages, the text and the key parts for good. Finished reports stay.</span></div>
+</header>
+<p class="sr" id="announce" role="status"></p>
+<noscript><p class="notice">This page needs JavaScript to read and save notes.</p></noscript>
+<main id="view">
+
+<section id="signIn" class="narrow" hidden>
+  <h2>Sign in to use your notes</h2><p>Notes are private to the email that made them.</p><a class="btn primary" href="/login?next=/app/notes">Sign in</a>
+</section>
+
+<section id="start" hidden>
+  <p class="lede">Turn photos or scans of your pages into text you can check, send to the research agent or download.</p>
+    <div class="card add">
+      <label class="drop" id="drop"><input type="file" id="files" class="sr" multiple accept=".jpg,.jpeg,.png,.pdf,.docx" aria-describedby="dropHelp"><svg class="i"><use href="/icons.svg#import"/></svg><b id="dropTitle">Drop your pages here, or click to choose</b>
+        <span id="dropHelp">JPG, PNG, PDF or Word (.docx). Up to 20 pages and 40 MB. All pages you add together become one note.</span></label>
+      <div id="picked" hidden><ol id="pickedList"></ol><div class="row"><button type="button" class="btn primary" id="readBtn"></button><button type="button" class="btn" id="clearBtn">Clear</button><span class="quiet" id="pickedNote"></span></div></div>
+      <p class="problem" id="addProblem" role="alert" hidden></p>
+      <div class="row or"><span class="quiet">No photo at hand?</span><button type="button" class="btn" id="typeBtn">Type or paste instead</button></div>
+    </div>
+  <h2 id="listTitle" hidden>Your notes</h2>
+  <ul class="note-list" id="noteList"></ul>
+</section>
+
+<section id="note" hidden>
+  <div class="pages" id="pages">
+    <div class="page-bar"><div class="page-tabs" id="pageTabs" role="group" aria-label="Pages"></div>
+      <div class="zoom" role="group" aria-label="Zoom"><button type="button" class="btn" id="zoomOut" aria-label="Zoom out">−</button><button type="button" class="btn" id="zoomFit" title="Fit to width">100%</button><button type="button" class="btn" id="zoomIn" aria-label="Zoom in">+</button></div></div>
+    <div class="page-stage" id="stage" tabindex="0" role="region" aria-label="Original page"><img id="pageImage" alt="" draggable="false"><p id="pageBlank" class="quiet" hidden></p></div>
+  </div>
+
+  <div class="work" id="waitPanel" hidden>
+    <div class="work-scroll">
+      <h2 id="waitTitle"></h2><p id="waitText"></p>
+      <div class="countdown" id="countdown" hidden><strong id="countValue" role="timer"></strong><span id="countWhen"></span></div>
+      <p id="waitMessage" class="notice" hidden></p>
+      <div class="row"><button type="button" class="btn primary" id="retryBtn"></button><button type="button" class="btn" data-type-myself>Type it myself</button></div>
+      <div class="ghost" id="ghost" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <div class="work" id="review" hidden>
+    <div class="work-scroll">
+      <p class="source" id="source"></p>
+      <p class="notice" id="remark" hidden></p>
+      <div class="notice" id="conflict" role="alert" hidden><p>This note was also changed somewhere else. What you typed is still here.</p><div class="row"><button type="button" class="btn primary" id="keepMine">Keep my text</button><button type="button" class="btn" id="useOther">Use the other version</button></div></div>
+      <div class="edit-head"><label for="text"><b>Text</b></label><span id="unclearCount" class="quiet"></span><button type="button" class="btn small" id="nextUnclear">Next [unclear]</button></div>
+      <div class="editor"><div class="marks" id="marks" aria-hidden="true"></div><textarea id="text" spellcheck="false" aria-describedby="partHelp" placeholder="Type or paste your notes here."></textarea></div>
+      <div class="row use" role="group" aria-label="Use the selected text as"><button type="button" class="btn small strong" data-kind="hypothesis">Use as hypothesis</button><button type="button" class="btn small" data-kind="protein">Protein</button><button type="button" class="btn small" data-kind="variant">Variant</button><button type="button" class="btn small" data-kind="sequence">Sequence</button><button type="button" class="btn small" data-kind="test">Planned test</button></div>
+      <p class="quiet" id="partHelp" role="status"></p>
+      <h2>Key parts</h2>
+      <p class="notice" id="dropped" hidden></p>
+      <div id="parts"></div>
+      <div id="runs" hidden><h2>Agent runs from these notes</h2><ul class="runs" id="runList"></ul></div>
+      <button type="button" class="btn small" id="againBtn">Read the pages again</button>
+    </div>
+    <footer class="use-bar">
+      <label class="confirm"><input type="checkbox" id="confirm"> <span>I checked this text against my notes</span></label>
+      <p id="why" class="quiet" role="status"></p>
+      <div class="row"><button type="button" class="btn primary" id="sendBtn" aria-describedby="why"><svg class="i"><use href="/icons.svg#agent"/></svg><span>Send to agent</span></button><select id="mode" aria-label="Research depth"><option value="balanced">Balanced</option><option value="deep">Deep</option></select><button type="button" class="btn" id="mdBtn" aria-describedby="why">Download .md</button><button type="button" class="btn" id="padBtn" aria-describedby="why">Check on Workpad</button></div>
+    </footer>
+  </div>
+</section>
+</main></div></body></html>
