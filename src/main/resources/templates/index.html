@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="same-origin"><title>Compare papers · Syntheos</title><link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" th:href="@{/style.css(v=4)}"><script src="/shell.js"></script></head>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Compare papers · Syntheos</title><link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" th:href="@{/style.css(v=4)}"><script src="/shell.js"></script></head>
 <body th:with="nav='compare'"><aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside><div class="app-main"><header class="app-head"><h1>Compare papers</h1></header>
 <main class="shell"><p class="lede">Findings and gaps side by side. Every insight stays connected to the text that supports it.</p>
 <p class="notice" th:if="${added}">Showing the papers you just added. <a href="/app/compare">Show the whole library</a></p>

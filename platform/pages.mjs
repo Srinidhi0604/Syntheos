@@ -29,7 +29,7 @@ export function servePage(path,res){
     'content-security-policy':agentPaths.has(path)?
       "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-eval'; frame-src 'self'; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000; object-src 'none'; base-uri 'self'; form-action 'self'":
       "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
-    'x-content-type-options':'nosniff','referrer-policy':'no-referrer','x-syntheos-renderer':'node'
+    'x-content-type-options':'nosniff','referrer-policy':'same-origin','x-syntheos-renderer':'node'
   });
   res.end(pages.get(path));return true;
 }

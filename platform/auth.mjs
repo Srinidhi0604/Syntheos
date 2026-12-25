@@ -92,7 +92,7 @@ async function route(req,res){
   if(path==='/api/auth/status')return json(res,200,{in:await signedIn(req)}),true;
   if(path==='/login'){
     if(await signedIn(req))send(res,303,{location:safe(url.searchParams.get('next'))});
-    else send(res,200,{'content-type':'text/html; charset=utf-8','x-content-type-options':'nosniff','referrer-policy':'no-referrer',
+    else send(res,200,{'content-type':'text/html; charset=utf-8','x-content-type-options':'nosniff','referrer-policy':'same-origin',
       'content-security-policy':"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'"},page);
     return true;
   }
