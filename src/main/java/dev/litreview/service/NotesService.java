@@ -23,6 +23,8 @@ public class NotesService {
     public static final String NOT_SET_UP = "Reading pages is not set up on this computer yet. You can still type or paste notes.";
     private static final String QUICK = "This was a quick reading, because the careful reader was not available. Check numbers, variants and sequences letter by letter.";
     private static final int MAX_TEXT = 200_000, MAX_ATTEMPTS = 8;
+    /** How often a waiting note is checked. A timer does not advance while the machine sleeps, so retryAt is the truth and the timer only the fast path. */
+    private static final long SWEEP_SECONDS = 60;
     private static final System.Logger LOG = System.getLogger(NotesService.class.getName());
     private final Path dir;
     private final NoteReader reader;
@@ -39,7 +41,15 @@ public class NotesService {
     /** Picks up what a restart interrupted. */
     @PostConstruct synchronized void resume() {
         for (Note n : all()) if (Set.of("queued", "reading", "waiting").contains(n.status)) schedule(n.id, n.status.equals("waiting") && n.retryAt != null ? Instant.parse(n.retryAt) : Instant.now());
+        worker.scheduleAtFixedRate(this::sweep, SWEEP_SECONDS, SWEEP_SECONDS, TimeUnit.SECONDS);
     }
+    /** Continues every waiting note whose time has come. read() ignores one that is not due, deleted or typed, so an extra call is harmless. */
+    void sweep() {
+        try {
+            for (Note n : due()) read(n.id);
+        } catch (RuntimeException e) { LOG.log(System.Logger.Level.WARNING, "Checking the waiting notes failed", e); }// an exception that got out would end the sweeps for good
+    }
+    private synchronized List<Note> due() { return all().stream().filter(n -> n.status.equals("waiting") && n.retryAt != null && !Instant.parse(n.retryAt).isAfter(Instant.now())).toList(); }
     @PreDestroy void stop() { worker.shutdownNow(); }
 
     public boolean readerReady() { return reader.ready(); }

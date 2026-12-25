@@ -113,6 +113,16 @@ class NotesServiceTest {
         refusal=null;Thread.sleep(1600);
         assertEquals("ready",done(n).status);
     }
+    @Test void aWaitingNoteIsContinuedBySweepWhenItsTimerNeverFires()throws Exception{
+        refusal=new NoteReader.Later("Used up.",Instant.now().plusSeconds(3600),true);
+        Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));assertEquals("waiting",n.status);
+        refusal=null;notes.sweep();
+        assertEquals("waiting",notes.find("a@x.org",UUID.fromString(n.id)).status);assertEquals(1,readings,"a note that is not due is left alone");
+        Path file=dir.resolve("notes").resolve(n.id).resolve("note.json");// the due time passes while the timer, an hour out, never fires
+        Files.writeString(file,Files.readString(file).replace(n.retryAt,Instant.now().minusSeconds(5).toString()));
+        notes.sweep();
+        assertEquals("ready",notes.find("a@x.org",UUID.fromString(n.id)).status);assertEquals(2,readings);
+    }
     @Test void deletingRemovesTheFilesAndTheNotesOnItsRuns()throws Exception{
         Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));
         var s=new dev.litreview.model.WorkspaceState.AgentSession();s.owner="a@x.org";s.notes="private";s.noteId=n.id;s.response="report";workspace.addSession(s);
