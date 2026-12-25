@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class NotesService {
     public static final String NOT_SET_UP = "Reading pages is not set up on this computer yet. You can still type or paste notes.";
+    private static final String QUICK = "This was a quick reading, because the careful reader was not available. Check numbers, variants and sequences letter by letter.";
     private static final int MAX_TEXT = 200_000, MAX_ATTEMPTS = 8;
     private static final System.Logger LOG = System.getLogger(NotesService.class.getName());
     private final Path dir;
@@ -79,6 +80,7 @@ public class NotesService {
             else if (earlier.isPresent()) {
                 Note o = earlier.get();
                 n.status = "ready"; n.readBy = o.readBy; n.reusedFrom = o.title; n.text = o.text; n.parts = o.parts;
+                n.quickReading = o.quickReading; n.message = o.quickReading ? QUICK : o.message;// as accurate as the reading it copies; notes saved before the flag hold the warning in message only
             }
             save(n);
         }
@@ -182,7 +184,7 @@ public class NotesService {
                     var checked = NoteParts.check(typed + reading.text(), reading.parts());
                     n.text = typed + reading.text(); n.parts = checked.parts(); n.dropped = checked.dropped();
                     n.readBy = reading.model(); n.reusedFrom = ""; n.status = "ready"; n.confirmed = false;
-                    n.message = reading.second() ? "This was a quick reading, because the careful reader was not available. Check numbers, variants and sequences letter by letter." : "";
+                    n.quickReading = reading.second(); n.message = n.quickReading ? QUICK : "";
                 } else if (later != null && (later.limit || n.attempts < MAX_ATTEMPTS)) {
                     n.status = "waiting"; n.message = later.getMessage(); n.retryAt = later.at.toString();
                 } else { n.status = "failed"; n.message = failure != null ? failure : later.getMessage() + " Try again later, or type the text yourself."; }

@@ -20,6 +20,7 @@ class NotesServiceTest {
     private WorkspaceService workspace;
     private NotesService notes;
     private int readings;
+    private boolean quick;
     private Exception refusal;
 
     @BeforeEach void open(){
@@ -30,7 +31,7 @@ class NotesServiceTest {
                 if(refusal instanceof Failed f)throw f;
                 if(refusal instanceof Later l)throw l;
                 return new Reading("## Page 1\n\nHypothesis: R175H lowers the thermal stability of p53.",
-                    List.of(new Note.Part("hypothesis","R175H lowers the thermal stability of p53."),new Note.Part("protein","p533"),new Note.Part("variant","R175H")),"gemini-3.8-flash",false);
+                    List.of(new Note.Part("hypothesis","R175H lowers the thermal stability of p53."),new Note.Part("protein","p533"),new Note.Part("variant","R175H")),"gemini-3.8-flash",quick);
             }
         });
     }
@@ -59,6 +60,18 @@ class NotesServiceTest {
         Note again=notes.create("a@x.org",List.of(page));
         assertEquals("ready",again.status);assertEquals("a",again.reusedFrom);assertEquals(1,readings);
         assertEquals("",done(notes.create("b@x.org",List.of(page))).reusedFrom,"another person's reading is never used");assertEquals(2,readings);
+    }
+    @Test void aReusedReadingKeepsTheQuickReadingWarning()throws Exception{
+        var page=file("a.png",png(900,1200,true));quick=true;
+        Note first=done(notes.create("a@x.org",List.of(page)));
+        assertTrue(first.quickReading);assertTrue(first.message.contains("letter by letter"));
+        Note again=notes.create("a@x.org",List.of(page));
+        assertEquals("a",again.reusedFrom);assertEquals(1,readings);assertTrue(again.quickReading);assertEquals(first.message,again.message);
+        notes.delete("a@x.org",UUID.fromString(again.id));quick=false;
+        Note careful=done(notes.retry("a@x.org",UUID.fromString(first.id)));
+        assertFalse(careful.quickReading,"a careful reading clears the warning");assertEquals("",careful.message);
+        again=notes.create("a@x.org",List.of(page));
+        assertEquals("a",again.reusedFrom);assertEquals(2,readings);assertFalse(again.quickReading);assertEquals("",again.message);
     }
     @Test void onePersonCannotReachAnothersNotes()throws Exception{
         Note n=done(notes.create("a@x.org",List.of(file("a.png",png(900,1200,true)))));UUID id=UUID.fromString(n.id);

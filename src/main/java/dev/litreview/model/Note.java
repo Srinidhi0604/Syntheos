@@ -31,6 +31,8 @@ public class Note {
     public List<Part> parts = new ArrayList<>();
     public int dropped;
     public boolean confirmed;
+    /** True when a weaker model read the pages: the caveat must survive a reuse and every status reset, so it does not live in message alone. */
+    public boolean quickReading;
     /** Hash of the uploaded files, so the same pages never cost a second reading. */
     public String fingerprint = "";
     public int attempts;
