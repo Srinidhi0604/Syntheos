@@ -103,6 +103,22 @@ a{text-decoration:none}
 .verdict-no{color:var(--risk)!important}.verdict-yes{color:var(--accent)!important}
 .report-view .table-scroll{margin:8px 0 16px}.report-view .evidence-table{min-width:560px}
 
+/* Verdict: last in the report of a run that started from notes. The words carry the result; the colour only repeats it. */
+.verdict{--tone:var(--muted);margin-top:40px;padding:20px 24px;border:1px solid var(--line);border-left:3px solid var(--tone);border-radius:var(--r-card);background:var(--surface)}
+.verdict.supported{--tone:var(--ok)}.verdict.contradicted{--tone:var(--risk)}.verdict.mixed{--tone:var(--warn)}
+.verdict-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.report-view .verdict-title{font:500 24px/1.2 var(--serif);display:flex;align-items:center;gap:10px;margin:8px 0;color:var(--tone)}
+.report-view .verdict-title .i{width:22px;height:22px}
+.report-view .verdict-claim{font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.report-view .verdict-counts{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:12px 0;padding:0}
+.report-view .verdict-counts li{margin:0;font-size:13px}.verdict-counts b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.verdict h4{font-size:14px;font-weight:600;margin:20px 0 8px}
+.verdict blockquote{margin:8px 0 12px;padding:4px 0 4px 16px;border-left:2px solid var(--line);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.verdict-paper{font-size:13px;color:var(--muted)}.verdict blockquote .verdict-paper{display:block;margin-top:4px}
+.verdict-paper a{color:var(--accent)}.verdict-paper a:hover{text-decoration:underline}
+.report-view .verdict-rest{margin:0;padding-left:18px}.report-view .verdict-rest li{margin:2px 0;line-height:1.5}
+.notes-attached{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+
 /* Tables */
 .table-tools{display:flex;justify-content:space-between;gap:12px;align-items:center;margin:0 0 16px}
 .table-tools input{width:min(272px,100%)}
