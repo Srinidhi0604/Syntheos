@@ -35,7 +35,7 @@ public class RegressionCheck {
         var review=workspace.review("Regression review","Does it work?","Original experiments");workspace.screen(review.id,p.getDoi(),"include","Relevant original experiment");
         require(workspace.state().reviews.get(0).decisions.get(p.getDoi()).equals("include"),"Screening persists");
         var routine=workspace.routine("Regression routine","federated learning","weekly");workspace.toggleRoutine(routine.id);require(!workspace.state().routines.get(0).enabled,"Routine pause");
-        var controller=new dev.litreview.web.ReviewController(new DoiService(),new BibService(),pdf,new DoiContentService(pdf,llm),workspace);
+        var controller=new dev.litreview.web.ReviewController(new DoiService(),new BibService(),pdf,new DoiContentService(pdf,llm),workspace,imports);
         var session=session();controller.home(new org.springframework.ui.ExtendedModelMap(),session);
         controller.save(Map.of("insight_0_0","Reviewer corrected this field"),session);
         var newSession=session();controller.home(new org.springframework.ui.ExtendedModelMap(),newSession);

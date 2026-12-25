@@ -43,8 +43,8 @@ The shared interface uses a light mint theme (large quiet type, pill controls, s
 | `/search` | Results table: sort, filters, columns, save selected, details panel (`search.js`) |
 | `/app/agent` | Research agent |
 | `/app/proteins` | Protein structures: AlphaFold models and lab structures in 3D, and folding of a pasted sequence |
-| `/library`, `/reports`, `/reviews`, `/routines` | Workspace tools |
-| `/ingest`, `/imports` | PDF, DOI, BibTeX and spreadsheet import |
+| `/library`, `/reports`, `/reviews`, `/routines`, `/app/compare` | Workspace tools |
+| `/app/add-papers` (also `/ingest`, `/imports`) | PDF, DOI, reference list and spreadsheet import |
 
 ## Code map (`src/main/java/dev/litreview`)
 | File | Role |
