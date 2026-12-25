@@ -24,19 +24,26 @@ public class MutationService {
     /** The protein has no scores: not human, or AlphaFold DB has no model of it. */
     public static class NoScores extends RuntimeException{public NoScores(String message){super(message);}}
 
+    public record StructureEvidence(String source,String sourceLabel,String kind,String model,String internalId,
+                                    String accession,String modelIdentifier,String modelVersion,String provider,String retrievedAt,
+                                    String confidenceMetric,String confidenceNote,String mappingMethod,String mappingNote,
+                                    List<String> warnings){}
     /** Every change at every position. scores[i][j] is the score of changing residue i+1 into AMINO.charAt(j); -1 where there is none (the residue itself). plddt[i] is -1 when unknown. */
-    public record Landscape(String accession,String name,String gene,int length,String sequence,String aminoOrder,double[][] scores,double[] mean,int[] pathogenic,double[] plddt){}
+    public record Landscape(String accession,String name,String gene,int length,String sequence,String aminoOrder,double[][] scores,double[] mean,int[] pathogenic,double[] plddt,StructureEvidence structure){}
     public record Alternative(String aa,String variant,double score,String cls){}
     public record Check(String accession,String protein,String variant,String wild,String mutant,int position,double score,String cls,String verdict,String headline,
-                        List<String> reasons,List<String> caveats,Double plddt,String plddtBand,List<Alternative> alternatives,String note){}
+                        List<String> reasons,List<String> caveats,Double plddt,String plddtBand,List<Alternative> alternatives,String note,
+                        StructureEvidence structure,List<String> checksRun,List<String> checksNotRun,List<String> rejectionReasons){}
 
     private final ProteinSources sources;
+    private final AlphaFoldService alphaFold;
     private final LinkedHashMap<String,Landscape> cache=new LinkedHashMap<>(8,.75f,true){
         @Override protected boolean removeEldestEntry(Map.Entry<String,Landscape> eldest){return size()>CACHE;}
     };
 
+    public MutationService(ProteinSources sources){this(sources,null);}
     @Autowired
-    public MutationService(ProteinSources sources){this.sources=sources;}
+    public MutationService(ProteinSources sources,AlphaFoldService alphaFold){this.sources=sources;this.alphaFold=alphaFold;}
 
     public static String classOf(double score){return score<BENIGN_BELOW?"LBen":score>PATHOGENIC_ABOVE?"LPath":"Amb";}
     public static String bandOf(double plddt){return plddt>=90?"very high":plddt>=70?"confident":plddt>=50?"low":"very low";}
@@ -50,12 +57,38 @@ public class MutationService {
         String sequence=details.sequence();
         double[] plddt=new double[sequence.length()];Arrays.fill(plddt,-1);
         try{sources.model("af",accession).ifPresent(pdb->readConfidence(pdb,plddt));}catch(ProteinSources.Unavailable e){/* the scores still stand; local confidence is shown as unknown */}
-        var land=build(details,csv,plddt);
+        StructureEvidence evidence=structureEvidence(accession,plddt);
+        var land=build(details,csv,plddt,evidence);
         synchronized(this){cache.put(accession,land);}
         return land;
     }
 
-    static Landscape build(ProteinSources.Details d,String csv,double[] plddt){
+    private StructureEvidence structureEvidence(String accession,double[] plddt){
+        boolean any=false;for(double p:plddt)if(p>=0){any=true;break;}
+        String internalId=null,identifier=null,version=null,retrieved=null;
+        if(alphaFold!=null){
+            try{
+                var listing=alphaFold.predictions(accession,false);
+                if("models".equals(listing.state())&&listing.models()!=null&&!listing.models().isEmpty()){
+                    var m=listing.models().stream().filter(x->x.providerId()==null||x.providerId().isBlank()||"GDM".equals(x.providerId())).findFirst().orElse(listing.models().get(0));
+                    internalId=m.id();identifier=m.modelIdentifier();version=m.modelVersion();retrieved=m.retrievedAt();
+                }
+            }catch(Exception ignored){}
+        }
+        List<String> warnings=new ArrayList<>();
+        warnings.add("This screen uses a predicted wild-type reference model, not a predicted mutant structure. pLDDT is model confidence, not measured stability or proof that a variant changes structure.");
+        warnings.add("AlphaMissense estimates likely disease pathogenicity, not stability or whether a change improves the protein.");
+        if(!any)warnings.add("Local AlphaFold pLDDT confidence was not available, so confidence-based structure reasons are absent.");
+        if(version==null)warnings.add("The AlphaFold model version was not confirmed by the metadata service. Treat the structure reference as unversioned.");
+        if(internalId==null)warnings.add("The AlphaFold DB internal model identifier was not confirmed; the wild-type model is referenced by UniProt accession only.");
+        return new StructureEvidence("af","AlphaFold DB - predicted","predicted",accession,internalId,accession,
+            identifier,version,"AlphaFold Protein Structure Database",retrieved,
+            "pLDDT","Per-residue prediction confidence, not a B-factor, stability measurement or experimental accuracy.",
+            "not evaluated","The mutation screen reads pLDDT by residue number from the wild-type model and does not revalidate sequence mapping.",
+            List.copyOf(warnings));
+    }
+
+    static Landscape build(ProteinSources.Details d,String csv,double[] plddt,StructureEvidence evidence){
         int n=d.sequence().length();double[][] scores=new double[n][VariantNotation.AMINO.length()];
         for(double[] row:scores)Arrays.fill(row,-1);
         int read=0;
@@ -75,7 +108,7 @@ public class MutationService {
             for(double s:scores[i])if(s>=0){sum+=s;k++;if(s>PATHOGENIC_ABOVE)path[i]++;}
             mean[i]=k==0?-1:Math.round(sum/k*10000)/10000.0;
         }
-        return new Landscape(d.accession(),d.name(),d.gene(),n,d.sequence(),VariantNotation.AMINO,scores,mean,path,plddt);
+        return new Landscape(d.accession(),d.name(),d.gene(),n,d.sequence(),VariantNotation.AMINO,scores,mean,path,plddt,evidence);
     }
 
     /** AlphaFold writes its confidence (pLDDT) into the B-factor column of each alpha carbon. */
@@ -127,6 +160,17 @@ public class MutationService {
         List<Alternative> alts=new ArrayList<>();
         for(int j=0;j<row.length;j++)if(row[j]>=0&&row[j]<score&&VariantNotation.AMINO.charAt(j)!=v.mutant())alts.add(new Alternative(String.valueOf(VariantNotation.AMINO.charAt(j)),""+v.wild()+v.position()+VariantNotation.AMINO.charAt(j),row[j],classOf(row[j])));
         alts.sort(Comparator.comparingDouble(Alternative::score));
-        return new Check(land.accession(),land.name(),v.code(),VariantNotation.name(v.wild()),VariantNotation.name(v.mutant()),v.position(),score,cls,verdict,headline,reasons,caveats,plddt,band,alts.subList(0,Math.min(MAX_ALTERNATIVES,alts.size())),ESTIMATE);
+        List<String> checksRun=new ArrayList<>();
+        checksRun.add("AlphaMissense likely-pathogenicity score");
+        checksRun.add("Amino-acid letter check against the UniProt sequence at position "+v.position());
+        checksRun.add(plddt==null?"Wild-type AlphaFold pLDDT (not available at this position)":"Wild-type AlphaFold pLDDT at position "+v.position());
+        List<String> checksNotRun=List.of(
+            "Predicted mutant structure (AlphaFold DB serves precomputed wild-type models only)",
+            "Stability or folding free-energy change (ddG)",
+            "Steric clash, neighbour contact and annotated active-site checks",
+            "Residue mapping revalidation against model coordinates",
+            "Experimental validation");
+        List<String> rejectionReasons="pass".equals(verdict)?List.of():List.copyOf(reasons);
+        return new Check(land.accession(),land.name(),v.code(),VariantNotation.name(v.wild()),VariantNotation.name(v.mutant()),v.position(),score,cls,verdict,headline,reasons,caveats,plddt,band,alts.subList(0,Math.min(MAX_ALTERNATIVES,alts.size())),ESTIMATE,land.structure(),List.copyOf(checksRun),checksNotRun,rejectionReasons);
     }
 }

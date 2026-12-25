@@ -1,5 +1,6 @@
 import json
 import os
+import random
 import tempfile
 import time
 import uuid
@@ -18,6 +19,7 @@ from benchmarks import (
     StabilityBenchmarkEngine,
 )
 from compute_benchmark_pipeline import ComputeBenchmarkPipeline
+from functional_site_analysis import analyze_structure, assess_mutation
 
 RCSB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
 AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
@@ -25,15 +27,54 @@ AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
 
 class InputProcessor:
     @staticmethod
+    def _fetch_pdb(pdb_id, max_attempts=4):
+        url = RCSB_URL.format(pdb_id=pdb_id)
+        last_exc = None
+        for attempt in range(max_attempts):
+            try:
+                resp = requests.get(url, timeout=60)
+                if resp.status_code == 429 or 500 <= resp.status_code < 600:
+                    retry_after = resp.headers.get("Retry-After")
+                    if retry_after:
+                        try:
+                            delay = float(retry_after)
+                        except ValueError:
+                            delay = 2 ** attempt
+                    else:
+                        delay = 2 ** attempt
+                    if attempt < max_attempts - 1:
+                        time.sleep(min(delay, 30) + random.uniform(0, 0.5))
+                        continue
+                    resp.raise_for_status()
+                resp.raise_for_status()
+                return resp.text
+            except (requests.ConnectionError, requests.Timeout) as exc:
+                last_exc = exc
+                if attempt < max_attempts - 1:
+                    time.sleep(min(2 ** attempt, 30) + random.uniform(0, 0.5))
+                    continue
+                raise
+            except requests.HTTPError as exc:
+                last_exc = exc
+                status = exc.response.status_code if exc.response is not None else 0
+                if status in (429,) or 500 <= status < 600:
+                    if attempt < max_attempts - 1:
+                        time.sleep(min(2 ** attempt, 30) + random.uniform(0, 0.5))
+                        continue
+                raise
+        if last_exc is not None:
+            raise last_exc
+        raise RuntimeError("PDB fetch failed")
+
+    @staticmethod
     def fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites, cache_dir=None):
         pdb_id = pdb_id.upper()
         cache_dir = cache_dir or os.path.join(tempfile.gettempdir(), "syntheos-pdb")
         os.makedirs(cache_dir, exist_ok=True)
         pdb_file = os.path.join(cache_dir, f"{pdb_id}.pdb")
-        resp = requests.get(RCSB_URL.format(pdb_id=pdb_id), timeout=60)
-        resp.raise_for_status()
+        text = InputProcessor._fetch_pdb(pdb_id)
         with open(pdb_file, "w") as handle:
-            handle.write(resp.text)
+            handle.write(text)
 
         parser = PDBParser(QUIET=True)
         structure = parser.get_structure(pdb_id, pdb_file)
@@ -356,6 +397,15 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     ctx = InputProcessor.fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites)
     physics = LocalPhysicsEngine(ctx["pdb_file"])
     engine = StabilityBenchmarkEngine(ctx["pdb_file"])
+    functional_analysis = analyze_structure(
+        physics.structure, ctx["chain_id"], ctx["pdb_id"], ctx["catalytic_sites"]
+    )
+    functional_sites = None
+    # reconstruct FunctionalSite objects from analysis dict for assessment
+    from functional_site_analysis import FunctionalSite
+    functional_sites = []
+    for s in functional_analysis.sites:
+        functional_sites.append(FunctionalSite(**{k: s.get(k) for k in FunctionalSite.__dataclass_fields__ if k in s}))
 
     evaluated = []
     rejection_logs = []
@@ -396,6 +446,13 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                     }
                 result["round"] = round_num
                 result["ai_rationale"] = proposal.get("rationale", "")
+                try:
+                    result["functional_site_assessment"] = assess_mutation(
+                        physics.structure, chain, res_num, mut_res3,
+                        functional_sites, [__import__("functional_site_analysis").Ligand(**l) for l in functional_analysis.ligands],
+                    ).to_dict()
+                except Exception:
+                    result["functional_site_assessment"] = None
                 evaluated.append(result)
 
                 if result.get("status") == "PASSED":
@@ -428,6 +485,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             continue
         card["ai_rationale"] = candidate.get("ai_rationale", "")
         card["estimated_ddG_kcal_mol"] = candidate.get("estimated_ddG_kcal_mol")
+        card["functional_site_assessment"] = candidate.get("functional_site_assessment")
         scorecards.append(card)
 
     scorecards.sort(key=lambda c: c["composite_score_100"], reverse=True)
@@ -526,6 +584,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             "error": ai_error,
         },
         "benchmarks": benchmarks,
+        "functional_site_analysis": functional_analysis.to_dict(),
         "behavioral_pipeline": behavioral_pipeline,
         "ranked_verdicts": verdicts.get("ranked_verdicts", []),
         "executive_recommendation": verdicts.get("executive_recommendation", ""),

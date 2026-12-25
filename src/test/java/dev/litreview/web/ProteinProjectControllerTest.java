@@ -33,6 +33,19 @@ class ProteinProjectControllerTest {
         assertEquals(saved.workspaceView(),api.revision(id,2).workspaceView());
         assertEquals(409,assertThrows(ResponseStatusException.class,()->api.save(id,saved)).getStatusCode().value());
     }
+    @Test void structureReferencePersistsAcrossLegacyWritesAndValidatesSource()throws Exception{
+        var ref=new ProteinProjectController.Structure("af","predicted","P04637","af-P04637-F1","P04637",
+            "AF-P04637-F1","6","AlphaFold Protein Structure Database","Cellular tumor antigen p53","A","175","R","2026-12-25T00:00:00Z");
+        var initial=api.save(id,new Project(id,0,"","Example","P04637","af","","",List.of(),List.of(),null,ref));
+        assertEquals(ref,initial.structure());
+        var legacy=api.save(id,new Project(id,1,"","Example","P04637","af","","",List.of(),List.of()));
+        assertEquals(ref,legacy.structure());
+        assertEquals(ref,api.revision(id,1).structure());
+        var bad=new ProteinProjectController.Structure("af","experimental","P04637",null,null,null,null,null,null,null,null,null,null);
+        assertEquals(400,assertThrows(ResponseStatusException.class,()->
+            api.save(id,new Project(id,2,"","Example","P04637","af","","",List.of(),List.of(),null,bad))).getStatusCode().value());
+    }
+
     @Test void keepsReviewsAcrossLegacyWritesAndRevisions()throws Exception{
         var r=new ProteinProjectController.Review("P04637","pdb","1TUP","B","150","T",
             "Question","Check numbering","","","",null,"","154",2);

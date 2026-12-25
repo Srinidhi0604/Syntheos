@@ -1,0 +1,14 @@
+HEADER    SYNTHETIC ALPHAFOLD FIXTURE
+TITLE     SYNTHETIC TEST MODEL
+ATOM      1  CA  ALA A 101       3.800   1.200  -0.700  1.00 80.00           C
+ATOM      2  CA  CYS A 102       7.600   2.400  -1.400  1.00 75.00           C
+ATOM      3  CA  ASP A 103      11.400   3.600  -2.100  1.00 65.00           C
+ATOM      4  CA  GLY A 106      15.200   4.800  -2.800  1.00 55.00           C
+ATOM      5  CA  HIS A 107      19.000   6.000  -3.500  1.00 85.00           C
+ATOM      6  CA  ILE A 108      22.800   7.200  -4.200  1.00 88.00           C
+ATOM      7  CA  LYS A 109      26.600   8.400  -4.900  1.00 92.00           C
+ATOM      8  CA  LEU A 110      30.400   9.600  -5.600  1.00 35.00           C
+ATOM      9  CA  MET A 111      34.200  10.800  -6.300  1.00 45.00           C
+ATOM     10  CA  ASN A 112      38.000  12.000  -7.000  1.00 30.00           C
+TER
+END

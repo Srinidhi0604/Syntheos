@@ -27,9 +27,10 @@ public class MutationProposer {
     public static class AiUnavailable extends RuntimeException{public AiUnavailable(String message){super(message);}}
 
     /** status: pass, flag, reject (from the fixed rules) or invalid (could not be read, or does not fit the sequence; then problem says why). rationale is the model's own words, not checked. */
-    public record Candidate(int round,String variant,String rationale,String status,String problem,MutationService.Check check){}
+    public record Candidate(int round,String variant,String rationale,String status,String problem,MutationService.Check check,
+                            MutationService.StructureEvidence structure,List<String> checksRun,List<String> checksNotRun,List<String> rejectionReasons){}
     public record Round(int number,List<Candidate> candidates){}
-    public record Proposal(String accession,String goal,List<Round> rounds,List<Candidate> ranked,String note){}
+    public record Proposal(String accession,String goal,List<Round> rounds,List<Candidate> ranked,String note,MutationService.StructureEvidence structure){}
 
     private final MutationService mutations;
     private final Model model;
@@ -49,7 +50,7 @@ public class MutationProposer {
             List<Candidate> found=new ArrayList<>();
             for(JsonNode p:ask(land,g,feedback,n)){
                 if(found.size()>=PER_ROUND)break;
-                var c=judge(accession,n,p.path("variant").asText(""),p.path("rationale").asText(""),seen);
+                var c=judge(land,accession,n,p.path("variant").asText(""),p.path("rationale").asText(""),seen);
                 if(c!=null)found.add(c);
             }
             rounds.add(new Round(n,found));
@@ -60,22 +61,24 @@ public class MutationProposer {
         List<Candidate> ranked=new ArrayList<>();for(Round r:rounds)ranked.addAll(r.candidates());
         ranked.removeIf(c->c.check()==null);
         ranked.sort(Comparator.comparingInt((Candidate c)->order(c.status())).thenComparingDouble(c->c.check().score()));
-        return new Proposal(accession,g,rounds,ranked,"The model proposed these changes and wrote the rationales. The verdicts come from fixed rules over AlphaMissense scores. "+MutationService.ESTIMATE);
+        return new Proposal(accession,g,rounds,ranked,"The model proposed these changes and wrote the rationales. The verdicts come from fixed rules over AlphaMissense scores. "+MutationService.ESTIMATE+" Each candidate keeps its structure source, model version when confirmed, checks run, checks not run and rejection reasons. No mutant structure was predicted.",land.structure());
     }
     private static int order(String status){return switch(status){case "pass"->0;case "flag"->1;default->2;};}
 
     /** One proposal, read and checked like a change typed by hand. Returns null for a repeat of an earlier proposal. */
-    private Candidate judge(String accession,int round,String written,String rationale,Set<String> seen){
+    private Candidate judge(MutationService.Landscape land,String accession,int round,String written,String rationale,Set<String> seen){
         String why=rationale.strip();if(why.length()>MAX_RATIONALE)why=why.substring(0,MAX_RATIONALE);
         try{
             var v=VariantNotation.parse(written);
             if(!seen.add(v.code()))return null;
             var check=mutations.check(accession,v.code());
-            return new Candidate(round,v.code(),why,check.verdict(),null,check);
+            return new Candidate(round,v.code(),why,check.verdict(),null,check,check.structure(),check.checksRun(),check.checksNotRun(),check.rejectionReasons());
         }catch(IllegalArgumentException e){
             String shown=written.length()>24?written.substring(0,24):written;
             if(!seen.add("invalid:"+shown))return null;
-            return new Candidate(round,shown,why,"invalid",e.getMessage(),null);
+            String problem=e.getMessage()==null?"The proposal could not be read or did not fit the sequence.":e.getMessage();
+            return new Candidate(round,shown,why,"invalid",problem,null,land.structure(),List.of(),
+                List.of("AlphaMissense score (variant was not checkable)","Wild-type AlphaFold pLDDT","All structure and stability checks"),List.of(problem));
         }
     }
 

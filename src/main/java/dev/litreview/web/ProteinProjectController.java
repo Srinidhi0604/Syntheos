@@ -23,11 +23,19 @@ public class ProteinProjectController {
                         String report,String filename,String digest,String recorded,List<UUID> links){
         public Entry{links=links==null?List.of():links;}
     }
+    public record Structure(String source,String kind,String model,String internalId,String accession,
+                            String modelIdentifier,String modelVersion,String provider,String name,
+                            String chain,String residue,String letter,String selectedAt){}
     public record Project(UUID id,int revision,String updated,String title,String protein,String source,
-                          String report,String question,List<Entry> entries,List<Review> reviews,Map<String,Object> workspaceView){
+                          String report,String question,List<Entry> entries,List<Review> reviews,Map<String,Object> workspaceView,
+                          Structure structure){
         public Project(UUID id,int revision,String updated,String title,String protein,String source,
                        String report,String question,List<Entry> entries,List<Review> reviews){
-            this(id,revision,updated,title,protein,source,report,question,entries,reviews,null);
+            this(id,revision,updated,title,protein,source,report,question,entries,reviews,null,null);
+        }
+        public Project(UUID id,int revision,String updated,String title,String protein,String source,
+                       String report,String question,List<Entry> entries,List<Review> reviews,Map<String,Object> workspaceView){
+            this(id,revision,updated,title,protein,source,report,question,entries,reviews,workspaceView,null);
         }
         public Project { if(reviews==null)reviews=List.of(); }
     }
@@ -87,11 +95,31 @@ public class ProteinProjectController {
         if(!Files.isRegularFile(path))throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         return mapper.readValue(path.toFile(),Project.class);
     }
+    private static Structure checkedStructure(Structure s){
+        if(s==null)return null;
+        boolean af="af".equals(s.source),pdb="pdb".equals(s.source);
+        if(!af&&!pdb)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        String expectedKind=af?"predicted":"experimental";
+        if(s.kind!=null&&!expectedKind.equals(s.kind))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if(s.model==null||s.model.isBlank()||s.model.length()>64||!s.model.matches("[A-Za-z0-9_.-]+"))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if(s.internalId!=null&&(s.internalId.length()>100||!s.internalId.matches("[A-Za-z0-9_-]+")))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if(s.accession!=null&&(s.accession.length()>16||!s.accession.matches("[A-Z0-9-]+")))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if((s.modelIdentifier!=null&&s.modelIdentifier.length()>100)||(s.modelVersion!=null&&s.modelVersion.length()>40)||
+           (s.provider!=null&&s.provider.length()>160)||(s.name!=null&&s.name.length()>300)||
+           (s.chain!=null&&s.chain.length()>8)||(s.selectedAt!=null&&s.selectedAt.length()>64))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        if((s.residue!=null&&!s.residue.matches("-?[0-9]{1,7}[A-Za-z]?"))||(s.letter!=null&&!s.letter.matches("[A-Z]")))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        return new Structure(s.source,expectedKind,s.model.strip(),s.internalId,s.accession,s.modelIdentifier,s.modelVersion,
+            s.provider,s.name,s.chain,s.residue,s.letter,s.selectedAt==null||s.selectedAt.isBlank()?Instant.now().toString():s.selectedAt);
+    }
+
     @PutMapping("/{id}")
     public synchronized Project save(@PathVariable UUID id,@RequestBody Project p) throws IOException {
         if(!id.equals(p.id)||p.title==null||p.title.isBlank()||p.title.length()>160||p.entries==null
                 ||p.entries.size()>2000||mapper.writeValueAsBytes(p).length>4000000)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        Structure incomingStructure=checkedStructure(p.structure);
         Set<UUID> ids=new HashSet<>();
         Set<String> unique=new HashSet<>();
         Set<UUID> materials=new HashSet<>();
@@ -144,7 +172,8 @@ public class ProteinProjectController {
         }
         Project next=new Project(id,current+1,Instant.now().toString(),p.title.strip(),p.protein,
             p.source,p.report,p.question,p.entries,reviews,
-            p.workspaceView!=null?p.workspaceView:previous==null?null:previous.workspaceView);
+            p.workspaceView!=null?p.workspaceView:previous==null?null:previous.workspaceView,
+            incomingStructure!=null?incomingStructure:previous==null?null:previous.structure);
         if(mapper.writeValueAsBytes(next).length>4000000)throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         if(current>0){
             Path folder=Files.createDirectories(root.resolve(id.toString()));

@@ -1,10 +1,11 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Protein structures · Syntheos</title>
-<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=2"><link rel="stylesheet" href="/mutations.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=3" defer></script><link rel="stylesheet" href="/intelligence.css"><script src="/intelligence.js" defer></script><script src="/evidence-desk.js" defer></script><script src="/residue-review.js" defer></script><script src="/run-review.js" defer></script><script src="/proteins.js?v=4" defer></script><script src="/mutations.js?v=1" defer></script></head>
+<link rel="stylesheet" href="/app.css?v=2"><link rel="stylesheet" href="/proteins.css?v=4"><link rel="stylesheet" href="/mutations.css?v=1"><script src="/shell.js"></script><script src="/structure-viewer.js?v=3" defer></script><link rel="stylesheet" href="/intelligence.css"><script src="/intelligence.js" defer></script><script src="/evidence-desk.js" defer></script><script src="/residue-review.js?v=2" defer></script><script src="/run-review.js" defer></script><script src="/alphafold-view.js?v=1" defer></script><script src="/proteins.js?v=6" defer></script><script src="/mutations.js?v=3" defer></script></head>
 <body th:with="nav='proteins'" data-section="proteins">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main protein-app">
 <header class="app-head"><h1>Protein structures</h1>
 <div class="actions">
+<button type="button" class="btn" id="saveRefBtn" disabled title="Save this structure reference to a Protein Lab project"><svg class="i"><use href="/icons.svg#save"/></svg><span class="t">Save reference</span></button>
 <button class="btn" id="projectBtn" type="button">Protein Lab</button>
 <button type="button" class="btn" id="researchBtn" disabled title="Research this protein" aria-label="Research this protein"><svg class="i"><use href="/icons.svg#agent"/></svg><span class="t">Research this protein</span></button>
 <button type="button" class="btn" id="imageBtn" disabled title="Save image" aria-label="Save image"><svg class="i"><use href="/icons.svg#camera"/></svg><span class="t">Save image</span></button>
@@ -52,6 +53,7 @@
 <main class="protein-main">
 <div class="stage-bar">
 <div class="seg" id="sourceSwitch" role="group" aria-label="Structure source" hidden><button type="button" id="srcAf" aria-pressed="false">Predicted model</button><button type="button" id="srcPdb" aria-pressed="false">Lab structure</button></div>
+<select id="modelSelect" aria-label="AlphaFold model" hidden></select>
 <select id="pdbSelect" aria-label="Lab structure" hidden></select>
 <div class="seg" id="modeSwitch" role="group" aria-label="View" hidden><button type="button" id="modeStructure" aria-pressed="true">Structure</button><button type="button" id="modeMutations" aria-pressed="false">Mutations</button></div>
 <label class="ctl" id="colourCtl" hidden>Colour<select id="colourSelect"></select></label>
@@ -63,16 +65,36 @@
 <button type="button" class="icon" data-tool="full" title="Full screen" aria-label="Full screen"><svg class="i"><use href="/icons.svg#expand"/></svg></button>
 </div>
 </div>
-<div class="stage" id="stage"><div class="viewer-host" id="viewerHost"></div><div class="stage-state" id="stageState" role="status" aria-live="polite"></div><div class="legend" id="legend" hidden></div></div>
+<div class="stage" id="stage"><div class="viewer-host" id="viewerHost"></div><div class="stage-state" id="stageState" role="status" aria-live="polite"></div><div class="legend" id="legend" hidden></div><div class="mutation-overlay" id="mutationOverlay" role="status" hidden></div></div>
 <div class="protein-info" id="info" hidden>
 <div id="facts"></div>
-<div><h2 id="stripHead">Sequence</h2><div class="strip" id="strip" tabindex="0" role="group" aria-label="Sequence. Use the arrow keys to move along it and Enter to mark a residue in the model."></div><p class="readout" id="readout" aria-live="polite">Hover or focus a residue to read it.</p></div>
+<div>
+<h2 id="stripHead">Sequence</h2>
+<div class="strip" id="strip" tabindex="0" role="group" aria-label="Sequence. Use the arrow keys to move along it and Enter to mark a residue in the model."></div>
+<p class="readout" id="readout" aria-live="polite">Hover or focus a residue to read it.</p>
+<div class="confidence" id="confPanel" hidden>
+<div class="result-head"><h2 id="confHead">pLDDT confidence</h2><span class="hint" id="confNote"></span></div>
+<canvas id="confCanvas" class="conf-plot" tabindex="0" role="img" aria-label="Per-residue pLDDT confidence plot"></canvas>
+<p class="readout" id="confReadout" aria-live="polite"></p>
+</div>
+</div>
+<section class="pae-panel" id="paePanel" hidden aria-label="Predicted aligned error">
+<div class="result-head"><h2>Predicted aligned error (PAE)</h2></div>
+<p class="hint" id="paeNote"></p>
+<div class="pae-empty" id="paeEmpty" hidden></div>
+<div class="pae-body">
+<div class="pae-canvas-wrap"><canvas id="paeCanvas" class="pae-canvas" tabindex="0" role="img" aria-label="Predicted aligned error heatmap"></canvas></div>
+<div class="pae-legend" id="paeLegend" hidden></div>
+</div>
+<p class="readout" id="paeReadout" aria-live="polite" hidden></p>
+</section>
 </div>
 <section class="mut" id="mutations" aria-label="Mutation check" hidden>
 <div class="mut-head"><h2>Mutation check</h2><span class="mut-tag">Estimate for researcher review</span></div>
 <div class="mut-grid">
 <div class="mut-check">
 <form id="mutForm" novalidate><label for="mutIn">Change to check</label><div class="field"><input id="mutIn" name="variant" autocomplete="off" spellcheck="false" maxlength="16" placeholder="R175H or Arg175His"><button class="primary">Check</button></div></form>
+<p class="hint" id="mutStructureNote" role="note"></p>
 <p class="hint" id="mutHint" role="status">Type a change, or click a square in the map.</p>
 <details class="mut-ai" id="mutAi"><summary>Ask AI for candidate changes</summary>
 <form id="aiForm" novalidate><label for="aiGoal">What should the change achieve?</label><div class="field"><input id="aiGoal" maxlength="300" autocomplete="off" placeholder="e.g. make the core domain more stable"><button class="primary" id="aiBtn">Propose</button></div></form>
@@ -95,4 +117,16 @@
 <p class="mut-note">AlphaMissense (Google DeepMind) predicts whether an amino-acid change is likely to cause disease. It does not measure stability or whether a change improves a protein. Human proteins only.</p>
 </section>
 </main>
-</div></div></body></html>
+</div></div>
+<dialog id="saveRefDialog" aria-labelledby="saveRefTitle">
+<form id="saveRefForm">
+<button type="button" class="close" id="saveRefClose" aria-label="Close">×</button>
+<h2 id="saveRefTitle">Save structure reference</h2>
+<p class="hint" id="saveRefAbout"></p>
+<label>Protein Lab project<select name="project" required></select></label>
+<label id="saveRefNewTitle">New project title<input name="title" maxlength="160" autocomplete="off"></label>
+<p class="hint" id="saveRefStatus" role="status"></p>
+<div class="row"><button type="submit" class="primary" id="saveRefSubmit">Save reference</button><button type="button" class="btn" id="saveRefCancel">Cancel</button></div>
+</form>
+</dialog>
+</body></html>
