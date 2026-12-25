@@ -70,6 +70,12 @@ class NoteReaderTest {
         assertEquals(Instant.parse("2026-12-26T08:01:00Z"),later.at);assertTrue(later.limit);
         assertThrows(NoteReader.Later.class,()->read(r,1));assertEquals(4,asked.size(),"no request is spent while every model is used up");
     }
+    @Test void bothStrongReadersUsingUpTheirDayFallsToALiteOneInTheSameRead()throws Exception{
+        answers.put("gemini-3.8-flash",new Object[]{429,DAILY});answers.put("gemini-3.6-flash",new Object[]{429,DAILY});
+        var got=read(reader(),1);
+        assertEquals("gemini-3.5-flash-lite",got.model(),"the lite reader still had allowance");assertTrue(got.second());
+        assertEquals(List.of("gemini-3.8-flash","gemini-3.6-flash","gemini-3.5-flash-lite"),asked,"no second call and no wait for tomorrow");
+    }
     @Test void aBadKeyAndUnreadablePagesSaySo(){
         answers.put("gemini-3.8-flash",new Object[]{400,"{\"error\":{\"message\":\"API key not valid. Please pass a valid API key.\"}}"});
         assertTrue(assertThrows(NoteReader.Failed.class,()->read(reader(),1)).getMessage().contains("key"));assertEquals(1,asked.size());

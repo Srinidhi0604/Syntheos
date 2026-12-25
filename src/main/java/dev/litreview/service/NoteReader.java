@@ -66,7 +66,7 @@ class NoteReader {
      *  When a model fails, or stays silent for SILENCE, the next one starts as well and the first good answer wins. */
     Reading read(List<Note.Page> pages, List<byte[]> images, int attempt) throws Later, Failed {
         boolean strongOnly = attempt <= 2 && MODELS.subList(0, STRONG).stream().anyMatch(s -> !today(s).usedUp);
-        List<String> usable = strongOnly ? MODELS.subList(0, STRONG) : MODELS;
+        List<String> usable = new ArrayList<>(strongOnly ? MODELS.subList(0, STRONG) : MODELS);
         Deque<String> next = new ArrayDeque<>(usable.stream().filter(m -> today(m).until == null).toList());
         Map<String, CompletableFuture<?>> running = new HashMap<>();
         BlockingQueue<Answer> answers = new LinkedBlockingQueue<>();
@@ -84,6 +84,11 @@ class NoteReader {
                 if (got.error == null && got.response.statusCode() == 200) return parse(got.response.body(), pages, got.model, MODELS.indexOf(got.model) >= STRONG);
                 String reason = refusal(got, attempt);
                 if (!reason.isEmpty()) refused = reason;
+                // Both strong readers can use up their day inside one read. The lite ones still have allowance, so bring them in now rather than telling the researcher to wait for Google's next day.
+                if (strongOnly && MODELS.subList(0, STRONG).stream().allMatch(s -> today(s).usedUp)) {
+                    strongOnly = false;
+                    for (String lite : MODELS.subList(STRONG, MODELS.size())) if (usable.add(lite) && today(lite).until == null) next.add(lite);
+                }
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
