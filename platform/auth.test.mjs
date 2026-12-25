@@ -6,15 +6,16 @@ import {mkdtempSync,readFileSync,rmSync,writeFileSync,existsSync} from 'node:fs'
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import net from 'node:net';
+import http from 'node:http';
 
 const root=new URL('..',import.meta.url),running=new Set(),dirs=[];
 after(()=>{for(const p of running)p.kill();for(const d of dirs)try{rmSync(d,{recursive:true,force:true,maxRetries:5,retryDelay:100})}catch{}});
 const folder=()=>{const d=mkdtempSync(join(tmpdir(),'syntheos-auth-'));dirs.push(d);return d};
 const freePort=()=>new Promise(ok=>{const s=net.createServer().listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>ok(port))})});
-async function start(dir){
+async function start(dir,core){
   const port=await freePort(),dead=await freePort();
   const p=spawn(process.execPath,['--import','./platform/auth.mjs','platform/server.mjs'],{cwd:root,stdio:['ignore','ignore','pipe'],
-    env:{...process.env,PORT:port,BIND:'127.0.0.1',CORE_URL:'http://127.0.0.1:'+dead,WORKER_URL:'http://127.0.0.1:'+dead,PLATFORM_DATA:dir,PROJECT_DATA:join(dir,'projects')}});
+    env:{...process.env,PORT:port,BIND:'127.0.0.1',CORE_URL:'http://127.0.0.1:'+(core??dead),WORKER_URL:'http://127.0.0.1:'+dead,PLATFORM_DATA:dir,PROJECT_DATA:join(dir,'projects')}});
   running.add(p);let log='';p.stderr.on('data',d=>log+=d);
   const base='http://127.0.0.1:'+port;
   for(let i=0;;i++){if(await fetch(base+'/api/auth/status').then(r=>r.ok,()=>false))break;if(i>150||p.exitCode!==null)throw Error('Gateway did not start: '+log);await new Promise(r=>setTimeout(r,100))}
@@ -89,4 +90,17 @@ test('a damaged account database still lets people in and keeps them in',async()
   const c=cookie(await enter(g.base,'demo@lab.org','x'));assert.match(c,/syntheos\.demo=1/);
   assert.equal((await visit(g.base,'/app/agent')).status,303);assert.equal((await visit(g.base,'/app/agent',c)).status,200);
   await g.stop();g=await start(dir);assert.ok(await isIn(g.base,c));await g.stop();
+});
+
+test('the app is told who signed in, and a browser cannot claim to be someone else',async()=>{
+  const app=http.createServer((req,res)=>res.end(JSON.stringify(req.headers['x-syntheos-user']??null)));
+  await new Promise(ok=>app.listen(0,'127.0.0.1',ok));
+  try{
+    const {base}=await start(folder(),app.address().port),c=cookie(await enter(base,'Ana+lab@x.org','x'));
+    const ask=(path,headers)=>fetch(base+path,{headers}).then(r=>r.json());
+    assert.equal(decodeURIComponent(await ask('/api/notes',{cookie:c})),'ana+lab@x.org');
+    assert.equal(decodeURIComponent(await ask('/api/agent/sessions?x=1',{cookie:c,'X-Syntheos-User':'bo@x.org'})),'ana+lab@x.org');
+    for(const path of ['/api/notes','/api/papers','//api/notes'])assert.notEqual(await fetch(base+path,{headers:{'X-Syntheos-User':'bo@x.org'}}).then(r=>r.text()),'"bo@x.org"',path);
+    assert.equal(await ask('/api/notes',{'X-Syntheos-User':'bo@x.org'}),null);
+  }finally{app.close();app.closeAllConnections()}
 });

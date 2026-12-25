@@ -103,7 +103,15 @@ async function route(req,res){
   return true;
 }
 const create=http.createServer;
-http.createServer=handler=>create((req,res)=>route(req,res).then(done=>done||handler(req,res),e=>{
+const USER='x-syntheos-user';
+/** Tells the app who is signed in, for the pages that keep things private. A copy sent by the browser is always removed. */
+async function identify(req){
+  delete req.headers[USER];
+  if(!/^\/(?:api\/(?:notes|agent)|app|workspace|agent|reports|reviews)(?:[/?]|$)/.test(req.url)||!has(req,'syntheos.session_token'))return;
+  const email=(await auth?.api.getSession({headers:new Headers({cookie:req.headers.cookie})}).catch(()=>null))?.user?.email;
+  if(email)req.headers[USER]=encodeURIComponent(email);
+}
+http.createServer=handler=>create((req,res)=>identify(req).then(()=>route(req,res)).then(done=>done||handler(req,res),e=>{
   console.error('Sign-in layer failed, passing the request on:',e.message);
   res.headersSent?res.destroy():handler(req,res);
 }));

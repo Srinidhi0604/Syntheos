@@ -20,7 +20,8 @@ public class WorkspaceController {
         // The agent pages replace these; ?saved=1 still opens the earlier library reports and manual screening.
         if((path.equals("/reports")||path.equals("/reviews"))&&request.getParameter("saved")==null)return "redirect:/app"+path;
         if(path.equals("/library"))return "redirect:/app/library";
-        model.addAttribute("view",view);model.addAttribute("state",workspace.state());model.addAttribute("query",q==null?"":q);
+        var state=workspace.state();state.sessions.removeIf(s->!SignedIn.maySee(s,request));
+        model.addAttribute("view",view);model.addAttribute("state",state);model.addAttribute("query",q==null?"":q);
         List<Paper> results=path.equals("/search")&&q!=null&&!q.isBlank()?workspace.search(q):List.of();
         if(path.equals("/search")&&q!=null&&!q.isBlank())workspace.recordSearch(q,results.size());
         model.addAttribute("total",results.size());
@@ -42,7 +43,7 @@ public class WorkspaceController {
     @PostMapping("/routines/toggle") public String toggle(@RequestParam String id){workspace.toggleRoutine(id);return "redirect:/routines";}
     @PostMapping("/routines/run") public String run(@RequestParam String id){workspace.runRoutine(id);return "redirect:/routines";}
     @PostMapping("/agent/ask") public String ask(@RequestParam String question,@RequestParam(defaultValue="agent") String engine){if(question.isBlank())return "redirect:/app/agent";var session=research.start(question,engine.equals("evidence")?"fast":"balanced");/* "evidence" = excerpts, no model */return "redirect:/app/agent?session="+session.id;}
-    @PostMapping("/agent/remove") public String removeAgentSession(@RequestParam String id){workspace.removeSession(id);return "redirect:/agent";}
+    @PostMapping("/agent/remove") public String removeAgentSession(@RequestParam String id,jakarta.servlet.http.HttpServletRequest request){if(workspace.session(id).filter(s->SignedIn.maySee(s,request)).isPresent())workspace.removeSession(id);return "redirect:/agent";}
     @PostMapping("/admin/members/add") public String member(@RequestParam String name){workspace.addMember(name);return "redirect:/admin";}
     @PostMapping("/admin/members/remove") public String removeMember(@RequestParam String name){workspace.removeMember(name);return "redirect:/admin";}
 }
