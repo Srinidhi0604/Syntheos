@@ -2,6 +2,7 @@ package dev.litreview.web;
 
 import dev.litreview.model.*;
 import dev.litreview.research.ResearchRun;
+import dev.litreview.service.RoutineService;
 import dev.litreview.service.WorkspaceService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -12,7 +13,8 @@ import java.util.*;
 public class WorkspaceController {
     private final WorkspaceService workspace;
     private final ResearchRun research;
-    public WorkspaceController(WorkspaceService workspace,ResearchRun research){this.workspace=workspace;this.research=research;}
+    private final RoutineService routines;
+    public WorkspaceController(WorkspaceService workspace,ResearchRun research,RoutineService routines){this.workspace=workspace;this.research=research;this.routines=routines;}
     @GetMapping({"/workspace","/search","/library","/agent","/reports","/reviews","/routines","/admin"})
     public String page(@RequestParam(name="q",required=false) String q,Model model,jakarta.servlet.http.HttpServletRequest request){
         String path=request.getRequestURI();String view=path.equals("/")?"workspace":path.substring(1);
@@ -41,7 +43,7 @@ public class WorkspaceController {
     /** A blank name or query, or an unknown frequency, saved a routine that could never run as the reviewer expected. */
     @PostMapping("/routines/create") public String routine(@RequestParam String name,@RequestParam String query,@RequestParam(defaultValue="weekly") String frequency){if(name.isBlank()||query.isBlank()||!List.of("daily","weekly","monthly").contains(frequency))return "redirect:/routines";workspace.routine(name,query,frequency);return "redirect:/routines";}
     @PostMapping("/routines/toggle") public String toggle(@RequestParam String id){workspace.toggleRoutine(id);return "redirect:/routines";}
-    @PostMapping("/routines/run") public String run(@RequestParam String id){workspace.runRoutine(id);return "redirect:/routines";}
+    @PostMapping("/routines/run") public String run(@RequestParam String id){routines.runRoutine(id);return "redirect:/routines";}
     @PostMapping("/agent/ask") public String ask(@RequestParam String question,@RequestParam(defaultValue="agent") String engine){if(question.isBlank())return "redirect:/app/agent";var session=research.start(question,engine.equals("evidence")?"fast":"balanced");/* "evidence" = excerpts, no model */return "redirect:/app/agent?session="+session.id;}
     @PostMapping("/agent/remove") public String removeAgentSession(@RequestParam String id,jakarta.servlet.http.HttpServletRequest request){if(workspace.session(id).filter(s->SignedIn.maySee(s,request)).isPresent())workspace.removeSession(id);return "redirect:/agent";}
     @PostMapping("/admin/members/add") public String member(@RequestParam String name){workspace.addMember(name);return "redirect:/admin";}

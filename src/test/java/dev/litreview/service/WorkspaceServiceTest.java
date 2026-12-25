@@ -7,7 +7,11 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.time.Duration;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.*;
@@ -52,6 +56,18 @@ class WorkspaceServiceTest {
         var w=open();
         for(String junk:new String[]{"not a doi","hello","QA1junk","10.1234"})assertFalse(w.add(junk),junk);
         assertEquals(0,w.state().library.size());
+    }
+    @Test void aSlowDoiFetchDoesNotBlockPageLoads()throws Exception{
+        var started=new CountDownLatch(2);var release=new CountDownLatch(1);
+        var slow=new DoiService(){@Override public List<Paper> fetch(String input){started.countDown();try{release.await(5,TimeUnit.SECONDS);}catch(InterruptedException e){throw new IllegalStateException(e);}return List.of(new Paper("Slow","X","2024","10.1234/slow"));}};
+        var w=new WorkspaceService(slow,new DoiContentService(null,null){@Override public void enrich(Paper p){}},new LibraryEvents(),dir.resolve("workspace.json"));
+        var first=CompletableFuture.supplyAsync(()->w.add("10.1234/slow"));var second=CompletableFuture.supplyAsync(()->w.add("10.1234/slow"));
+        try{
+            assertTrue(started.await(2,TimeUnit.SECONDS),"both adds fetch at the same time");
+            assertTimeoutPreemptively(Duration.ofMillis(500),()->w.state());
+        }finally{release.countDown();}
+        assertTrue(first.get(5,TimeUnit.SECONDS)^second.get(5,TimeUnit.SECONDS),"only one of two adds of the same DOI wins");
+        assertEquals(1,w.state().library.size());
     }
     @Test void keepsCollectionsToRealNamesAndRealPapers(){
         var w=open();

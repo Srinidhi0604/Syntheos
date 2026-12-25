@@ -9,13 +9,10 @@ import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
-import java.time.Duration;
 import java.util.*;
-import org.springframework.scheduling.annotation.Scheduled;
 
 @Service
 public class WorkspaceService {
-    private static final System.Logger LOG=System.getLogger(WorkspaceService.class.getName());
     private final Path file;
     private final WorkspaceDatabase database;
     private final ObjectMapper mapper=new ObjectMapper();
@@ -52,14 +49,17 @@ public class WorkspaceService {
     public synchronized void forgetSearch(String query){if(state.searchHistory.removeIf(e->e.query.equals(query)))save();}
     public synchronized void clearSearchHistory(){if(!state.searchHistory.isEmpty()){state.searchHistory.clear();save();}}
     public LiteratureSearchService.Result searchDetailed(String query){var result=searches.search(query,state().library);synchronized(this){searchMessages=result.messages();state.searches++;save();}return result;}
-    public synchronized boolean add(String doi) {
+    /** Fetches outside the lock: a slow Crossref call must never block page loads. */
+    public boolean add(String doi) {
         if(doi==null||doi.isBlank())return false;
         String wanted=DoiService.normalise(doi);
         if(wanted.isEmpty()||!DoiService.isDoi(doi))return false;
-        for(Paper p:state.library)if(DoiService.normalise(p.getDoi()).equals(wanted))return false;
+        if(hasDoi(wanted))return false;
         List<Paper> found=dois.fetch(DoiService.stripResolver(doi));if(found.isEmpty())return false;
-        Paper p=found.get(0);content.enrich(p);state.library.add(p);save();return true;
+        Paper p=found.get(0);content.enrich(p);
+        synchronized(this){if(hasDoi(wanted))return false;/* added while we were fetching */state.library.add(p);save();return true;}
     }
+    private synchronized boolean hasDoi(String normalised){for(Paper p:state.library)if(DoiService.normalise(p.getDoi()).equals(normalised))return true;return false;}
     public synchronized void remove(String doi){List<Paper> removed=state.library.stream().filter(p->p.getId().equals(doi)||(!doi.isBlank()&&p.getDoi().equalsIgnoreCase(doi))).toList();state.library.removeAll(removed);for(Paper p:removed)if(state.deletedPapers.stream().noneMatch(d->d.getId().equals(p.getId())))state.deletedPapers.add(0,p);save();}
     /** Adds or merges papers into the library. An incoming field wins when it is non-blank; a blank one is filled from the stored paper (see ImportPapersTest). */
     public synchronized void importPapers(List<Paper> papers){
@@ -181,7 +181,8 @@ public class WorkspaceService {
     public synchronized void screen(String id,String doi,String decision,String reason){state.reviews.stream().filter(r->r.id.equals(id)).findFirst().ifPresent(r->{r.decisions.put(doi,decision);r.reasons.put(doi,reason);save();});}
     public synchronized WorkspaceState.ResearchRoutine routine(String name,String query,String frequency){WorkspaceState.ResearchRoutine r=new WorkspaceState.ResearchRoutine();r.name=name;r.query=query;r.frequency=frequency;state.routines.add(0,r);save();return r;}
     public synchronized void toggleRoutine(String id){state.routines.stream().filter(r->r.id.equals(id)).findFirst().ifPresent(r->{r.enabled=!r.enabled;save();});}
-    public synchronized void runRoutine(String id){state.routines.stream().filter(r->r.id.equals(id)).findFirst().ifPresent(r->{List<Paper> results=search(r.query);int added=0;for(Paper p:results){if(state.library.stream().noneMatch(old->old.getDoi().equalsIgnoreCase(p.getDoi()))){state.library.add(p);added++;}}r.lastRun=LocalDateTime.now().toString();r.lastResult=results.size()+" papers found; "+added+" new papers saved";save();});}
+    /** Saves what a routine's search found and stamps the run, in one step under the lock. RoutineService does the slow search outside it. */
+    public synchronized void finishRoutine(String id,List<Paper> results){state.routines.stream().filter(r->r.id.equals(id)).findFirst().ifPresent(r->{int added=0;for(Paper p:results){if(state.library.stream().noneMatch(old->old.getDoi().equalsIgnoreCase(p.getDoi()))){state.library.add(p);added++;}}r.lastRun=LocalDateTime.now().toString();r.lastResult=results.size()+" papers found; "+added+" new papers saved";save();});}
     /** Adds a new research session at the top of the list. */
     public synchronized void addSession(WorkspaceState.AgentSession session){state.sessions.add(0,session);while(state.sessions.size()>WorkspaceState.SESSION_LIMIT)state.sessions.remove(state.sessions.size()-1);save();}
     /** Applies a change to a stored session and saves it in one step. Returns false when the session no longer exists. */
@@ -198,5 +199,4 @@ public class WorkspaceService {
     public synchronized void removeSession(String id){if(state.sessions.removeIf(session->session.id.equals(id)))save();}
     public synchronized void addMember(String name){if(name!=null&&!name.isBlank()&&!state.teamMembers.contains(name.trim())){state.teamMembers.add(name.trim());save();}}
     public synchronized void removeMember(String name){state.teamMembers.remove(name);save();}
-    @Scheduled(fixedDelay=3600000) public synchronized void scheduledRoutines(){for(var r:state.routines){if(!r.enabled)continue;try{LocalDateTime last=r.lastRun.isBlank()?LocalDateTime.MIN:LocalDateTime.parse(r.lastRun);long hours=r.frequency.equals("daily")?24:168;if(Duration.between(last,LocalDateTime.now()).toHours()>=hours)runRoutine(r.id);}catch(Exception e){LOG.log(System.Logger.Level.WARNING,"scheduled routine failed: "+e);}}}
 }
