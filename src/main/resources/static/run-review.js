@@ -54,6 +54,14 @@ const RunReview=(()=>{
     if(h.label)return formatFieldValue(h.label)+(residue?' \u00b7 residue '+formatFieldValue(h.res_num):'');
     return (h.mutation||('residue '+formatFieldValue(h.res_num)))+(h.status?' \u00b7 '+formatFieldValue(h.status).toLowerCase():'');
   }
-  return {context,resolve,matches,url,formatFieldValue,highlightText};
+  /** One line for a functional-site assessment: its decision, what it found and the nearest ligand. Empty when there is none. */
+  function functionalCheckText(a){
+    if(!a||typeof a!=='object')return '';
+    const parts=[String(a.decision||'unknown').replace(/_/g,' ').toLowerCase()];
+    for(const f of a.findings||[])if(f.type!=='NO_DETECTED_FUNCTIONAL_RISK'&&f.reason)parts.push(f.reason);
+    if(a.nearest_ligand_distance_A!=null)parts.push('nearest ligand '+a.nearest_ligand_distance_A+' \u00c5');
+    return parts.join(' \u00b7 ');
+  }
+  return {context,resolve,matches,url,formatFieldValue,highlightText,functionalCheckText};
 })();
 if(typeof module!=='undefined')module.exports=RunReview;

@@ -53,7 +53,7 @@ class Ligand:
     residue_number: int
     insertion_code: str = ""
     is_metal: bool = False
-    category: str = "unknown_ligand"  # metal | cofactor | substrate | inhibitor | buffer | unknown_ligand
+    category: str = "unknown_ligand"  # metal | unknown_ligand (cofactor/substrate/inhibitor are not told apart)
     atom_count: int = 0
 
     def key(self) -> Tuple[str, int, str]:
@@ -122,12 +122,13 @@ def build_protected_sites(protected_residue_numbers, chain_id) -> List[Functiona
     return out
 
 
-def parse_ligands(structure, chain_id=None, water_residues=WATER_RESIDUES,
+def parse_ligands(structure, water_residues=WATER_RESIDUES,
                   buffer_residues=BUFFER_RESIDUES) -> Tuple[List[Ligand], List[str]]:
-    """Parse non-polymer HETATM ligands from a BioPython structure.
+    """Parse non-polymer HETATM ligands from every chain of a BioPython structure.
 
     Returns (ligands, warnings). Metals are retained (potential cofactors).
-    Water and common buffer/crystallization artifacts are excluded.
+    Water and common buffer/crystallization artifacts are excluded. Every chain is read because a cofactor
+    on a neighbouring chain can sit in the pocket of the chain a run names; each ligand keeps its own chain_id.
     """
     warnings = []
     ligands = []
@@ -138,8 +139,7 @@ def parse_ligands(structure, chain_id=None, water_residues=WATER_RESIDUES,
         warnings.append("structure has no models")
         return ligands, warnings
 
-    chains = [model[chain_id]] if (chain_id is not None and chain_id in model) else list(model)
-    for chain in chains:
+    for chain in model:
         cid = chain.id
         for residue in chain:
             hetflag = residue.id[0]
@@ -151,20 +151,12 @@ def parse_ligands(structure, chain_id=None, water_residues=WATER_RESIDUES,
             if resname in buffer_residues and resname not in METAL_RESIDUES:
                 # exclude buffers but keep metals
                 continue
-            if resname in buffer_residues and resname in METAL_RESIDUES:
-                # metal cofactor: keep
-                pass
             key = (cid, residue.id[1], residue.id[2] if len(residue.id) > 2 else "")
             if key in seen:
                 continue
             seen.add(key)
             is_metal = resname in METAL_RESIDUES
-            if is_metal:
-                category = "metal"
-            elif resname in buffer_residues:
-                category = "buffer"
-            else:
-                category = "unknown_ligand"
+            category = "metal" if is_metal else "unknown_ligand"
             atom_count = len([a for a in residue])
             ligands.append(Ligand(
                 resname=resname,
@@ -216,6 +208,20 @@ def contact_count(residue_a, residue_b_or_atoms, cutoff=4.0) -> int:
             if d <= cutoff:
                 n += 1
     return n
+
+
+def find_ligand_residue(structure, ligand):
+    """The HETATM residue a Ligand was parsed from. find_residue is for polymer residues only (hetflag " "), so it
+    can never return one: it must not be used for a ligand, or the ligand is silently never measured."""
+    try:
+        for residue in structure[0][ligand.chain_id]:
+            if (residue.id[0] != " " and residue.id[1] == ligand.residue_number
+                    and residue.id[2].strip() == (ligand.insertion_code or "").strip()
+                    and residue.get_resname().strip().upper() == ligand.resname):
+                return residue
+    except Exception:
+        pass
+    return None
 
 
 def find_residue(structure, chain_id, res_num, insertion_code=""):
@@ -307,10 +313,7 @@ def assess_mutation(
     nearest_ligand = None
     ligand_contact_found = False
     for lig in ligands:
-        if lig.chain_id != chain_id and lig.chain_id not in ("",):
-            # ligands on other chains still measured via distance if same structure
-            pass
-        lig_res = find_residue(structure, lig.chain_id, lig.residue_number, lig.insertion_code)
+        lig_res = find_ligand_residue(structure, lig)
         if lig_res is None:
             continue
         d = min_heavy_atom_distance(target, lig_res)
@@ -402,7 +405,7 @@ def analyze_structure(
     if curated_sites:
         sites.extend(list(curated_sites))
 
-    ligands, lwarnings = parse_ligands(structure, chain_id)
+    ligands, lwarnings = parse_ligands(structure)
     analysis.warnings.extend(lwarnings)
 
     # dedupe sites by key

@@ -84,3 +84,11 @@ test('the worker image copies every root module the service imports',()=>{
     if(existsSync(join(__dirname,'..',m[1]+'.py'))&&!copied.has(m[1]+'.py'))missing.push(m[1]+'.py');
   assert.deepEqual([...new Set(missing)],[],'copy these into platform/worker.Dockerfile');
 });
+
+test('the saved report shows the functional-site check, and says it does not decide PASSED',()=>{
+  // The check is report-only: a ligand contact never changes PASSED/REJECTED, and the page has to say so.
+  const template=read('src/main/resources/templates/benchmark-workspace.html');
+  assert.ok(/id="funcCheck"/.test(template),'the report has a place for it');
+  assert.ok(/does not change PASSED or REJECTED/.test(template),'the page says it is report-only');
+  assert.ok(/functionalCheckText/.test(read('src/main/resources/static/benchmarks.js')),'the benchmark page renders it');
+});

@@ -629,6 +629,9 @@ function renderReport(run){
   // What the 6.0 \u00c5 active-site check actually covered in this run. Reports saved before it was recorded show nothing.
   $('sumProtection').textContent=protein.site_protection?formatFieldValue(protein.site_protection):'';
   $('sumProtection').hidden=!protein.site_protection;
+  const checks=(run.scorecards||[]).map(c=>[c.mutation,RunReview.functionalCheckText(c.functional_site_assessment)]).filter(([,text])=>text);
+  $('funcCheckRows').replaceChildren(...checks.map(([mutation,text])=>el('li',null,formatFieldValue(mutation)+': '+text)));
+  $('funcCheck').hidden=!checks.length;
   $('judgeLine').textContent=judge.status==='ok'
     ? ('Ranked by '+formatFieldValue(judge.model)+(ai.rounds_run?' · '+ai.rounds_run+' AI proposal round(s)':''))
     : formatFieldValue(judge.reason||ai.error||'Judge unavailable for this run.');

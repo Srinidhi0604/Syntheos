@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
-const {context,resolve,matches,url,formatFieldValue,highlightText}=require('../src/main/resources/static/run-review.js');
+const {context,resolve,matches,url,formatFieldValue,highlightText,functionalCheckText}=require('../src/main/resources/static/run-review.js');
 const params=link=>new URL(link,'http://localhost').searchParams;
 test('archive ids require a unique match',()=>{
   const ids=['abcdef012345','abcdef012346','bbbbbbbb1234'];
@@ -46,4 +46,16 @@ test('a highlight chip names a residue only when it has one',()=>{
   assert.equal(highlightText({res_num:0,label:'Catalytic Site'}),'Catalytic Site \u00b7 residue 0','residue zero is a residue');
   assert.equal(highlightText({mutation:'A12G',status:'PASSED'}),'A12G \u00b7 passed');
   assert.equal(highlightText({res_num:7}),'residue 7');
+});
+test('the functional-site check reads as a decision, its evidence and the nearest ligand',()=>{
+  assert.equal(functionalCheckText(null),'','a run saved before the check existed shows nothing');
+  const review=functionalCheckText({decision:'REVIEW',nearest_ligand_distance_A:2.19,
+    findings:[{type:'DIRECT_LIGAND_CONTACT',reason:'target residue contacts HEM 155 (unknown_ligand) at 2.19 A'}]});
+  assert.ok(review.startsWith('review'),review);
+  assert.ok(review.includes('contacts HEM 155')&&review.includes('2.19'),review);
+  assert.equal(functionalCheckText({decision:'NO_FLAG',nearest_ligand_distance_A:22.9,
+    findings:[{type:'NO_DETECTED_FUNCTIONAL_RISK',reason:'no identified risk within available evidence'}]}),'no flag \u00b7 nearest ligand 22.9 \u00c5');
+  assert.equal(functionalCheckText({decision:'NO_FLAG',findings:[]}),'no flag','no ligand, so no distance is claimed');
+  assert.equal(functionalCheckText({decision:'UNKNOWN',findings:[{type:'INSUFFICIENT_EVIDENCE',reason:'no functional sites or ligands identified in structure'}]}),
+    'unknown \u00b7 no functional sites or ligands identified in structure');
 });
