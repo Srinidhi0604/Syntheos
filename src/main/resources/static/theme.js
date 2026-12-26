@@ -1,11 +1,11 @@
 /* Light and dark theme, and the ink that carries one over the other. Loaded in <head> before the stylesheets, so the saved theme is there for the first paint.
    <theme-toggle></theme-toggle> places the switch. Pages that paint colours from script listen for 'themechange' and draw again.
-   The new theme spreads from the switch as liquid: droplets fly ahead, a lobed front follows and swallows them.
+   The new theme spreads from the switch as liquid: droplets fly ahead, a lobed front follows and swallows them. Pressing the switch again on the way pulls the ink back.
    Without view transitions, or with reduced motion, the theme simply changes. */
 (function(){
 'use strict';
 const KEY='syntheos.theme',root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const T=1150,LAG=90;   // ms: how long the ink takes to cover the page, and the head start the knob gets
+const T=1150,LAG=90,MAX=2400;   // ms: how long the ink takes to cover the page, the head start the knob gets, and the most a slow machine may take
 let ink=null;
 
 const saved=()=>{try{return localStorage.getItem(KEY)==='dark'?'dark':'light'}catch{return'light'}};
@@ -31,24 +31,31 @@ customElements.define('theme-toggle',class extends HTMLElement{
 });
 
 function press(button){
-  if(ink)return;
+  if(ink){ink.dir*=-1;ink.end=performance.now()+MAX;choose(ink.dir>0?ink.to:other(ink.to));return}
   const to=other(root.dataset.theme);
   if(!document.startViewTransition||reduced.matches){choose(to);paint(to);return}
-  const mine=ink={to,p:-LAG/T,box:button.getBoundingClientRect()};
+  const mine=ink={to,dir:1,p:-LAG/T,box:button.getBoundingClientRect()};
   root.classList.add('inking');
-  const change=document.startViewTransition(()=>{choose(to);paint(to)});
+  const change=document.startViewTransition(()=>{choose(mine.dir>0?to:other(to));paint(to)});
   change.ready.then(()=>spread(mine)).catch(()=>{});
-  change.finished.finally(()=>{ink=null;root.classList.remove('inking');choose(to);paint(to)});
+  change.finished.finally(()=>{const t=mine.dir>0?to:other(to);ink=null;root.classList.remove('inking');choose(t);paint(t)});
 }
+/* While the ink runs the browser shows pictures of the page, so a press lands on the document instead of the switch. */
+addEventListener('click',e=>{
+  if(!ink||!e.isTrusted||e.target.closest?.('theme-toggle'))return;
+  const b=ink.box;
+  if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)press();
+},true);
+
 function spread(mine){
   const shape=splash(innerWidth,innerHeight,mine.box.left+mine.box.width/2,mine.box.top+mine.box.height/2);
   const cut=d=>({clipPath:[d,d]});
   const mask=root.animate(cut(shape(0)),{pseudoElement:'::view-transition-new(root)',duration:1e6});   // held open; every frame hands it a new outline
-  let last=performance.now();
+  let last=performance.now();mine.end=last+MAX;
   requestAnimationFrame(function frame(now){
     if(ink!==mine)return;
-    mine.p+=Math.min(Math.max(now-last,0),34)/T;last=now;   // a slow frame delays the ink instead of making it jump
-    if(mine.p>=1){mask.cancel();return}
+    mine.p+=mine.dir*Math.min(Math.max(now-last,0),34)/T;last=now;   // a slow frame delays the ink instead of making it jump
+    if(mine.p>=1||(mine.dir<0&&mine.p<=0)||now>mine.end){if(mine.dir<0)paint(other(mine.to));mask.cancel();return}
     mask.effect.setKeyframes(cut(shape(mine.p)));
     requestAnimationFrame(frame);
   });
