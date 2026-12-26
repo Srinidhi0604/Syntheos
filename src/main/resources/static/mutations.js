@@ -40,6 +40,7 @@ document.addEventListener('protein:hidden',reset);
 function reset(){
   if(s.mode==='mutations')leave(false);
   s.token++;s.ctx=null;s.land=null;s.pos=0;s.aa='';s.ev=null;s.byVariant=new Map();s.byPos=new Map();s.checked=null;
+  $('mutStructureNote').textContent='';
   $('modeSwitch').hidden=true;$('mutations').hidden=true;
   setPressed('structure');
 }
@@ -62,6 +63,7 @@ async function enter(){
     s.land=r.data;
   }
   ready();
+  showLandscapeStructure();
   loadEvidence();
   await paint3d(mine);
   const want=initial.variant&&!s.pos?initial.variant:'';
@@ -96,6 +98,34 @@ function ready(){
   $('mutForm').hidden=false;document.querySelector('.mut-map').hidden=false;
   $('mutHint').textContent='Type a change, or click a square in the map.';$('mutHint').classList.remove('error');
   drawMap();
+}
+function structureLine(structure){
+  if(!structure)return '';
+  const id=structure.accession||structure.model||'';
+  return `${structure.sourceLabel||'AlphaFold DB - predicted'} · ${id}${structure.modelVersion?' · model v'+structure.modelVersion:''} · ${structure.kind||'predicted'} reference`;
+}
+function showLandscapeStructure(){
+  const st=s.land?.structure,box=$('mutStructureNote');
+  if(!st){box.textContent='';return}
+  const warning=st.warnings?.[0]||'';
+  box.textContent=structureLine(st)+(warning?' — '+warning:'');
+}
+function provenanceBlock(box,c){
+  const st=c.structure;if(!st)return;
+  const wrap=el('div','mut-provenance');
+  wrap.append(el('p','mut-caveat',structureLine(st)+'. Each structure-dependent reason uses this wild-type reference model only.'));
+  if(st.warnings?.length){
+    const d=el('details','');d.append(el('summary',null,'Source-aware warnings ('+st.warnings.length+')'));
+    const ul=el('ul');for(const t of st.warnings)ul.append(el('li',null,t));d.append(ul);wrap.append(d);
+  }
+  const checks=[];
+  if(c.checksRun?.length)checks.push('Checks run: '+c.checksRun.join('; '));
+  if(c.checksNotRun?.length)checks.push('Checks not run: '+c.checksNotRun.join('; '));
+  if(checks.length){
+    const d=el('details','');d.append(el('summary',null,'Checks run and not run'));
+    for(const t of checks)d.append(el('p','hint',t));wrap.append(d);
+  }
+  box.append(wrap);
 }
 
 /* ---------- the map ---------- */
@@ -169,7 +199,11 @@ canvas.addEventListener('keydown',e=>{
 function choose(pos,aa,{check:run=true}={}){
   s.pos=pos;s.aa=aa;drawMap();$('mutReadout').textContent=describe(pos,aa);
   scrollTo(pos);focus3d(pos);
-  if(aa&&run&&s.land.scores[pos-1][AMINO.indexOf(aa)]>=0){const code=s.land.sequence[pos-1]+pos+aa;$('mutIn').value=code;check(code)}
+  const wild=s.land.sequence[pos-1];
+  if(aa&&wild&&s.ctx){
+    document.dispatchEvent(new CustomEvent('protein:mutation',{detail:{accession:s.ctx.accession,variant:wild+pos+aa,position:pos,wild,mutant:aa}}));
+  }
+  if(aa&&run&&s.land.scores[pos-1][AMINO.indexOf(aa)]>=0){const code=wild+pos+aa;$('mutIn').value=code;check(code)}
 }
 function scrollTo(pos){const box=$('mutScroll'),x=LABEL+(pos-1)*s.cw;if(x<box.scrollLeft+LABEL||x>box.scrollLeft+box.clientWidth-20)box.scrollLeft=Math.max(0,x-box.clientWidth/2)}
 function focus3d(pos){const r=s.ctx.residues[0];if(r)s.ctx.viewer.highlight(String(pos),r.chain)}
@@ -188,6 +222,9 @@ async function check(text){
   const c=r.data;s.checked=c.variant;s.pos=c.position;s.aa=c.variant.slice(-1);drawMap();focus3d(c.position);scrollTo(c.position);
   $('mutReadout').textContent=describe(s.pos,s.aa);
   show(c);
+  if(s.ctx){
+    document.dispatchEvent(new CustomEvent('protein:mutation',{detail:{accession:s.ctx.accession,variant:c.variant,position:c.position,wild:c.wild,mutant:c.mutant}}));
+  }
   // Keep the other query fields, project above all: rebuilding the string dropped it and a reload lost the project.
   const url=new URL(location.href);
   for(const [k,v] of [['id',s.ctx.accession],['source','af'],['mode','mutations'],['variant',c.variant]])url.searchParams.set(k,v);
@@ -203,6 +240,7 @@ function show(c){
   const reasons=el('ul','mut-reasons');for(const t of c.reasons)reasons.append(el('li',null,t));
   box.append(head,meter,scale,reasons);
   for(const t of c.caveats)box.append(el('p','mut-caveat',t));
+  provenanceBlock(box,c);
   if(c.alternatives.length){
     box.append(el('h3',null,'Least risky options at this position'));
     const row=el('div','mut-alts');
@@ -285,6 +323,8 @@ function candidate(c){
   row.append(top);
   if(c.rationale)row.append(el('small',null,`AI’s reason, not checked: ${c.rationale}`));
   row.append(el('small',null,c.check?c.check.reasons[0]:c.problem));
+  if(c.rejectionReasons?.length&&c.status!=='pass')row.append(el('small',null,'Why it did not pass: '+c.rejectionReasons.join(' ')));
+  if(c.structure)row.append(el('small',null,'Structure: '+structureLine(c.structure)+(c.structure.warnings?.[0]?' - '+c.structure.warnings[0]:'')));
   return row;
 }
 function renderProposal(p){

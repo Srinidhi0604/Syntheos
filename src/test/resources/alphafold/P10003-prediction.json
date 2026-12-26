@@ -1,0 +1,12 @@
+[
+  {
+    "providerId": "GDM",
+    "entryId": "AF-P10003-F1",
+    "latestVersion": 2,
+    "uniprotAccession": "P10003",
+    "uniprotSequence": "MKTAYIAKQR",
+    "uniprotStart": 1,
+    "uniprotEnd": 10,
+    "pdbUrl": "https://alphafold.ebi.ac.uk/files/AF-P10003-F1-model_v2.pdb"
+  }
+]

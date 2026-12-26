@@ -42,11 +42,15 @@ with zipfile.ZipFile(root / 'target/literature-review-0.1.0.jar') as archive:
 classes = root / '.codex-review/regression'
 classes.mkdir(exist_ok=True)
 classpath = os.pathsep.join([str(root / 'target/classes'), str(libs / '*'), str(classes)])
-subprocess.run([JAVAC, '-cp', classpath, '-d', str(classes), str(root / 'tools/RegressionCheck.java'), str(root / 'tools/EvidenceGuardCheck.java'), str(root / 'tools/AiUsageGuardCheck.java'), str(root / 'tools/ResearchRunCheck.java'), str(root / 'tools/SourceAndChartCheck.java'), str(root / 'tools/StructureCheck.java'), str(root / 'tools/MutationCheck.java'), str(root / 'tools/SeedLibrary.java'), str(root / 'tools/BibliographyCheck.java')], check=True)
+subprocess.run([JAVAC, '-cp', classpath, '-d', str(classes), str(root / 'tools/RegressionCheck.java'), str(root / 'tools/EvidenceGuardCheck.java'), str(root / 'tools/AiUsageGuardCheck.java'), str(root / 'tools/ResearchRunCheck.java'), str(root / 'tools/SourceAndChartCheck.java'), str(root / 'tools/StructureCheck.java'), str(root / 'tools/MutationCheck.java'), str(root / 'tools/SeedLibrary.java'), str(root / 'tools/BibliographyCheck.java'), str(root / 'tools/AlphaFoldCheck.java')], check=True)
 subprocess.run([JAVA, '-cp', classpath, 'AiUsageGuardCheck'], check=True)
 subprocess.run([JAVA, '-cp', classpath, 'SourceAndChartCheck'], check=True)
 subprocess.run([JAVA, '-cp', classpath, 'StructureCheck', str(root)], check=True)
 subprocess.run([JAVA, '-cp', classpath, 'MutationCheck'], check=True)
+subprocess.run([JAVA, '-cp', classpath, 'AlphaFoldCheck', str(root)], check=True)
+node = shutil.which('node')
+if node:
+    subprocess.run([node, str(root / 'tools/check-alphafold-view.cjs')], check=True)
 with tempfile.TemporaryDirectory(prefix='evidencelab-regression-') as work:
     env = dict(os.environ)
     env.pop('GEMINI_API_KEY', None)

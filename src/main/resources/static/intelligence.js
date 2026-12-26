@@ -56,7 +56,8 @@ window.Intelligence=(()=>{
     add(box,'h3',s.name);
     add(box,'p',[d.gene,d.organism,d.length&&d.length+' aa'].filter(Boolean).join(' · '));
     const metrics=add(box,'div','','intel-metrics');
-    for(const [value,label] of [[d.alphaFold?d.alphaFold.mean.toFixed(1):'—','Mean pLDDT'],[d.pdbIds.length,'PDB entries'],['…','Papers'],['…','Notes']]){
+    const meanPlddt=d.alphaFold?.mean??s.modelMeta?.confidence?.mean??s.modelMeta?.metric?.meanPlddt;
+    for(const [value,label] of [[Number.isFinite(meanPlddt)?Number(meanPlddt).toFixed(1):'—','Mean pLDDT'],[(d.pdbIds||[]).length,'PDB entries'],['…','Papers'],['…','Notes']]){
       const m=add(metrics,'div');add(m,'b',String(value));add(m,'small',label);
     }
     const counts=metrics.querySelectorAll('b');
@@ -69,8 +70,8 @@ window.Intelligence=(()=>{
     add(models,'p',s.source==='pdb'?'Displaying PDB '+s.pdbId:s.source==='af'?'Predicted structure · '+(version?'version '+version:'version unavailable'):'No model loaded');
     if(s.source==='pdb')link(models,'RCSB · '+s.pdbId,'https://www.rcsb.org/structure/'+s.pdbId);
     if(s.accession)link(models,'UniProt · '+id,'https://www.uniprot.org/uniprotkb/'+id);
-    if(d.alphaFold)link(models,'Prediction source ↗','https://alphafold.ebi.ac.uk/entry/'+id);
-    if(d.pdbIds.length){
+    if(meanPlddt!=null||s.modelMeta){const purl=s.modelMeta?.provenance?.sourceRecordUrl;if(!purl||/^https:\/\/alphafold\.ebi\.ac\.uk\//.test(purl))link(models,'Prediction source ↗',purl||'https://alphafold.ebi.ac.uk/entry/'+id)}
+    if((d.pdbIds||[]).length){
       const menu=add(models,'select');menu.setAttribute('aria-label','Experimental structure');
       d.pdbIds.forEach(x=>menu.add(new Option(x,x)));menu.value=s.pdbId||d.pdbIds[0];
       button(models,'View PDB',()=>{if(s.accession){const ctl=document.getElementById('pdbSelect');ctl.value=menu.value;ctl.dispatchEvent(new Event('change'))}

@@ -1,6 +1,7 @@
 import json
 import os
 from typing import Annotated
+import threading
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -9,6 +10,7 @@ from pydantic import BaseModel, Field
 from pipeline import run_design
 
 RUNS_DIR = os.path.join("data", "design-runs")
+_RUNS_LOCK = threading.RLock()
 
 _DEFAULT_ORIGINS = "http://localhost:8080,http://127.0.0.1:8080"
 app = FastAPI(title="Syntheos Stability Benchmarking & Agnes AI Reasoning")
@@ -42,16 +44,18 @@ def _run_path(run_id):
 
 def _load(run_id):
     path = _run_path(run_id)
-    if not os.path.exists(path):
-        raise HTTPException(status_code=404, detail=f"design run {run_id} not found")
-    with open(path) as handle:
-        return json.load(handle)
+    with _RUNS_LOCK:
+        if not os.path.exists(path):
+            raise HTTPException(status_code=404, detail=f"design run {run_id} not found")
+        with open(path) as handle:
+            return json.load(handle)
 
 
 def _save(run):
     os.makedirs(RUNS_DIR, exist_ok=True)
-    with open(os.path.join(RUNS_DIR, f"{run['run_id']}.json"), "w") as handle:
-        json.dump(run, handle, indent=2, allow_nan=False)
+    with _RUNS_LOCK:
+        with open(os.path.join(RUNS_DIR, f"{run['run_id']}.json"), "w") as handle:
+            json.dump(run, handle, indent=2, allow_nan=False)
 
 
 @app.post("/api/v1/design")
@@ -121,13 +125,14 @@ def get_design(run_id: str):
 
 @app.get("/api/v1/design")
 def list_designs():
-    if not os.path.isdir(RUNS_DIR):
-        return {"runs": []}
-    runs = [
-        os.path.splitext(name)[0]
-        for name in sorted(os.listdir(RUNS_DIR))
-        if name.endswith(".json")
-    ]
+    with _RUNS_LOCK:
+        if not os.path.isdir(RUNS_DIR):
+            return {"runs": []}
+        runs = [
+            os.path.splitext(name)[0]
+            for name in sorted(os.listdir(RUNS_DIR))
+            if name.endswith(".json")
+        ]
     return {"runs": runs}
 
 

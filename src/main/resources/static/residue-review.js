@@ -4,7 +4,7 @@ window.ResidueReview=(()=>{
   const $=id=>document.getElementById(id), form=$('annotation'), fields=form.elements;
   const params=new URLSearchParams(location.search), projects='/api/protein-projects';
   const drafts=new Map();
-  let active, tab=0, target=params.get('project'), initial=true;
+  let active, tab=0, target=params.get('project'), initial=true, compareSession=0, compareCleanup=null;
   function add(parent,tag,text){
     const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
   }
@@ -50,6 +50,8 @@ window.ResidueReview=(()=>{
   }
   function close(){
     channel?.close();
+    compareSession++;
+    if(compareCleanup){try{compareCleanup()}catch{} compareCleanup=null}
     if(active)drafts.set(active.key,{stage:fields.stage.value,sketch:$('reviewSketch').getAttribute('src'),note:fields.note.value,doi:fields.doi.value,kind:fields.kind.value,
       passage:$('excerpt').textContent,title:fields.title.value});
     active=null;
@@ -119,46 +121,153 @@ window.ResidueReview=(()=>{
       if(active===c){box.replaceChildren();add(box,'p',e.message);action(box,'Retry',()=>papers(c))}
     }
   }
+  function currentRef(s){
+    if(s.source==='af'&&s.accession)return{source:'af',id:s.selectedModelId||s.accession,label:'AlphaFold DB model '+s.accession};
+    if(s.source==='pdb'&&s.pdbId)return{source:'pdb',id:s.pdbId,label:'PDB '+s.pdbId};
+    return null;
+  }
+  function badge(parent,ref){
+    const el=add(parent,'span','kind'+(ref.kind==='predicted'?' predicted':''));
+    el.textContent=ref.sourceLabel||(ref.source==='af'?'AlphaFold DB - predicted':'RCSB PDB - experimental');
+    return el;
+  }
+  async function structureText(ref){
+    const url=ref.source==='af'?'/api/structures/'+encodeURIComponent(ref.id)+'/coordinates':
+      '/api/structures/file/pdb/'+encodeURIComponent(ref.id)+'.pdb';
+    const r=await fetch(url);
+    if(!r.ok)throw Error('Coordinates unavailable for '+ref.id+'.');
+    return r.text();
+  }
   function compare(c,s){
     const box=$('comparison');box.replaceChildren();
-    if(!s.accession){
-      add(box,'p','Open a UniProt accession to compare its linked structures.');
+    compareSession++;if(compareCleanup){try{compareCleanup()}catch{} compareCleanup=null}
+    const left=currentRef(s);
+    add(box,'h2','Compare existing structures');
+    add(box,'p','Compare two existing structures side by side. No mutant structure is built. RMSD is calculated by the server with a stated alignment scope; confidence and PAE stay separate for each structure.');
+    if(!left){
+      add(box,'p','Open a saved AlphaFold DB model or a PDB structure to compare it. Temporary folds have no durable identifier.');
       if(s.pdbId)link(box,'View '+s.pdbId+' on RCSB','https://www.rcsb.org/structure/'+s.pdbId);
       return;
     }
-    const d=s.details;
-    add(box,'h2','Predicted structure');
-    if(d.alphaFold){
-      link(box,s.accession,'https://alphafold.ebi.ac.uk/entry/'+s.accession);
-      if(s.source!=='af')action(box,'View prediction',()=>$('srcAf').click());
-      else add(box,'p',c.confidence+' · local model confidence');
-    }else add(box,'p','No linked prediction.');
-    add(box,'h2','Experimental · '+d.pdbIds.length+' PDB entries');
-    if(!d.pdbIds.length)return;
-    const select=add(box,'select','');select.setAttribute('aria-label','Compare PDB entry');
-    d.pdbIds.forEach(id=>select.add(new Option(id,id)));
-    select.value=s.pdbId||d.pdbIds[0];
-    const result=add(box,'article','');
-    select.onchange=async()=>{
-      const id=select.value;result.replaceChildren();
-      link(result,'RCSB · '+id,'https://www.rcsb.org/structure/'+id);
-      if(id!==s.pdbId)action(result,'Open in 3D',()=>{
-        const menu=$('pdbSelect');menu.value=id;menu.dispatchEvent(new Event('change'));
-      });
-      const info=add(result,'p','Reading experimental metadata…');
+    const leftBadge=add(box,'p','hint','');leftBadge.append('Current: ');badge(leftBadge,{source:left.source,sourceLabel:left.source==='af'?'AlphaFold DB - predicted':'RCSB PDB - experimental'});
+    leftBadge.append(' '+left.label);
+    const options=[];
+    const seen=new Set([left.source+':'+left.id]);
+    if(Array.isArray(s.models))for(const m of s.models){
+      if(!m?.id||seen.has('af:'+m.id))continue;seen.add('af:'+m.id);
+      options.push({source:'af',id:m.id,label:'AlphaFold DB'+(m.modelVersion?' v'+m.modelVersion:'')+' · '+m.id});
+    }
+    for(const id of (s.details?.pdbIds||[])){
+      if(!/^[1-9][A-Za-z0-9]{3}$/.test(id)||seen.has('pdb:'+id.toUpperCase()))continue;
+      seen.add('pdb:'+id.toUpperCase());options.push({source:'pdb',id:id.toUpperCase(),label:'RCSB PDB experimental · '+id.toUpperCase()});
+    }
+    if(s.pdbId&&!seen.has('pdb:'+s.pdbId)){seen.add('pdb:'+s.pdbId);options.push({source:'pdb',id:s.pdbId,label:'RCSB PDB experimental · '+s.pdbId})}
+    const picker=add(box,'div','compare-picker');
+    if(options.length){
+      const label=add(picker,'label','Other structure');
+      const select=add(label,'select','');select.setAttribute('aria-label','Choose another structure to compare');
+      options.forEach((o,i)=>select.add(new Option(o.label,i)));
+      const btn=add(picker,'button','btn','Compare selected');btn.type='button';
+      btn.onclick=()=>runCompare(c,s,left,options[select.value]);
+    }else add(picker,'p','No other listed structure was found for this protein. Enter an existing PDB ID or AlphaFold DB accession below.');
+    const manual=add(box,'form','compare-manual');
+    const row=add(manual,'div','row');
+    const src=add(row,'select','');src.setAttribute('aria-label','Other structure source');
+    src.add(new Option('PDB (experimental)','pdb'));src.add(new Option('AlphaFold DB (predicted)','af'));
+    const input=add(row,'input','');input.placeholder='1UBQ or P04637';input.maxLength=32;input.autocomplete='off';input.setAttribute('aria-label','Other structure identifier');
+    const go=add(row,'button','btn','Compare');go.type='submit';
+    const status=add(box,'p','hint','');
+    status.setAttribute('role','status');
+    manual.onsubmit=e=>{e.preventDefault();const id=input.value.trim();if(!id){status.textContent='Enter a PDB ID or AlphaFold DB accession.';return}runCompare(c,s,left,{source:src.value,id,label:(src.value==='af'?'AlphaFold DB ':'PDB ')+id})};
+    const result=add(box,'div','compare-result');result.setAttribute('aria-live','polite');
+    if(options.length)runCompare(c,s,left,options[0]);
+  }
+  async function runCompare(c,s,left,right,resultBox){
+    const box=$('comparison');
+    const result=box.querySelector('.compare-result');if(!result)return;
+    if(!right)return;
+    compareSession++;if(compareCleanup){try{compareCleanup()}catch{} compareCleanup=null}
+    const session=compareSession;
+    result.replaceChildren();
+    add(result,'p','Readout: comparing '+left.id+' with '+right.id+'…');
+    const q=new URLSearchParams({leftSource:left.source,leftId:left.id,rightSource:right.source,rightId:right.id});
+    let data;
+    try{
+      const r=await fetch('/api/structures/compare?'+q);
+      let body=null;try{body=await r.json()}catch{}
+      if(!r.ok)throw Error(body?.message||'The structures could not be compared.');
+      data=body;
+    }catch(e){if(session!==compareSession)return;result.replaceChildren();add(result,'p','Compare unavailable: '+e.message);return}
+    if(session!==compareSession)return;
+    result.replaceChildren();
+    const head=add(result,'div','compare-head');
+    for(const ref of [data.left,data.right]){
+      const col=add(head,'article','compare-ref');
+      add(col,'strong',(ref.source==='af'?'AlphaFold DB model ':'PDB ')+ref.id);
+      badge(col,ref);
+      if(ref.name)add(col,'p',ref.name);
+      const meta=[ref.accession?('UniProt '+ref.accession):'',ref.modelVersion?('model version '+ref.modelVersion):'',ref.provider,ref.residueCount!=null?(ref.residueCount+' modelled Cα residues'):''].filter(Boolean).join(' · ');
+      if(meta)add(col,'small',meta);
+      if(ref.confidence)add(col,'p','Confidence: '+ref.confidence);
+      if(ref.confidenceNote)add(col,'small',ref.confidenceNote);
+      if(ref.paeAvailability)add(col,'p','PAE: '+ref.paeAvailability+(ref.paeNote?' — '+ref.paeNote:''));
+      if(ref.mapping)add(col,'small','Mapping: '+ref.mapping+(ref.mappingNote?' — '+ref.mappingNote:''));
+      if(ref.chains?.length)add(col,'small','Chains: '+ref.chains.map(x=>x||'—').join(', '));
+    }
+    const warnings=[...(data.warnings||[]),...(data.left?.warnings||[]),...(data.right?.warnings||[])];
+    if(warnings.length){
+      const warn=add(result,'details','compare-warnings');warn.open=true;
+      add(warn,'summary','Source-aware warnings ('+warnings.length+')');
+      const ul=add(warn,'ul','');
+      for(const t of new Set(warnings))add(ul,'li',t);
+    }
+    const a=data.alignment;
+    if(a){
+      add(result,'h2','Superposition');
+      if(data.comparable&&a.rmsd!=null){
+        const p=add(result,'p','');
+        p.append(el('strong',null,'Cα RMSD '+Number(a.rmsd).toFixed(2)+' Å'),' over '+a.usedPairs+' paired residues');
+      }else add(result,'p',data.message||a.note||'No RMSD was reported.');
+      const facts=[
+        ['Aligned residue pairs',a.alignedPairs],['Pairs used in RMSD',a.usedPairs],['Excluded outlier pairs',a.excludedPairs],
+        ['All-pair RMSD before exclusions',a.allPairRmsd!=null?Number(a.allPairRmsd).toFixed(2)+' Å':'—'],
+        ['Outlier threshold',a.outlierThreshold+' Å'],['Chain pairs',(a.chains||[]).join(', ')||'—'],
+        ['Residues parsed (left / right)',a.leftResidues+' / '+a.rightResidues]
+      ];
+      const dl=add(result,'dl','compare-facts');
+      for(const [k,v] of facts){add(dl,'dt',k);add(dl,'dd',String(v))}
+      if(a.note)add(result,'p','hint',a.note);
+      if(a.exclusions?.length){
+        const det=add(result,'details','');add(det,'summary','Excluded pairs ('+a.excludedPairs+')');
+        const ul=add(det,'ul','');
+        for(const x of a.exclusions)add(ul,'li',x.left+' ↔ '+x.right+' — '+Number(x.distance).toFixed(2)+' Å'+ (a.exclusionsTruncated?'':''));
+        if(a.exclusionsTruncated)add(det,'p','hint','Only the first '+a.exclusions.length+' excluded pairs are listed.');
+      }
+    }
+    if(data.interpretationNote)add(result,'p','hint',data.interpretationNote);
+    const bothPredicted=data.left?.kind==='predicted'&&data.right?.kind==='predicted';
+    if(bothPredicted)add(result,'p','mut-caveat','Both inputs are predicted wild-type models. This view does not predict or depict a mutant.');
+    const views=add(result,'div','compare-viewers');
+    const specs=[['Left',data.left],['Right',data.right]];
+    const cleanup=[];
+    for(const [label,ref] of specs){
+      const item=add(views,'article','compare-view');add(item,'h3',label+' · '+(ref.source==='af'?'AlphaFold DB':'PDB')+' '+ref.id);
+      const host=add(item,'div','compare-viewer-host');
+      cleanup.push(()=>host.replaceChildren());
+      if(session!==compareSession)break;
       try{
-        const m=await json('/api/structures/pdb/'+id);
-        info.textContent=[m.method,m.resolution?m.resolution+' Å resolution':'',m.title].filter(Boolean).join(' · ')||'Metadata unavailable.';
-      }catch{info.textContent='Metadata unavailable. Check the source entry.'}
-    };
-    // Prefer an available local reference for the first comparison.
-    StructureViewer.catalog().catch(()=>[]).then(list=>{
-      if(active!==c||result.childElementCount)return;
-      const local=list.find(entry=>entry.source==='pdb'&&d.pdbIds.includes(entry.id));
-      if(!s.pdbId&&local)select.value=local.id;
-      select.onchange();
-    });
-    add(box,'p','Entries may cover different regions or chains. Switching models clears the selection. Resolution and prediction confidence measure different things.');
+        const text=await structureText(ref);
+        if(session!==compareSession)return;
+        const viewer=StructureViewer.create(host,{rotate:false});
+        await viewer.load({text,id:ref.id,source:ref.source,kind:ref.kind,
+          colour:ref.kind==='predicted'?(ref.confidence&&ref.confidence.startsWith('No usable')?'secondary structure':'confidence'):'secondary structure'});
+        if(session!==compareSession){host.replaceChildren();return}
+        viewer.resize();
+      }catch(e){if(session!==compareSession)return;host.replaceChildren();add(host,'p','Viewer unavailable: '+e.message)}
+    }
+    if(session!==compareSession){cleanup.forEach(fn=>{try{fn()}catch{}});return}
+    add(result,'p','hint','Each viewer shows its own existing coordinates in its own orientation. RMSD and the excluded pairs come from the server-side sequence alignment and superposition; the preview does not apply that transform to the drawings.');
+    compareCleanup=()=>{cleanup.forEach(fn=>{try{fn()}catch{}})};
   }
   fields.target.onchange=()=>{
     target=fields.target.value;$('newTitle').hidden=!!target;fields.title.required=!target;

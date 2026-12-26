@@ -1,0 +1,36 @@
+[
+  {
+    "providerId": "GDM",
+    "entryId": "AF-P10001-F1",
+    "latestVersion": 6,
+    "allVersions": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "modelCreatedDate": "2025-08-01T00:00:00Z",
+    "toolUsed": "AlphaFold Monomer v2.0 pipeline",
+    "uniprotAccession": "P10001",
+    "uniprotId": "TEST1_HUMAN",
+    "uniprotDescription": "Synthetic fixture protein one",
+    "gene": "TST1",
+    "organismScientificName": "Homo sapiens",
+    "uniprotSequence": "MKTAYIAKQR",
+    "sequence": "MKTAYIAKQR",
+    "sequenceStart": 1,
+    "sequenceEnd": 10,
+    "uniprotStart": 1,
+    "uniprotEnd": 10,
+    "globalMetricValue": 65.4,
+    "fractionPlddtVeryHigh": 0.5,
+    "fractionPlddtConfident": 0.2,
+    "fractionPlddtLow": 0.2,
+    "fractionPlddtVeryLow": 0.1,
+    "pdbUrl": "https://alphafold.ebi.ac.uk/files/AF-P10001-F1-model_v6.pdb",
+    "cifUrl": "https://alphafold.ebi.ac.uk/files/AF-P10001-F1-model_v6.cif",
+    "paeDocUrl": "https://alphafold.ebi.ac.uk/files/AF-P10001-F1-predicted_aligned_error_v6.json"
+  }
+]

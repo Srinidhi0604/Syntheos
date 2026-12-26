@@ -1,0 +1,21 @@
+[
+  {
+    "providerId": "GDM",
+    "entryId": "AF-P10002-F1",
+    "latestVersion": 4,
+    "modelCreatedDate": "2025-07-01T00:00:00Z",
+    "toolUsed": "AlphaFold Monomer v2.0 pipeline",
+    "uniprotAccession": "P10002",
+    "uniprotId": "TEST2_HUMAN",
+    "uniprotDescription": "Synthetic fixture protein two",
+    "gene": "TST2",
+    "organismScientificName": "Mus musculus",
+    "uniprotSequence": "ACDEFGHIKLMN",
+    "uniprotStart": 1,
+    "uniprotEnd": 12,
+    "sequenceStart": 1,
+    "sequenceEnd": 12,
+    "globalMetricValue": 68,
+    "pdbUrl": "https://alphafold.ebi.ac.uk/files/AF-P10002-F1-model_v4.pdb"
+  }
+]

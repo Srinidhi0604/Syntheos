@@ -80,6 +80,24 @@ const acc=x=>!!RunReview.context(new URLSearchParams({acc:x})).acc;
 const num=BenchmarkExplorer.num;
 const plot=BenchmarkExplorer.create(pick);
 const add=(p,tag,cls,text)=>{const n=el(tag,cls,text);p.append(n);return n};
+function sourceWarning(context,local){
+  if(local)return 'Local preview: structure source, model version and coordinate provenance are not verified. B-factor values have no confirmed confidence meaning.';
+  if(!context)return '';
+  if(context.pdb)return 'RCSB PDB experimental structure '+context.pdb+'. B-factors are not pLDDT, and alignment/structure highlights are not experimental validation or stability measurements.';
+  if(context.acc)return 'AlphaFold DB predicted model for '+context.acc+'. pLDDT is prediction confidence, not experimental accuracy, stability or proof that a mutation changes structure.';
+  return '';
+}
+function runStructureNote(run){
+  const p=run?.protein||{},s=run?.structure||{};
+  const version=p.model_version||p.structure_version||s.modelVersion||s.model_version;
+  if(p.pdb_id||p.structure_source==='pdb'||p.source==='pdb'){
+    return 'Structure: RCSB PDB - experimental, PDB '+(p.pdb_id||p.model||'not recorded')+' (model version not applicable). This is an experimental reference, not a predicted mutant; scores remain computational screening results.';
+  }
+  if(p.structure_source==='af'||p.structure_source==='alphafold'||p.source==='af'||p.uniprot_accession){
+    return 'Structure: AlphaFold DB - predicted, '+(p.uniprot_accession||p.accession||p.model||'accession not recorded')+' (model version '+(version||'not recorded')+'). pLDDT/PAE are prediction confidence, not experimental accuracy or stability; no mutant structure was predicted.';
+  }
+  return 'Structure source and model version were not recorded in this saved run'+(version?'; recorded version '+version:'')+'. Do not infer pLDDT or stability from unlabelled B-factors.';
+}
 const buttons=[...document.querySelectorAll('.bench-tabs button')];
 function tab(index){
   buttons.forEach((b,i)=>{
@@ -160,6 +178,7 @@ function summary(){
   add(box,'span','eyebrow',local?'Private preview':active.pdb?'PDB entry':'AlphaFold model');
   add(box,'h2',null,local?.name||meta?.name||active.pdb||active.acc);
   if(meta)add(box,'p','hint',[meta.accession,meta.organism,meta.length&&meta.length+' aa'].filter(Boolean).join(' / '));
+  const sw=sourceWarning(active,!!local);if(sw)add(box,'p','hint',sw);
   if(!model||!rows.length){add(box,'p','hint',$('viewerStatus').textContent||'No chain loaded.');return}
   const grid=add(box,'div','measurements');
   const items=[['Chain residues',rows.length],['Chains',model.chains.size],['C\u03b1 positions',rows.filter(r=>r.xyz).length]];
@@ -515,6 +534,7 @@ function renderVerdicts(run){
     head.append(el('span','conf','confidence '+fmt(verdict.composite_confidence,'n')));
     card.append(head);
     card.dataset.record=verdict.mutation||'';
+    card.append(el('p','hint',runStructureNote(run)));
     if(verdict.biophysical_summary)card.append(el('p',null,verdict.biophysical_summary));
     if(verdict.tradeoff_note)card.append(el('p','trade',verdict.tradeoff_note));
 
@@ -538,6 +558,7 @@ function renderBehavioral(run){
     add(card,'small','eyebrow','Behavioral analysis');
     head.append(el('span','mut',entry.mutation||''));
     card.dataset.record=entry.mutation||'';
+    card.append(el('p','hint',runStructureNote(run)));
     if(synthesis.final_disposition)head.append(el('span','pill',formatFieldValue(synthesis.final_disposition).replace(/_/g,' ').toLowerCase()));
     head.append(el('span','pill',formatFieldValue(entry.status||'').replace(/_/g,' ').toLowerCase()));
     if(synthesis.behavioral_confidence_100!==undefined&&synthesis.behavioral_confidence_100!==null)
@@ -605,6 +626,9 @@ function renderReport(run){
     ('latency '+fmt(run.latency_s,'s')),
     ('run '+String(run.run_id||'').slice(0,8))
   ].filter(Boolean).join(' · ');
+  let structureNote=$('reportStructureWarning');
+  if(!structureNote){structureNote=el('p','hint');structureNote.id='reportStructureWarning';$('sumMeta').after(structureNote)}
+  structureNote.textContent=runStructureNote(run);
   $('judgeLine').textContent=judge.status==='ok'
     ? ('Ranked by '+formatFieldValue(judge.model)+(ai.rounds_run?' · '+ai.rounds_run+' AI proposal round(s)':''))
     : formatFieldValue(judge.reason||ai.error||'Judge unavailable for this run.');

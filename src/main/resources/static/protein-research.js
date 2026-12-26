@@ -372,7 +372,19 @@ async function show(){
  else{
    form.hidden=true;$('edit').hidden=false;
    const s=$('summary');s.append(node('p',project.question));
-   if(project.protein)s.append(link('View '+project.protein,structureUrl(project)+'&project='+project.id));
+   if(project.structure){
+     const st=project.structure;
+     const q=st.source==='pdb'?{id:st.model,source:'pdb'}:{id:st.accession||st.model,source:'af'};
+     if(st.source==='af'&&st.internalId)q.model=st.internalId;
+     const line=node('p',null,'Structure reference: '+(st.source==='af'?'AlphaFold DB - predicted':'RCSB PDB - experimental')+' · '+st.model
+       +(st.modelVersion?' · model v'+st.modelVersion:'')+(st.kind?' · '+st.kind:'')+(st.chain&&st.residue?' · chain '+st.chain+' '+st.letter+st.residue:''));
+     line.append(' ',link('View',structureUrl({protein:st.source==='pdb'?st.model:(st.accession||st.model),source:st.source})+'&'+new URLSearchParams(q).toString()+'&project='+project.id));
+     s.append(line);
+   }else if(project.protein)s.append(link('View '+project.protein,structureUrl(project)+'&project='+project.id));
+   if(project.structure){
+     const st=project.structure;
+     s.append(node('small','Structure saved '+(st.selectedAt?new Date(st.selectedAt).toLocaleString():'')+' · provider '+(st.provider||'not recorded')));
+   }
    if(project.report)s.append(link('Open review',reportUrl(project.report)));
    if(project.reviews?.length){
      const list=node('details'),reviews=[...project.reviews].reverse();
@@ -473,7 +485,8 @@ $('export').onclick=()=>{
  if(dirty||briefDirty||LabViz.dirty()||busy){warn('Finish your edits before exporting.');return}
  const p=project,lines=['# '+p.title,'Revision '+p.revision+' · '+p.updated,p.question,
    'Research documentation only. No determination of clinical readiness.',
-   p.protein?'Structure '+p.protein+' · '+location.origin+structureUrl(p):'Structure unlinked',
+   p.structure?('Structure reference: '+(p.structure.source==='af'?'AlphaFold DB - predicted':'RCSB PDB - experimental')+' / '+p.structure.model+(p.structure.modelVersion?' / model version '+p.structure.modelVersion:' / model version not recorded')+(p.structure.provider?' / '+p.structure.provider:'')+(p.structure.internalId?' / internal '+p.structure.internalId:'')+(p.structure.chain&&p.structure.residue?' / chain '+p.structure.chain+' '+p.structure.letter+p.structure.residue:'')+' / source and version are recorded; no mutant structure was predicted'):'',
+   p.structure?('Structure link: '+location.origin+structureUrl({protein:p.structure.source==='pdb'?p.structure.model:(p.structure.accession||p.structure.model),source:p.structure.source})):(p.protein?'Structure '+p.protein+' · '+location.origin+structureUrl(p):'Structure unlinked'),
    p.report?'Review '+location.origin+reportUrl(p.report):'Review unlinked',$('coverage').textContent];
  for(const r of p.reviews||[])lines.push('## '+reviewTitle(r),r.recorded,r.note,r.passage||'',
    r.doi?'Researcher link · https://doi.org/'+r.doi:'',location.origin+reviewUrl(r));

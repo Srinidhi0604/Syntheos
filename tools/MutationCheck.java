@@ -143,8 +143,13 @@ public class MutationCheck {
         var r2 = out.rounds().get(1).candidates();
         require(r2.stream().noneMatch(c -> c.variant().equals("R3H")), "A change proposed again is dropped");
         require(r2.stream().filter(c -> c.status().equals("invalid")).count() == 2 && r2.stream().anyMatch(c -> c.variant().equals("K3L") && c.problem().contains("Arginine (R)")) && r2.stream().anyMatch(c -> c.variant().equals("Foo")), "Invalid and wrong-residue proposals are kept and say why: " + r2);
+        require(r2.stream().filter(c -> c.status().equals("invalid")).allMatch(c -> c.structure()!=null && c.problem()!=null && !c.rejectionReasons().isEmpty() && !c.checksNotRun().isEmpty()), "Invalid proposals keep structure provenance and the checks that did not run");
         require(out.ranked().stream().map(MutationProposer.Candidate::variant).toList().equals(List.of("C6S", "R3G", "R3K", "R3A", "R3P", "R3W", "R3H")), "Ranked: passes lowest score first, then flags, then rejections: " + out.ranked().stream().map(MutationProposer.Candidate::variant).toList());
         require(out.note().contains("fixed rules") && out.note().contains("Estimate for researcher review"), "The result says who decided what");
+        require(out.structure()!=null && out.structure().source().equals("af") && out.structure().model().equals("P00001"), "Proposal keeps its structure source and model");
+        require(r1.stream().allMatch(c -> c.structure()!=null && c.checksRun()!=null && !c.checksRun().isEmpty() && c.checksNotRun()!=null && !c.checksNotRun().isEmpty()), "Every checked candidate keeps checks run, checks not run and structure provenance");
+        require(r1.get(0).structure().warnings().stream().anyMatch(w -> w.contains("model version was not confirmed")), "Unconfirmed model version produces a source-aware warning");
+        require(r1.get(0).rejectionReasons().stream().anyMatch(w -> w.contains("likely pathogenic")), "A rejected candidate records its rejection reasons");
 
         prompts.clear();
         answers.add(json.apply(new String[] {"R3K", "a", "R3G", "b", "C6S", "c", "R3A", "d", "R3H", "e", "R3W", "f"}));

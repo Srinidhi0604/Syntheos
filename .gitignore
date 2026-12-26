@@ -30,3 +30,4 @@ graphify-out/
 # Validation datasets are fetched, not committed (44 MB archive, ~200 MB expanded)
 validation/data/
 validation/*.json
+plan.md

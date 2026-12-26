@@ -76,6 +76,7 @@ function save(id,input){
   const p=fields(input,'id revision updated title protein source report question');
   p.entries=entries(input.entries);
   const prior=projectExists(id)?read(id):null;
+  p.structure=input.structure!=null?structureRef(input.structure):prior?.structure??null;
   check(p.revision===(prior?.revision??0),409);
   const view=input.workspaceView??prior?.workspaceView;
   if(view!=null){
@@ -95,6 +96,21 @@ function save(id,input){
   }
   write(root+'/'+id+'.json',p);
   return p;
+}
+function structureRef(s){
+  if(s==null)return null;
+  check(typeof s==='object'&&!Array.isArray(s)&&(s.source==='af'||s.source==='pdb'));
+  const kind=s.source==='af'?'predicted':'experimental';
+  check(s.kind==null||s.kind===kind);
+  check(typeof s.model==='string'&&/^[A-Za-z0-9_.-]{1,64}$/.test(s.model));
+  check(s.internalId==null||typeof s.internalId==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(s.internalId));
+  check(s.accession==null||typeof s.accession==='string'&&/^[A-Z0-9-]{1,16}$/.test(s.accession));
+  for(const [key,max] of Object.entries({modelIdentifier:100,modelVersion:40,provider:160,name:300,chain:8,residue:16,letter:1,selectedAt:64}))
+    check(s[key]==null||typeof s[key]==='string'&&s[key].length<=max);
+  check(s.residue==null||/^-?[0-9]{1,7}[A-Za-z]?$/.test(s.residue));
+  check(s.letter==null||/^[A-Z]$/.test(s.letter));
+  return fields({...s,kind,model:s.model.trim(),selectedAt:s.selectedAt||now()},
+    'source kind model internalId accession modelIdentifier modelVersion provider name chain residue letter selectedAt');
 }
 function projects(method,parts,input){
   const [key,action,revision]=parts;
