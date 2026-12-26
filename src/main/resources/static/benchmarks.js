@@ -586,13 +586,16 @@ function renderBehavioral(run){
     const counts=(micro.radius_10A_neighbors||{}).counts||{};
     const parts=[];
     if(Object.keys(counts).length)parts.push('10 Å neighbours: '+formatFieldValue(counts.negative)+' neg · '+formatFieldValue(counts.positive)+' pos · '+formatFieldValue(counts.hydrophobic)+' hyd · '+formatFieldValue(counts.polar_neutral)+' polar');
-    if(micro.allosteric_centrality_percentile!==undefined&&micro.allosteric_centrality_percentile!==null)
-      parts.push('hinge centrality '+fmt(micro.allosteric_centrality_percentile,'n')+'%');
     if(micro.site_wt_bfactor_A2!==null&&micro.site_wt_bfactor_A2!==undefined)
       parts.push('site B-factor '+fmt(micro.site_wt_bfactor_A2,'num')+' Å²');
-    if(micro.adjacent_strain_propagation!==undefined)parts.push('strain propagation '+(micro.adjacent_strain_propagation?'yes':'no'));
+    // The next two are computed from a hand-picked formula and a graph rank, not read from the structure, so they sit apart.
+    const estimates=[];
+    if(micro.allosteric_centrality_percentile!==undefined&&micro.allosteric_centrality_percentile!==null)
+      estimates.push('contact-graph betweenness percentile '+fmt(micro.allosteric_centrality_percentile,'n')+'% (Stage A rejects above 85, a hand-picked cut-off)');
+    if(micro.adjacent_strain_propagation!==undefined)estimates.push('strain propagation '+(micro.adjacent_strain_propagation?'yes':'no')+' (hand-picked formula)');
 
-    if(parts.length)section('Other recorded fields',parts);
+    if(parts.length)section('Recorded from the structure',parts);
+    if(estimates.length)section('Estimates, not measurements',estimates);
     box.append(card);
   });
 }

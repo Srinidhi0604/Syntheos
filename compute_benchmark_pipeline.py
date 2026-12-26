@@ -59,7 +59,7 @@ class ComputeBenchmarkPipeline:
             raise exc
 
     def extract_local_microenvironment(self, chain_id, candidate):
-        """Exact 10 A neighbor chemistry, +-15 residue B-factor/strain and hinge centrality."""
+        """Exact 10 A neighbor chemistry and +-15 residue B-factors, plus two estimates: a strain formula and a contact-graph betweenness rank."""
         chain = self.model[chain_id]
         res_num = candidate["res_num"]
         center_ca = chain[res_num]["CA"].coord
@@ -149,7 +149,8 @@ class ComputeBenchmarkPipeline:
         return centrality
 
     def _hinge_centrality_percentile(self, chain, res_num):
-        """Elastic-network hinge centrality of res_num as a 0-100 percentile (> 85 = critical hinge)."""
+        """Betweenness centrality of res_num on an unweighted C-alpha contact graph, as a 0-100 percentile. Not an elastic-network or
+        normal-mode analysis (no spring constants or modes); the > 85 cut-off Stage A acts on is hand-picked and not validated."""
         residues = [r for r in chain if r.id[0] == " " and "CA" in r]
         n = len(residues)
         if n < 3:

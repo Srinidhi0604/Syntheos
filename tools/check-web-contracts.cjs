@@ -101,3 +101,14 @@ test('the safety card says its final rate is the gate agreeing with itself',()=>
   assert.ok(/measures agreement with the geometry gate/.test(card)&&/cannot fall below 100/.test(card),'the card says the final rate cannot fail');
   assert.ok(/different denominators|only the proposals that passed/.test(card),'the card says the two rates are over different sets');
 });
+
+test('fields that are estimates are not presented as recorded from the structure, or as methods the code lacks',()=>{
+  // compute_benchmark_pipeline.py builds an unweighted C-alpha contact graph and a hand-picked strain formula; there is no elastic network.
+  const page=read('src/main/resources/static/benchmarks.js');
+  assert.ok(!/Other recorded fields/.test(page),'estimates are not filed under "recorded"');
+  assert.ok(/Estimates, not measurements/.test(page)&&/contact-graph betweenness/.test(page),'the heuristics are named for what they are');
+  assert.ok(!/hinge centrality/.test(page),'the page does not call the percentile a hinge centrality');
+  for(const file of ['compute_benchmark_pipeline.py','BENCHMARKS.md','README.md'])
+    assert.ok(!/elastic-network hinge/i.test(read(file)),file+' claims an elastic-network method the code does not implement');
+  assert.ok(/hand-picked/.test(read('BENCHMARKS.md')),'BENCHMARKS.md says the 85 cut-off is hand-picked');
+});

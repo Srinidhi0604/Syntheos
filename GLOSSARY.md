@@ -31,3 +31,9 @@
 **Key part**: A hypothesis, protein, variant, sequence or planned test found in a handwritten note. It must match the note's text word for word, or it is left out.
 
 **Hypothesis verdict**: The result of a run started from handwritten notes: Supported, Contradicted, Mixed or Not enough evidence. A model judges each paper with an exact quote, then fixed rules pick the verdict. It judges the papers found, not whether the hypothesis is true. Not the same as the mutation check's Verdict.
+
+**Contact-graph betweenness percentile**: How central a residue is on a graph that joins C-alpha atoms within 8 Å. It is a graph rank, not a dynamics calculation. It is stored under the older key `allosteric_centrality_percentile`, and the 85 cut-off Stage A rejects on is hand-picked and not validated.
+
+**Strain propagation**: A yes or no from a hand-picked formula over a mutation's volume change and estimated ΔΔG. It is an estimate, not a measured B-factor change.
+
+**Final safety rate**: The share of passing proposals that clear the active-site limit and have no interface contacts. Passing already requires both, so it cannot fall below 100. Only the round 1 rate can show a problem.
