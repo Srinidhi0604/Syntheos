@@ -1,10 +1,12 @@
 """What the active-site gate claims must match what it checked. Run: python tools/check-site-gate.py
 
-Biopython and FreeSASA are stubbed, so this needs only numpy and requests (what pipeline.py imports), not the full scientific stack; only the
-pure reporting functions are exercised. Geometry (LocalPhysicsEngine.evaluate) needs a real structure and
-is not covered here: run it inside the worker image, which has every dependency.
+Biopython and FreeSASA are stubbed, so this needs only numpy and requests (what pipeline.py imports), not the full scientific stack; it exercises
+the reporting functions and which sites `fetch_and_prepare` records as absent. Geometry
+(LocalPhysicsEngine.evaluate) needs a real structure and is not covered here: run it inside the worker
+image, which has every dependency.
 """
 import sys
+import tempfile
 import types
 from pathlib import Path
 
@@ -18,7 +20,36 @@ vectors.Vector, vectors.calc_dihedral = object, lambda *a: 0.0
 sys.modules.update({"freesasa": types.ModuleType("freesasa"), "Bio": types.ModuleType("Bio"),
                     "Bio.Align": align, "Bio.PDB": pdb, "Bio.PDB.vectors": vectors})
 
+import pipeline  # noqa: E402
 from pipeline import _has_protected_sites, _safety_rate, _site_protection_note  # noqa: E402
+
+
+# Which sites are absent must be asked of the chain, the way the gate asks it. Bio.PDB reads
+# `35 in chain` as `(" ", 35, " ")`, so residue 35A with no plain 35 reaches the residue map but
+# never the gate: asking the map would claim protection the gate did not give.
+class _Res:
+    def __init__(self, rid):
+        self.id = rid
+
+    def get_resname(self):
+        return "ALA"
+
+
+class _Chain(list):
+    id = "A"
+
+    def __contains__(self, num):
+        return (" ", num, " ") in {r.id for r in self}
+
+
+_model = {"A": _Chain([_Res((" ", 35, "A")), _Res((" ", 52, " "))])}
+pipeline.InputProcessor._fetch_pdb = staticmethod(lambda pdb_id, max_attempts=4: "")  # no network: the parser below is stubbed too
+pipeline.PDBParser = lambda **k: types.SimpleNamespace(get_structure=lambda *a: [_model])
+with tempfile.TemporaryDirectory() as cache:
+    _ctx = pipeline.InputProcessor.fetch_and_prepare("1abc", "A", "goal", [35, 52], cache_dir=cache)
+assert _ctx["sites_absent"] == [35], _ctx["sites_absent"]
+assert _ctx["residue_map"] == {35: "ALA", 52: "ALA"}, _ctx["residue_map"]
+assert "35 are not present" in _site_protection_note([35, 52], _ctx["sites_absent"], "A")
 
 # A run that protected nothing says so, instead of reporting an absent distance as a clear one.
 assert "protected nothing" in _site_protection_note([], [], "A")

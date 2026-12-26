@@ -29,8 +29,6 @@ jobs:
           python -c "import main, pipeline, benchmarks, agnes_judge, compute_benchmark_pipeline, esm_scorer"
       - name: Python service tests
         run: python -m pytest -q
-      - name: Site gate reporting checks
-        run: python tools/check-site-gate.py
       - name: Regression checks
         run: python3 tools/run_regressions.py
 
@@ -52,6 +50,8 @@ jobs:
           tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs
           tools/check-web-contracts.cjs
       - run: python3 tools/check-page-parity.py
+      # Run inside the worker: pipeline.py needs numpy, and /app puts it on sys.path.
+      - run: docker compose cp tools/check-site-gate.py worker:/app/check-site-gate.py && docker compose exec -T worker python /app/check-site-gate.py
       - run: node platform/check.mjs --write --check-limit
       - run: docker compose exec -T -e SYNTHEOS_BASE=http://core:8081 gateway node platform/project-check.mjs --write
       - run: SYNTHEOS_BASE=http://127.0.0.1:8080 node platform/project-check.mjs --write

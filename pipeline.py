@@ -122,9 +122,10 @@ class InputProcessor:
             "chain_id": chain_id,
             "goal": goal,
             "catalytic_sites": catalytic_sites,
-            # The gate's own test is `cat_num in chain`, which matches standard residues only: the same
-            # filter that built `sequence`. A number missing here is silently unprotected, so it is named.
-            "sites_absent": [num for num in catalytic_sites if num not in sequence],
+            # Asked of the chain, not of `sequence`, because that is the gate's own test: Bio.PDB reads
+            # `num in chain` as `(" ", num, " ")`, so residue 35A with no plain 35 is in `sequence` yet
+            # skipped by the gate. A number missing here is silently unprotected, so it is named.
+            "sites_absent": [num for num in catalytic_sites if num not in chain],
             "residue_map": sequence,
             "total_residues": len(sequence),
         }
