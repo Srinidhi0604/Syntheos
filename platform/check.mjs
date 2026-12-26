@@ -1,8 +1,13 @@
 // Run against a disposable instance with --write to exercise persistence.
 import assert from 'node:assert/strict';
 const base=process.env.SYNTHEOS_BASE||'http://127.0.0.1:8080';
+// The gateway's sign-in layer gates /api, so take a demo session first. A gateway started without that layer sends no cookie and needs none.
+const entry=await fetch(base+'/api/auth/enter',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({email:'platform-check@demo.local',password:'check'})});
+await entry.body?.cancel();
+const session=entry.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
 async function get(path,options,status=200){
-  const response=await fetch(base+path,options);
+  const response=await fetch(base+path,{...options,headers:{...options?.headers,...(session&&{cookie:session})}});
   assert.equal(response.status,status,path);
   return response;
 }

@@ -58,7 +58,7 @@ test('sign-in on a healthy gateway',async t=>{
       assert.equal((await (await enter(base,'a@lab.org','x',bad)).json()).to,'/workspace',String(bad));
     assert.equal((await (await enter(base,'a@lab.org','x','/app/agent?question=a%26b&mode=deep#s')).json()).to,'/app/agent?question=a%26b&mode=deep#s');
   });
-  await t.test('app pages ask for sign-in, public pages, scripts and API calls do not',async()=>{
+  await t.test('app pages ask for sign-in, public pages and scripts do not',async()=>{
     for(const p of ['/workspace','/app/agent?question=a%20b&mode=deep','/search?q=x','/admin']){
       const r=await visit(base,p);assert.equal(r.status,303);assert.equal(new URL(r.headers.get('location'),base).searchParams.get('next'),p);
     }
@@ -67,6 +67,27 @@ test('sign-in on a healthy gateway',async t=>{
     const c=cookie(await enter(base,'a@lab.org','x'));
     assert.equal((await visit(base,'/app/agent',c)).status,200);
     const again=await visit(base,'/login?next=/app/workpad',c);assert.equal(again.status,303);assert.equal(again.headers.get('location'),'/app/workpad');
+  });
+  await t.test('the API needs a session, while signing in, share links and health stay open',async()=>{
+    const gated=['/api/notes','/api/papers','/api/agent/sessions','/api/usage/gemini','/api/v1/design','/api/entities','/api/library',
+      '/api/protein-projects/'+crypto.randomUUID(),'/api/%6eotes','/api//notes','/api/notes/'];
+    for(const p of gated){
+      const r=await fetch(base+p);
+      assert.equal(r.status,401,p);assert.match(r.headers.get('content-type'),/application\/json/,p);
+      assert.equal((await r.json()).error,'Sign in to use this API.',p);
+    }
+    // A browser asking an API for HTML must still get the refusal, never the sign-in page.
+    const asked=await visit(base,'/api/notes');assert.equal(asked.status,401);assert.doesNotMatch(await asked.text(),/<(?:form|html)/i);
+    for(const [p,o] of [['/api/workpad/ocr',{method:'POST',headers:{'content-type':'application/json'},body:'{}'}],
+      ['/api/notes/blank',{method:'POST'}],['/api/notes/1',{method:'DELETE'}],
+      ['/api/boards/'+crypto.randomUUID(),{method:'PUT',headers:{'content-type':'application/json'},body:'{"revision":0,"content":{"items":[],"text":""}}'}]])
+      assert.equal((await fetch(base+p,o)).status,401,p);
+    assert.ok('app' in await (await fetch(base+'/healthz')).json());
+    assert.equal((await fetch(base+'/api/auth/status')).status,200);
+    assert.notEqual((await fetch(base+'/api/shared/some-token')).status,401); // public share links keep working signed out
+    const c=cookie(await enter(base,'api@lab.org','x'));
+    for(const p of ['/api/notes','/api/agent/sessions?x=1','/api/v1/design'])assert.notEqual((await fetch(base+p,{headers:{cookie:c}})).status,401,p);
+    assert.equal((await fetch(base+'/api/boards/'+crypto.randomUUID(),{headers:{cookie:c}})).status,404); // reaches the gateway's own board API
   });
   await t.test('a made-up cookie is not a session, and signing out ends a real one',async()=>{
     assert.equal(await isIn(base,'syntheos.session_token=forged.value'),false);
@@ -89,6 +110,9 @@ test('a damaged account database still lets people in and keeps them in',async()
   let g=await start(dir);assert.match(g.log(),/Better Auth is off/);
   const c=cookie(await enter(g.base,'demo@lab.org','x'));assert.match(c,/syntheos\.demo=1/);
   assert.equal((await visit(g.base,'/app/agent')).status,303);assert.equal((await visit(g.base,'/app/agent',c)).status,200);
+  // The API stays closed to a caller with no cookie at all, and open to anyone the broken backend still let sign in.
+  assert.equal((await fetch(g.base+'/api/notes')).status,401);
+  assert.notEqual((await fetch(g.base+'/api/notes',{headers:{cookie:c}})).status,401);
   await g.stop();g=await start(dir);assert.ok(await isIn(g.base,c));await g.stop();
 });
 
@@ -101,6 +125,6 @@ test('the app is told who signed in, and a browser cannot claim to be someone el
     assert.equal(decodeURIComponent(await ask('/api/notes',{cookie:c})),'ana+lab@x.org');
     assert.equal(decodeURIComponent(await ask('/api/agent/sessions?x=1',{cookie:c,'X-Syntheos-User':'bo@x.org'})),'ana+lab@x.org');
     for(const path of ['/api/notes','/api/papers','//api/notes'])assert.notEqual(await fetch(base+path,{headers:{'X-Syntheos-User':'bo@x.org'}}).then(r=>r.text()),'"bo@x.org"',path);
-    assert.equal(await ask('/api/notes',{'X-Syntheos-User':'bo@x.org'}),null);
+    assert.equal((await fetch(base+'/api/notes',{headers:{'X-Syntheos-User':'bo@x.org'}})).status,401);
   }finally{app.close();app.closeAllConnections()}
 });
