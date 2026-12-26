@@ -94,7 +94,7 @@ The answer contains:
 - `ranked_verdicts[]` — `rank`, `mutation`, `tier` (`GOLD_CANDIDATE` or `SILVER_CANDIDATE`), `composite_confidence` (0–100), `biophysical_summary`, `tradeoff_note`.
 - `executive_recommendation` — which mutation to prioritise first and why.
 
-Missing fields are filled with defaults rather than failing the run. Without `AGNES_AI_API_KEY`, or if both models fail, the run keeps its scorecards and the judge block records the reason instead of verdicts.
+A missing `rank` falls back to list order and missing text fields become empty, rather than failing the run. A missing `tier` or `composite_confidence` stays missing, and the page shows no chip for it, so a stand-in value is never read as the model's answer. Without `AGNES_AI_API_KEY`, or if both models fail, the run keeps its scorecards and the judge block records the reason instead of verdicts.
 
 ## Post-screening behavioral pipeline
 
@@ -107,6 +107,8 @@ Missing fields are filled with defaults rather than failing the run. Without `AG
    - Terminal boundaries are safe: residue numbers outside the chain are skipped, so `res_num − 15 < 1` never raises.
 2. **Stage A — decision triage** (`agnes-sys1-1.0`, temperature 0.1, JSON mode). Evaluates the 8 benchmarks, the micro-environment and the input contract, then either rejects the candidate (`proceed_to_behavioral_analysis: false`; severe BLOSUM62 ≤ −3, hinge percentile > 85 or high aggregation risk) or assigns a `stress_scenario` (`THERMAL_LOAD_65C`, `ACIDIC_PH_SHIFT_4_5` or `OXIDATIVE_SOLVENT_STRESS`), a `target_stress_temp_C` and a `mechanistic_focus`.
 3. **Stage B — behavioral synthesis** (`agnes-2.5-pro`, temperature 0.2, JSON mode). Only for approved candidates. Writes the `operating_behavior_profile` (thermal unfolding behaviour, pH/ionic sensitivity, allosteric and catalytic impact), a `final_disposition` (`DEPLOYABLE_GOLD`, `CONDITIONAL_ACCEPT` or `HOLD_FOR_REFINEMENT`), a `behavioral_confidence_100`, a `key_risk_caveat` and a `synthesized_summary`.
+
+Both stages fall back to `agnes-3.0-flash` on any failure, including a reply that is not valid JSON. Each stage's result carries `answered_by`, the model that actually replied, and the page shows it; the prompts say "You are Agnes 2.5 Pro" whichever model answers, so the text alone does not tell you.
 
 Both stages fail over to `agnes-3.0-flash` (`AGNES_PIPELINE_FALLBACK_MODEL`) when their own tier is unavailable, through the same gateway as the judge (`AGNES_ENDPOINT_URL`).
 

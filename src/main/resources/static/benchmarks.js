@@ -530,8 +530,7 @@ function renderVerdicts(run){
     add(card,'small','eyebrow','Saved verdict');
     head.append(el('span','rank','#'+(verdict.rank||'')));
     head.append(el('span','mut',verdict.mutation||''));
-    head.append(el('span','pill',formatFieldValue(verdict.tier||'').replace(/_/g,' ').toLowerCase()));
-    head.append(el('span','conf','confidence '+fmt(verdict.composite_confidence,'n')));
+    for(const chip of RunReview.verdictChips(verdict))head.append(el('span',chip.startsWith('confidence')?'conf':'pill',chip));
     card.append(head);
     card.dataset.record=verdict.mutation||'';
     card.append(el('p','hint',runStructureNote(run)));
@@ -559,6 +558,9 @@ function renderBehavioral(run){
     head.append(el('span','mut',entry.mutation||''));
     card.dataset.record=entry.mutation||'';
     card.append(el('p','hint',runStructureNote(run)));
+    // Each stage names the model that answered: a fallback replies in the same voice as the tier the docs name.
+    const answered=[['Stage A',triage],['Stage B',synthesis]].filter(([,r])=>r.answered_by).map(([name,r])=>name+': '+r.answered_by);
+    if(answered.length)card.append(el('p','hint','Answered by '+answered.join(' · ')));
     if(synthesis.final_disposition)head.append(el('span','pill',formatFieldValue(synthesis.final_disposition).replace(/_/g,' ').toLowerCase()));
     head.append(el('span','pill',formatFieldValue(entry.status||'').replace(/_/g,' ').toLowerCase()));
     if(synthesis.behavioral_confidence_100!==undefined&&synthesis.behavioral_confidence_100!==null)

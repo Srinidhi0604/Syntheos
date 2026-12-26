@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
-const {context,resolve,matches,url,formatFieldValue,highlightText,functionalCheckText}=require('../src/main/resources/static/run-review.js');
+const {context,resolve,matches,url,formatFieldValue,highlightText,functionalCheckText,verdictChips}=require('../src/main/resources/static/run-review.js');
 const params=link=>new URL(link,'http://localhost').searchParams;
 test('archive ids require a unique match',()=>{
   const ids=['abcdef012345','abcdef012346','bbbbbbbb1234'];
@@ -63,4 +63,9 @@ test('the functional-site check reads as a decision, its evidence and the neares
   assert.equal(functionalCheckText({decision:'NO_FLAG',findings:[]}),'no flag','no ligand, so no distance is claimed');
   assert.equal(functionalCheckText({decision:'UNKNOWN',findings:[{type:'INSUFFICIENT_EVIDENCE',reason:'no functional sites or ligands identified in structure'}]}),
     'unknown \u00b7 no functional sites or ligands identified in structure');
+});
+test('a verdict shows only the tier and confidence the model actually gave',()=>{
+  assert.deepEqual(verdictChips({tier:'GOLD_CANDIDATE',composite_confidence:92}),['gold candidate','confidence 92']);
+  assert.deepEqual(verdictChips({composite_confidence:0}),['confidence 0'],'zero is an answer');
+  assert.deepEqual(verdictChips({mutation:'A1G'}),[],'a placeholder 50 and a silver tier are not shown for a model that said neither');
 });

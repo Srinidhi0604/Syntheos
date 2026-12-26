@@ -63,6 +63,13 @@ const RunReview=(()=>{
     if(a.nearest_ligand_distance_A!=null)parts.push('nearest ligand '+a.nearest_ligand_distance_A+' \u00c5');
     return parts.join(' \u00b7 ');
   }
-  return {context,resolve,matches,url,formatFieldValue,highlightText,functionalCheckText};
+  /** The tier and confidence chips of a verdict: only what the model gave, with no stand-in for what it left out. */
+  function verdictChips(v){
+    const chips=[];
+    if(v.tier)chips.push(formatFieldValue(v.tier).replace(/_/g,' ').toLowerCase());
+    if(v.composite_confidence!=null)chips.push('confidence '+v.composite_confidence);
+    return chips;
+  }
+  return {context,resolve,matches,url,formatFieldValue,highlightText,functionalCheckText,verdictChips};
 })();
 if(typeof module!=='undefined')module.exports=RunReview;

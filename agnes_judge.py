@@ -79,8 +79,9 @@ def _parse_verdicts(raw_text):
     for position, verdict in enumerate(verdicts, start=1):
         verdict.setdefault("rank", position)
         verdict.setdefault("mutation", "")
-        verdict.setdefault("tier", "SILVER_CANDIDATE")
-        verdict.setdefault("composite_confidence", 50)
+        # tier and composite_confidence are the model's own judgement: left out, they stay out, never a stand-in
+        # number the page would show as if the model had said it. rank falls back to list order, which is the order
+        # the model returned the verdicts in.
         verdict.setdefault("biophysical_summary", "")
         verdict.setdefault("tradeoff_note", "")
     data.setdefault("executive_recommendation", "")

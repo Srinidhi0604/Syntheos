@@ -112,3 +112,8 @@ test('fields that are estimates are not presented as recorded from the structure
     assert.ok(!/elastic-network hinge/i.test(read(file)),file+' claims an elastic-network method the code does not implement');
   assert.ok(/hand-picked/.test(read('BENCHMARKS.md')),'BENCHMARKS.md says the 85 cut-off is hand-picked');
 });
+
+test('the behavioral cards name the model that answered each stage',()=>{
+  assert.ok(/answered_by/.test(read('src/main/resources/static/benchmarks.js')),'the page shows answered_by');
+  assert.ok(/answered_by/.test(read('compute_benchmark_pipeline.py')),'the service records it');
+});

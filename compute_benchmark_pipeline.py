@@ -46,17 +46,25 @@ class ComputeBenchmarkPipeline:
             "temperature": temperature,
             "response_format": {"type": "json_object"},
         }
-        try:
+        def ask(name):
+            payload["model"] = name
             resp = requests.post(self.url, headers=headers, json=payload, timeout=35)
             resp.raise_for_status()
-            return json.loads(resp.json()["choices"][0]["message"]["content"])
+            data = json.loads(resp.json()["choices"][0]["message"]["content"])
+            # Recorded, because the prompt tells the model it is the named tier whichever one answers.
+            if isinstance(data, dict):
+                data["answered_by"] = name
+            return data
+
+        try:
+            return ask(model)
         except Exception as exc:
-            if fallback_model and fallback_model != model:
-                payload["model"] = fallback_model
-                resp = requests.post(self.url, headers=headers, json=payload, timeout=35)
-                resp.raise_for_status()
-                return json.loads(resp.json()["choices"][0]["message"]["content"])
-            raise exc
+            if not fallback_model or fallback_model == model:
+                raise
+            try:
+                return ask(fallback_model)
+            except Exception as fallback_exc:
+                raise RuntimeError(f"{model}: {exc}; {fallback_model}: {fallback_exc}") from fallback_exc
 
     def extract_local_microenvironment(self, chain_id, candidate):
         """Exact 10 A neighbor chemistry and +-15 residue B-factors, plus two estimates: a strain formula and a contact-graph betweenness rank."""
