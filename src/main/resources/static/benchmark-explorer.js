@@ -53,11 +53,11 @@ const BenchmarkExplorer=(()=>{
       const root=svg('svg',{viewBox:'0 0 560 305',tabindex:0,role:'group','aria-label':'Coordinate plot. Use left and right arrows to inspect positions.'},host);
       for(let i=0;i<=4;i++){
         const f=i/4,px=62+464*f,py=265-240*f;
-        svg('path',{d:'M62 '+py+'H526 M'+px+' 25V265',stroke:'#e1ece7'},root);
+        svg('path',{d:'M62 '+py+'H526 M'+px+' 25V265',stroke:'light-dark(#e1ece7,#29433c)'},root);
         svg('text',{x:54,y:py+4,'text-anchor':'end'},root).textContent=num(ymin+(ymax-ymin)*f);
         svg('text',{x:px,y:289,'text-anchor':'middle'},root).textContent=num(xmin+(xmax-xmin)*f);
       }
-      const dots=svg('g',{fill:'#087668',opacity:.8},root);
+      const dots=svg('g',{fill:'light-dark(#087668,#70d2c2)',opacity:.8},root);
       for(const p of list){
         const cx=62+464*(p.x-xmin)/(xmax-xmin),cy=265-240*(p.y-ymin)/(ymax-ymin);
         positions.set(p.i,[cx,cy]);
