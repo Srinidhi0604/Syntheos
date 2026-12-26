@@ -1,5 +1,6 @@
 import json
 import os
+from typing import Annotated
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -20,15 +21,20 @@ app.add_middleware(
 
 
 class DesignRequest(BaseModel):
-    pdb_id: str
-    chain_id: str = "A"
-    goal: str = ""
-    protected_sites: list[int] = Field(default_factory=list)
-    rounds: int = 3
+    """What a caller may ask for. pdb_id becomes a file name and part of a download URL, so it is held to the shape of a real
+    PDB ID, the same shape the page enforces (_run_path below does the same job for a run id). rounds is one model call each:
+    the default is 3 and a run that has not found its candidates in 10 will not, so 10 is the ceiling. A value outside a limit
+    is a 422 naming the field, not a silent clamp and not a 502."""
+    pdb_id: str = Field(pattern=r"^[0-9][A-Za-z0-9]{3}$")
+    chain_id: str = Field("A", pattern=r"^[A-Za-z0-9]{1,4}$")
+    goal: str = Field("", max_length=2000)
+    protected_sites: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=200)
+    rounds: int = Field(3, ge=1, le=10)
     use_judge: bool = True
 
 
 def _run_path(run_id):
+    # The same job for a run id that DesignRequest does for a pdb_id: nothing from a request reaches a path unchecked.
     if not run_id or any(sep in run_id for sep in ("..", "/", "\\")):
         raise HTTPException(status_code=400, detail="invalid run_id")
     return os.path.join(RUNS_DIR, f"{run_id}.json")

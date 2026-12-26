@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import tempfile
 import time
 import uuid
@@ -48,6 +49,9 @@ class InputProcessor:
     @staticmethod
     def fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites, cache_dir=None):
         pdb_id = pdb_id.upper()
+        # run_design is also called directly (run_benchmark_suite.py), past the request model, and this value becomes a file name and a URL.
+        if not re.fullmatch(r"[0-9][A-Z0-9]{3}", pdb_id):
+            raise ValueError(f"invalid pdb_id {pdb_id!r}: a PDB ID is four characters, a digit then three letters or digits")
         cache_dir = cache_dir or os.path.join(tempfile.gettempdir(), "syntheos-pdb")
         os.makedirs(cache_dir, exist_ok=True)
         pdb_file = os.path.join(cache_dir, f"{pdb_id}.pdb")
