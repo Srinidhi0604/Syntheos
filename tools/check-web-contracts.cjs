@@ -92,3 +92,12 @@ test('the saved report shows the functional-site check, and says it does not dec
   assert.ok(/does not change PASSED or REJECTED/.test(template),'the page says it is report-only');
   assert.ok(/functionalCheckText/.test(read('src/main/resources/static/benchmarks.js')),'the benchmark page renders it');
 });
+
+test('the safety card says its final rate is the gate agreeing with itself',()=>{
+  // PASSED and "safe" use the same two conditions, so the final rate cannot be below 100. BENCHMARKS.md says so; the page has to.
+  const page=read('src/main/resources/static/benchmarks.js');
+  const card=page.split('\n').find(line=>line.includes("key:'benchmark_1_active_site_safety_rate'"));
+  assert.ok(card,'the card is defined');
+  assert.ok(/measures agreement with the geometry gate/.test(card)&&/cannot fall below 100/.test(card),'the card says the final rate cannot fail');
+  assert.ok(/different denominators|only the proposals that passed/.test(card),'the card says the two rates are over different sets');
+});

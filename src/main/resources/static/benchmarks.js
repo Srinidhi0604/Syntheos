@@ -16,7 +16,7 @@ const PRESETS=[
 ];
 
 const CARDS=[
-  {key:'benchmark_1_active_site_safety_rate',label:'1 · Active-site & interface safety',fields:[['round_1_raw_llm_pct','Raw LLM, round 1','pct'],['final_syntheos_pct','Syntheos, final','pct'],['total_proposed','Proposals scored','n']],note:'Clearance above 6.0 Å with no oligomer interface contacts.'},
+  {key:'benchmark_1_active_site_safety_rate',label:'1 · Active-site & interface safety',fields:[['round_1_raw_llm_pct','Raw LLM, round 1','pct'],['final_syntheos_pct','Syntheos, final','pct'],['total_proposed','Proposals scored','n']],note:'Clearance above the active-site limit with no oligomer interface contacts. The final rate is over only the proposals that passed, and it measures agreement with the geometry gate that decides what passes, so it cannot fall below 100. Only the round 1 figure can show a problem.'},
   {key:'benchmark_2_qc_pass_rate',label:'2 · Steric clash-free & biophysical QC',fields:[['round_1_pct','Raw LLM, round 1','pct'],['round_2_plus_pct','Closed-loop, round 2+','pct'],['rounds_with_proposals','Proposal rounds','list']],note:'Share clearing every structural and solvent-accessibility check.'},
   {key:'benchmark_3_end_to_end_latency_s',label:'3 · End-to-end triage & design latency',fields:[['seconds','Measured','s'],['target_seconds','Target','s'],['rounds_run','AI rounds','n']],note:'Fetch, AI polling, Biopython/FreeSASA and final ranking.'},
   {key:'benchmark_4_ddG_proxy',label:'4 · Folding free energy ΔΔG proxy',fields:[['stabilizing_count','Stabilizing','n'],['destabilizing_count','Destabilizing','n'],['best_kcal_mol','Best','num']],note:'Negative ΔΔG favours the native fold.'},
