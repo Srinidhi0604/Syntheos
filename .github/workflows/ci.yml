@@ -22,6 +22,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      # Nothing used to install or import the benchmark service, so a syntax error in it passed CI.
+      - name: Python service imports
+        run: |
+          pip install -r requirements.lock -r requirements-dev.txt
+          python -c "import main, pipeline, benchmarks, agnes_judge, compute_benchmark_pipeline, esm_scorer"
+      - name: Python service tests
+        run: python -m pytest -q
       - name: Regression checks
         run: python3 tools/run_regressions.py
 
