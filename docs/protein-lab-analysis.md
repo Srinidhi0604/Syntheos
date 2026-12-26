@@ -22,7 +22,13 @@ The reference is the current chain. A second PDB ID, UniProt accession for an Al
 
 RMSD is the square root of the mean squared distance over those pairs. Check each chain's coverage and pair identity. A small matched region can have a small RMSD even when most of the protein has no counterpart. Sequence alignment can also give misleading correspondences for repeats or remote relatives. [RCSB's comparison guide](https://www.rcsb.org/docs/tools/pairwise-structure-alignment) explains why alignment algorithms and selected pairs matter.
 
-Drag the superposed Cα traces or use arrow keys to rotate them. The position selector highlights a reference residue in iCn3D. The overlay is an independent trace display. The reference coordinates stay intact. The fit requires at least three noncollinear pairs. The alignment is capped at six million cells. Use the result to describe coordinate agreement, without drawing conclusions about stability or activity.
+For public structures, the browser also posts the paired Cα coordinates to `/api/v1/superpose`. Biopython's Superimposer returns aligned points, a rigid transform, RMSD and individual distances. The page cross-checks the two fits and labels the browser fallback when the worker is offline. Comparisons involving a local file stay in the browser. The fit needs at least three noncollinear pairs. Sequence alignment is capped at six million cells.
+
+In the iCn3D overlay, green shows the reference. Blue through red shows increasing displacement on the moving chain. Gray marks unpaired moving residues. Click a spike, use the arrow keys on the chart or pick a matched residue to focus the overlay and select its reference counterpart. A spike is a single distance after the global fit. It cannot establish a change in stability or activity. **Download aligned PDB** saves a display copy of the selected chains as A and B with first-model ATOM records only. Original files remain unchanged. The separate Cα trace view supports dragging and arrow-key rotation.
+
+## Start from files in Stage 01
+
+Drop two PDB or ENT files together to compare them, or open one CSV/TSV trace or PNG image for local inspection. **Sample trace** and **Sample image** show illustrative synthetic examples. Image notes are temporary and disappear on dismissal or reload. These previews do not attach files to the project, diagnose a failure or infer a structural cause.
 
 ## Read confidence in relative placement
 

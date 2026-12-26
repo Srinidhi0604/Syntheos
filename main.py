@@ -20,6 +20,39 @@ app.add_middleware(
 )
 
 
+Coordinate = Annotated[float, Field(ge=-9999, le=9999, allow_inf_nan=False)]
+Point = tuple[Coordinate, Coordinate, Coordinate]
+
+
+class SurfaceFit(BaseModel):
+    # The browser supplies the already matched positions in display order.
+    pairs: list[tuple[Point, Point]] = Field(min_length=3, max_length=6000)
+
+
+@app.post("/api/v1/superpose")
+def superpose(request: SurfaceFit):
+    """Rigidly fit paired C-alpha coordinates. No file writes or model calls."""
+    import numpy as np
+    from Bio.PDB import Superimposer
+    from Bio.PDB.Atom import Atom
+
+    fixed, moving = np.asarray(request.pairs, dtype=float).transpose(1, 0, 2)
+    if any(np.linalg.matrix_rank(x - x.mean(axis=0)) < 2 for x in (fixed, moving)):
+        raise HTTPException(422, "Non-collinear positions required")
+
+    def atoms(points):
+        return [Atom("CA", p, 0., 1., " ", " CA ", i, element="C") for i, p in enumerate(points, 1)]
+
+    fit = Superimposer()
+    fit.set_atoms(atoms(fixed), atoms(moving))
+    rotation, translation = fit.rotran
+    aligned = moving @ rotation + translation
+    distances = np.linalg.norm(fixed - aligned, axis=1)
+    return {"rmsd": float(fit.rms), "distances": distances.tolist(),
+            "aligned": aligned.tolist(), "rotation": rotation.tolist(),
+            "translation": translation.tolist()}
+
+
 class DesignRequest(BaseModel):
     """What a caller may ask for. pdb_id becomes a file name and part of a download URL, so it is held to the shape of a real
     PDB ID, the same shape the page enforces (_run_path below does the same job for a run id). rounds is one model call each:

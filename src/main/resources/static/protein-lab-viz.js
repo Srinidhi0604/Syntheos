@@ -15,7 +15,7 @@ const LabViz=(()=>{
   let paperPins=[],selectedPaper=null,anchor=0,drawToken=0,comparison=[],first=true;
   const status=text=>$('labStatus').textContent=text;
   const target=()=>v.pdbId||v.uniprotAccession||'';
-  let local=null,retargeted=false;
+  let local=null,retargeted=false,referenceText='';
   const picker=LabPicker.create({read,pdb,acc,select:selectTarget,preview,restore});
   function preview(file){
     local={...file,previous:local?.previous||v};
@@ -192,6 +192,7 @@ const LabViz=(()=>{
         text=await res.text();
       }
       if(mine!==token)return;
+      referenceText=text;
       model=local?.model||LabMath.parse(text);if(!model.chains.size)throw Error();
       for(const chain of model.chains.keys())$('labChain').add(new Option(chain||'Blank',chain));
       const protein=[...model.chains].find(([,residues])=>residues.some(r=>r.aa!=='X'));
@@ -677,7 +678,8 @@ const LabViz=(()=>{
   function paint(){
     drawToken++;onPick=null;host.replaceChildren();status('');
     LabAnalysis.mount({rows,local:!!local,project:ctx.project.id,id:target(),pdb:v.pdbId,acc:v.uniprotAccession,chain:v.chainId,
-      needsBrief:()=>!ctx.project.revision,
+      text:referenceText,stage:ctx.stage,needsBrief:()=>!ctx.project.revision,
+      preview,second:local?.second,localName:local?.name,
       selection:()=>selection,focus:items=>{tab('labModel');pick(items)},
       pin:pin=>{v.pins.push({...pin,target:target(),chain:v.chainId,stage:ctx.stage});touch();pins()}});
     if(drawn)pick(selection);

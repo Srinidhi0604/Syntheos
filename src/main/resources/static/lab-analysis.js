@@ -39,6 +39,10 @@ const LabAnalysis=(()=>{
   }
   let previous,open='';
   function mount(ctx){
+    const drop=document.getElementById('labDrop');
+    drop.hidden=ctx.stage!==0;
+    drop.preview=ctx.preview;
+    if(!drop.childElementCount)experiment(drop);
     if(previous?.rows===ctx.rows&&previous.project===ctx.project&&previous.id===ctx.id&&previous.acc===ctx.acc)return;
     previous=ctx;
     const root=document.getElementById('labAnalysis');root.replaceChildren();
@@ -50,6 +54,7 @@ const LabAnalysis=(()=>{
       const id='reviewTool'+panes.length;box.id=id;b.setAttribute('aria-controls',id);
       panes.push({name,box,b,make});
     }
+    root.openTrace=()=>{show('DSF traces');return document.getElementById('reviewTool3')};
     function show(key){
       open=key;
       for(const {name,box,b,make} of panes){
@@ -57,7 +62,7 @@ const LabAnalysis=(()=>{
         if(!box.hidden&&!box.childElementCount)make(box,ctx);
       }
     }
-    show(open);
+    show(ctx.second&&ctx.rows.length?'3D comparison':open);
   }
   function literature(box,ctx){
     add(box,'h3','Find measurement mentions in library text');
@@ -129,7 +134,7 @@ const LabAnalysis=(()=>{
   function compare(box,ctx){
     add(box,'h3','Superpose two chains');
     if(!ctx.rows.length){hint(box,'Choose the first structure in stage 01.');return}
-    hint(box,'Reference · '+(ctx.id||'Private preview')+' / chain '+(ctx.chain||'blank')+'. Choose a related chain for a global sequence match and rigid Cα fit.');
+    hint(box,'Reference · '+(ctx.id||ctx.localName||'Private preview')+' / chain '+(ctx.chain||'blank')+'. Choose a related chain for a global sequence match and rigid Cα fit.');
     const controls=row(box),id=field(controls,'Second PDB ID or UniProt model');
     id.placeholder='PDB or UniProt ID';id.maxLength=10;
     const fetchButton=button(controls,'Load structure',async()=>{
@@ -146,10 +151,11 @@ const LabAnalysis=(()=>{
     });
     let ticket=0;
     readFile(box,'Or open a local PDB in this tab','.pdb,.ent',LabReview.previewLimit,(text,name)=>{
-      ++ticket;load(LabReview.coordinates(text,true),name);
+      ++ticket;load(LabReview.coordinates(text,true),name,true);
     });
     const progress=status(box),output=add(box,'div');
-    function load(text,name){
+    if(ctx.second)load(ctx.second.text,ctx.second.name,true);
+    function load(text,name,privateFile=false){
       const model=LabMath.parse(text);
       output.replaceChildren();
       if(!model.chains.size)throw Error('No recognized ATOM records.');
@@ -157,10 +163,16 @@ const LabAnalysis=(()=>{
       const chain=field(output,'Comparison chain','select');
       for(const [k,rs] of model.chains)chain.add(new Option((k||'Blank')+' · '+rs.length+' residues',k));
       const result=add(output,'div');
-      chain.onchange=()=>{
+      let request=0;
+      chain.onchange=async()=>{
+        const mine=++request;
         result.replaceChildren();
         try{
-          const a=ctx.rows,b=model.chains.get(chain.value),pairs=math.align(a,b),fit=math.fit(pairs);
+          const a=ctx.rows,b=model.chains.get(chain.value),pairs=math.align(a,b);
+          const pending=hint(result,'Matching Cα positions…');
+          const fit=await LabOverlay.fit(pairs,ctx.local||privateFile);
+          if(mine!==request||!result.isConnected)return;
+          pending.textContent=fit.method;
           const identity=pairs.filter(([x,y])=>x.aa===y.aa).length;
           const percent=(n,d)=>(100*n/d).toFixed(1)+'%';
           const grid=add(result,'div',null,'la-stats');
@@ -171,16 +183,18 @@ const LabAnalysis=(()=>{
           const legend=row(result);
           add(legend,'b','● '+(ctx.id||'Local')+' '+ctx.chain,'la-first');
           add(legend,'b','● '+name+' '+chain.value,'la-second');
-          const c=canvas(result,860,490,'Rotatable Cα traces. Use arrow keys to rotate.');
-          const actions=row(result);
+          const scene=add(result,'div');
           const pick=field(result,'Aligned positions · select to highlight the reference in 3D','select');
           pairs.forEach(([r,s],i)=>pick.add(new Option(r.aa+r.resi+' ↔ '+s.aa+s.resi+'   /   '+fit.distances[i].toFixed(2)+' Å',i)));
           pick.selectedIndex=-1;
+          const details=add(result,'details');add(details,'summary','Independent trace view and PNG');
+          const c=canvas(details,860,490,'Rotatable Cα traces. Use arrow keys to rotate.');
+          const actions=row(details);
           const plot=overlay(c,a,b,fit);
-          pick.onchange=()=>{const pair=pairs[pick.selectedIndex];ctx.focus([pair[0]]);plot(pair)};
+          LabOverlay.mount(scene,ctx,text,chain.value,pairs,fit,pick,pair=>{ctx.focus([pair[0]]);plot(pair)});
           button(actions,'Reset rotation',()=>plot(pairs[pick.selectedIndex],true));download(actions,c,'superposition');
-          hint(result,'Drag the Cα traces to rotate. Distances describe this fit only. No activity or stability is inferred.');
-        }catch(e){hint(result,e.message)}
+          hint(result,'Distances describe this fit only. No activity or stability is inferred.');
+        }catch(e){if(mine===request){result.replaceChildren();hint(result,e.message)}}
       };
       chain.onchange();
     }
@@ -284,10 +298,63 @@ const LabAnalysis=(()=>{
     aligned.onchange=scored.onchange=()=>draw(Math.round(+aligned.value)-1,Math.round(+scored.value)-1);
     button(form,'Show pair in 3D',focus);download(form,c,'PAE-'+ctx.acc);draw(0,0);
   }
+  function experiment(drop){
+    const bar=row(drop);add(bar,'strong','Start from a failed experiment');
+    const input=add(drop,'input');input.type='file';input.accept='.csv,.tsv,.png,.pdb,.ent';input.hidden=true;input.multiple=true;
+    button(bar,'Choose file',()=>input.click());
+    const trace=(text,name)=>{
+      const box=document.getElementById('labAnalysis').openTrace();
+      box.showTrace(text,name);box.scrollIntoView({block:'nearest'});
+    };
+    button(bar,'Sample trace',()=>trace('Temperature,Signal\n10,1\n15,2\n20,4\n25,3\n30,7\n35,8\n40,6','Illustrative data · synthetic trace'));
+    hint(drop,'Drop a CSV trace, a PNG gel or two PDB files for comparison. Files stay in this browser.');
+    const info=status(drop),preview=add(drop,'div');
+    function show(img,name){
+      preview.replaceChildren();add(preview,'strong',name);preview.append(img);
+      const notes=field(preview,'Visual observation · temporary note');
+      notes.placeholder='Record a visible feature or lane label';
+      button(preview,'Dismiss',()=>preview.replaceChildren());
+    }
+    button(bar,'Sample image',()=>{
+      const c=canvas(preview,640,240,'Illustrative lane diagram'),g=c.getContext('2d');
+      g.fillStyle='#e4eaf2';g.fillRect(0,0,640,240);g.fillStyle='#425577';
+      for(const [i,y] of [[0,45],[0,85],[0,150],[0,195],[1,65],[2,100],[2,165],[3,65],[4,125],[5,182]])g.fillRect(i*100+42,y,60,8);
+      show(c,'Illustration only · synthetic lanes');
+    });
+    async function open(files){
+      const f=files[0];
+      if(!f)return;
+      info.textContent='';
+      try{
+        if(files.length>1||/\.(pdb|ent)$/i.test(f.name)){
+          if(files.length!==2||files.some(file=>!(/\.(pdb|ent)$/i.test(file.name))||file.size>LabReview.previewLimit))
+            throw Error('Select two PDB or ENT files up to 12 MB each, or one experiment file.');
+          const [first,second]=await Promise.all(files.map(async file=>{
+            const text=LabReview.coordinates(await file.text(),true);
+            return {name:file.name,text,model:LabMath.parse(text)};
+          }));
+          drop.preview({...first,second});
+          return;
+        }
+        if(/\.(csv|tsv)$/i.test(f.name)){
+          if(f.size>5242880)throw Error('CSV limit is 5 MB.');
+          trace(await f.text(),f.name);return;
+        }
+        const h=new DataView(await f.slice(0,24).arrayBuffer());
+        if(f.type!=='image/png'||f.size>8388608||h.byteLength<24||h.getUint32(0)!==0x89504e47||h.getUint32(4)!==0x0d0a1a0a||
+          h.getUint32(16)*h.getUint32(20)>16000000)throw Error('Use CSV, TSV or a PNG up to 8 MB and 16 megapixels.');
+        const img=new Image();img.alt='Local gel image';
+        img.src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(f)});
+        await img.decode();show(img,f.name);
+      }catch(e){info.textContent=e.message||'Cannot read this file.'}
+    }
+    input.onchange=()=>{open([...input.files]);input.value=''};
+    drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();open([...e.dataTransfer.files])};
+  }
   function traces(box){
     add(box,'h3','Fluorescence trace viewer');
     hint(box,'Choose a CSV or TSV with one temperature column and one or more signal columns. The file stays in this tab. Reopen it after changing structures.');
-    readFile(box,'Instrument export · up to 5 MB','.csv,.tsv,.txt',5*1024*1024,(text,name)=>{
+    box.showTrace=(text,name)=>{
       out.replaceChildren();
       const {labels,data}=math.csv(text);
       hint(out,name+' · '+data.length+' readings');
@@ -333,7 +400,8 @@ const LabAnalysis=(()=>{
         }catch(e){hint(panel,e.message)}
       }
       x.onchange=y.onchange=mode.onchange=plot;plot();
-    });
+    };
+    readFile(box,'Instrument export · up to 5 MB','.csv,.tsv,.txt',5*1024*1024,box.showTrace);
     const out=add(box,'div');
   }
   return {mount};
