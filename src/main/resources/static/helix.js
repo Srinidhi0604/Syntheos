@@ -65,6 +65,7 @@ async function mount(host,opt={}){
   const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const u={uTime:{value:opt.time??8},uAspect:{value:1},uPx:{value:1},uSize:{value:opt.size||2.6},uMouse:{value:new T.Vector2(9,9)},uMouseOn:{value:0},
     uDeep:{value:new T.Color(opt.deep||'#2f6b33')},uMid:{value:new T.Color(opt.mid||'#86b245')},uLight:{value:new T.Color(opt.light||css('--lime-deep')||'#d6e57a')}};
+  const tones=()=>{const night=document.documentElement.dataset.theme==='dark';u.uDeep.value.set(opt.deep||(night?'#58ab86':'#2f6b33'));u.uMid.value.set(opt.mid||(night?'#b9de74':'#86b245'));if(!running)renderer.render(scene,cam)};   // on the dark ground the deep green would vanish
   const mat=new T.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:u,transparent:true,depthWrite:false});
   const pts=new T.Points(g,mat);pts.rotation.z=opt.tilt??-.62;pts.rotation.x=.25;scene.add(pts);
 
@@ -84,10 +85,11 @@ async function mount(host,opt={}){
   const vis=()=>document.hidden?stop():go();document.addEventListener('visibilitychange',vis);
   const mm=()=>reduced.matches?(stop(),renderer.render(scene,cam)):go();reduced.addEventListener('change',mm);
   addEventListener('pointermove',move,{passive:true});document.addEventListener('pointerleave',leave);
-  size();renderer.render(scene,cam);go();
+  addEventListener('themechange',tones);
+  size();tones();go();
   requestAnimationFrame(()=>host.classList.add('helix-on'));
   return{destroy(){stop();ro.disconnect();io.disconnect();document.removeEventListener('visibilitychange',vis);reduced.removeEventListener('change',mm);
-    removeEventListener('pointermove',move);document.removeEventListener('pointerleave',leave);g.dispose();mat.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove()}};
+    removeEventListener('pointermove',move);removeEventListener('themechange',tones);document.removeEventListener('pointerleave',leave);g.dispose();mat.dispose();renderer.dispose();renderer.forceContextLoss();cv.remove()}};
 }
 window.Helix={mount};
 })();
