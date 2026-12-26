@@ -3,6 +3,10 @@
 Written against commit `1a09731` (branch `main`) on 2026-12-22 by a read-only audit.
 Every plan is self-contained: an executor needs no other plan and no prior conversation.
 
+**Plan files are deleted once their plan is done.** Every plan below is done, so none remain; this table is the record of what was
+planned, what was decided and what was found. The text of any plan is in git history: `git log --diff-filter=D --format=%h -- plans/`
+lists the commit that removed them, and `git show <that commit>^:plans/NNN-name.md` reads one.
+
 ## How these were produced
 
 Four read-only audits (correctness, security, tests/tooling, architecture/performance)
@@ -40,43 +44,43 @@ After that, plans within a tier are independent and may run in any order or in p
 
 | # | Plan | Tier | Effort | Status |
 |---|---|---|---|---|
-| 001 | [Verification baseline: CI, Maven wrapper, JDK pin, runnable regressions](001-verification-baseline.md) | 0 | S | DONE |
-| 002 | [Stop exposing the library: untrack live data, settle the deployment posture](002-untrack-live-data.md) | 1 | S | DONE |
-| 003 | [Python service: CORS default and Agnes key name](003-python-service-config.md) | 1 | S | DONE |
-| 004 | [Design pipeline metrics contract](004-design-metrics-contract.md) | 2 | S | DONE |
-| 005 | [composite_score must rank on the metrics it claims](005-composite-score.md) | 2 | M | DONE |
-| 006 | [AiUsageGuard: fail closed, charge once per call](006-ai-usage-guard.md) | 2 | S | DONE |
-| 007 | [Server-side SSRF allowlist for fetched PDF URLs](007-ssrf-allowlist.md) | 1 | S | DONE |
-| 008 | [Reject non-http(s) URLs in templates and JS; add CSP](008-url-scheme-and-csp.md) | 1 | S | DONE |
-| 009 | [CSV formula injection in both exports](009-csv-injection.md) | 1 | S | DONE |
-| 010 | [VariantNotation: stop reading T47D as a variant](010-variant-notation-t47d.md) | 2 | S | DONE |
-| 011 | [One definition of quote provenance](011-quote-provenance.md) | 3 | M | DONE |
-| 012 | [One DOI normaliser](012-doi-normaliser.md) | 2 | S | DONE |
-| 013 | [Cheap performance wins on hot read paths](013-cheap-perf-wins.md) | 3 | S | DONE |
-| 014 | [Workspace write amplification and session retention](014-workspace-writes.md) | 4 | M | DONE |
-| 015 | [Input-parsing robustness and stale import write-back](015-parsing-robustness.md) | 2 | M | DONE |
-| 016 | [Front-end consolidation](016-frontend-consolidation.md) | 4 | M | DONE (last two ad-hoc wrappers converted; Protein Lab and Benchmarks walked with the console, other pages checked for a 200 only) |
-| 017 | [Tests for the anti-fabrication seam](017-integrity-tests.md) | 5 | M | DONE |
-| 018 | [Documentation drift and orphaned checks](018-docs-and-orphans.md) | 4 | S | DONE (Option A: both export checks run against a jar started on a spare port over a seeded library) |
-| 019 | [Architecture debt, staged](019-architecture-debt.md) | 6 | L | DONE |
-| 020 | [Handwritten notes, and a Tools section that explains itself](020-handwritten-notes.md) | – | L | DONE |
-| 021 | [The verdict must not print "none contradict it" when a paper pointed the other way](021-verdict-unverified-counterclaim.md) | – | S | DONE |
-| 022 | [Private note runs must not leak through the protein evidence routes](022-private-runs-leak-through-evidence.md) | – | S | DONE |
-| 023 | [A Word upload's typed text must survive a second reading](023-word-typed-text-survives-reread.md) | – | S | DONE |
-| 024 | [An interrupted research run must be reported as failed, not left running forever](024-recover-interrupted-research-runs.md) | – | S | DONE |
-| 025 | [When both strong page readers hit their daily cap mid-read, try the lite ones](025-lite-readers-after-strong-cap.md) | – | S | DONE |
-| 026 | [Network calls must not run while the global workspace lock is held](026-workspace-lock-holds-network.md) | – | L | DONE |
-| 027 | [A routine saved as "monthly" silently runs weekly](027-monthly-routine-runs-weekly.md) | – | S | DONE |
-| 028 | [Background workers write stale `Paper` objects back](028-stale-paper-write-back.md) | – | M | DONE (one extra method on WorkspaceService; see the commit) |
-| 029 | [Reusing an earlier reading drops the "quick reading" warning](029-reused-reading-loses-warning.md) | – | S | DONE |
-| 030 | [Word text boxes are extracted twice](030-word-text-boxes-extracted-twice.md) | – | S | DONE (hand-written XML only: no Word on this machine) |
-| 031 | [A scheduled note retry fires hours late after the Mac sleeps](031-scheduled-retry-fires-late-after-sleep.md) | – | M | DONE (clock gap measured: 1,118,043 s behind) |
-| 032 | [The private-notes provider override rides a ThreadLocal](032-provider-override-rides-a-threadlocal.md) | 3 | M | TODO |
-| 033 | [`NotesController` has no test](033-notes-controller-has-no-test.md) | 3 | M | TODO |
-| 034 | [The Python benchmark service has no tests](034-python-service-has-no-tests.md) | 3 | M | TODO |
-| 035 | [Python dependencies float, and one import is undeclared](035-python-dependencies-unpinned-and-one-undeclared.md) | 4 | S | TODO |
-| 036 | [Neither server checks the Host header](036-no-host-allowlist-on-either-server.md) | 2 | M | TODO (not reproduced) |
-| 037 | [`pdb_id` reaches a file path unvalidated, `rounds` has no ceiling](037-unvalidated-pdb-id-and-unbounded-rounds.md) | 2 | S | TODO |
+| 001 | Verification baseline: CI, Maven wrapper, JDK pin, runnable regressions | 0 | S | DONE |
+| 002 | Stop exposing the library: untrack live data, settle the deployment posture | 1 | S | DONE |
+| 003 | Python service: CORS default and Agnes key name | 1 | S | DONE |
+| 004 | Design pipeline metrics contract | 2 | S | DONE |
+| 005 | composite_score must rank on the metrics it claims | 2 | M | DONE |
+| 006 | AiUsageGuard: fail closed, charge once per call | 2 | S | DONE |
+| 007 | Server-side SSRF allowlist for fetched PDF URLs | 1 | S | DONE |
+| 008 | Reject non-http(s) URLs in templates and JS; add CSP | 1 | S | DONE |
+| 009 | CSV formula injection in both exports | 1 | S | DONE |
+| 010 | VariantNotation: stop reading T47D as a variant | 2 | S | DONE |
+| 011 | One definition of quote provenance | 3 | M | DONE |
+| 012 | One DOI normaliser | 2 | S | DONE |
+| 013 | Cheap performance wins on hot read paths | 3 | S | DONE |
+| 014 | Workspace write amplification and session retention | 4 | M | DONE |
+| 015 | Input-parsing robustness and stale import write-back | 2 | M | DONE |
+| 016 | Front-end consolidation | 4 | M | DONE (last two ad-hoc wrappers converted; Protein Lab and Benchmarks walked with the console, other pages checked for a 200 only) |
+| 017 | Tests for the anti-fabrication seam | 5 | M | DONE |
+| 018 | Documentation drift and orphaned checks | 4 | S | DONE (Option A: both export checks run against a jar started on a spare port over a seeded library) |
+| 019 | Architecture debt, staged | 6 | L | DONE |
+| 020 | Handwritten notes, and a Tools section that explains itself | – | L | DONE |
+| 021 | The verdict must not print "none contradict it" when a paper pointed the other way | – | S | DONE |
+| 022 | Private note runs must not leak through the protein evidence routes | – | S | DONE |
+| 023 | A Word upload's typed text must survive a second reading | – | S | DONE |
+| 024 | An interrupted research run must be reported as failed, not left running forever | – | S | DONE |
+| 025 | When both strong page readers hit their daily cap mid-read, try the lite ones | – | S | DONE |
+| 026 | Network calls must not run while the global workspace lock is held | – | L | DONE |
+| 027 | A routine saved as "monthly" silently runs weekly | – | S | DONE |
+| 028 | Background workers write stale `Paper` objects back | – | M | DONE (one extra method on WorkspaceService; see the commit) |
+| 029 | Reusing an earlier reading drops the "quick reading" warning | – | S | DONE |
+| 030 | Word text boxes are extracted twice | – | S | DONE (hand-written XML only: no Word on this machine) |
+| 031 | A scheduled note retry fires hours late after the Mac sleeps | – | M | DONE (clock gap measured: 1,118,043 s behind) |
+| 032 | The private-notes provider override rides a ThreadLocal | 3 | M | DONE (the provider now rides on `Model`; per-paper extraction and the report prompt also read the provider and were moved too, which the plan had not seen) |
+| 033 | `NotesController` has no test | 3 | M | DONE (six rules, six deliberate breakages, six matching failures; the happy path of `send` is not covered, it needs an Agnes key) |
+| 034 | The Python benchmark service has no tests | 3 | M | DONE (CI now installs the lock and imports every module; the tests pin behaviour, not correctness) |
+| 035 | Python dependencies float, and one import is undeclared | 4 | S | DONE (lock file resolved on Python 3.11; the worker image is 3.12 and was not built, because Docker was not running) |
+| 036 | Neither server checks the Host header | 2 | M | DONE (a foreign Host with a matching Origin did pass both servers; a real rebinding browser was never arranged, so this is defence against an unproven path; Compose runs not done, run natively instead) |
+| 037 | `pdb_id` reaches a file path unvalidated, `rounds` has no ceiling | 2 | S | DONE (the traversal was not reachable on this machine: RCSB answers 404 first, so it was an unenforced contract, not a demonstrated write) |
 
 ### Plans 021–037 — a later audit, against `ae2d4f8`
 
@@ -98,13 +102,11 @@ audit established the concrete user-visible consequence (an endlessly polling br
 run that can never be given up on or have gaps found), so it is now planned rather than
 accepted. The other rejected claims stand as written; do not re-audit them.
 
-**Plans 026–031** are the rest of that audit's user-visible findings, written and executed
-after 021–025 landed. **Plans 032–037** are the six findings the audit recorded but left
-unplanned: the deferred debt named above, the two test gaps, and three smaller items. They
-are written against commit `83550ca` rather than `ae2d4f8`, because the code had moved by
-then — every line reference in them was re-derived against that commit, not copied from the
-audit. Plan 036 is the only one in the set whose premise was never reproduced, and it says
-so in its own first section; its step 1 is to reproduce it or withdraw it.
+**Plans 026–031** are the rest of that audit's user-visible findings, written and executed after 021–025 landed. **Plans 032–037** are
+the six findings the audit recorded but left unplanned: the deferred debt named above, the two test gaps, and three smaller items. They
+were written against commit `83550ca` and executed afterwards. Plan 036 was the only one whose premise had never been reproduced. Its
+cheap half was: a foreign `Host` with a matching `Origin` passed both servers. Its expensive half, a real browser rebound to this
+machine, was not arranged, so the change is recorded as defence against an unproven path.
 
 ## Considered and rejected
 
