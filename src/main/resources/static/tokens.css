@@ -4,14 +4,14 @@
 @font-face{font-family:Newsreader;font-style:normal;font-weight:200 800;font-display:swap;src:url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations'),url('/fonts/newsreader-latin-wght-normal.woff2') format('woff2')}
 @font-face{font-family:Newsreader;font-style:italic;font-weight:200 800;font-display:swap;src:url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2-variations'),url('/fonts/newsreader-latin-wght-italic.woff2') format('woff2')}
 
-:root{
+:root,[data-theme=light]{                          /* the attribute also marks paper that stays light inside a dark page */
   color-scheme:light;
   /* Type */
   --font:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
   --serif:Newsreader,Georgia,serif;                 /* written reports and large quotes only */
   --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
   /* Ground and surfaces: clinical mint-white, white cards, pale sage wells */
-  --bg:#f3f7f4;--surface:#ffffff;--raised:#e9f1ec;--hover:#dfe9e3;
+  --bg:#f3f7f4;--surface:#ffffff;--raised:#e9f1ec;--hover:#dfe9e3;--glow:#fbfdf6;
   --line:#d3e0d8;--hair:rgba(16,58,50,.10);--line-input:#7a8f87;
   /* Text */
   --ink:#0d1f1b;--ink-2:#354a43;--muted:#56695f;
@@ -35,6 +35,20 @@
   --ease:cubic-bezier(.22,1,.36,1);--ease-io:cubic-bezier(.65,0,.35,1);--t-fast:.12s;--t-base:.22s;
   /* Names the older page stylesheets still use */
   --teal:var(--accent);--teal-2:var(--accent);--deep:var(--ink);--soft:var(--surface);
+}
+/* The same roles at night: deep teal ground, mint text. theme.js sets the attribute. Stylesheets give one-off colours a night value with light-dark(). */
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0a1613;--surface:#10211d;--raised:#172c27;--hover:#1f3832;--glow:#12342e;
+  --line:#29433c;--hair:rgba(210,240,228,.10);--line-input:#6f8b82;
+  --ink:#eaf5f0;--ink-2:#c0d3cb;--muted:#92a9a0;
+  --accent:#70d2c2;--accent-deep:#9ce3d7;--on-accent:#06201b;--accent-soft:color-mix(in srgb,var(--accent) 13%,transparent);
+  --ribbon:#a6cf6c;--ribbon-soft:color-mix(in srgb,var(--ribbon) 13%,transparent);
+  --btn:#1a7a71;--btn-hover:#1d827a;
+  --risk:#ff9f91;--risk-soft:color-mix(in srgb,#ff9f91 12%,transparent);--risk-line:color-mix(in srgb,#ff9f91 34%,transparent);
+  --ok:#7cd9a7;--ok-soft:color-mix(in srgb,#7cd9a7 12%,transparent);
+  --warn:#efc266;--warn-soft:color-mix(in srgb,#efc266 13%,transparent);--warn-line:color-mix(in srgb,#efc266 34%,transparent);
+  --scrim:rgba(2,9,7,.62);--shadow-pop:0 24px 60px rgba(0,0,0,.5),0 0 0 1px var(--hair);--shadow-soft:0 1px 2px rgba(0,0,0,.4);
 }
 
 /* Page changes: the browser cross-fades between documents and lifts the new one in (cross-document view transitions; ignored where unsupported) */
