@@ -12,10 +12,10 @@ const root=new URL('..',import.meta.url),running=new Set(),dirs=[];
 after(()=>{for(const p of running)p.kill();for(const d of dirs)try{rmSync(d,{recursive:true,force:true,maxRetries:5,retryDelay:100})}catch{}});
 const folder=()=>{const d=mkdtempSync(join(tmpdir(),'syntheos-auth-'));dirs.push(d);return d};
 const freePort=()=>new Promise(ok=>{const s=net.createServer().listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>ok(port))})});
-async function start(dir,core){
+async function start(dir,core,more={}){
   const port=await freePort(),dead=await freePort();
   const p=spawn(process.execPath,['--import','./platform/auth.mjs','platform/server.mjs'],{cwd:root,stdio:['ignore','ignore','pipe'],
-    env:{...process.env,PORT:port,BIND:'127.0.0.1',CORE_URL:'http://127.0.0.1:'+(core??dead),WORKER_URL:'http://127.0.0.1:'+dead,PLATFORM_DATA:dir,PROJECT_DATA:join(dir,'projects')}});
+    env:{...process.env,PORT:port,BIND:'127.0.0.1',CORE_URL:'http://127.0.0.1:'+(core??dead),WORKER_URL:'http://127.0.0.1:'+dead,PLATFORM_DATA:dir,PROJECT_DATA:join(dir,'projects'),...more}});
   running.add(p);let log='';p.stderr.on('data',d=>log+=d);
   const base='http://127.0.0.1:'+port;
   for(let i=0;;i++){if(await fetch(base+'/api/auth/status').then(r=>r.ok,()=>false))break;if(i>150||p.exitCode!==null)throw Error('Gateway did not start: '+log);await new Promise(r=>setTimeout(r,100))}
@@ -103,4 +103,21 @@ test('the app is told who signed in, and a browser cannot claim to be someone el
     for(const path of ['/api/notes','/api/papers','//api/notes'])assert.notEqual(await fetch(base+path,{headers:{'X-Syntheos-User':'bo@x.org'}}).then(r=>r.text()),'"bo@x.org"',path);
     assert.equal(await ask('/api/notes',{'X-Syntheos-User':'bo@x.org'}),null);
   }finally{app.close();app.closeAllConnections()}
+});
+
+test('a write must be addressed to a name this server answers to, however well its Origin agrees',async()=>{
+  // Origin and Host both come from the page, so a page whose DNS name was re-pointed here sends two that match.
+  const {base}=await start(folder(),undefined,{SYNTHEOS_ALLOWED_HOSTS:'lab.example.org'});
+  const url=new URL(base);
+  const write=(host,origin)=>new Promise((ok,fail)=>{
+    const req=http.request({host:url.hostname,port:url.port,path:'/api/notes/blank',method:'POST',headers:{host,'content-type':'application/json',...(origin&&{origin})}},res=>{
+      let body='';res.on('data',d=>body+=d).on('end',()=>ok({status:res.statusCode,body}))});
+    req.on('error',fail);req.end('{}');
+  });
+  const foreign=await write('evil.test:8080','http://evil.test:8080');
+  assert.equal(foreign.status,403);assert.ok(JSON.parse(foreign.body).error.includes('"evil.test:8080"'),'the answer names the host it refused');
+  assert.equal((await write('localhost:8080','http://evil.test:8080')).status,403,'a foreign Origin is still refused');
+  for(const host of ['localhost:18086','127.0.0.1:8080','[::1]:8080','lab.example.org'])
+    assert.notEqual((await write(host,'http://'+host)).status,403,host);
+  assert.notEqual((await write('evil.test:8080')).status,403,'no Origin is left alone, as the gateway\'s own proxying and the Compose checks send none');
 });

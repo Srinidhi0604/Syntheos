@@ -29,6 +29,16 @@ test('a write from another site is refused on both runtimes',()=>{
   assert.ok(/getHeader\("Origin"\)/.test(headers)&&/SC_FORBIDDEN/.test(headers),'the Java app checks Origin on writes');
 });
 
+test('a write must name a host this server answers to, on both runtimes',()=>{
+  // Origin and Host both come from the page, so they agree on a page whose DNS name was re-pointed here. The Host must also be ours.
+  const gateway=read('platform/server.mjs');
+  assert.ok(/allowedHosts\.has\(hostName\(req\.headers\.host\)\)/.test(gateway)&&/SYNTHEOS_ALLOWED_HOSTS/.test(gateway),'the gateway checks Host against a list');
+  assert.ok(/'core'/.test(gateway),'the Compose service name stays on the list, or project-check against core:8081 breaks');
+  const headers=read('src/main/java/dev/litreview/web/SecurityHeaders.java');
+  assert.ok(/hosts\.contains\(hostName\(host\)\)/.test(headers)&&/SYNTHEOS_ALLOWED_HOSTS/.test(headers)&&/"core"/.test(headers),'the Java app checks Host against the same list');
+  assert.ok(read('README.md').includes('| `SYNTHEOS_ALLOWED_HOSTS` |'),'the setting is documented in the environment table');
+});
+
 test('the app listens on this machine only, because it trusts the signed-in header',()=>{
   // Anyone who can reach this port is anyone they name in X-Syntheos-User, so the address is part of the privacy story.
   assert.match(read('src/main/resources/application.properties'),/^server\.address=127\.0\.0\.1$/m,
