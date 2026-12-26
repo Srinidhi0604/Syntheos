@@ -1,8 +1,8 @@
-/* Sign-in page: a sheet of liquid with two surfaces, each a column of damped springs, that crosses the card to swap the forms.
+/* Sign-in page: a soft body of slime that crosses the card to swap the forms.
    The page works without the motion: the swap, the request and the way in never wait for a frame to be drawn. */
 (function(){
 'use strict';
-const $=s=>document.querySelector(s),card=$('.card'),svg=$('.liquid'),wave=$('#wave'),glass=$('.glass'),tint=$('#tint');
+const $=s=>document.querySelector(s),card=$('.card'),svg=$('.liquid'),wave=$('#wave'),glass=$('.glass');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),phone=matchMedia('(max-width:760px)');
 
 /* On a first visit the graphics card needs up to a second before it can draw this page. Keep the previous page up until frames flow,
@@ -18,59 +18,85 @@ addEventListener('pagereveal',async e=>{
 });
 
 /* ---------- The liquid ---------- */
-const N=30,DT=1/120,OUT=.24;                                   // nodes per surface, step, how far past the card a hidden surface rests
-const edge=(p,flip)=>({p,to:p,v:0,flip,phase:flip?2:0,x:new Float64Array(N),w:new Float64Array(N)});
-const split=()=>phone.matches?.345:.5;
-const rest=()=>({in:[-OUT,split()],up:[1-split(),1+OUT],open:[-OUT,1+OUT]})[card.dataset.mode];
-const left=edge(-OUT,1),right=edge(split(),0),lines=[.16,.34,.52,.7,.86].map(at=>{
-  const el=document.createElementNS('http://www.w3.org/2000/svg','path');$('.liquid .lines').append(el);return{at,el}});
-let clock=0,last=0,debt=0,W=1,H=1,late=0;
+/* A loop of points around one soft body. x runs across the card (down it on phones) and y along the border, both in card lengths.
+   Its weight pulls it to the side it belongs on, its volume is kept, and walls just outside the card hold it, so it always settles filling its half. */
+const N=84,DT=1/120,OUT=.07,PAD=.1,NEAR=.05;   // points, step, how far outside the card the walls stand, thinnest neck or gap
+const X=new Float64Array(N),Y=new Float64Array(N),U=new Float64Array(N),V=new Float64Array(N),A=new Float64Array(N),B=new Float64Array(N);
+const split=()=>phone.matches?.345:.5,rnd=(a,b)=>a+Math.random()*(b-a);
+let clock=0,last=0,debt=0,W=1,H=1,tall=1,side=-1,t=9,full=1,reach=[],grip=[];
+const lumps=(list,y)=>{let s=0;for(const [at,wide,high] of list)s+=high*Math.exp(-(((y/tall-at)/wide)**2));return s};
+/* Uneven on purpose: each run picks its own places, widths and strengths */
+const scatter=(n,low,high)=>{const o=rnd(0,1);return Array.from({length:n},(_,i)=>[(o+i+rnd(-.28,.28))/n%1,rnd(.05,.13),rnd(low,high)])};
+const creep=y=>.013*Math.sin(y*5+clock*.53+2*Math.sin(clock*.31))+.007*Math.sin(y*11-clock*.83+Math.sin(clock*.47));
+const goal=()=>card.dataset.mode==='open'?1.06*(1+2*OUT)*(tall+2*PAD):(split()+OUT)*(tall+2*PAD);
 
-function step(e){
-  e.v+=(46*(e.to-e.p)-10.8*e.v)*DT;e.p+=e.v*DT;
+function step(){
+  const lo=-OUT,hi=1+OUT,top=tall+PAD,open=card.dataset.mode==='open',level=side<0?split():1-split();
+  t+=DT;clock+=DT;
+  // it gathers for a moment before it goes, and swells a little on the way
+  const pull=t<.09?0:Math.min(1,(t-.09)/.12)*(open?4:21),puff=t<.1?-.05*Math.sin(t*31.4):t<.8?.2*Math.sin((t-.1)*4.49):0;
+  let area=0,loose=0;
   for(let i=0;i<N;i++){
-    const u=i/(N-1),x=e.x[i],push=e.v*(6.6*Math.sin(u*6.6+e.phase)+3.4*Math.sin(u*11+e.phase*1.7));
-    const pull=(e.x[i-1]??x)+(e.x[i+1]??x)-2*x;
-    e.w[i]+=(push-70*x+210*pull-10.5*e.w[i])*DT;
+    const p=(i+N-1)%N,q=(i+1)%N,dx=X[q]-X[p],dy=Y[q]-Y[p],len=Math.hypot(dx,dy)||1e-6,nx=dy/len,ny=-dx/len;   // the outward normal
+    const lx=X[p]+X[q]-2*X[i],ly=Y[p]+Y[q]-2*Y[i],g=(i+N-3)%N,h=(i+3)%N,wx=X[g]+X[h]-2*X[i],wy=Y[g]+Y[h]-2*Y[i],ahead=side*nx;   // the skin: measured wide, so it irons out small creases
+    const deep=open?1:side*(X[i]-level)-creep(Y[i]),drag=deep<0?-side*pull*deep:0;   // short of the border it is dragged across, beyond it it presses outwards
+    const load=(deep>0?pull*deep:0)+(ahead>0?ahead*lumps(reach,Y[i])*(open?.5:1)*(t<.09?0:Math.max(0,1-t/.6)):0)+18*((wx+4*lx)*nx+(wy+4*ly)*ny);
+    A[i]=U[i]+(drag+nx*load+45*(U[p]+U[q]-2*U[i])-3.6*U[i])*DT;B[i]=V[i]+(ny*load+45*(V[p]+V[q]-2*V[i])-3.6*V[i])*DT;
   }
-  for(let i=0;i<N;i++)e.x[i]+=e.w[i]*DT;
+  for(let i=0;i<N;i++){U[i]=A[i];V[i]=B[i];X[i]+=U[i]*DT;Y[i]+=V[i]*DT}
+  for(let i=0;i<N;i++){                                        // slide the points along the outline so they stay evenly spaced, and iron out creases
+    const p=(i+N-1)%N,q=(i+1)%N,dx=X[q]-X[p],dy=Y[q]-Y[p],lx=X[p]+X[q]-2*X[i],ly=Y[p]+Y[q]-2*Y[i],s=.38*(lx*dx+ly*dy)/(dx*dx+dy*dy||1e-9);
+    X[i]+=dx*s+.13*lx;Y[i]+=dy*s+.13*ly;
+  }
+  for(let i=0;i<N;i++){
+    const p=(i+N-1)%N,q=(i+1)%N;area+=X[i]*Y[q]-X[q]*Y[i];
+    A[i]=(Y[q]-Y[p])/2;B[i]=(X[p]-X[q])/2;
+    if(X[i]>lo&&X[i]<hi&&Y[i]>-PAD&&Y[i]<top)loose+=Math.hypot(A[i],B[i]);
+  }
+  full+=(goal()*(open?1:1+puff)-full)*DT*(open?3.4:30);
+  const fix=Math.max(-.006,Math.min(.006,(full-area/2)/Math.max(loose,.1)*.5));
+  for(let i=0;i<N;i++){
+    const l=Math.hypot(A[i],B[i])||1e-6,fx=A[i]/l*fix,fy=B[i]/l*fix;
+    X[i]+=fx;Y[i]+=fy;U[i]+=fx/DT;V[i]+=fy/DT;
+    if((side>0?X[i]-lo:hi-X[i])<.02&&t<.1+lumps(grip,Y[i])){X[i]=side>0?lo:hi;U[i]=V[i]=0}   // it clings to the wall it is leaving, longer in some places
+    if(X[i]<lo||X[i]>hi){X[i]=X[i]<lo?lo:hi;U[i]=0;V[i]*=.9}
+    if(Y[i]<-PAD||Y[i]>top){Y[i]=Y[i]<top?-PAD:top;V[i]=0;U[i]*=.97}
+  }
+  for(let i=0;i<N;i++)for(let j=i+4;j<N&&j<i+N-3;j++){         // the outline never touches itself
+    const dx=X[j]-X[i],dy=Y[j]-Y[i],d2=dx*dx+dy*dy;if(d2>NEAR*NEAR)continue;
+    const d=Math.sqrt(d2)||1e-6,s=.4*(NEAR-d)/d,m=Math.min(0,(U[j]-U[i])*dx+(V[j]-V[i])*dy)/(d2||1e-9)/2;
+    X[i]-=dx*s;Y[i]-=dy*s;X[j]+=dx*s;Y[j]+=dy*s;U[i]+=dx*m;V[i]+=dy*m;U[j]-=dx*m;V[j]-=dy*m;
+  }
 }
-const swell=(e,u)=>(e.flip?-1:1)*(.034*Math.sin((u*1.3-.38)*Math.PI)+.006*Math.sin(u*5+clock*1.1))+.004*Math.sin(u*9-clock*.8);
-const surface=e=>Array.from({length:N},(_,i)=>e.p+e.x[i]+swell(e,i/(N-1)));
-const spot=(at,i)=>{const a=at*(phone.matches?H:W),b=i/(N-1)*((phone.matches?W:H)+48)-24;   // runs past the card, so its ends never show
-  return phone.matches?[b,a]:[a,b]};
-/* A smooth curve through the midpoints of the nodes */
-function trace(xs,back){
-  const p=xs.map(spot);if(back)p.reverse();
-  let d=p[0].map(n=>n.toFixed(1)).join(' ');
-  for(let i=1;i<N-1;i++)d+=`Q${p[i][0].toFixed(1)} ${p[i][1].toFixed(1)} ${((p[i][0]+p[i+1][0])/2).toFixed(1)} ${((p[i][1]+p[i+1][1])/2).toFixed(1)}`;
-  return d+'L'+p[N-1].map(n=>n.toFixed(1)).join(' ');
-}
+/* A smooth closed curve through the midpoints of the points */
 function draw(){
-  const a=surface(left),b=surface(right);
-  wave.setAttribute('d','M'+trace(a)+'L'+trace(b,true)+'Z');
-  for(const {at,el} of lines){
-    el.setAttribute('d','M'+trace(a.map((x,i)=>x+(b[i]-x)*at+.007*Math.sin(i*.33+at*9+clock*.6))));
-    el.style.opacity=.06+.12*at;
+  const at=i=>phone.matches?[Y[i]*H,X[i]*H]:[X[i]*W,Y[i]*W],f=n=>n.toFixed(1);let d='',[x,y]=at(N-1);
+  for(let i=0;i<=N;i++){const [a,b]=at(i%N),m=f((x+a)/2)+' '+f((y+b)/2);d+=i?`Q${f(x)} ${f(y)} ${m}`:'M'+m;x=a;y=b}
+  wave.setAttribute('d',d+'Z');
+}
+/* At rest at once: the points spread evenly around the half it belongs on */
+function lay(){
+  const open=card.dataset.mode==='open',a=side<0||open?-OUT:1-split(),w=open?1+2*OUT:split()+OUT,h=tall+2*PAD;
+  for(let i=0;i<N;i++){
+    let s=i/N*2*(w+h),x=0,y=0;if(s<w)x=s;else if((s-=w)<h){x=w;y=s}else if((s-=h)<w){x=w-s;y=h}else y=h-(s-w);
+    X[i]=a+x;Y[i]=y-PAD;U[i]=V[i]=0;if(!open&&(side<0?x===w:x===0))X[i]+=side*creep(Y[i]);
   }
+  full=goal();t=9;draw();
 }
 function frame(now){
   debt=Math.min(debt+(now-last)/1000,.05);last=now;
-  for(;debt>=DT;debt-=DT){clock+=DT;step(left);step(right)}
+  for(;debt>=DT;debt-=DT)step();
   draw();requestAnimationFrame(frame);
 }
-/* The surface in front leaves at once and the one behind follows, from wherever both are now */
+/* The weight changes sides and the body follows from whatever shape and speed it has now */
 function flow(){
-  const [l,r]=rest();clearTimeout(late);
-  if(reduced.matches){for(const [e,to] of [[left,l],[right,r]]){e.p=e.to=to;e.v=0;e.x.fill(0);e.w.fill(0)}draw();return}
-  const first=()=>{left.to=l;left.phase=Math.random()*6},second=()=>{right.to=r;right.phase=Math.random()*6};
-  if(card.dataset.mode==='up'){second();late=setTimeout(first,300)}else{first();late=setTimeout(second,card.dataset.mode==='open'?0:300)}
+  side=card.dataset.mode==='open'?-side:card.dataset.mode==='up'?1:-1;t=0;
+  reach=scatter(3,10,130);grip=scatter(3,.3,.7);
+  if(reduced.matches)lay();
 }
 function size(){
-  W=card.clientWidth||1;H=card.clientHeight||1;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-  tint.setAttribute('x2',phone.matches?0:1);tint.setAttribute('y2',phone.matches?1:0);   // the glass thins towards the surface, whichever way it faces
-  [left.to,right.to]=rest();if(reduced.matches){left.p=left.to;right.p=right.to}
-  clearTimeout(late);draw();
+  W=card.clientWidth||1;H=card.clientHeight||1;tall=phone.matches?W/H:H/W;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  lay();
 }
 new ResizeObserver(size).observe(card);size();glass.hidden=false;
 if(!reduced.matches)requestAnimationFrame(t=>{last=t;frame(t)});
