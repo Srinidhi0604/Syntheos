@@ -897,6 +897,7 @@ strip.addEventListener('keydown',e=>{
   else if(e.key==='Enter'||e.key===' '){e.preventDefault();select(state.cur<0?0:state.cur,e.shiftKey)}
 });
 let resizeTimer;
+window.addEventListener('themechange',()=>{if(!$('confPanel').hidden)drawConfidencePlot();if(!$('paeCanvas').hidden)drawPae()});
 window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{if(!$('confPanel').hidden)drawConfidencePlot();if(!$('paeCanvas').hidden)drawPae()},120)});
 
 /* ---------- start ---------- */

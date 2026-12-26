@@ -94,6 +94,8 @@ function renderChart(body,artifact){
   }).catch(()=>{holder.textContent='The chart library could not be loaded. Reload to try again.'});
 }
 
+window.addEventListener('themechange',()=>{if(chartView)renderCanvas()});   // charts carry their colours inside, so draw them again
+
 /* ---- evidence table ---- */
 const table={sort:'Paper',descending:false,filter:'',columnFilters:{},selected:new Set(),session:null};
 

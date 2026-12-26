@@ -169,6 +169,7 @@ function drawPins(c){
     c.fill();c.strokeStyle=info.status==='unclear'?muted:edge;c.lineWidth=info.status==='unclear'?1.3:1;c.stroke();
   }
 }
+window.addEventListener('themechange',drawMap);
 const cellAt=ev=>{
   const r=canvas.getBoundingClientRect(),x=ev.clientX-r.left-LABEL,y=ev.clientY-r.top-TOP;
   if(x<0)return null;
