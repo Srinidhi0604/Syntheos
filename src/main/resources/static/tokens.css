@@ -68,3 +68,18 @@
 
 /* Display protein canvas (ribbon.js) fills whatever element it is mounted in */
 .ribbon-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* The theme switch (theme.js). Its two sides move one after the other, so the knob stretches like a drop on the way across; the sun is bitten into a moon. */
+theme-toggle{flex:none;display:inline-flex}
+theme-toggle button{position:relative;display:block;width:52px;height:28px;margin:0;padding:0;border:0;border-radius:var(--r-pill);background:var(--hover);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer}
+theme-toggle button::before{content:'';position:absolute;inset:-8px -4px}   /* a 44px target */
+.tt-live{position:absolute;inset:0}
+.tt-knob{position:absolute;top:3px;bottom:3px;left:3px;right:27px;border-radius:99px;background:#fff;color:#0d1f1b;box-shadow:0 1px 3px rgba(6,24,20,.28);transition:left .24s .02s cubic-bezier(.3,.8,.3,1),right .34s .1s cubic-bezier(.3,.8,.3,1),background-color .3s .1s}
+[aria-checked=true] .tt-knob{left:27px;right:3px;background:var(--lime);transition:right .24s .02s cubic-bezier(.3,.8,.3,1),left .34s .1s cubic-bezier(.3,.8,.3,1),background-color .3s .1s}
+.tt-knob svg{position:absolute;inset:0;margin:auto;width:18px;height:18px;fill:currentColor}
+.tt-knob svg *{transform-box:view-box;transform-origin:12px 12px;transition:transform .42s .06s var(--ease)}
+.tt-rays{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.tt-cut{transform:translate(16px,-14px)}
+[aria-checked=true] .tt-rays{transform:rotate(60deg) scale(0)}
+[aria-checked=true] .tt-core{transform:scale(1.75)}
+[aria-checked=true] .tt-cut{transform:translate(4px,-3.4px)}

@@ -52,6 +52,8 @@ html.side-collapsed .side-sub{display:flex}
 .side-foot{margin-top:auto;flex:none;display:flex;flex-direction:column;gap:2px;padding:10px;border-top:1px solid var(--hair)}
 .side .me{color:var(--muted);font-size:13px}
 .side .icon{color:var(--muted)}
+.side .me{padding-right:4px}.side .me theme-toggle{margin-left:auto}
+html.side-collapsed .side .me>.i{display:none}html.side-collapsed .side .me theme-toggle{margin:0}
 .side-cmd{display:flex;align-items:center;gap:12px;height:38px;margin:0 10px 8px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-pill);background:transparent;color:var(--muted);font-size:13px;text-align:left;white-space:nowrap}
 .side-cmd:hover{background:var(--raised);color:var(--ink)}
 .side-cmd kbd{margin-left:auto;font:500 11px var(--font);color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
@@ -60,7 +62,7 @@ html.side-collapsed .side .t,html.side-collapsed .side-label,html.side-collapsed
 html.side-collapsed .side-brand{flex-direction:column;justify-content:center;gap:2px;height:88px;padding:0}
 html.side-collapsed .side .logo{padding:0;justify-content:center;width:100%}
 html.side-collapsed .side a,html.side-collapsed .side .me,html.side-collapsed .side-cmd{justify-content:center;padding:0}
-@media(max-width:900px){.side-sub{display:flex}.side .t,.side-label,.side-recents,.side-cmd kbd{display:none}.side-brand{justify-content:center;padding:0}.side a,.side .me,.side-cmd{justify-content:center;padding:0}#sideToggle{display:none}}
+@media(max-width:900px){.side .me>.i{display:none}.side .me theme-toggle{margin:0}.side-sub{display:flex}.side .t,.side-label,.side-recents,.side-cmd kbd{display:none}.side-brand{justify-content:center;padding:0}.side a,.side .me,.side-cmd{justify-content:center;padding:0}#sideToggle{display:none}}
 
 /* Page frame and header bar: 60px tall, title on the left, actions on the right. */
 .app-main{margin-left:var(--side-w);min-height:100vh;transition:margin-left var(--t-base) var(--ease)}

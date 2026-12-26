@@ -25,5 +25,5 @@
 </div></div>
 </nav>
 <div class="side-recents" th:if="${recents}"><div class="side-label" id="recents">Recent</div><div id="sessionList" class="session-list" aria-label="Saved research sessions"></div></div>
-<div class="side-foot"><a th:classappend="${nav=='admin'}?'active'" th:attr="aria-current=${nav=='admin'}?'page':null" href="/admin" title="Team &amp; usage"><svg class="i"><use href="/icons.svg#team"/></svg><span class="t">Team &amp; usage</span></a><a href="/resources" title="Guides"><svg class="i"><use href="/icons.svg#guide"/></svg><span class="t">Guides</span></a><div class="me"><svg class="i"><use href="/icons.svg#user"/></svg><span class="t">Local workspace</span></div></div>
+<div class="side-foot"><a th:classappend="${nav=='admin'}?'active'" th:attr="aria-current=${nav=='admin'}?'page':null" href="/admin" title="Team &amp; usage"><svg class="i"><use href="/icons.svg#team"/></svg><span class="t">Team &amp; usage</span></a><a href="/resources" title="Guides"><svg class="i"><use href="/icons.svg#guide"/></svg><span class="t">Guides</span></a><div class="me"><svg class="i"><use href="/icons.svg#user"/></svg><span class="t">Local workspace</span><theme-toggle></theme-toggle></div></div>
 </aside></body></html>
