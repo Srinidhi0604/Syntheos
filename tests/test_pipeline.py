@@ -1,5 +1,6 @@
 """Characterization tests for the rates the benchmark page reports. Offline: nothing here makes a request."""
-from pipeline import _pass_rate, _safety_rate
+import pipeline
+from pipeline import _functional_assessment, _pass_rate, _reject_unmeasured_interface, _safety_rate
 
 
 def _result(distance, contacts=0):
@@ -35,3 +36,36 @@ def test_the_pass_rate_is_none_for_no_proposals_and_zero_when_all_are_rejected()
 
 def test_the_pass_rate_counts_passed_over_every_proposal():
     assert _pass_rate([{"status": "PASSED"}, {"status": "REJECTED"}, {"status": "REJECTED"}]) == 33.3
+
+
+def test_a_crashed_functional_assessment_is_recorded_not_swallowed(monkeypatch):
+    # It used to become None, which reads the same as "assessed, no risk".
+    def boom(*args, **kwargs):
+        raise ValueError("atom has no element")
+    monkeypatch.setattr(pipeline, "assess_mutation", boom)
+    recorded = _functional_assessment(None, "A", 5, "ALA", [], [])
+    assert recorded["decision"] == "UNKNOWN"
+    assert recorded["error"] == "ValueError: atom has no element"
+    assert recorded["findings"] == []
+
+
+def test_an_unmeasured_interface_is_rejected_so_the_gate_and_the_rate_agree():
+    # The rate already counts an unmeasured contact unsafe; the gate used to read None as "no contact" and pass it.
+    result = {"status": "PASSED", "reasons": [], "interface_contacts": None}
+    _reject_unmeasured_interface(result, None)
+    assert result["status"] == "REJECTED"
+    assert "could not be measured" in result["reasons"][0]
+    assert _safety_rate([_result(8.0, contacts=None)]) == 0.0
+
+
+def test_a_measured_interface_is_left_to_the_gate():
+    for contacts in (0, 3):
+        result = {"status": "PASSED", "reasons": []}
+        _reject_unmeasured_interface(result, contacts)
+        assert result == {"status": "PASSED", "reasons": []}
+
+
+def test_an_already_rejected_proposal_just_gains_the_reason():
+    result = {"status": "REJECTED", "reasons": ["Steric clash"]}
+    _reject_unmeasured_interface(result, None)
+    assert result["status"] == "REJECTED" and len(result["reasons"]) == 2

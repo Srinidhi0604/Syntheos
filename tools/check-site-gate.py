@@ -75,4 +75,17 @@ assert not _has_protected_sites([99], [99]), "every site absent from the chain"
 assert _has_protected_sites([35, 99], [99]), "one site present is enough to enforce the gate"
 assert _has_protected_sites([35, 52], [])
 
+# The clearance is one constant: the report's wording and the safety rate follow it, so changing the gate cannot leave
+# the page saying 6.0 while the check used something else.
+_clearance = pipeline.ACTIVE_SITE_CLEARANCE_A
+assert _clearance == 6.0
+pipeline.ACTIVE_SITE_CLEARANCE_A = 5.0
+try:
+    assert "at 5.0 \u00c5" in _site_protection_note([35], [], "A"), "the note follows the constant"
+    assert "5.0 \u00c5" in _site_protection_note([], [], "A")
+    assert _safety_rate([{"metrics": {"active_site_dist_A": 5.5}, "interface_contacts": 0}], True) == 100.0
+    assert _safety_rate([{"metrics": {"active_site_dist_A": 5.0}, "interface_contacts": 0}], True) == 0.0
+finally:
+    pipeline.ACTIVE_SITE_CLEARANCE_A = _clearance
+
 print("site gate reporting checks passed")

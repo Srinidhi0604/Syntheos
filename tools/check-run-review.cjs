@@ -47,6 +47,11 @@ test('a highlight chip names a residue only when it has one',()=>{
   assert.equal(highlightText({mutation:'A12G',status:'PASSED'}),'A12G \u00b7 passed');
   assert.equal(highlightText({res_num:7}),'residue 7');
 });
+test('a check that crashed is shown as not assessed, never as clear',()=>{
+  const text=functionalCheckText({decision:'UNKNOWN',error:'ValueError: atom has no element',findings:[]});
+  assert.equal(text,'not assessed \u00b7 ValueError: atom has no element');
+  assert.ok(!text.includes('no flag'));
+});
 test('the functional-site check reads as a decision, its evidence and the nearest ligand',()=>{
   assert.equal(functionalCheckText(null),'','a run saved before the check existed shows nothing');
   const review=functionalCheckText({decision:'REVIEW',nearest_ligand_distance_A:2.19,

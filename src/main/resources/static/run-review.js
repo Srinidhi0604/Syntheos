@@ -57,6 +57,7 @@ const RunReview=(()=>{
   /** One line for a functional-site assessment: its decision, what it found and the nearest ligand. Empty when there is none. */
   function functionalCheckText(a){
     if(!a||typeof a!=='object')return '';
+    if(a.error)return 'not assessed \u00b7 '+a.error;
     const parts=[String(a.decision||'unknown').replace(/_/g,' ').toLowerCase()];
     for(const f of a.findings||[])if(f.type!=='NO_DETECTED_FUNCTIONAL_RISK'&&f.reason)parts.push(f.reason);
     if(a.nearest_ligand_distance_A!=null)parts.push('nearest ligand '+a.nearest_ligand_distance_A+' \u00c5');

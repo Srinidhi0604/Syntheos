@@ -22,6 +22,9 @@ from benchmarks import (
 from compute_benchmark_pipeline import ComputeBenchmarkPipeline
 from functional_site_analysis import FunctionalSite, Ligand, analyze_structure, assess_mutation
 
+# A proposal must stay further than this from every protected residue. The gate, its rejection text, the report's wording and
+# the safety rate all read it, so changing it here changes all four.
+ACTIVE_SITE_CLEARANCE_A = 6.0
 RCSB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
 AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
 PROPOSALS_SCHEMA = {
@@ -180,10 +183,11 @@ class LocalPhysicsEngine:
                         if d < min_cat_dist:
                             min_cat_dist = d
         active_site_dist = None if min_cat_dist == float("inf") else round(float(min_cat_dist), 2)
-        if min_cat_dist <= 6.0:
-            reasons.append(f"Active-site breach: {min_cat_dist:.2f} Å from catalytic site (limit > 6.0 Å)")
+        if min_cat_dist <= ACTIVE_SITE_CLEARANCE_A:
+            reasons.append(f"Active-site breach: {min_cat_dist:.2f} Å from catalytic site (limit > {ACTIVE_SITE_CLEARANCE_A} Å)")
         # benchmark 1 has always counted any oligomer interface contact unsafe; the gate now rejects it too,
-        # so PASSED and the reported safety rate mean the same thing. None = not measured, so no claim.
+        # so PASSED and the reported safety rate mean the same thing. None here means the caller did not supply it;
+        # run_design rejects a count it tried and failed to measure (_reject_unmeasured_interface).
         if interface_contacts:
             reasons.append(f"Oligomer interface contact: {interface_contacts} residue(s) of another chain within 4.5 Å")
 
@@ -366,20 +370,39 @@ def build_viewer_payload(protein_ctx, all_history, final_ranked):
 
 
 def _site_protection_note(catalytic_sites, sites_absent, chain_id):
-    """What the 6.0 Å active-site gate actually protected, in plain words. With no sites, or with sites
+    """What the active-site gate actually protected, in plain words. With no sites, or with sites
     the chain does not contain, it protects nothing: the run has to say so, because a missing distance
     otherwise reads as "measured and clear"."""
     if not catalytic_sites:
-        return ("No protected sites were supplied, so the 6.0 \u00c5 active-site check protected nothing in this run. "
+        return (f"No protected sites were supplied, so the {ACTIVE_SITE_CLEARANCE_A} \u00c5 active-site check protected nothing in this run. "
                 "The clash, disulfide, burial and interface checks still ran.")
     shielded = [num for num in catalytic_sites if num not in sites_absent]
     parts = []
     if shielded:
-        parts.append("Protected sites " + ", ".join(str(n) for n in shielded) + f" were enforced at 6.0 \u00c5 in chain {chain_id}.")
+        parts.append("Protected sites " + ", ".join(str(n) for n in shielded) + f" were enforced at {ACTIVE_SITE_CLEARANCE_A} \u00c5 in chain {chain_id}.")
     if sites_absent:
         parts.append("Site(s) " + ", ".join(str(n) for n in sites_absent) + f" are not present in chain {chain_id}, "
                      "so nothing was protected for them: check the residue numbering this structure uses.")
     return " ".join(parts)
+
+
+def _reject_unmeasured_interface(result, contacts):
+    """An interface contact count that could not be measured is not zero. The safety rate already counts it unsafe,
+    so the gate must too, or PASSED and the rate disagree about the same proposal."""
+    if contacts is None:
+        if result.get("status") == "PASSED":
+            result["status"] = "REJECTED"
+        result.setdefault("reasons", []).append(
+            "Oligomer interface contacts could not be measured, so the interface check did not run")
+
+
+def _functional_assessment(structure, chain, res_num, mut_res3, sites, ligands):
+    """The functional-site assessment as a dict. A crash is recorded as UNKNOWN with its error: a bare None reads
+    the same as \"assessed, no risk\"."""
+    try:
+        return assess_mutation(structure, chain, res_num, mut_res3, sites, ligands).to_dict()
+    except Exception as exc:
+        return {"decision": "UNKNOWN", "error": f"{type(exc).__name__}: {exc}", "findings": []}
 
 
 def _has_protected_sites(catalytic_sites, sites_absent):
@@ -398,7 +421,7 @@ def _safety_rate(results, has_catalytic_sites=True):
     safe = [
         r for r in results
         if (r.get("metrics") or {}).get("active_site_dist_A") is not None
-        and r["metrics"]["active_site_dist_A"] > 6.0
+        and r["metrics"]["active_site_dist_A"] > ACTIVE_SITE_CLEARANCE_A
         and r.get("interface_contacts") == 0
     ]
     return round(100.0 * len(safe) / len(results), 1)
@@ -529,13 +552,9 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                 result["interface_contacts"] = contacts
                 result["round"] = round_num
                 result["ai_rationale"] = proposal.get("rationale", "")
-                try:
-                    result["functional_site_assessment"] = assess_mutation(
-                        physics.structure, chain, res_num, mut_res3,
-                        functional_sites, functional_ligands,
-                    ).to_dict()
-                except Exception:
-                    result["functional_site_assessment"] = None
+                _reject_unmeasured_interface(result, contacts)
+                result["functional_site_assessment"] = _functional_assessment(
+                    physics.structure, chain, res_num, mut_res3, functional_sites, functional_ligands)
                 evaluated.append(result)
 
                 if result.get("status") == "PASSED":
