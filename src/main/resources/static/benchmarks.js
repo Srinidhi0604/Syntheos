@@ -517,6 +517,60 @@ function renderTable(run){
   });
 }
 
+function renderReferenceEvidence(run){
+  const panel=$('referenceEvidence'),body=$('evidenceBody');
+  body.replaceChildren();
+  const analyses=run.candidate_analyses||[];
+  panel.hidden=!run.analysis_schema_version;
+  if(panel.hidden)return;
+  const totals=run.aggregate_metrics||{};
+  const inventory=$('siteInventory');inventory.replaceChildren();
+  const sites=run.functional_sites?.sites||[],ligands=run.functional_sites?.ligands||[];
+  add(inventory,'h3',null,'Site and ligand inventory');
+  add(inventory,'p','hint',sites.length+' protected or annotated sites / '+ligands.length+
+      ' observed non-water ligands. Missing annotations or ligands do not establish biological absence.');
+  for(const site of sites){
+    const button=add(inventory,'button','btn',site.chain_id+' '+(site.resname||'')+site.residue_number+
+      (site.insertion_code||'')+' / '+site.annotation_type+' / '+site.evidence_level);
+    button.type='button';button.onclick=()=>focusEvidenceResidue(site.chain_id,site.residue_number,site.insertion_code);
+  }
+  for(const ligand of ligands){
+    const button=add(inventory,'button','btn',ligand.chain_id+' '+ligand.resname+' '+ligand.residue_number+
+      ' / '+ligand.category+' (observed)');
+    button.type='button';button.onclick=()=>focusEvidenceResidue(ligand.chain_id,ligand.residue_number,ligand.insertion_code);
+  }
+  $('evidenceSummary').textContent=(totals.proposals??analyses.length)+' proposals / '+
+    (totals.unique_candidates??analyses.length)+' unique candidates / '+
+    (totals.eligible_candidates??0)+' passed the legacy geometry gate. '+
+    'The new evidence fields report reference geometry only.';
+  for(const item of analyses){
+    const identity=item.mutation_identity||{},m=item.metrics||{},row=el('tr');
+    const label=[identity.wild_type||'?',identity.author_residue_number||'?',
+      identity.insertion_code||'',identity.mutant?'→'+identity.mutant:''].join('');
+    const ligand=m.ligand_distance?.value;
+    const contacts=m.interface_contacts?.value;
+    for(const value of [label,item.decision||'UNKNOWN',item.functional_decision||'UNKNOWN',
+      Number.isFinite(ligand)?ligand.toFixed(2)+' Å':'Unavailable',
+      Number.isFinite(contacts)?String(contacts):'Unavailable',
+      (item.reason_codes||[]).join('; ')||'No gate reason recorded'])row.append(el('td',null,value));
+    const button=el('button','note-link',label);button.type='button';
+    button.setAttribute('aria-label','Focus residue '+label+' in the structure viewer');
+    button.onclick=()=>focusEvidenceResidue(identity.chain_id,identity.author_residue_number,identity.insertion_code);
+    row.cells[0].replaceChildren(button);
+    body.append(row);
+  }
+  if(!analyses.length){const row=el('tr');const cell=el('td',null,'No candidates were evaluated.');cell.colSpan=6;row.append(cell);body.append(row)}
+}
+
+function focusEvidenceResidue(chain,number,insertionCode){
+  if(!active||!model){setNote('Load the report structure to focus this residue.');return}
+  if(chain!==active.chain){setNote('Select chain '+chain+' in the structure controls to inspect this residue.');return}
+  const key=String(number)+(insertionCode||'').trim();
+  const index=rows.findIndex(r=>String(r.resi).trim()===key);
+  if(index<0){setNote('This residue is unresolved in the displayed coordinates.');return}
+  pick(index);tab(1);
+}
+
 function renderVerdicts(run){
   const box=$('verdicts');box.replaceChildren();
   const verdicts=run.ranked_verdicts||[];
@@ -645,6 +699,7 @@ function renderReport(run){
   $('recLine').hidden=!recommendation;
   renderCards(run.benchmarks);
   renderTable(run);
+  renderReferenceEvidence(run);
   renderVerdicts(run);
   renderBehavioral(run);
   renderHighlights(run);

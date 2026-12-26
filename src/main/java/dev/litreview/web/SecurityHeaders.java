@@ -41,11 +41,16 @@ public class SecurityHeaders extends OncePerRequestFilter {
         return hosts.contains(hostName(host))?null:"Cross-site request blocked: this server does not answer to the host \""+host+"\". Add it to SYNTHEOS_ALLOWED_HOSTS if it is yours.";
     }
     @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws ServletException,IOException{
-        String policy=drawsCharts(req.getRequestURI())?cspWithEval:csp;
+        String path=req.getRequestURI();
+        String policy=drawsCharts(path)?cspWithEval:csp;
         String refused=refusedWrite(req);
-        // Written into the body, because sendError's message is left out of Spring's error JSON and the refused host must be visible.
         if(refused!=null){res.setHeader("Content-Security-Policy",policy);res.setStatus(HttpServletResponse.SC_FORBIDDEN);res.setContentType("application/json");res.getWriter().write(MAPPER.writeValueAsString(java.util.Map.of("message",refused)));return;}
-        if("/structure-viewer.html".equals(req.getRequestURI()))policy=policy.replace("connect-src 'self'","connect-src 'self' blob:");
+        if("/structure-viewer.html".equals(path)){
+            // iCn3D's bundled jQuery uses dynamic script evaluation for its script transport.
+            // Keep that permission inside the isolated viewer document only.
+            policy=policy.replace("script-src 'self'","script-src 'self' 'unsafe-eval'")
+                         .replace("connect-src 'self'","connect-src 'self' blob:");
+        }
         res.setHeader("Content-Security-Policy",policy);
         res.setHeader("X-Content-Type-Options","nosniff");
         // Not "no-referrer": with that, browsers send "Origin: null" on this app's own forms and crossSiteWrite refuses them.

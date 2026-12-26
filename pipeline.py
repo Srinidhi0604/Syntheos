@@ -21,6 +21,7 @@ from benchmarks import (
 )
 from compute_benchmark_pipeline import ComputeBenchmarkPipeline
 from functional_site_analysis import FunctionalSite, Ligand, analyze_structure, assess_mutation
+from protein_analysis import SCHEMA_VERSION, POLICY_VERSION, candidate_analysis, structure_context
 
 # A proposal must stay further than this from every protected residue. The gate, its rejection text, the report's wording and
 # the safety rate all read it, so changing it here changes all four.
@@ -93,6 +94,10 @@ class InputProcessor:
 
     @staticmethod
     def fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites, cache_dir=None):
+        if not isinstance(pdb_id, str) or not re.fullmatch(r"[1-9][A-Za-z0-9]{3}", pdb_id):
+            raise ValueError("invalid pdb_id: expected four alphanumeric characters starting with a digit")
+        if not isinstance(chain_id, str) or not re.fullmatch(r"[A-Za-z0-9]{1,2}", chain_id):
+            raise ValueError("Invalid chain ID")
         pdb_id = pdb_id.upper()
         # run_design is also called directly (run_benchmark_suite.py), past the request model, and this value becomes a file name and a URL.
         if not re.fullmatch(r"[0-9][A-Z0-9]{3}", pdb_id):
@@ -108,10 +113,7 @@ class InputProcessor:
         structure = parser.get_structure(pdb_id, pdb_file)
         model = structure[0]
         if chain_id not in model:
-            chain_id = next(
-                chain.id for chain in model
-                if any(res.id[0] == " " for res in chain)
-            )
+            raise ValueError(f"Chain {chain_id} is absent from PDB {pdb_id}; choose an observed chain")
         chain = model[chain_id]
 
         sequence = {}
@@ -434,6 +436,18 @@ def _pass_rate(results):
     return round(100.0 * len(passed) / len(results), 1)
 
 
+def apply_functional_policy(result, assessment):
+    """A mapped functional block is an authoritative deterministic rejection."""
+    result["functional_site_assessment"] = assessment
+    if assessment.get("decision") == "BLOCK":
+        result["status"] = "REJECTED"
+        reasons = result.setdefault("reasons", [])
+        reason = "Functional-site block: direct protected or curated catalytic substitution"
+        if reason not in reasons:
+            reasons.append(reason)
+    return result
+
+
 def _behavioral_candidate(card, physics_by_mutation):
     """Merges a scorecard with its physics-gate result into the ComputeBenchmarkPipeline input contract."""
     phys = physics_by_mutation.get(card["mutation"], {})
@@ -507,6 +521,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     # assess_mutation takes objects; the analysis carries them as dicts, so rebuild them once per run, not per proposal.
     functional_sites = [FunctionalSite(**site) for site in functional_analysis.sites]
     functional_ligands = [Ligand(**ligand) for ligand in functional_analysis.ligands]
+    reference = structure_context(ctx)
 
     evaluated = []
     rejection_logs = []
@@ -532,7 +547,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             if not proposals:
                 break
 
-            for proposal in proposals:
+            for proposal_index, proposal in enumerate(proposals, start=1):
                 chain = proposal.get("chain") or ctx["chain_id"]
                 res_num = proposal.get("res_num")
                 mut_res3 = proposal.get("mut_res3")
@@ -550,16 +565,24 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                         "reasons": [str(exc)],
                     }
                 result["interface_contacts"] = contacts
+                result.setdefault("chain", chain)
+                result.setdefault("res_num", res_num)
+                result.setdefault("mut_res3", mut_res3)
                 result["round"] = round_num
+                result["proposal_index"] = proposal_index
                 result["ai_rationale"] = proposal.get("rationale", "")
                 _reject_unmeasured_interface(result, contacts)
-                result["functional_site_assessment"] = _functional_assessment(
+                assessment = _functional_assessment(
                     physics.structure, chain, res_num, mut_res3, functional_sites, functional_ligands)
+                apply_functional_policy(result, assessment)
                 evaluated.append(result)
 
                 if result.get("status") == "PASSED":
-                    if result["mutation"] not in seen:
-                        seen.add(result["mutation"])
+                    candidate_key = (result.get("chain"), result.get("res_num"),
+                                     result.get("insertion_code", ""), result.get("wt_res3"),
+                                     result.get("mut_res3"))
+                    if candidate_key not in seen:
+                        seen.add(candidate_key)
                         passing.append(result)
                 else:
                     rejection_logs.append({"mutation": result["mutation"], "reasons": result["reasons"]})
@@ -567,6 +590,17 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             if len(passing) >= min_candidates:
                 break
 
+    candidate_analyses = [candidate_analysis(result, physics.structure, functional_sites,
+                                              functional_ligands, reference) for result in evaluated]
+    unique_candidates = len({entry["candidate_id"] for entry in candidate_analyses})
+    aggregate_metrics = {
+        "proposals": len(evaluated), "unique_candidates": unique_candidates,
+        "evaluated_candidates": len(evaluated), "eligible_candidates": len(passing),
+        "functional_decisions": {name: sum(c["functional_decision"] == name for c in candidate_analyses)
+                                 for name in ("BLOCK", "REVIEW", "NO_FLAG", "UNKNOWN")},
+    }
+
+    scorecards = []
     scorecards = []
     for candidate in passing:
         try:
@@ -667,6 +701,15 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
 
     return {
         "run_id": uuid.uuid4().hex,
+        "analysis_schema_version": SCHEMA_VERSION,
+        "policy_version": POLICY_VERSION,
+        "structure_context": reference,
+        "functional_sites": functional_analysis.to_dict(),
+        "candidate_analyses": candidate_analyses,
+        "aggregate_metrics": aggregate_metrics,
+        "provider_status": {"mutant_modeling": "not_configured", "stability_prediction": "not_configured"},
+        "provenance": {"reference_sha256": reference["sha256"]},
+        "warnings": functional_analysis.warnings,
         "protein": {
             "pdb_id": ctx["pdb_id"],
             "chain_id": ctx["chain_id"],

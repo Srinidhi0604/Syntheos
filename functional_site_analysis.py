@@ -184,11 +184,6 @@ def min_heavy_atom_distance(residue_a, residue_b) -> Optional[float]:
     best = None
     for a in atoms_a:
         for b in atoms_b:
-            d = float((a.coord - b.coord).__abs__() if False else 0) if False else None
-    # compute properly
-    best = None
-    for a in atoms_a:
-        for b in atoms_b:
             diff = a.coord - b.coord
             d = math.sqrt(float(diff[0] ** 2 + diff[1] ** 2 + diff[2] ** 2))
             if best is None or d < best:
@@ -238,6 +233,20 @@ def find_residue(structure, chain_id, res_num, insertion_code=""):
         return None
     except Exception:
         return None
+
+
+def find_ligand(structure, ligand):
+    """Find a HETATM by full chain, number, insertion code and chemical ID."""
+    try:
+        chain = structure[0][ligand.chain_id]
+        for residue in chain:
+            if (residue.id[0] != " " and residue.id[1] == ligand.residue_number
+                    and residue.id[2].strip() == ligand.insertion_code.strip()
+                    and residue.get_resname().strip().upper() == ligand.resname):
+                return residue
+    except (KeyError, IndexError):
+        pass
+    return None
 
 
 def assess_mutation(
@@ -292,12 +301,14 @@ def assess_mutation(
 
     # direct substitution of a protected/curated site?
     is_protected_direct = any(
-        s.chain_id == chain_id and s.residue_number == res_num
+        s.source != "predicted" and s.annotation_type in ("protected", "catalytic")
+        and s.chain_id == chain_id and s.residue_number == res_num
         and (s.insertion_code or "").strip() == (insertion_code or "").strip()
         for s in sites
     )
     if is_protected_direct:
-        site = next(s for s in sites if s.chain_id == chain_id and s.residue_number == res_num
+        site = next(s for s in sites if s.source != "predicted" and s.annotation_type in ("protected", "catalytic")
+                    and s.chain_id == chain_id and s.residue_number == res_num
                     and (s.insertion_code or "").strip() == (insertion_code or "").strip())
         assessment.findings.append({
             "type": "PROTECTED_SITE_MUTATION",
@@ -311,7 +322,6 @@ def assess_mutation(
     # ligand contacts
     nearest_ligand_dist = None
     nearest_ligand = None
-    ligand_contact_found = False
     for lig in ligands:
         lig_res = find_ligand_residue(structure, lig)
         if lig_res is None:
@@ -323,7 +333,6 @@ def assess_mutation(
             nearest_ligand_dist = d
             nearest_ligand = lig
         if d <= ligand_contact_cutoff:
-            ligand_contact_found = True
             assessment.findings.append({
                 "type": "DIRECT_LIGAND_CONTACT",
                 "reason": f"target residue contacts {lig.resname} {lig.residue_number} ({lig.category}) at {round(d, 2)} A",
@@ -400,6 +409,7 @@ def analyze_structure(
         "chain_id": chain_id,
         "source": "RCSB_PDB",
     }
+    analysis.structure["model_number"] = getattr(structure[0], "serial_num", 0)
     sites: List[FunctionalSite] = []
     sites.extend(build_protected_sites(protected_sites or [], chain_id))
     if curated_sites:

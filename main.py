@@ -2,6 +2,7 @@ import json
 import os
 from typing import Annotated
 import threading
+import tempfile
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -54,8 +55,19 @@ def _load(run_id):
 def _save(run):
     os.makedirs(RUNS_DIR, exist_ok=True)
     with _RUNS_LOCK:
-        with open(os.path.join(RUNS_DIR, f"{run['run_id']}.json"), "w") as handle:
-            json.dump(run, handle, indent=2, allow_nan=False)
+        target = _run_path(run["run_id"])
+        temporary = None
+        try:
+            with tempfile.NamedTemporaryFile("w", dir=RUNS_DIR, prefix=".run-", suffix=".tmp",
+                                             encoding="utf-8", delete=False) as handle:
+                temporary = handle.name
+                json.dump(run, handle, indent=2, allow_nan=False)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(temporary, target)
+        finally:
+            if temporary and os.path.exists(temporary):
+                os.unlink(temporary)
 
 
 @app.post("/api/v1/design")
@@ -82,6 +94,10 @@ def create_design(request: DesignRequest):
         "benchmarks": run["benchmarks"],
         "behavioral_pipeline": run.get("behavioral_pipeline") or {"error": None, "candidates": []},
         "viewer": run["viewer"],
+        "analysis_schema_version": run.get("analysis_schema_version"),
+        "structure_context": run.get("structure_context"),
+        "candidate_analyses": run.get("candidate_analyses", []),
+        "aggregate_metrics": run.get("aggregate_metrics"),
     }
 
 
@@ -120,6 +136,15 @@ def get_design(run_id: str):
         "viewer": run["viewer"],
         "latency_s": run["latency_s"],
         "generated_at": run["generated_at"],
+        "analysis_schema_version": run.get("analysis_schema_version"),
+        "policy_version": run.get("policy_version"),
+        "structure_context": run.get("structure_context"),
+        "functional_sites": run.get("functional_sites"),
+        "candidate_analyses": run.get("candidate_analyses", []),
+        "aggregate_metrics": run.get("aggregate_metrics"),
+        "provider_status": run.get("provider_status"),
+        "provenance": run.get("provenance"),
+        "warnings": run.get("warnings", []),
     }
 
 

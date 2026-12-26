@@ -99,6 +99,12 @@
 <label>Review status for this report<select id="reviewStatus"><option>Unreviewed</option><option>In review</option><option>Reviewed</option><option>Needs correction</option></select></label>
 <p class="hint" id="reviewNotice"></p>
 </section>
+<section class="card panel-content" id="referenceEvidence" hidden>
+<h2>Reference evidence</h2><p class="hint" id="evidenceSummary"></p>
+<div id="siteInventory"></div>
+<div class="bench-tablewrap"><table class="bench-table"><thead><tr><th>Mutation</th><th>Gate</th><th>Function</th><th>Nearest ligand</th><th>Interface contacts</th><th>Reason</th></tr></thead><tbody id="evidenceBody"></tbody></table></div>
+<p class="hint">Distances use reference coordinates. Interface contacts use an unverified asymmetric unit. Missing values are shown as unavailable.</p>
+</section>
 <section class="card panel-content"><h2>Recorded commentary</h2>
 <label>Report entry<select id="entryList"></select></label><div id="verdicts"></div><div id="behavioral"></div>
 <p class="hint">Model-generated commentary. Verify claims against primary evidence.</p>
