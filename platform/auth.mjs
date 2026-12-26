@@ -5,6 +5,7 @@ import http from 'node:http';
 import {randomBytes,createHash} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {crossSite} from './same-site.mjs';
 
 const HOME='/workspace',YEAR=60*60*24*365,MARKER='syntheos.demo';
 const APP=/^\/(?:workspace|app|search|routines|imports|ingest|admin)(?:\/|$)/;
@@ -93,7 +94,8 @@ async function route(req,res){
   // The rest of the API needs a session, answered as JSON: an API client must never be handed the sign-in page.
   // Decoded and with repeated slashes collapsed, because that is the form server.mjs and Spring match on.
   let api=path;try{api=decodeURIComponent(path).replace(/\/+/g,'/')}catch{}
-  if(api.startsWith('/api/')&&!OPEN.test(api)&&!await signedIn(req)){
+  // A foreign write passes through unanswered so the gateway refuses it with its own 403, whatever the session.
+  if(api.startsWith('/api/')&&!OPEN.test(api)&&!crossSite(req)&&!await signedIn(req)){
     req.resume();
     return json(res,401,{error:'Sign in to use this API.'}),true;
   }

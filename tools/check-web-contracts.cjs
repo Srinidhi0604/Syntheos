@@ -22,8 +22,8 @@ test('no template calls a static Java method inside a URL attribute',()=>{
 
 test('a write from another site is refused on both runtimes',()=>{
   // Forms and multipart posts carry no token, so the browser's Origin is the only thing separating a cross-site write.
-  const gateway=read('platform/server.mjs');
-  assert.ok(/headers\.origin/.test(gateway)&&/403/.test(gateway),'the gateway checks Origin on writes');
+  const gateway=read('platform/same-site.mjs');
+  assert.ok(/headers\.origin/.test(gateway)&&/403/.test(read('platform/server.mjs')),'the gateway checks Origin on writes');
   assert.ok(/'GET','HEAD','OPTIONS'/.test(gateway),'reads are left alone');
   const headers=read('src/main/java/dev/litreview/web/SecurityHeaders.java');
   assert.ok(/getHeader\("Origin"\)/.test(headers)&&/SC_FORBIDDEN/.test(headers),'the Java app checks Origin on writes');
@@ -31,8 +31,9 @@ test('a write from another site is refused on both runtimes',()=>{
 
 test('a write must name a host this server answers to, on both runtimes',()=>{
   // Origin and Host both come from the page, so they agree on a page whose DNS name was re-pointed here. The Host must also be ours.
-  const gateway=read('platform/server.mjs');
+  const gateway=read('platform/same-site.mjs');
   assert.ok(/allowedHosts\.has\(hostName\(req\.headers\.host\)\)/.test(gateway)&&/SYNTHEOS_ALLOWED_HOSTS/.test(gateway),'the gateway checks Host against a list');
+  assert.ok(/crossSite\(req\)/.test(read('platform/server.mjs'))&&/crossSite\(req\)/.test(read('platform/auth.mjs')),'the gateway and the sign-in layer share one cross-site rule, so the sign-in layer cannot answer 401 where the gateway answers 403');
   assert.ok(/'core'/.test(gateway),'the Compose service name stays on the list, or project-check against core:8081 breaks');
   const headers=read('src/main/java/dev/litreview/web/SecurityHeaders.java');
   assert.ok(/hosts\.contains\(hostName\(host\)\)/.test(headers)&&/SYNTHEOS_ALLOWED_HOSTS/.test(headers)&&/"core"/.test(headers),'the Java app checks Host against the same list');

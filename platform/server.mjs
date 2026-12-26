@@ -2,6 +2,7 @@ import topology from '../src/main/resources/static/workpad-topology.js';
 import {projectApi,projectExists} from './projects.mjs';
 import {ocr as recognize} from './ocr.mjs';
 import {servePage} from './pages.mjs';
+import {crossSite} from './same-site.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync,createReadStream,statSync} from 'node:fs';
@@ -11,11 +12,6 @@ import {pipeline} from 'node:stream';
 const core=new URL(process.env.CORE_URL||'http://127.0.0.1:8081');
 const worker=new URL(process.env.WORKER_URL||'http://127.0.0.1:8000');
 const data=process.env.PLATFORM_DATA||'data/platform';
-/** Names this server answers to. The Origin check below compares two things the requesting page controls, so on its own it passes a
- *  page whose DNS name was re-pointed at this machine. localhost and the loopback addresses are always ours, core is the Compose
- *  service name, and a deployment under another name lists it in SYNTHEOS_ALLOWED_HOSTS. A port is not part of the name. */
-const hostName=h=>String(h??'').trim().toLowerCase().replace(/:\d+$/,'');
-const allowedHosts=new Set(['localhost','127.0.0.1','[::1]','core',core.hostname,...(process.env.SYNTHEOS_ALLOWED_HOSTS||'').split(',')].map(hostName).filter(Boolean));
 mkdirSync(data,{recursive:true});
 const db=new DatabaseSync(resolve(data,'workspace.sqlite'));
 db.exec(`PRAGMA journal_mode=WAL;
@@ -71,13 +67,10 @@ async function handle(req,res){
   if(!/^\/(?!\/)/.test(path))return json(res,400,{});
   // A write asked for by another site is never the user's intent: forms and multipart posts carry no token,
   // so the browser's own Origin is what separates them. A request with no Origin (curl, a tool) is left alone.
-  if(!['GET','HEAD','OPTIONS'].includes(req.method)&&req.headers.origin){
-    let sameSite=false;
-    try{sameSite=new URL(req.headers.origin).host===req.headers.host}catch{}
-    if(!sameSite)return json(res,403,{error:'Cross-site request blocked'});
-    if(!allowedHosts.has(hostName(req.headers.host)))
-      return json(res,403,{error:`Cross-site request blocked: this server does not answer to the host "${req.headers.host}". Add it to SYNTHEOS_ALLOWED_HOSTS if it is yours.`});
-  }
+  const refused=crossSite(req);
+  if(refused==='origin')return json(res,403,{error:'Cross-site request blocked'});
+  if(refused==='host')
+    return json(res,403,{error:`Cross-site request blocked: this server does not answer to the host "${req.headers.host}". Add it to SYNTHEOS_ALLOWED_HOSTS if it is yours.`});
   if(req.method==='GET'&&servePage(path,res))return;
   if(path==='/healthz'){
     const ready=async url=>fetch(url,{signal:AbortSignal.timeout(2400)}).then(r=>{r.body?.cancel();return r.ok}).catch(()=>false);
