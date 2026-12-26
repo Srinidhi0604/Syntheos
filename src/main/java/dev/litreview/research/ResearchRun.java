@@ -28,17 +28,12 @@ public class ResearchRun {
     public static final List<String> MODES = List.of("fast", "balanced", "deep");
     private final WorkspaceService workspace;
     private final PaperSearch search;
-    private final ResearchAgent agent;
-    private final Screening screening;
-    private final Extraction extraction;
-    private final ReportWriter writer;
-    private final GridBuilder gridBuilder;
-    private final CrossPaperAnalysis crossPaper;
-    private final ChartData chartData;
-    private final VerdictJudge verdicts;
+    private final Model model;
+    private final LlmExtractionService llm;
+    /** For ordinary runs. A run from notes builds its own, on the model that run must use. */
+    private final Stages ordinary;
     private final java.util.function.Function<String, List<Paper>> trials;
     public static final List<String> KINDS = List.of("research", "report", "review", "pharma");
-    private final GapFinder gapFinder;
     private final ExecutorService worker = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "research-run");
         t.setDaemon(true);
@@ -57,17 +52,11 @@ public class ResearchRun {
 
     private ResearchRun(WorkspaceService workspace, PaperSearch search, Model model, LlmExtractionService llm, java.util.function.Function<String, List<Paper>> trials) {
         this.trials = trials;
-        this.chartData = new ChartData(model);
-        this.verdicts = new VerdictJudge(model);
         this.workspace = workspace;
         this.search = search;
-        this.agent = new ResearchAgent(model);
-        this.screening = new Screening(model);
-        this.extraction = new Extraction(model, new PaperAnalysis(llm));
-        this.writer = new ReportWriter(model);
-        this.gridBuilder = new GridBuilder(model);
-        this.crossPaper = new CrossPaperAnalysis(model);
-        this.gapFinder = new GapFinder(model);
+        this.model = model;
+        this.llm = llm;
+        this.ordinary = Stages.of(model, llm);
     }
 
     /** Stores a queued session and runs it in the background. Unknown modes become balanced. */
@@ -101,13 +90,14 @@ public class ResearchRun {
         session.steps.add(new RunReport.Step("report", "Generate report"));
         if (!owner.isBlank()) session.steps.add(new RunReport.Step("verdict", "Judge the hypothesis"));
         workspace.addSession(session);
-        submit(session, () -> run(session.id, session.question, session.mode));
+        Stages stages = stages(session);
+        worker.submit(() -> run(stages, session.id, session.question, session.mode));
         return session;
     }
 
-    /** Only runs from notes have an owner, and those use Agnes for every model call. */
-    private void submit(AgentSession session, Runnable work) {
-        worker.submit(session.owner.isBlank() ? work : () -> AiProvider.with(AiProvider.notesAgnes(), work));
+    /** Only runs from notes have an owner, and those use Agnes for every model call. Each stage of such a run is built on that model, so the choice holds on whatever thread a stage runs. */
+    private Stages stages(AgentSession session) {
+        return session.owner.isBlank() ? ordinary : Stages.of(model.forNotes(), llm);
     }
 
     /** A restart kills the worker, and a run's half-built state lived only in that thread: there is nothing to resume, so an unfinished run is reported as stopped rather than left polling forever. Notes do the opposite in NotesService.resume(), because a note's pages are still on disk. */
@@ -142,7 +132,8 @@ public class ResearchRun {
         if (session.sources.isEmpty()) throw new IllegalStateException("This run has no sources to look for gaps in.");
         if (Set.of("queued", "running").contains(session.gapStatus)) throw new IllegalStateException("Gap finding is already running for this session.");
         workspace.updateSession(id, s -> { s.gapStatus = "queued"; s.gapNote = ""; });
-        submit(session, () -> findGaps(id));
+        Stages stages = stages(session);
+        worker.submit(() -> findGaps(stages, id));
     }
 
     /** What the search stage found: the queries run, every merged result, the pool to screen, and the notes to show. */
@@ -150,12 +141,12 @@ public class ResearchRun {
     /** What screening decided. */
     private record Outcome(List<Paper> sources, List<RunReport.Criterion> criteria, List<RunReport.Decision> decisions, String note) {}
 
-    private void run(String id, String question, String mode) {
+    private void run(Stages st, String id, String question, String mode) {
         try {
             boolean ai = !mode.equals("fast"), deep = mode.equals("deep");
             AgentSession owner = workspace.session(id).orElseThrow();
             boolean structured = owner.kind.equals("review") || owner.kind.equals("pharma");
-            Gathered found = gather(id, question, ai, deep, owner);
+            Gathered found = gather(st, id, question, ai, deep, owner);
             List<Paper> pool = found.pool();
             String searched = (found.queries().size() > 1 ? "searched " + found.queries().size() + " queries (" + String.join(" | ", found.queries()) + "); " : "") + String.join("; ", found.messages());
             if (!ai) {
@@ -165,7 +156,7 @@ public class ResearchRun {
 
             step(id, "screen", "running", "Checking each source against the criteria");
             phase(id, "reading");
-            Outcome outcome = screen(question, pool, deep ? 24 : 12, owner);
+            Outcome outcome = screen(st, question, pool, deep ? 24 : 12, owner);
             List<Paper> sources = outcome.sources();
             boolean all = sources.isEmpty() && !pool.isEmpty();
             List<Paper> kept = all ? copy(pool) : sources;
@@ -182,15 +173,15 @@ public class ResearchRun {
             step(id, "screen", "done", kept.size() + " sources included");
 
             owner.allPapers = all;
-            synthesize(id, owner, kept, outcome.decisions(), found.results().size(), pool.size(), structured);
+            synthesize(st, id, owner, kept, outcome.decisions(), found.results().size(), pool.size(), structured);
         } catch(Exception e){ fail(id,e); }
     }
 
     /** Plans queries, searches, merges by cite key, ranks, adds registered trials, and records the candidates on the session. */
-    private Gathered gather(String id, String question, boolean ai, boolean deep, AgentSession owner) {
+    private Gathered gather(Stages st, String id, String question, boolean ai, boolean deep, AgentSession owner) {
         step(id, "gather", "running", owner.useLibrary ? "Reading your library" : "Searching scholarly sources");
         phase(id, "searching");
-        List<String> queries = owner.useLibrary ? List.of() : ai ? agent.plan(question, background(owner)) : List.of(question);
+        List<String> queries = owner.useLibrary ? List.of() : ai ? st.agent().plan(question, background(owner)) : List.of(question);
         Map<String, Paper> merged = new LinkedHashMap<>();
         Set<String> messages = new LinkedHashSet<>();
         if (owner.useLibrary) {
@@ -204,7 +195,7 @@ public class ResearchRun {
         }
         List<Paper> results = new ArrayList<>(merged.values());
         // If you change 80/50 here or 24/12 in run(), update the agent table in README.md.
-        List<Paper> ranked = ai && !owner.useLibrary ? agent.rank(question, results).stream().limit(deep ? 80 : 50).toList() : results.stream().limit(ai ? 80 : 10).toList();
+        List<Paper> ranked = ai && !owner.useLibrary ? st.agent().rank(question, results).stream().limit(deep ? 80 : 50).toList() : results.stream().limit(ai ? 80 : 10).toList();
         List<Paper> pool = new ArrayList<>(ranked);
         if (!owner.useLibrary && (owner.kind.equals("pharma") || question.toLowerCase(Locale.ROOT).contains("trial"))) {
             List<Paper> registered = trials.apply(question);
@@ -238,14 +229,14 @@ public class ResearchRun {
     }
 
     /** Criteria screening, falling back to relevance screening when it cannot run; always returns one decision per pooled paper. */
-    private Outcome screen(String question, List<Paper> pool, int max, AgentSession owner) {
+    private Outcome screen(Stages st, String question, List<Paper> pool, int max, AgentSession owner) {
         List<Paper> sources;
         List<RunReport.Criterion> criteria = List.of();
         List<RunReport.Decision> decisions = List.of();
         String note;
         try {
             if (pool.isEmpty()) throw new IllegalStateException("no candidates with readable text matched the question");
-            Screening.Result screened = screening.screen(question, pool, max, owner.userCriteria, owner.kind.equals("pharma") ? 8 : 0);
+            Screening.Result screened = st.screening().screen(question, pool, max, owner.userCriteria, owner.kind.equals("pharma") ? 8 : 0);
             sources = copy(screened.included());
             criteria = screened.criteria();
             decisions = screened.decisions();
@@ -253,7 +244,7 @@ public class ResearchRun {
             long near = decisions.stream().filter(d -> !d.missed.isBlank() && d.excludedBy.isBlank()).count();
             if (near > 0) note += "; too few met every criterion, so " + near + " that missed exactly one were also included";
         } catch (Exception e) {
-            ResearchAgent.Screened screened = agent.screen(question, pool, max);
+            ResearchAgent.Screened screened = st.agent().screen(question, pool, max);
             sources = copy(screened.papers());
             note = screened.note() + " (criteria screening unavailable: " + e.getMessage() + ")";
         }
@@ -289,16 +280,17 @@ public class ResearchRun {
             if(List.of("extract","report","verdict").contains(step.key)){step.status="pending";step.detail="";}
         }
         workspace.addSession(s);
-        submit(s,()->synthesize(s.id,s,selected,s.decisions,s.candidatesRetrieved,s.sourcesScreened,List.of("review","pharma").contains(s.kind)));
+        Stages st=stages(s);
+        worker.submit(()->synthesize(st,s.id,s,selected,s.decisions,s.candidatesRetrieved,s.sourcesScreened,List.of("review","pharma").contains(s.kind)));
         return s;
     }
 
-    private void synthesize(String id,AgentSession owner,List<Paper> kept,List<RunReport.Decision> usedDecisions,int retrieved,int screened,boolean structured){
+    private void synthesize(Stages st,String id,AgentSession owner,List<Paper> kept,List<RunReport.Decision> usedDecisions,int retrieved,int screened,boolean structured){
         String question=owner.question;
         try {
             step(id, "extract", "running", "Capturing key metrics and findings from every paper");
-            List<RunReport.Column> columns = kept.isEmpty() ? List.of() : structured ? extraction.structuredColumns(question, owner.userColumns) : extraction.columns(question);
-            int points = extraction.extract(question, kept, columns);
+            List<RunReport.Column> columns = kept.isEmpty() ? List.of() : structured ? st.extraction().structuredColumns(question, owner.userColumns) : st.extraction().columns(question);
+            int points = st.extraction().extract(question, kept, columns);
             // The library keeps only the five standard fields, not this question's columns.
             for (Paper p : kept) {
                 var standard = p.getInsights().stream().filter(i -> Extraction.STANDARD.contains(i.getField())).toList();
@@ -320,20 +312,20 @@ public class ResearchRun {
                 String asked = question + background(owner);
                 // The headline must not give its own verdict next to the one the rules pick.
                 if (!owner.owner.isBlank()) asked += "\n\nThe question is a hypothesis. A later step judges it paper by paper, so say what the records found and what is missing, and never say whether the evidence supports or contradicts the hypothesis.";
-                report = structured ? writer.writeStructured(asked, kept, columns) : writer.write(asked, kept, columns);
+                report = structured ? st.writer().writeStructured(asked, kept, columns) : st.writer().write(asked, kept, columns);
                 report.retrieved = retrieved;
                 report.screened = screened;
                 report.included = kept.size();
                 for (RunReport.Decision d : usedDecisions) if (!owner.allPapers && !d.selected()) report.excluded.merge(d.override.isBlank()?d.excludedBy:"Researcher", 1, Integer::sum);
                 response = ResearchMarkdown.body(report);
             } catch (Exception e) {
-                response = agent.research(id, question, kept);
+                response = st.agent().research(id, question, kept);
                 detail = "Short brief only: " + e.getMessage();
             }
-            RunAnalysis analysis = kept.isEmpty() ? null : crossPaper.analyse(question, kept);
+            RunAnalysis analysis = kept.isEmpty() ? null : st.crossPaper().analyse(question, kept);
             if (analysis != null) analysis.papersAnalysed = (int) kept.stream().filter(p -> !p.getInsights().isEmpty()).count();
-            RunReport.Grid grid = kept.isEmpty() ? null : gridBuilder.build(question, kept);
-            List<RunReport.Point> chart = kept.isEmpty() ? List.of() : chartData.build(question, kept);
+            RunReport.Grid grid = kept.isEmpty() ? null : st.grid().build(question, kept);
+            List<RunReport.Point> chart = kept.isEmpty() ? List.of() : st.chart().build(question, kept);
             RunReport written = report;
             String answer = response;
             workspace.updateSession(id, s -> {
@@ -346,7 +338,7 @@ public class ResearchRun {
             step(id, "report", "done", detail);
             if (!owner.owner.isBlank()) {
                 step(id, "verdict", "running", "Checking what each paper says about the hypothesis");
-                Verdict verdict = verdicts.judge(question, kept, written, AiProvider.notesAgnes().model());
+                Verdict verdict = st.verdicts().judge(question, kept, written, AiProvider.notesAgnes().model());
                 workspace.updateSession(id, s -> s.verdict = verdict);
                 step(id, "verdict", "done", verdict.label);
             }
@@ -389,12 +381,12 @@ public class ResearchRun {
         }).toList());
     }
 
-    private void findGaps(String id) {
+    private void findGaps(Stages st, String id) {
         try {
             AgentSession session = workspace.session(id).orElse(null);
             if (session == null) return;
             workspace.updateSession(id, s -> s.gapStatus = "running");
-            GapFinder.Result result = gapFinder.find(session.question, session.sources, session.analysis);
+            GapFinder.Result result = st.gaps().find(session.question, session.sources, session.analysis);
             workspace.updateSession(id, s -> { s.gaps = new ArrayList<>(result.gaps()); s.gapNote = result.note(); s.gapStatus = result.gaps().isEmpty() ? "failed" : "done"; });
         } catch (Exception e) {
             workspace.updateSession(id, s -> { s.gapStatus = "failed"; s.gapNote = "Gap finding failed: " + e.getMessage(); });

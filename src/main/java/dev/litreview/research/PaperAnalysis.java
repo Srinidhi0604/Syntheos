@@ -10,8 +10,9 @@ import java.util.List;
 class PaperAnalysis {
     static final int PER_RUN_CAP = 6;
     private final LlmExtractionService llm;
+    private final Model model;
 
-    PaperAnalysis(LlmExtractionService llm) { this.llm = llm; }
+    PaperAnalysis(LlmExtractionService llm, Model model) { this.llm = llm; this.model = model; }
 
     /** Fills insights on up to PER_RUN_CAP sources in place and returns how many were analysed. */
     int analyse(List<Paper> sources) {
@@ -22,7 +23,7 @@ class PaperAnalysis {
             String full = Citations.normalize(p.getFullText());
             if (safe(p.getAbstractText()).isBlank() && full.isBlank() && safe(p.getConclusionText()).isBlank()) continue;
             String discussion = full.substring(Math.max(0, full.length() - 6000));
-            p.setInsights(llm.extract(p.getDoi(), p.getAbstractText(), "", discussion, "", "", p.getConclusionText()));
+            p.setInsights(llm.extract(model.provider(), p.getDoi(), p.getAbstractText(), "", discussion, "", "", p.getConclusionText()));
             p.setExtractionMode(llm.lastMode());
             done++;
         }

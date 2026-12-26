@@ -17,7 +17,10 @@ public class LlmExtractionService {
     private RestClient localClient(){var factory=new org.springframework.http.client.JdkClientHttpRequestFactory(java.net.http.HttpClient.newBuilder().connectTimeout(java.time.Duration.ofSeconds(10)).build());factory.setReadTimeout(java.time.Duration.ofSeconds(180));return RestClient.builder().requestFactory(factory).build();}
     private final ObjectMapper mapper=new ObjectMapper();
     public List<Insight> extract(String doi,String abstractText,String results,String discussion,String limitations,String futureWork,String conclusion) {
-        AiProvider.Config ai=AiProvider.resolve();
+        return extract(AiProvider.resolve(),doi,abstractText,results,discussion,limitations,futureWork,conclusion);
+    }
+    /** ai is the provider to use: a run from notes passes its own, so paper text never goes to the app's default. */
+    public List<Insight> extract(AiProvider.Config ai,String doi,String abstractText,String results,String discussion,String limitations,String futureWork,String conclusion) {
         if(ai==null||!ai.problem().isBlank()){lastMode.set("Source excerpts ("+(ai==null?"no AI model configured":ai.problem())+")");return excerpts(doi,abstractText,results,discussion,limitations,futureWork,conclusion);}
         try {
             String endpoint=ai.endpoint(),model=ai.model();

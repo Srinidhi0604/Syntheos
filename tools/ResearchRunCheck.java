@@ -130,10 +130,11 @@ public class ResearchRunCheck {
         });
         server.start();
         var local = new AiProvider.Config("Agnes", "http://127.0.0.1:" + server.getAddress().getPort(), "", "stand-in", List.of(), "");
+        var forNotes = new AiProvider.Config("Agnes", "http://127.0.0.1:" + server.getAddress().getPort(), "", "stand-in", List.of(), "", true);
         AiProvider.chat(local, "s", "u", null, null, 400);
-        AiProvider.with(local, () -> { try { AiProvider.chat(AiProvider.resolve(), "s", "u", null, null, 400); } catch (AiProvider.AiException e) { throw new AssertionError(e); } });
+        try { AiProvider.chat(forNotes, "s", "u", null, null, 400); } catch (AiProvider.AiException e) { throw new AssertionError(e); }
         var repaired = new ArrayList<String>();
-        AiProvider.with(local, () -> { try { repaired.add(AiProvider.chat(AiProvider.resolve(), "s", "u", "report_body", Map.of("type", "object"), 4000)); } catch (AiProvider.AiException e) { throw new AssertionError(e); } });
+        try { repaired.add(AiProvider.chat(forNotes, "s", "u", "report_body", Map.of("type", "object"), 4000)); } catch (AiProvider.AiException e) { throw new AssertionError(e); }
         server.stop(0);
         require(sent.equals(List.of(400, 16000, 16000, 16000)) && repaired.equals(List.of("{}")), "Only runs from notes get the larger answer limit, and a damaged answer is asked for once more: " + sent + repaired);
 

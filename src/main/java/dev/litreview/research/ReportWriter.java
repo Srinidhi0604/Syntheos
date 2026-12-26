@@ -43,7 +43,7 @@ class ReportWriter {
                 "Write 1 section headed 'Synthesis', reconciling agreements, conflicts and gaps across the papers.",
                 "Write 1 section headed 'Implications and Limitations', with a table of proposed actions or applications if the papers state any.")) {
             try {
-                for (JsonNode s : mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(), task + "\n" + records, "report_body", BODY, 4000)).path("sections")) add(report.sections, section(s, sources, numbers));
+                for (JsonNode s : mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(model.provider()), task + "\n" + records, "report_body", BODY, 4000)).path("sections")) add(report.sections, section(s, sources, numbers));
             } catch (Exception e) {
                 report.sections.add(unavailable(e));
             }
@@ -97,7 +97,7 @@ class ReportWriter {
                         + (without == 0 ? "." : "; we didn't find mention of it in the other " + without + "."))));
             }
             try {
-                JsonNode insight = mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(), "Write one sentence giving the key insight about '" + table.getKey()
+                JsonNode insight = mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(model.provider()), "Write one sentence giving the key insight about '" + table.getKey()
                         + "' across these records. If they say little about it, say so.\n" + records, "report_insight", Json.object("insight", PARAGRAPH), 1500));
                 RunReport.Block b = paragraph(insight.path("insight"), sources, numbers);
                 if (b != null) {
@@ -109,7 +109,7 @@ class ReportWriter {
         }
 
         try {
-            JsonNode end = mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(),
+            JsonNode end = mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(model.provider()),
                     "Write comparative: 2 to 4 short paragraphs comparing the interventions, exposures or approaches across the records. "
                             + "Write summary: one short paragraph per outcome, then one on the quality and limits of this evidence.\n" + records,
                     "report_comparison", Json.object("comparative", Json.array(PARAGRAPH), "summary", Json.array(PARAGRAPH)), 4000));
@@ -161,7 +161,7 @@ class ReportWriter {
     }
 
     private void open(RunReport report, String records, List<Paper> sources, Map<String, Integer> numbers) throws Exception {
-        JsonNode summary = mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(),
+        JsonNode summary = mapper.readTree(model.chat(SYSTEM + AiProvider.reportDetail(model.provider()),
                 "Write headline: one paragraph that answers the question directly. Write abstract: 2 or 3 paragraphs giving the evidence, with numbers where the records state them, and its limits.\n" + records,
                 "report_summary", Json.object("headline", PARAGRAPH, "abstract", Json.array(PARAGRAPH)), 3000));
         report.headline = paragraph(summary.path("headline"), sources, numbers);
