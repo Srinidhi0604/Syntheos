@@ -1,9 +1,41 @@
 # Syntheos: product review and gap analysis
 
 Review as of **23 December 2026**, against commit `1a09731`. Read with [README.md](../README.md) and
-[context.md](../context.md). Nothing here is implemented; it is a list of what is missing and what it would cost.
+[context.md](../context.md). It is a list of what is missing and what it would cost. Most of it is still open;
+see the status note below for the exceptions, which were closed after this review was written.
 
 Scope: every feature, the Workpad in detail, and what would change the result at a hackathon.
+
+---
+
+## 0. Status since this review (26 December 2026)
+
+Closed since 23 December, so do not report these as gaps without re-reading the code:
+
+- The benchmark page accepts a Workpad target and pre-fills its run form (part of G1).
+- The active-site gate states on screen what it actually protected, and names supplied sites the chain does
+  not contain, instead of letting a missing distance read as a clear one.
+- The retired ESMFold step says it is retired and sits after the steps that can answer (G13's fold half).
+- The scorecard panel says the composite is not a validated stability ranking.
+- `/api/*` requires a session. Passwords are still accepted unverified: that is the demo stance, not an oversight.
+- The project dossier export now carries the Workpad checks with their source receipts and the linked
+  benchmark run, one evidence line per step (G9's export half).
+
+**Still open, and the largest remaining item: there is no orchestration.** Every step above is reached by a
+person clicking the next page. Nothing in Java or Python calls the Python benchmark service; only the browser
+does. The intended one-click Hypothesis Dossier — Workpad → geometry gate → benchmarks → literature check, run
+as one action and ending on a single page — would need a server-side runner that owns the sequence, and it
+would chain two slow LLM-backed services. Two things block it today:
+
+1. `AGNES_API_KEY` is empty in the running stack, so the benchmark judge and the literature leg have no key.
+   Only the handwritten-notes keys are loaded.
+2. `torch` and `fair-esm` are absent from `requirements.txt` and from the worker image, so `esm_scorer`
+   returns `None` on every real run. The validated geometry + ESM-2 scorer (Spearman +0.330) is therefore not
+   available at runtime, and the composite (−0.058) is still what ranks the rows. Swapping it in means
+   +1–2.5 GB of image and a persisted fitted model using the sequence-cluster folds in `validation/folds.py`.
+
+An audit that finds the dossier export, or the pre-filled benchmark form, should still report the missing
+orchestration: a dossier a person assembles by hand is not the pipeline the README promises.
 
 ---
 
@@ -72,7 +104,7 @@ G2–G4 are not polish. A demo that will not start, or starts empty, loses to a 
 | G6 | **Provenance is the differentiator and it is invisible** | The code refuses to invent: quotes checked against source text, cited DOIs checked against chosen papers, fixed rules (never an LLM) decide mutation verdicts, dead services report no number at all. All of this lives in docs. **Nothing in the UI announces it.** One `<Evidence>` affordance — click any number, see the service, URL, timestamp and raw response — would turn a README paragraph into the thing judges remember |
 | G7 | **Nothing answers "will this change help?"** | `MutationService` gives AlphaMissense disease risk for human proteins only. The README says so. For a protein *engineering* product that is the central question, and the only answer (ΔΔG/ΔTm proxies) is in the Python suite, unwired (see G1) |
 | G8 | **Workpad sketches are browser-local** | `localStorage` under `syntheos.workpad.v1`. No server copy, no sharing, no example to open, nothing survives a different machine |
-| G9 | **No whole-design export** | Report `.md`, table `.csv`, references `.bib` all exist. There is no one-page "here is the design, every number and where it came from" artifact — which is exactly what a lab keeps. `Project` dossier export is close; it does not include Workpad or benchmark results |
+| G9 | **No whole-design export** | *Export half closed 26 Dec 2026:* the `Project` dossier now appends the saved board's Workpad checks with their source receipts (URL, fetched or cached, SHA-256) and the newest benchmark run matching the project's PDB id, with the active-site gate note and the composite caveat. **Still open:** it reads what a person already ran. Nothing runs the sequence for them — see §0 |
 | G10 | **Cost and quota are tracked but hidden** | `AiUsageGuard` enforces a daily cap and monthly budget. The user learns about it when something fails |
 | G11 | **Two design generations ship side by side** | See [ux-review.md](ux-review.md) §2 |
 
