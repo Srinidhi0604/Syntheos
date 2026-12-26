@@ -467,7 +467,64 @@ $('projects').onchange=async e=>{
  const id=e.target.value;if(!id||!discard()){e.target.value=project.revision?project.id:'';return}
  try{project=await request(api+'/'+id);stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;await show()}catch(ex){warn(ex.message)}
 };
-$('export').onclick=()=>{
+// G9: the dossier is the page a lab keeps, so it carries the Workpad checks and the benchmark run behind
+// the numbers, one line per step with the source that answered it. A service that cannot answer says so,
+// because a silent gap reads as "nothing to report".
+async function evidenceSections(p){
+ const out=['## Workpad checks'];
+ const history=await request('/api/boards/'+p.id+'/history').catch(()=>null);
+ if(!history)out.push('Board storage unavailable, so the Workpad checks are not included here.');
+ else if(!history.length)out.push('No board saved for this project.');
+ else{
+  const saved=await request('/api/boards/'+p.id+'/'+history[0].revision).catch(()=>null);
+  const receipt=saved&&saved.content&&saved.content.receipt;
+  out.push('Board r'+history[0].revision+' · saved '+history[0].saved+' · '
+   +location.origin+'/app/workpad?project='+p.id);
+  if(!receipt||!(receipt.records||[]).length)
+   out.push('No evidence receipt saved with this board. Run the full analysis on the Workpad, then save.');
+  else{
+   out.push('Receipt from '+receipt.path+' · started '+receipt.started+' · '+receipt.state);
+   for(const record of receipt.records){
+    let step={};
+    try{step=JSON.parse(record.raw)}catch{}
+    const sources=(step.sourcesSincePreviousStep||[]).map(s=>
+     s.url+' · '+(s.cached?'cached':'fetched')+' '+s.fetched+' · SHA-256 '+s.sha256);
+    out.push('- '+(step.title||record.title)+' — '+(step.status||'unknown')+' — '
+     +(step.evidence||step.detail||'No evidence recorded')
+     +' — Source: '+(sources.join(' ; ')||'none retrieved for this step'));
+   }
+  }
+ }
+ out.push('## Benchmark run');
+ const target={pdb:/^[1-9][A-Z0-9]{3}$/i.test(p.protein||'')?String(p.protein).toUpperCase():'',chain:''};
+ if(!target.pdb)out.push('No experimental structure on this project, so there is no benchmark run to link.');
+ else{
+  const index=await request('/api/v1/design').catch(()=>null);
+  if(!index)out.push('Benchmark service unavailable, so no run is linked here.');
+  else{
+   const ids=(index.runs||[]).filter(id=>typeof id==='string'&&/^[a-f0-9-]{8,64}$/i.test(id));
+   const run=(await Promise.all(ids.map(id=>request('/api/v1/design/'+id).catch(()=>null))))
+    .filter(r=>RunReview.matches(r,target))
+    .sort((a,b)=>String(b.generated_at||'').localeCompare(String(a.generated_at||'')))[0];
+   if(!run)out.push('No saved benchmark run matches '+target.pdb+'.');
+   else{
+    out.push('Run '+run.run_id+' · '+run.generated_at+' · '+location.origin
+     +RunReview.url('benchmarks',{project:p.id,pdb:run.protein.pdb_id,chain:run.protein.chain_id,runId:run.run_id}));
+    out.push('Goal — '+(run.protein.goal||'Unrecorded'),
+     'Active-site gate — '+(run.protein.site_protection||'Not reported by this run'),
+     'Proposals by — '+RunReview.formatFieldValue(run.ai).replace(/\n/g,' · '),
+     'Composite is a reported number, not a validated stability ranking: against the 669 experimental '
+     +'\u0394\u0394G values of S669 it ranks at Spearman \u22120.058, no better than chance. See validation/RESULTS.md.');
+    for(const [key,value] of Object.entries(run.benchmarks||{}))
+     out.push('- '+key.replace(/_/g,' ')+' — '+RunReview.formatFieldValue(value).replace(/\n/g,' · '));
+    for(const c of (run.ranked_candidates||[]).slice(0,5))
+     out.push('- Rank '+c.rank+' · '+c.mutation+' · composite '+c.composite_score_100);
+   }
+  }
+ }
+ return out;
+}
+$('export').onclick=async()=>{
  if(LabViz.previewing()){warn('Return to the project before exporting.');return}
  if(dirty||briefDirty||LabViz.dirty()||busy){warn('Finish your edits before exporting.');return}
  const p=project,lines=['# '+p.title,'Revision '+p.revision+' · '+p.updated,p.question,
@@ -491,6 +548,10 @@ $('export').onclick=()=>{
    }
  });
  lines.push(...LabViz.markdown());
+ busy=true;warn('Collecting the Workpad and benchmark evidence\u2026');
+ try{lines.push(...await evidenceSections(p))}
+ catch{lines.push('## Evidence','The Workpad and benchmark evidence could not be read for this export.')}
+ finally{busy=false;warn('')}
  const a=node('a');a.download='protein-'+p.id+'-r'+p.revision+'.md';
  a.href=URL.createObjectURL(new Blob([lines.join('\n\n')],{type:'text/markdown'}));a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
