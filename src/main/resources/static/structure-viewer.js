@@ -32,12 +32,25 @@ const catalog=()=>catalogLoad||=fetch('/data/structures.json').then(r=>{if(!r.ok
 function create(host,options={}){
   let frame=null,frameLoad=null,ui=null,token=0,queue=Promise.resolve(),paused=false,wanted=options.rotate!==false,blobUrl=null,resizeTimer,saved=null; // saved: the B-factors that paint() replaced
   const icn=()=>ui?.icn3d;
+  // The viewer draws on white by day and on black by night; blending removes that ground, so the page's own shows through.
+  const night=()=>document.documentElement.dataset.theme==='dark';
+  let tint='';
+  function blend(){
+    const page=frame?.contentDocument;if(!page?.body)return;
+    frame.style.mixBlendMode=night()?'screen':'multiply';
+    page.documentElement.style.background=page.body.style.background=night()?'#000':'#fff';
+  }
+  async function ground(i){
+    try{const c=i.icn3dui.parasCls.ssColors;c.helix.setHex(0xd2553a);c.sheet.setHex(night()?0x70d2c2:0x14625c);c.coil.setHex(0x8fa39a)}catch{} // secondary-structure colours that read on either ground
+    blend();await i.setOptionCls.setOption('background',night()?'black':'white');
+  }
+  addEventListener('themechange',async()=>{blend();const i=icn();if(i?.cam){await ground(i);if(tint)await i.setOptionCls.setOption('color',tint)}});
   const rotating=()=>wanted&&!paused&&!reduced.matches&&!document.hidden;
 
   function loadFrame(){return frameLoad||=new Promise((resolve,reject)=>{
-    frame=document.createElement('iframe');frame.title='3D structure';frame.style.mixBlendMode='multiply'; // the viewer draws on white; multiply blending lets the page's light ground show through
+    frame=document.createElement('iframe');frame.title='3D structure';
     frame.src='/structure-viewer.html'+(options.browserOnly?'?browser-only':'');
-    frame.onload=()=>{const w=frame.contentWindow;if(w.icn3d){
+    frame.onload=()=>{const w=frame.contentWindow;blend();if(w.icn3d){
       if(options.browserOnly){
         // The vendored parser normally posts coordinates to DSSP when headers are absent.
         // Limit the override to this viewer's isolated iframe. Keep unassigned regions unassigned.
@@ -55,9 +68,8 @@ function create(host,options={}){
     gl?.getExtension('WEBGL_lose_context')?.loseContext();w.document.getElementById('viewer').replaceChildren();ui=null;
   }
   async function applyLook(i,look){
-    try{const c=i.icn3dui.parasCls.ssColors;c.helix.setHex(0xd2553a);c.sheet.setHex(0x14625c);c.coil.setHex(0x8fa39a)}catch{} // secondary-structure colours that read on the light ground
-    await i.setOptionCls.setOption('background','white');
-    await i.setOptionCls.setOption('color',COLOURS[look.colour]||'secondary structure');
+    await ground(i);
+    await i.setOptionCls.setOption('color',tint=COLOURS[look.colour]||'secondary structure');
     const s=STYLES[look.style]||STYLES.cartoon;
     await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface);
   }
@@ -172,7 +184,7 @@ function create(host,options={}){
     setRotation(on){wanted=on;applyRotation()},
     togglePause(){paused=!paused;applyRotation();return paused},
     reset(){const i=icn();if(!i)return;i.transformCls.resetOrientation();i.drawCls.draw()},
-    async setColour(colour){const i=icn();if(i){await i.setOptionCls.setOption('color',COLOURS[colour]||colour)}},
+    async setColour(colour){const i=icn();if(i){await i.setOptionCls.setOption('color',tint=COLOURS[colour]||colour)}},
     async setStyle(style){const i=icn();if(!i)return;const s=STYLES[style]||STYLES.cartoon;await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface)},
     /** One entry per residue (alpha carbons): number, one-letter-ready name, chain and the B-factor column (AlphaFold and ESMFold put confidence there). */
     residues(){
@@ -190,7 +202,7 @@ function create(host,options={}){
         // iCn3D turns the scale around for structures it does not think are the main one; undo that so red always means high.
         a.b=a.structure.substr(0,4)!==i.defaultPdbId&&a.structure.length>5?100-v:v;
       }
-      await i.setOptionCls.setOption('color','b factor');
+      await i.setOptionCls.setOption('color',tint='b factor');
     },
     /** Puts the file's own B-factors back. The caller sets a colour afterwards. */
     unpaint(){const i=icn();if(saved&&i)for(const [k,b] of saved)if(i.atoms[k])i.atoms[k].b=b;saved=null},
@@ -216,7 +228,7 @@ function create(host,options={}){
       i.drawCls.draw(); // the canvas keeps its picture only right after a draw
       const canvas=w.document.querySelector('canvas');if(!canvas)return null;
       const flat=document.createElement('canvas');flat.width=canvas.width;flat.height=canvas.height;
-      const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f3f7f4';c.fillRect(0,0,flat.width,flat.height);c.globalCompositeOperation='multiply';c.drawImage(canvas,0,0);
+      const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f3f7f4';c.fillRect(0,0,flat.width,flat.height);c.globalCompositeOperation=night()?'screen':'multiply';c.drawImage(canvas,0,0);
       return flat.toDataURL('image/png');
     },
     free(){token++;if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
