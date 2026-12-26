@@ -128,22 +128,22 @@ tbody tr:hover td{background:color-mix(in srgb,var(--raised) 55%,transparent)}
 
 .side .project-shortcuts{padding:6px 12px;flex:none;font-size:13px;color:var(--ink-2)}
 .project-shortcuts summary{cursor:pointer;font-weight:600}
-.project-shortcuts[open]{background:var(--surface,#fff);border-radius:12px}
-.project-shortcuts select{display:block;width:100%;min-width:0;font:inherit;color:inherit;padding:6px;margin:6px 0;border:1px solid #cadbd8;border-radius:7px;background:transparent}
+.project-shortcuts[open]{background:var(--surface,light-dark(#fff,var(--surface)));border-radius:12px}
+.project-shortcuts select{display:block;width:100%;min-width:0;font:inherit;color:inherit;padding:6px;margin:6px 0;border:1px solid light-dark(#cadbd8,var(--line));border-radius:7px;background:transparent}
 .side .project-shortcuts a{height:30px;padding:0 6px;color:var(--accent)}
 .project-shortcuts label{display:block;margin-top:8px;font-size:12px}
 
-dialog.sample-library{box-sizing:border-box;width:min(720px,94vw);max-height:86vh;padding:24px;border:1px solid #bad6cf;border-radius:18px;color:#183733;background:white;line-height:1.5}
+dialog.sample-library{box-sizing:border-box;width:min(720px,94vw);max-height:86vh;padding:24px;border:1px solid light-dark(#bad6cf,var(--line));border-radius:18px;color:light-dark(#183733,var(--ink-2));background:light-dark(white,var(--surface));line-height:1.5}
 .sample-library::backdrop{background:#09282766}
 .sample-library>button{float:right}
 .sample-library h2{margin:0}
 .sample-library .sample-actions{display:flex;flex-wrap:wrap;gap:8px}
-.sample-library button{border-radius:18px;padding:7px 14px;border:1px solid #aecbc5;cursor:pointer}
+.sample-library button{border-radius:18px;padding:7px 14px;border:1px solid light-dark(#aecbc5,var(--line));cursor:pointer}
 .sample-library button[aria-pressed=true]{background:#145d53;color:white}
 .sample-library li{margin-bottom:12px;overflow-wrap:anywhere}
-.sample-library small{display:block;color:#516860}
-.sample-library a{color:#126356}
-.sample-result{background:#ebf6f2;padding:12px;border-radius:9px}
+.sample-library small{display:block;color:light-dark(#516860,var(--ink-2))}
+.sample-library a{color:light-dark(#126356,var(--accent))}
+.sample-result{background:light-dark(#ebf6f2,var(--raised));padding:12px;border-radius:9px}
 
 .workspace-status{background:transparent;border:none;font:inherit;color:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-.sample-library label,.sample-library progress{display:block;width:100%;margin:8px 0 14px;accent-color:#14625c}
+.sample-library label,.sample-library progress{display:block;width:100%;margin:8px 0 14px;accent-color:light-dark(#14625c,var(--accent))}

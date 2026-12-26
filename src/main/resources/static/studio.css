@@ -17,7 +17,7 @@
 .studio-pair section{min-width:0}.studio-pair b,.studio-pair strong{display:block;margin:10px 0}
 .studio blockquote{margin:4px 0;padding:8px 12px;border-left:3px solid var(--accent);background:var(--bg)}
 .studio-gallery :is(img,video){width:100%;border-radius:var(--r-control)}.studio-gallery a{color:var(--accent);text-decoration:underline}
-.studio-focus{background:var(--lime)}.studio-error{color:var(--risk)}.studio-create p{max-height:160px;overflow:auto}
+.studio-focus{background:var(--lime);color:var(--on-lime)}.studio-error{color:var(--risk)}.studio-create p{max-height:160px;overflow:auto}
 @media(max-width:650px){.studio-pair{grid-template-columns:1fr}}
 #labContext:not([hidden]){display:flex;flex-wrap:wrap;gap:10px;padding:8px 0;color:var(--accent)}
 #labContext a{color:inherit;font-weight:550;text-decoration:underline}
@@ -25,5 +25,5 @@
 .studio-create textarea{display:block;width:100%;padding:10px;margin:10px 0;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line-input);border-radius:10px}.studio-create textarea[hidden]{display:none}
 
 #labContext{align-items:center;max-height:106px;overflow:auto}
-#labContext .lab-start{display:inline-flex;align-items:center;gap:7px;background:#e2f4ec;border-radius:18px;padding:7px 13px;color:#12584b;text-decoration:none}
-#labContext .lab-start:hover{background:#c9e8dc}
+#labContext .lab-start{display:inline-flex;align-items:center;gap:7px;background:light-dark(#e2f4ec,var(--raised));border-radius:18px;padding:7px 13px;color:light-dark(#12584b,var(--accent));text-decoration:none}
+#labContext .lab-start:hover{background:light-dark(#c9e8dc,var(--raised))}
