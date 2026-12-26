@@ -297,23 +297,23 @@ const LabViz=(()=>{
     const x=i=>50+532*i/Math.max(1,last),y=n=>142-120*(n-lo)/(hi-lo||1);
     if(Number.isFinite(threshold)){
       const boundary=y(threshold);
-      svg('rect',{x:50,y:below?boundary:22,width:532,height:Math.max(0,below?142-boundary:boundary-22),fill:'#e1f4eb'},g);
-      svg('line',{x1:50,x2:582,y1:boundary,y2:boundary,stroke:'#965608','stroke-dasharray':'5 4',class:'live-cut'},g);
+      svg('rect',{x:50,y:below?boundary:22,width:532,height:Math.max(0,below?142-boundary:boundary-22),fill:'light-dark(#e1f4eb,#1a3a33)'},g);
+      svg('line',{x1:50,x2:582,y1:boundary,y2:boundary,stroke:'light-dark(#965608,#efc266)','stroke-dasharray':'5 4',class:'live-cut'},g);
     }
     if(Number.isFinite(marker)){
       const left=x(Math.max(0,marker-10)),right=x(Math.min(last,marker+10));
-      if(right>left)svg('rect',{x:left,y:18,width:right-left,height:124,fill:'#7c3ead',opacity:0.09,class:'pi-band'},g);
+      if(right>left)svg('rect',{x:left,y:18,width:right-left,height:124,fill:'light-dark(#7c3ead,#c39bf0)',opacity:0.09,class:'pi-band'},g);
     }
     for(const n of new Set([lo,0,hi])){
-      svg('path',{d:'M50 '+y(n)+'H582',stroke:'#d5e4de'},g);
+      svg('path',{d:'M50 '+y(n)+'H582',stroke:'light-dark(#d5e4de,#29433c)'},g);
       svg('text',{x:1,y:y(n)+4},g).textContent=n.toFixed(1);
     }
     let d='',start=true;
     values.forEach((n,i)=>{if(!Number.isFinite(n)){start=true;return}d+=(start?'M':'L')+x(i)+' '+y(n);start=false});
-    svg('path',{d,stroke:'#007664','stroke-width':2.5,fill:'none'},g);
+    svg('path',{d,stroke:'light-dark(#007664,#70d2c2)','stroke-width':2.5,fill:'none'},g);
     for(const i of [0,last])svg('text',{x:x(i),y:169,'text-anchor':i?'end':'start'},g).textContent=label(i);
     if(Number.isFinite(marker)&&marker>=0&&marker<=last){
-      svg('path',{d:'M'+x(marker)+' 14V144',stroke:'#7c3ead','stroke-dasharray':'4 3'},g);
+      svg('path',{d:'M'+x(marker)+' 14V144',stroke:'light-dark(#7c3ead,#c39bf0)','stroke-dasharray':'4 3'},g);
       svg('text',{x:x(marker)-5,y:12},g).textContent='pI';
     }
     const line=svg('line',{y1:15,y2:144,stroke:'#c67320'},g),dot=svg('circle',{r:5,fill:'#c67320'},g);
@@ -334,8 +334,8 @@ const LabViz=(()=>{
       if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(i+(e.key==='ArrowRight'?1:-1))}
     };
     if(Number.isFinite(marker)){
-      const reference=svg('line',{y1:20,y2:142,stroke:'#35566c','stroke-width':2,'stroke-dasharray':'6 4'},g);
-      const point=svg('circle',{r:4,fill:'#35566c'},g);
+      const reference=svg('line',{y1:20,y2:142,stroke:'light-dark(#35566c,#a9c7da)','stroke-width':2,'stroke-dasharray':'6 4'},g);
+      const point=svg('circle',{r:4,fill:'light-dark(#35566c,#a9c7da)'},g);
       move.compare=idx=>{
         const j=Math.round(idx);
         for(const a of ['x1','x2'])reference.setAttribute(a,x(j));
