@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" href="/benchmarks.css?v=4"><script src="/shell.js"></script><script src="/run-review.js" defer></script><script src="/secondary-structure.js" defer></script><script src="/structure-viewer.js" defer></script>
 <script src="/protein-lab-math.js" defer></script><script src="/lab-review.js" defer></script>
 <script src="/lab-picker.js" defer></script><script src="/benchmark-explorer.js" defer></script>
-<script src="/benchmarks.js?v=4" defer></script></head>
+<script src="/benchmarks.js?v=5" defer></script></head>
 <body th:with="nav='benchmarks'" data-section="benchmarks" th:attr="data-api=${benchmarkApi}">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main bench-app">
@@ -94,7 +94,7 @@
 <p id="noNotes" class="card panel-content">Open a saved report to read its notes.</p>
 <div id="noteReader" hidden>
 <section class="card panel-content">
-<span class="eyebrow">Saved report</span><h2 id="sumGoal"></h2><p class="hint" id="sumMeta"></p>
+<span class="eyebrow">Saved report</span><h2 id="sumGoal"></h2><p class="hint" id="sumMeta"></p><p class="hint" id="sumProtection" hidden></p>
 <p id="judgeLine"></p><p id="recLine"></p>
 <label>Review status for this report<select id="reviewStatus"><option>Unreviewed</option><option>In review</option><option>Reviewed</option><option>Needs correction</option></select></label>
 <p class="hint" id="reviewNotice"></p>

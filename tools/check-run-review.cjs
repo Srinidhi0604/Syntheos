@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict');
 const test=require('node:test');
-const {context,resolve,matches,url,formatFieldValue}=require('../src/main/resources/static/run-review.js');
+const {context,resolve,matches,url,formatFieldValue,highlightText}=require('../src/main/resources/static/run-review.js');
 const params=link=>new URL(link,'http://localhost').searchParams;
 test('archive ids require a unique match',()=>{
   const ids=['abcdef012345','abcdef012346','bbbbbbbb1234'];
@@ -36,4 +36,14 @@ test('display structured model fields without losing zero, false or embedded val
   assert(!rendered.includes('[object Object]'));
   assert.equal(formatFieldValue({summary:'single'}),'single');
   assert.equal(formatFieldValue([]),'\u2014');
+});
+test('a highlight chip names a residue only when it has one',()=>{
+  // The run that protected nothing records a labelled highlight with no residue; it used to read "... protected nothing · residue —".
+  const none=highlightText({color:'#9CA3AF',label:'No protected sites supplied: the active-site check protected nothing'});
+  assert.equal(none,'No protected sites supplied: the active-site check protected nothing');
+  assert.ok(!none.includes('residue')&&!none.includes('\u2014'));
+  assert.equal(highlightText({res_num:35,label:'Catalytic Site'}),'Catalytic Site \u00b7 residue 35');
+  assert.equal(highlightText({res_num:0,label:'Catalytic Site'}),'Catalytic Site \u00b7 residue 0','residue zero is a residue');
+  assert.equal(highlightText({mutation:'A12G',status:'PASSED'}),'A12G \u00b7 passed');
+  assert.equal(highlightText({res_num:7}),'residue 7');
 });

@@ -88,8 +88,9 @@ and the PDB whether this structure already exists, and hands my hypothesis to th
 research agent. Every number is computed or fetched, nothing is invented."
 
 Use typed labels, not handwriting: they skip OCR, so no GPU or OCR server is needed.
-Say it plainly: the Workpad links to the stability benchmarks, it does not run them
-for you yet, and it gives no single score.
+Say it plainly: the Workpad does not run the benchmarks. It hands the protein to the
+benchmark form, with a PDB entry's ID and chain filled in; you add the goal and any protected
+sites and run it there. It gives no single score.
 
 ### 5. Protein Lab (30 s)
 Open Protein Lab.
@@ -123,8 +124,9 @@ can use it, and every score and claim is traceable."
 
 ## Accuracy notes
 
-- On the benchmarks page the goal is plain English, but the PDB ID and protected
-  residue numbers are typed in.
+- On the benchmarks page the goal is plain English, but the protected residue numbers are
+  typed in (the PDB ID and chain arrive from the Workpad or the saved run). With no
+  protected sites the report says the active-site check protected nothing; say so too.
 - AlphaMissense predicts disease risk, not stability. The benchmark scores are
   proxies, not experiments. Say so if asked.
 - The 80 to 100 percent and 4.9 s figures are from one 1LYZ run on 2026-12-22.

@@ -55,3 +55,10 @@ test('reject malformed or unbounded saved graph data',()=>{
   nodes[0].x=Infinity;
   assert.equal(t.valid(g),false);
 });
+
+test('the Workpad does not call a benchmark link history when it opens the run form',()=>{
+  // RunReview.url sends view=history only with a runId, so a handoff from a sketch lands on the form to run a benchmark.
+  const workpad=readFileSync(join(__dirname,'../src/main/resources/static/workpad.js'),'utf8');
+  assert.ok(!workpad.includes('Benchmark history'),'no link labelled "Benchmark history"');
+  assert.ok(workpad.includes('Run a stability benchmark'),'the runless link says what it opens');
+});

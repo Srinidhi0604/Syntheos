@@ -81,6 +81,7 @@ After that, plans within a tier are independent and may run in any order or in p
 | 035 | Python dependencies float, and one import is undeclared | 4 | S | DONE (lock file resolved on Python 3.11; the worker image is 3.12 and was not built, because Docker was not running) |
 | 036 | Neither server checks the Host header | 2 | M | DONE (a foreign Host with a matching Origin did pass both servers; a real rebinding browser was never arranged, so this is defence against an unproven path; Compose runs not done, run natively instead) |
 | 037 | `pdb_id` reaches a file path unvalidated, `rounds` has no ceiling | 2 | S | DONE (the traversal was not reachable on this machine: RCSB answers 404 first, so it was an unenforced contract, not a demonstrated write) |
+| 038 | Say what the active-site gate protected: record it, render it, name sites the chain lacks, gate interface contacts | 2 | S | DONE (no plan file; found in review. `protein.site_protection` shows in the saved report, the no-sites chip no longer ends in "· residue —", `tools/check-site-gate.py` runs in CI. `docs/functional-sites.md` carries the refreshed line references) |
 
 ### Plans 021–037 — a later audit, against `ae2d4f8`
 

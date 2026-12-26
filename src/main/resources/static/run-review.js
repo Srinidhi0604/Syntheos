@@ -48,6 +48,12 @@ const RunReview=(()=>{
     }
     return '/app/'+page+'?'+p;
   }
-  return {context,resolve,matches,url,formatFieldValue};
+  /** The text of one structure-highlight chip. A highlight with a label but no residue (the run that protected nothing) names no residue. */
+  function highlightText(h){
+    const residue=h.res_num!=null&&h.res_num!=='';
+    if(h.label)return formatFieldValue(h.label)+(residue?' \u00b7 residue '+formatFieldValue(h.res_num):'');
+    return (h.mutation||('residue '+formatFieldValue(h.res_num)))+(h.status?' \u00b7 '+formatFieldValue(h.status).toLowerCase():'');
+  }
+  return {context,resolve,matches,url,formatFieldValue,highlightText};
 })();
 if(typeof module!=='undefined')module.exports=RunReview;

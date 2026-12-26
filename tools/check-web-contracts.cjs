@@ -65,3 +65,11 @@ test('a DOI must look like a DOI before anything is stored for it',()=>{
   for(const path of ['src/main/java/dev/litreview/service/WorkspaceService.java','src/main/java/dev/litreview/web/LibraryController.java'])
     assert.ok(read(path).includes('isDoi'),path+' uses it');
 });
+
+test('the saved report shows what the active-site gate protected',()=>{
+  // pipeline.py records protein.site_protection in every archive; a field no page reads says nothing to the person reading the run.
+  assert.ok(/id="sumProtection"/.test(read('src/main/resources/templates/benchmark-workspace.html')),'the report summary has a place for it');
+  const page=read('src/main/resources/static/benchmarks.js');
+  assert.ok(/site_protection/.test(page)&&/sumProtection/.test(page),'the benchmark page writes it into that place');
+  assert.ok(/site_protection/.test(read('pipeline.py')),'the service still records it');
+});

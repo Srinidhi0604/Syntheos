@@ -381,6 +381,12 @@ def _site_protection_note(catalytic_sites, sites_absent, chain_id):
     return " ".join(parts)
 
 
+def _has_protected_sites(catalytic_sites, sites_absent):
+    """True when at least one supplied site is in the chain. Sites the chain lacks protect nothing, so a list of
+    only those must not earn a safety rate."""
+    return len(catalytic_sites) > len(sites_absent)
+
+
 def _safety_rate(results, has_catalytic_sites=True):
     """Share of proposals that are active-site safe, over every proposal the model made.
     A proposal we could not measure counts as unsafe, not as absent: excluding it would flatter
@@ -581,7 +587,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     blosum_values = [c["metrics"]["blosum62_score"] for c in scorecards]
 
     # Sites the chain does not contain protect nothing, so they cannot earn a safety rate either.
-    shielding = len(ctx["catalytic_sites"]) > len(ctx["sites_absent"])
+    shielding = _has_protected_sites(ctx["catalytic_sites"], ctx["sites_absent"])
     benchmarks = {
         "benchmark_1_active_site_safety_rate": {
             "round_1_raw_llm_pct": _safety_rate(round1, shielding),

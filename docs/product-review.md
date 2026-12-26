@@ -61,7 +61,7 @@ record that already exists.
 | G2 | **The Docker image ships only the Java half** | `/app/benchmarks` is dead in any deployed instance. `Dockerfile` has no Python, and `main.py` is expected on `localhost:8000` | `docker compose` with both services and a health check; the tab shows "starting…", never a `uvicorn` command |
 | G3 | **First run is empty** | Landing on an empty library, empty Recent, empty artifacts pane. Judges see a blank app | Ship `data/` seeded with 2–3 finished agent runs, a 10-paper library and one saved Workpad design. Add **Open example** to every empty state |
 | G4 | **Setup needs 4 things** | Java 17 + Maven + Python service + (optional) a GPU OCR box + an API key | One `docker compose up`. Everything optional must degrade visibly, which it mostly already does |
-| G5 | **ESMFold is retired upstream** | The Workpad's third step always reads `unavailable`, and it is the most impressive-sounding one | Either port to ESMFold2/Biohub, or re-order the checklist so three green steps land before the dead one |
+| G5 | **ESMFold is retired upstream** | The Workpad's third step always reads `unavailable`, and it is the most impressive-sounding one | Either port to ESMFold2/Biohub, or re-order the checklist so three green steps land before the dead one. **Done (re-order):** the fold step now runs after the steps that answer, beside the next-step cards (`WorkpadAnalysis.java`), and states HTTP 410 as the reason. The fold itself is still unavailable until ESMFold2 is wired up |
 
 G2–G4 are not polish. A demo that will not start, or starts empty, loses to a worse product that runs.
 

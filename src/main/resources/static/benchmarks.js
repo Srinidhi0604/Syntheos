@@ -607,10 +607,7 @@ function renderHighlights(run){
   highlights.forEach(highlight=>{
     const chip=el('span','hl'),dot=el('i');
     dot.style.backgroundColor=highlight.color||'#9ca3af';
-    let text;
-    if(highlight.label)text=formatFieldValue(highlight.label)+' · residue '+formatFieldValue(highlight.res_num);
-    else text=(highlight.mutation||('residue '+formatFieldValue(highlight.res_num)))+(highlight.status?' · '+formatFieldValue(highlight.status).toLowerCase():'');
-    chip.append(dot,el('span',null,text));
+    chip.append(dot,el('span',null,RunReview.highlightText(highlight)));
     box.append(chip);
   });
 }
@@ -629,6 +626,9 @@ function renderReport(run){
   let structureNote=$('reportStructureWarning');
   if(!structureNote){structureNote=el('p','hint');structureNote.id='reportStructureWarning';$('sumMeta').after(structureNote)}
   structureNote.textContent=runStructureNote(run);
+  // What the 6.0 \u00c5 active-site check actually covered in this run. Reports saved before it was recorded show nothing.
+  $('sumProtection').textContent=protein.site_protection?formatFieldValue(protein.site_protection):'';
+  $('sumProtection').hidden=!protein.site_protection;
   $('judgeLine').textContent=judge.status==='ok'
     ? ('Ranked by '+formatFieldValue(judge.model)+(ai.rounds_run?' · '+ai.rounds_run+' AI proposal round(s)':''))
     : formatFieldValue(judge.reason||ai.error||'Judge unavailable for this run.');

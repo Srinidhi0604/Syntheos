@@ -29,6 +29,8 @@ jobs:
           python -c "import main, pipeline, benchmarks, agnes_judge, compute_benchmark_pipeline, esm_scorer"
       - name: Python service tests
         run: python -m pytest -q
+      - name: Site gate reporting checks
+        run: python tools/check-site-gate.py
       - name: Regression checks
         run: python3 tools/run_regressions.py
 
