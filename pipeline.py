@@ -77,6 +77,9 @@ class InputProcessor:
             "chain_id": chain_id,
             "goal": goal,
             "catalytic_sites": catalytic_sites,
+            # The gate's own test is `cat_num in chain`, which matches standard residues only: the same
+            # filter that built `sequence`. A number missing here is silently unprotected, so it is named.
+            "sites_absent": [num for num in catalytic_sites if num not in sequence],
             "residue_map": sequence,
             "total_residues": len(sequence),
         }
@@ -98,7 +101,7 @@ class LocalPhysicsEngine:
         fs_struct = freesasa.Structure(pdb_path)
         self.residue_areas = freesasa.calc(fs_struct).residueAreas()
 
-    def evaluate(self, chain_id, res_num, mut_res3, catalytic_sites):
+    def evaluate(self, chain_id, res_num, mut_res3, catalytic_sites, interface_contacts=None):
         mut_res3 = mut_res3.upper().strip()
         if mut_res3 not in AA_VOLUME:
             return {
@@ -133,6 +136,10 @@ class LocalPhysicsEngine:
         active_site_dist = None if min_cat_dist == float("inf") else round(float(min_cat_dist), 2)
         if min_cat_dist <= 6.0:
             reasons.append(f"Active-site breach: {min_cat_dist:.2f} Å from catalytic site (limit > 6.0 Å)")
+        # benchmark 1 has always counted any oligomer interface contact unsafe; the gate now rejects it too,
+        # so PASSED and the reported safety rate mean the same thing. None = not measured, so no claim.
+        if interface_contacts:
+            reasons.append(f"Oligomer interface contact: {interface_contacts} residue(s) of another chain within 4.5 Å")
 
         if wt_res3 == "CYS" and "SG" in target_res:
             sg_coord = target_res["SG"].coord
@@ -216,7 +223,7 @@ class LiveAgnesAIAgent:
 You are Agnes AI, an expert computational protein engineering agent.
 Target Protein: PDB {context['pdb_id']} (Chain {context['chain_id']})
 Engineering Goal: {context['goal']}
-Known Catalytic Residues (DO NOT MUTATE OR CROWD): {context['catalytic_sites']}
+Known Catalytic Residues (DO NOT MUTATE OR CROWD): {context['catalytic_sites'] or 'NONE SUPPLIED - no active site is protected in this run'}
 Available Residues in Chain {context['chain_id']}: {context.get('sequence_preview') or ', '.join(f'{v}{k}' for k, v in context['residue_map'].items())}
 
 Previous Physics Engine Rejection Logs (LEARN FROM THESE AND DO NOT REPEAT THEM):
@@ -285,8 +292,13 @@ Rules:
 
 def build_viewer_payload(protein_ctx, all_history, final_ranked):
     highlights = []
+    absent = protein_ctx.get("sites_absent") or []
     for cat_res in protein_ctx["catalytic_sites"]:
-        highlights.append({"res_num": cat_res, "color": "#FFD700", "label": "Catalytic Site"})
+        missing = cat_res in absent
+        highlights.append({"res_num": cat_res, "color": "#9CA3AF" if missing else "#FFD700",
+                           "label": f"Not in chain {protein_ctx['chain_id']}, unprotected" if missing else "Catalytic Site"})
+    if not protein_ctx["catalytic_sites"]:
+        highlights.append({"color": "#9CA3AF", "label": "No protected sites supplied: the active-site check protected nothing"})
 
     for item in all_history:
         if "ca_coord" in item:
@@ -307,11 +319,28 @@ def build_viewer_payload(protein_ctx, all_history, final_ranked):
     }
 
 
+def _site_protection_note(catalytic_sites, sites_absent, chain_id):
+    """What the 6.0 Å active-site gate actually protected, in plain words. With no sites, or with sites
+    the chain does not contain, it protects nothing: the run has to say so, because a missing distance
+    otherwise reads as "measured and clear"."""
+    if not catalytic_sites:
+        return ("No protected sites were supplied, so the 6.0 \u00c5 active-site check protected nothing in this run. "
+                "The clash, disulfide, burial and interface checks still ran.")
+    shielded = [num for num in catalytic_sites if num not in sites_absent]
+    parts = []
+    if shielded:
+        parts.append("Protected sites " + ", ".join(str(n) for n in shielded) + f" were enforced at 6.0 \u00c5 in chain {chain_id}.")
+    if sites_absent:
+        parts.append("Site(s) " + ", ".join(str(n) for n in sites_absent) + f" are not present in chain {chain_id}, "
+                     "so nothing was protected for them: check the residue numbering this structure uses.")
+    return " ".join(parts)
+
+
 def _safety_rate(results, has_catalytic_sites=True):
     """Share of proposals that are active-site safe, over every proposal the model made.
     A proposal we could not measure counts as unsafe, not as absent: excluding it would flatter
-    the model by dropping exactly the cases it got wrong. With no catalytic sites supplied there
-    is no active site to protect, so the rate does not apply and is None."""
+    the model by dropping exactly the cases it got wrong. With no catalytic site present in the
+    chain there is nothing to protect, so the rate does not apply and is None."""
     if not has_catalytic_sites or not results:
         return None
     safe = [
@@ -427,7 +456,11 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                 res_num = proposal.get("res_num")
                 mut_res3 = proposal.get("mut_res3")
                 try:
-                    result = physics.evaluate(chain, res_num, mut_res3, ctx["catalytic_sites"])
+                    contacts = engine.interface_contacts(chain, res_num)
+                except Exception:
+                    contacts = None
+                try:
+                    result = physics.evaluate(chain, res_num, mut_res3, ctx["catalytic_sites"], contacts)
                 except Exception as exc:
                     result = {
                         "mutation": f"?{res_num}->{mut_res3}",
@@ -435,6 +468,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                         "metrics": dict(_UNKNOWN_METRICS),
                         "reasons": [str(exc)],
                     }
+                result["interface_contacts"] = contacts
                 result["round"] = round_num
                 result["ai_rationale"] = proposal.get("rationale", "")
                 evaluated.append(result)
@@ -448,13 +482,6 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
 
             if len(passing) >= min_candidates:
                 break
-
-    for result in evaluated:
-        if "res_num" in result and "chain" in result:
-            try:
-                result["interface_contacts"] = engine.interface_contacts(result["chain"], result["res_num"])
-            except Exception:
-                result["interface_contacts"] = None
 
     scorecards = []
     for candidate in passing:
@@ -494,10 +521,12 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     sol_values = [c["metrics"]["solubility_score"] for c in scorecards]
     blosum_values = [c["metrics"]["blosum62_score"] for c in scorecards]
 
+    # Sites the chain does not contain protect nothing, so they cannot earn a safety rate either.
+    shielding = len(ctx["catalytic_sites"]) > len(ctx["sites_absent"])
     benchmarks = {
         "benchmark_1_active_site_safety_rate": {
-            "round_1_raw_llm_pct": _safety_rate(round1, bool(ctx["catalytic_sites"])),
-            "final_syntheos_pct": _safety_rate([r for r in evaluated if r.get("status") == "PASSED"], bool(ctx["catalytic_sites"])),
+            "round_1_raw_llm_pct": _safety_rate(round1, shielding),
+            "final_syntheos_pct": _safety_rate([r for r in evaluated if r.get("status") == "PASSED"], shielding),
             "total_proposed": len(evaluated),
         },
         "benchmark_2_qc_pass_rate": {
@@ -558,6 +587,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             "chain_id": ctx["chain_id"],
             "goal": ctx["goal"],
             "catalytic_sites": ctx["catalytic_sites"],
+            "site_protection": _site_protection_note(ctx["catalytic_sites"], ctx["sites_absent"], ctx["chain_id"]),
             "total_residues": ctx["total_residues"],
         },
         "ai": {
