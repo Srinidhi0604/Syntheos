@@ -48,7 +48,7 @@ jobs:
           node --test platform/ocr.test.mjs platform/auth.test.mjs tools/check-protein-lab.cjs
           tools/check-benchmark-explorer.cjs tools/check-run-review.cjs
           tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs
-          tools/check-web-contracts.cjs
+          tools/check-web-contracts.cjs tools/check-theme.cjs
       - run: python3 tools/check-page-parity.py
       # Run inside the worker: pipeline.py needs numpy, and /app puts it on sys.path.
       - run: docker compose cp tools/check-site-gate.py worker:/app/check-site-gate.py && docker compose exec -T worker python /app/check-site-gate.py
