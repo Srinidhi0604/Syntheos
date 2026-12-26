@@ -31,24 +31,15 @@ theme-toggle{position:fixed;z-index:4;top:24px;right:24px}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}.go:focus-visible{border-radius:var(--r-pill)}
 
 .liquid{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
-.liquid use{fill:none}#wave{vector-effect:non-scaling-stroke}
-/* The liquid is glass. .glass frosts what lies behind it, cut to the wave by an SVG mask (clip-path would let the blur spill
-   out as a rectangle). The tint above it is about 40% see-through and thins towards the surface. Once the liquid settles it deepens behind the words, so they stay readable.
-   .card::after adds the sheen and the lit border. */
-.glass{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-mask:url(#cut);mask:url(#cut);-webkit-backdrop-filter:blur(7px) saturate(150%);backdrop-filter:blur(7px) saturate(150%);transition:background-color .35s;--deep:rgba(0,56,50,.66)}
-.glass::before,.glass::after{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s}
-.glass::before{background:linear-gradient(90deg,var(--deep) 26%,transparent 47%)}.glass::after{background:linear-gradient(270deg,var(--deep) 40%,transparent 52%)}
-[data-mode=in] .glass::before,[data-mode=up] .glass::after{opacity:1;transition:opacity .45s .4s}[data-mode=open] .glass{background-color:var(--deep)}
+/* The liquid is thick tinted glass. .glass frosts what lies behind it, cut to the wave by an SVG mask (clip-path would let the blur spill
+   out as a rectangle). The tint is one gradient at full strength right up to the surface, so the border is a clean line: no glow, rim or shadow there.
+   .card::after adds the sheen. */
+.glass{position:absolute;inset:0;z-index:1;pointer-events:none;-webkit-mask:url(#cut);mask:url(#cut);-webkit-backdrop-filter:blur(7px) saturate(150%);backdrop-filter:blur(7px) saturate(150%)}
 .card::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;-webkit-mask:url(#cut);mask:url(#cut);
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 0 28px rgba(200,255,240,.32);
-  background:radial-gradient(14% 56% at 49% 0,rgba(214,255,226,.42),transparent),linear-gradient(114deg,rgba(255,255,255,.1),rgba(255,255,255,.03) 15%,transparent 27%,transparent 41%,rgba(255,255,255,.13) 49%,rgba(255,255,255,.03) 56%,transparent 65%),linear-gradient(transparent 45%,rgba(0,82,74,.26))}
-.liquid .shade{stroke:#0d2822;stroke-opacity:.16;stroke-width:12;filter:blur(9px)}
-.liquid .tint{fill:url(#tint)}
-/* Without the script nothing fits the mask to the card: plain deep liquid instead of glass */
-.card:has(.glass[hidden])::after{display:none}.card:has(.glass[hidden]) .shade{fill:#003832;fill-opacity:.76;stroke:none;filter:none}
-.liquid .glow{stroke:#d8fff6;stroke-opacity:.6;stroke-width:16;filter:blur(8px)}
-.liquid .rim{stroke:url(#rim);stroke-width:1.6}
-.liquid .lines path{fill:none;stroke:#e6fff4;stroke-width:1.2}
+  background:linear-gradient(114deg,rgba(255,255,255,.09),rgba(255,255,255,.027) 15%,transparent 27%,transparent 41%,rgba(255,255,255,.117) 49%,rgba(255,255,255,.027) 56%,transparent 65%)}
+.liquid .tint{fill:url(#tint);fill-opacity:.95}
+/* Without the script nothing fits the mask to the card, so the sheen goes; the tint alone still covers */
+.card:has(.glass[hidden])::after{display:none}
 
 /* Words on the liquid */
 .hello{position:absolute;z-index:2;top:0;bottom:0;width:44%;padding:40px 24px 48px 48px;color:#fff;display:flex;flex-direction:column;transition:opacity .22s var(--ease-io),visibility 0s .22s;opacity:0;visibility:hidden;pointer-events:none}
@@ -71,8 +62,7 @@ theme-toggle{position:fixed;z-index:4;top:24px;right:24px}
   .card{height:max(660px,calc(100svh - 24px))}
   .side{width:100%;padding:0 24px;justify-content:center}
   .enter{top:36%;bottom:0;padding-left:24px}.create{top:0;bottom:36%;padding-right:24px}
-  .glass{--deep:rgba(0,56,50,.82)}.glass::before{background:linear-gradient(180deg,var(--deep) 30%,transparent 39%)}.glass::after{background:linear-gradient(0deg,var(--deep) 29%,transparent 38%)}
-  .card::after{background:linear-gradient(114deg,rgba(255,255,255,.08),transparent 40%,rgba(255,255,255,.08) 55%,transparent 72%)}
+  .card::after{background:linear-gradient(114deg,rgba(255,255,255,.072),transparent 40%,rgba(255,255,255,.072) 55%,transparent 72%)}
   /* The forms overlap here, so they trade places while the liquid covers both */
   .side{transition:opacity .15s .42s}.side[inert]{transition:opacity .15s .3s}
   .side h1{font-size:28px}.sub{margin:4px 0 2px}.side label{margin-top:8px}.side input{height:48px}.note{margin:4px 0}.swap{margin-top:2px}
