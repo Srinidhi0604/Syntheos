@@ -3,7 +3,7 @@
 *{box-sizing:border-box}
 html{background:var(--bg);view-transition-name:door}
 body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px;color:var(--ink);font:400 16px/1.5 var(--font);-webkit-font-smoothing:antialiased;
-  background:radial-gradient(48% 60% at 0 0,color-mix(in srgb,var(--lime) 75%,transparent),transparent),radial-gradient(46% 62% at 100% 92%,color-mix(in srgb,var(--lime-deep) 55%,transparent),transparent),var(--bg)}
+  background:radial-gradient(48% 60% at 0 0,light-dark(color-mix(in srgb,var(--lime) 75%,transparent),color-mix(in srgb,var(--btn) 42%,transparent)),transparent),radial-gradient(46% 62% at 100% 92%,light-dark(color-mix(in srgb,var(--lime-deep) 55%,transparent),color-mix(in srgb,var(--lime-deep) 13%,transparent)),transparent),var(--bg)}
 h1,p{margin:0}
 theme-toggle{position:fixed;z-index:4;top:24px;right:24px}
 .card{position:relative;width:min(1080px,100%);height:clamp(580px,78svh,680px);border-radius:var(--r-xl);overflow:hidden;isolation:isolate;background:var(--surface);box-shadow:var(--shadow-pop)}
