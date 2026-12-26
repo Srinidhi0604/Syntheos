@@ -1,5 +1,7 @@
 # Syntheos developer handoff
 
+See [Protein Lab evidence and structure review](docs/protein-lab-analysis.md) for paper passages, Cα superposition, AlphaFold error maps and local fluorescence plots.
+
 This guide covers the workspace changes since `a0139b5`, including the platform migration, Protein Lab dashboards, saved benchmark review and the Workpad Topology Studio. Start here when adding a feature that crosses pages. See the [main README](README.md) for the product overview and [platform notes](docs/platform.md) for the migration history.
 
 ## First run on a teammate's machine

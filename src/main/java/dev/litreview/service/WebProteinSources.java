@@ -108,6 +108,18 @@ public class WebProteinSources implements ProteinSources {
         return Optional.ofNullable(body).filter(b->b.length()<=MAX_MODEL_CHARS);
     }
 
+    @Override public Optional<String> alignedError(String accession){
+        if(!ACCESSION.matcher(accession).matches())throw new IllegalArgumentException("Invalid UniProt accession");
+        return alphaFoldModel(accession).flatMap(m->{
+            String pdb=m.path("pdbUrl").asText("");
+            String prefix=ALPHAFOLD_FILES+"AF-"+accession+"-F1-model_v";
+            if(!pdb.startsWith(prefix)||!pdb.substring(prefix.length()).matches("[0-9]+\\.pdb"))return Optional.empty();
+            String expected=pdb.replace("-model_v","-predicted_aligned_error_v").replace(".pdb",".json");
+            if(!expected.equals(m.path("paeDocUrl").asText()))return Optional.empty();
+            return Optional.ofNullable(within(expected,MODEL_BUDGET_MS)).filter(x->x.length()<=16_000_000);
+        });
+    }
+
     @Override public Optional<String> substitutions(String accession){
         if(accession==null||!ACCESSION.matcher(accession).matches())throw new IllegalArgumentException("Not a UniProt accession");
         // Only AlphaFold's own file host is contacted, and only for the substitutions file.

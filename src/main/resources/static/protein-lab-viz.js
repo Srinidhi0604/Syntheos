@@ -676,6 +676,10 @@ const LabViz=(()=>{
   }
   function paint(){
     drawToken++;onPick=null;host.replaceChildren();status('');
+    LabAnalysis.mount({rows,local:!!local,project:ctx.project.id,id:target(),pdb:v.pdbId,acc:v.uniprotAccession,chain:v.chainId,
+      needsBrief:()=>!ctx.project.revision,
+      selection:()=>selection,focus:items=>{tab('labModel');pick(items)},
+      pin:pin=>{v.pins.push({...pin,target:target(),chain:v.chainId,stage:ctx.stage});touch();pins()}});
     if(drawn)pick(selection);
     if(ctx.stage&&!rows.length){
       msg(host,'No coordinate data loaded. Saved records remain accessible.');

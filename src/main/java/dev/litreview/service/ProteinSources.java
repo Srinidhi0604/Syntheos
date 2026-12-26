@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
  * Every method runs only on user action and throws {@link Unavailable} when a service does not answer in time.
  */
 public interface ProteinSources {
+    default Optional<String> alignedError(String accession){return Optional.empty();}
     // Keep ACCESSION and PDB_ID identical to the copies in static/proteins.js.
     Pattern ACCESSION=Pattern.compile("[OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2}");
     Pattern PDB_ID=Pattern.compile("[1-9][A-Za-z0-9]{3}");
