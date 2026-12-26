@@ -38,7 +38,7 @@ const RunReview=(()=>{
     const p=new URLSearchParams();
     for(const key of ['project','pdb','chain','acc','runId'])if(c[key])p.set(key,c[key]);
     if(page==='protein-research')p.set('stage',c.runId?'4':String(c.stage??0));
-    if(page==='benchmarks')p.set('view','history');
+    if(page==='benchmarks'&&c.runId)p.set('view','history');
     if(page==='agent'){
       if(c.project)p.set('stage','3');
       p.set('q','Find published sources for the original structure of PDB '+c.pdb+(c.chain?', chain '+c.chain:'')+'. Cite the primary paper and describe the reported experimental limitations.');
