@@ -47,7 +47,7 @@ const LabAnalysis=(()=>{
     previous=ctx;
     const root=document.getElementById('labAnalysis');root.replaceChildren();
     const bar=add(root,'div',null,'la-bar'),panes=[];
-    const tools=[['Paper evidence',literature],['3D comparison',compare],['PAE map',pae],['DSF traces',traces]];
+    const tools=[['Paper evidence',literature],['3D comparison',compare],['PAE map',pae],['DSF traces',traces],['Mass spectrum',LabSignals.spectrum]];
     for(const [name,make] of tools){
       const box=add(root,'div',null,'la-panel');box.hidden=true;
       const b=button(bar,name,()=>show(open===name?'':name));
@@ -170,7 +170,7 @@ const LabAnalysis=(()=>{
         try{
           const a=ctx.rows,b=model.chains.get(chain.value),pairs=math.align(a,b);
           const pending=hint(result,'Matching Cα positions…');
-          const fit=await LabOverlay.fit(pairs,ctx.local||privateFile);
+          const fit=await LabOverlay.fit(pairs,ctx,text,chain.value,privateFile);
           if(mine!==request||!result.isConnected)return;
           pending.textContent=fit.method;
           const identity=pairs.filter(([x,y])=>x.aa===y.aa).length;
@@ -287,9 +287,30 @@ const LabAnalysis=(()=>{
       g.strokeStyle='#cc5a27';g.lineWidth=2;g.beginPath();g.moveTo(x,20);g.lineTo(x,620);g.moveTo(60,y);g.lineTo(660,y);g.stroke();
       readout.textContent='Aligned on '+(i+1)+' → error at '+(j+1)+' = '+matrix[i][j]+' Å · reverse = '+matrix[j][i]+' Å';
     }
+    hint(p,'Click a pair or drag a rectangle to highlight both spans. Below 5 Å indicates low predicted error, above 15 Å high uncertainty. These guides do not measure motion.');
     const focus=()=>ctx.focus([...new Set([ctx.rows[i],ctx.rows[j]])]);
-    const at=e=>{const [x,y]=point(c,e);if(x>=60&&x<660&&y>=20&&y<620)draw(Math.floor((y-20)*n/600),Math.floor((x-60)*n/600))};
-    c.onpointermove=at;c.onclick=e=>{at(e);focus()};
+    let start;
+    function at(e){
+      const [x,y]=point(c,e);
+      if(!start&&(x<60||x>=660||y<20||y>=620))return;
+      draw(Math.floor((y-20)*n/600),Math.floor((x-60)*n/600));
+      if(!start)return [i,j];
+      const a=Math.min(start[0],i),b=Math.max(start[0],i),d=Math.min(start[1],j),f=Math.max(start[1],j);
+      if(a!==b||d!==f){
+        const rect=[60+600*d/n,20+600*a/n,600*(f-d+1)/n,600*(b-a+1)/n];
+        g.fillStyle='#fda43440';g.fillRect(...rect);g.strokeRect(...rect);
+        readout.textContent='Align on '+(a+1)+'–'+(b+1)+' · evaluate '+(d+1)+'–'+(f+1);
+      }
+      return [a,b,d,f];
+    }
+    c.onpointerdown=e=>{if(e.button===0&&!start){start=at(e);if(start)c.setPointerCapture(e.pointerId)}};
+    c.onpointermove=e=>{if(!start||c.hasPointerCapture(e.pointerId))at(e)};
+    c.onpointerup=e=>{
+      if(!start||!c.hasPointerCapture(e.pointerId))return;
+      const [a,b,d,f]=at(e);start=null;
+      ctx.focus([...new Set([...ctx.rows.slice(a,b+1),...ctx.rows.slice(d,f+1)])]);
+    };
+    c.onlostpointercapture=()=>start=null;
     c.onkeydown=e=>{
       if(e.key==='Enter'){focus();return}
       if(!e.key.startsWith('Arrow'))return;
@@ -351,13 +372,16 @@ const LabAnalysis=(()=>{
     input.onchange=()=>{open([...input.files]);input.value=''};
     drop.ondragover=e=>e.preventDefault();drop.ondrop=e=>{e.preventDefault();open([...e.dataTransfer.files])};
   }
-  function traces(box){
+  function traces(box,ctx){
     add(box,'h3','Fluorescence trace viewer');
     hint(box,'Choose a CSV or TSV with one temperature column and one or more signal columns. The file stays in this tab. Reopen it after changing structures.');
+    LabSignals.presets(box,ctx);
     box.showTrace=(text,name)=>{
       out.replaceChildren();
       const {labels,data}=math.csv(text);
       hint(out,name+' · '+data.length+' readings');
+      LabSignals.multi(out,labels,data);
+      add(out,'h4','Single channel detail');
       const form=row(out),x=field(form,'Temperature','select'),y=field(form,'Signal','select'),mode=field(form,'Display','select');
       labels.forEach((s,k)=>{x.add(new Option(s,k));y.add(new Option(s,k))});
       x.selectedIndex=Math.max(0,labels.findIndex(s=>/temp/i.test(s)));y.selectedIndex=x.selectedIndex===0?1:0;

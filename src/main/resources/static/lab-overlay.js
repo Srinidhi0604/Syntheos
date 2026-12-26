@@ -14,12 +14,13 @@ const LabOverlay=(()=>{
     }
     return lines;
   }
-  async function fit(pairs,local){
+  async function fit(pairs,ctx,text,chain,privateFile){
     const result=LabComparison.fit(pairs);
-    if(local)return {...result,method:'Private browser fit'};
+    if(ctx.local||privateFile)return {...result,method:'Private browser fit'};
     try{
+      const display_chains=[pdb(ctx.text,ctx.chain,'A',p=>p),pdb(text,chain,'B',p=>p)];
       const res=await fetch('/api/v1/superpose',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({pairs:pairs.map(pair=>pair.map(r=>r.xyz))}),signal:AbortSignal.timeout(10000)});
+        body:JSON.stringify({pairs:pairs.map(pair=>pair.map(r=>r.xyz)),display_chains}),signal:AbortSignal.timeout(20000)});
       if(!res.ok)throw Error();
       const data=await res.json();
       if(!Number.isFinite(data.rmsd)||Math.abs(data.rmsd-result.rmsd)>1e-5||data.distances.length!==pairs.length||
@@ -59,7 +60,7 @@ const LabOverlay=(()=>{
         if(!a.length||!b.length||a.length+b.length>99999)throw Error('Unsupported PDB size');
         const records=[...a,...b].map((line,i)=>line.slice(0,6)+String(i+1).padStart(5)+line.slice(11));
         records.splice(a.length,0,'TER');
-        const file='REMARK   1 DISPLAY COPY A REFERENCE B ALIGNED. FIRST MODEL ATOM RECORDS ONLY\n'+records.join('\n')+'\nEND\n';
+        const file=fit.pdb||'REMARK   1 DISPLAY COPY A REFERENCE B ALIGNED. FIRST MODEL ATOM RECORDS ONLY\n'+records.join('\n')+'\nEND\n';
         save.disabled=false;save.onclick=()=>{
           const link=document.createElement('a');link.download='aligned-chains.pdb';
           link.href=URL.createObjectURL(new Blob([file],{type:'text/plain'}));link.click();
@@ -95,10 +96,12 @@ const LabOverlay=(()=>{
       g.fillText('Cα displacement (Å)   /   aligned pair index',60,25);
       g.fillText(top.toFixed(2),4,56,52);g.fillText('0',30,185);
       g.fillText('1',60,213);g.fillText(n,875,213);
-      g.lineWidth=Math.max(1,Math.min(8,680/n));
-      fit.distances.forEach((d,k)=>{
-        g.strokeStyle='#'+heat(d).toString(16).padStart(6,'0');g.beginPath();g.moveTo(x(k),184);g.lineTo(x(k),183-137*d/top);g.stroke();
-      });
+      const gradient=g.createLinearGradient(0,47,0,184);
+      gradient.addColorStop(0,'#de3133');gradient.addColorStop(1,'#3795be');
+      g.beginPath();g.moveTo(x(0),184);
+      fit.distances.forEach((d,k)=>g.lineTo(x(k),184-137*d/top));
+      g.lineTo(x(n-1),184);g.strokeStyle=gradient;g.lineWidth=2;g.stroke();
+      g.fillStyle=gradient;g.globalAlpha=.38;g.fill();g.globalAlpha=1;
       g.strokeStyle='#142f32';g.lineWidth=2;g.strokeRect(x(i)-3,37,6,150);
       readout.textContent='Pair '+(i+1)+' · '+select.options[i].text;
     }

@@ -1,6 +1,6 @@
 # Protein Lab evidence and structure review
 
-Open [Protein Lab](http://localhost:8080/app/protein-research). The four tools share the current reference chain across all five stages. Click the active tool a second time to collapse it. Switching the reference or chain clears the comparison and local plots. Save the project to retain confirmed quotes.
+Open [Protein Lab](http://localhost:8080/app/protein-research). The analysis tools appear across all five stages. Click the active tool a second time to collapse it. Switching the reference or chain clears the comparison and local plots. Save the project to retain confirmed quotes.
 
 ## Read the passage before assigning a residue
 
@@ -22,7 +22,7 @@ The reference is the current chain. A second PDB ID, UniProt accession for an Al
 
 RMSD is the square root of the mean squared distance over those pairs. Check each chain's coverage and pair identity. A small matched region can have a small RMSD even when most of the protein has no counterpart. Sequence alignment can also give misleading correspondences for repeats or remote relatives. [RCSB's comparison guide](https://www.rcsb.org/docs/tools/pairwise-structure-alignment) explains why alignment algorithms and selected pairs matter.
 
-For public structures, the browser also posts the paired Cα coordinates to `/api/v1/superpose`. Biopython's Superimposer returns aligned points, a rigid transform, RMSD and individual distances. The page cross-checks the two fits and labels the browser fallback when the worker is offline. Comparisons involving a local file stay in the browser. The fit needs at least three noncollinear pairs. Sequence alignment is capped at six million cells.
+For public structures, the browser also posts the two public ATOM selections and paired Cα coordinates to `/api/v1/superpose`. Biopython's Superimposer returns aligned points, a rigid transform, RMSD, individual distances and an in-memory two-chain PDB. The page cross-checks the two fits and labels the browser fallback when the worker is offline. Comparisons involving a local file stay in the browser. The fit needs at least three noncollinear pairs. Sequence alignment is capped at six million cells.
 
 In the iCn3D overlay, green shows the reference. Blue through red shows increasing displacement on the moving chain. Gray marks unpaired moving residues. Click a spike, use the arrow keys on the chart or pick a matched residue to focus the overlay and select its reference counterpart. A spike is a single distance after the global fit. It cannot establish a change in stability or activity. **Download aligned PDB** saves a display copy of the selected chains as A and B with first-model ATOM records only. Original files remain unchanged. The separate Cα trace view supports dragging and arrow-key rotation.
 
@@ -34,7 +34,7 @@ Drop two PDB or ENT files together to compare them, or open one CSV/TSV trace or
 
 Open [P00698](http://localhost:8080/app/protein-research?acc=P00698&stage=0) and choose **PAE map**. The application retrieves the AlphaFold DB matrix corresponding to the same accession and version as the model URL. The current implementation supports single-chain F1 models with continuous numbering from 1 and a matching square matrix up to 2,200 positions. It does not project an accession matrix onto an experimental PDB or private structure.
 
-The [AlphaFold DB guide](https://www.alphafold.ebi.ac.uk/faq) distinguishes local pLDDT confidence from predicted aligned error. Read the row as the alignment reference and the column as the evaluated position. The reverse value can differ. Inspect the pair with the mouse, arrow keys, or numeric controls. Click or press Enter to show the residues in iCn3D. The color scale saturates at 32 Å. The readout uses the matrix value. High error between regions means the relative placement is uncertain even if local geometry is confident. PAE is a prediction and cannot establish a physical interaction.
+The [AlphaFold DB guide](https://www.alphafold.ebi.ac.uk/faq) distinguishes local pLDDT confidence from predicted aligned error. Read the row as the alignment reference and the column as the evaluated position. The reverse value can differ. Inspect the pair with the mouse, arrow keys, or numeric controls. Click or press Enter to show the residues in iCn3D. Drag a rectangle to select the union of the row and column spans. The 5 Å and 15 Å guides are illustrative confidence bands. High uncertainty does not demonstrate flexibility. The color scale saturates at 32 Å. The readout uses the matrix value. High error between regions means the relative placement is uncertain even if local geometry is confident. PAE is a prediction and cannot establish a physical interaction.
 
 ## Inspect exported fluorescence traces
 
@@ -43,6 +43,12 @@ The [AlphaFold DB guide](https://www.alphafold.ebi.ac.uk/faq) distinguishes loca
 Comma, tab and semicolon delimiters are supported with decimal points, up to 5 MB, 50,000 rows and 385 columns. A missing value, duplicate temperature or nonnumeric selected cell is reported. Constant signals can be viewed raw. Source columns and the original measurements are preserved.
 
 The [DSF interpretation discussion](https://pmc.ncbi.nlm.nih.gov/articles/PMC10663957/) describes limitations of fluorescence-based thermal readouts. Background fluorescence, multiple transitions and other artifacts complicate interpretation. The plot displays the recorded signal. It does not call derivative peaks, assign a melting temperature, rank samples or recommend conditions.
+
+## Review instrument exports
+
+**DSF traces** overlays up to 12 numeric columns against an increasing horizontal axis. Use precomputed ratio columns for ratio displays. Choose a separate measured signal in **Lower panel** for synchronized review. Move the cursor or use arrow keys to see recorded values. The three synthetic examples exercise the display only. W and Y counts reflect observed chain coverage.
+
+**Mass spectrum** takes one neutral mass in Da and one intensity per row, up to 5,000 rows. Provide an independent reference mass using the same convention. The dashed line marks that reference. The cursor shows observed minus reference in Da. The viewer does not infer chemical modifications or deconvolute charge states.
 
 ## Maintenance and checks
 

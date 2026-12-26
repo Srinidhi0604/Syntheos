@@ -33,3 +33,8 @@
 #labAnalysis .la-scale i{background:linear-gradient(90deg,#065248,#f5f8e2);height:10px;flex:1;border-radius:5px}
 #labAnalysis .v-help:empty{display:none}
 @media(max-width:600px){#labAnalysis .la-bar button{flex-basis:42%}#labAnalysis .la-panel{padding:12px}}
+#labAnalysis svg.ls-plot{width:100%;height:auto;display:block;background:#f5faf8;border-radius:12px;margin:12px 0;cursor:crosshair;touch-action:pan-y}
+#labAnalysis .ls-keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#labAnalysis .ls-keys label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:6px 9px;border:1px solid #d4e4dd;border-radius:10px;overflow-wrap:anywhere}
+#labAnalysis .ls-keys input{width:auto;min-height:0}
+#labAnalysis .ls-text{width:100%;padding:10px;border-radius:10px;border:1px solid #c7dad2;font:13px monospace}
