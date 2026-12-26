@@ -1,8 +1,12 @@
-/* Light and dark theme. Loaded in <head> before the stylesheets, so the saved theme is there for the first paint.
-   <theme-toggle></theme-toggle> places the switch. Pages that paint colours from script listen for 'themechange' and draw again. */
+/* Light and dark theme, and the ink that carries one over the other. Loaded in <head> before the stylesheets, so the saved theme is there for the first paint.
+   <theme-toggle></theme-toggle> places the switch. Pages that paint colours from script listen for 'themechange' and draw again.
+   The new theme spreads from the switch as liquid: droplets fly ahead, a lobed front follows and swallows them.
+   Without view transitions, or with reduced motion, the theme simply changes. */
 (function(){
 'use strict';
-const KEY='syntheos.theme',root=document.documentElement;
+const KEY='syntheos.theme',root=document.documentElement,reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const T=1150,LAG=90;   // ms: how long the ink takes to cover the page, and the head start the knob gets
+let ink=null;
 
 const saved=()=>{try{return localStorage.getItem(KEY)==='dark'?'dark':'light'}catch{return'light'}};
 const other=t=>t==='dark'?'light':'dark';
@@ -14,7 +18,7 @@ function choose(t){
   document.querySelectorAll('theme-toggle button').forEach(b=>b.setAttribute('aria-checked',t==='dark'));
 }
 root.dataset.theme=saved();
-const follow=()=>{choose(saved());paint(saved())};
+const follow=()=>{if(!ink){choose(saved());paint(saved())}};
 addEventListener('storage',e=>{if(e.key===KEY)follow()});          // changed in another tab
 addEventListener('pageshow',e=>{if(e.persisted)follow()});         // back to a page kept from before the change
 
@@ -22,11 +26,33 @@ customElements.define('theme-toggle',class extends HTMLElement{
   connectedCallback(){
     if(this.firstChild)return;
     this.innerHTML=`<button type="button" role="switch" aria-label="Dark mode" title="Dark mode" aria-checked="${root.dataset.theme==='dark'}"><span class="tt-live"><i class="tt-knob"><svg viewBox="0 0 24 24" aria-hidden="true"><mask id="tt-bite"><path fill="#fff" d="M0 0h24v24H0z"/><circle class="tt-cut" cx="12" cy="12" r="6"/></mask><path class="tt-rays" d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4 6.9 6.9M17.1 17.1l1.5 1.5M5.4 18.6l1.5-1.5M17.1 6.9l1.5-1.5"/><g mask="url(#tt-bite)"><circle class="tt-core" cx="12" cy="12" r="4.4"/></g></svg></i></span></button>`;
-    this.firstChild.addEventListener('click',()=>press());
+    this.firstChild.addEventListener('click',()=>press(this.firstChild));
   }
 });
 
-function press(){const to=other(root.dataset.theme);choose(to);paint(to)}
+function press(button){
+  if(ink)return;
+  const to=other(root.dataset.theme);
+  if(!document.startViewTransition||reduced.matches){choose(to);paint(to);return}
+  const mine=ink={to,p:-LAG/T,box:button.getBoundingClientRect()};
+  root.classList.add('inking');
+  const change=document.startViewTransition(()=>{choose(to);paint(to)});
+  change.ready.then(()=>spread(mine)).catch(()=>{});
+  change.finished.finally(()=>{ink=null;root.classList.remove('inking');choose(to);paint(to)});
+}
+function spread(mine){
+  const shape=splash(innerWidth,innerHeight,mine.box.left+mine.box.width/2,mine.box.top+mine.box.height/2);
+  const cut=d=>({clipPath:[d,d]});
+  const mask=root.animate(cut(shape(0)),{pseudoElement:'::view-transition-new(root)',duration:1e6});   // held open; every frame hands it a new outline
+  let last=performance.now();
+  requestAnimationFrame(function frame(now){
+    if(ink!==mine)return;
+    mine.p+=Math.min(Math.max(now-last,0),34)/T;last=now;   // a slow frame delays the ink instead of making it jump
+    if(mine.p>=1){mask.cancel();return}
+    mask.effect.setKeyframes(cut(shape(mine.p)));
+    requestAnimationFrame(frame);
+  });
+}
 
 /** Returns shape(p): the outline of the ink at progress p (0 to 1) as a CSS path(). It is a field of circles melted together (smooth minimum of their distances), traced by marching squares. */
 function splash(W,H,x,y){

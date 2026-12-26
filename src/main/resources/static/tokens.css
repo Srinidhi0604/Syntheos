@@ -83,3 +83,11 @@ theme-toggle button::before{content:'';position:absolute;inset:-8px -4px}   /* a
 [aria-checked=true] .tt-rays{transform:rotate(60deg) scale(0)}
 [aria-checked=true] .tt-core{transform:scale(1.75)}
 [aria-checked=true] .tt-cut{transform:translate(4px,-3.4px)}
+
+/* While the ink runs, the page is one picture under another and only the knob stays live on top. Colours must arrive at once, or the ink would carry half-faded ones. */
+html.inking{view-transition-name:root}
+html.inking .nav{view-transition-name:none}
+html.inking .tt-live{view-transition-name:theme-knob}
+html.inking :not(theme-toggle *){transition:none!important}
+html.inking::view-transition-old(root),html.inking::view-transition-new(root),html.inking::view-transition-new(theme-knob){animation:none;mix-blend-mode:normal}
+html.inking::view-transition-old(theme-knob){display:none}
