@@ -84,6 +84,7 @@ function lay(){
   full=goal();t=9;draw();
 }
 function frame(now){
+  if(document.documentElement.classList.contains('inking')){last=now;requestAnimationFrame(frame);return}   // the theme ink is crossing (theme.js): hold still, so the graphics card draws one moving thing
   debt=Math.min(debt+(now-last)/1000,.05);last=now;
   for(;debt>=DT;debt-=DT)step();
   draw();requestAnimationFrame(frame);
