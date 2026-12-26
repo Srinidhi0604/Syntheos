@@ -23,6 +23,13 @@ test('report routes retain public structure and project without forwarding arbit
   assert.equal(matches({protein:{pdb_id:'1UBQ',chain_id:'B'}},input),false);
   assert.equal(matches({protein:{pdb_id:'1UBQ',chain_id:'A'}},input),true);
 });
+test('a benchmark handoff claims the history view only when it carries a run',()=>{
+  const target=context(new URLSearchParams({pdb:'1lyz',chain:'A'}));
+  const arrival=params(url('benchmarks',target));
+  assert.equal(arrival.get('view'),null);
+  assert.equal(arrival.get('pdb'),'1LYZ');
+  assert.equal(params(url('benchmarks',{...target,runId:'abde1234'})).get('view'),'history');
+});
 test('display structured model fields without losing zero, false or embedded values',()=>{
   const rendered=formatFieldValue([{summary:'review'}, {effect:{details:['a','b']},reported:false,count:0}]);
   for(const word of ['review','a','b','false','0'])assert.ok(rendered.includes(word));

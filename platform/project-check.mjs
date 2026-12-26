@@ -3,8 +3,13 @@ import assert from 'node:assert/strict';
 if(!process.argv.includes('--write'))throw Error('Disposable test instance required');
 const base=process.env.SYNTHEOS_BASE||'http://127.0.0.1:18082';
 const id=crypto.randomUUID(),project='/api/protein-projects/'+id,room='/api/scientific-review/'+id;
+// The gateway's sign-in layer gates /api, so take a demo session first. The core on its own port has no such layer and sends no cookie.
+const entry=await fetch(base+'/api/auth/enter',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({email:'project-check@demo.local',password:'check'})});
+await entry.body?.cancel();
+const session=entry.headers.getSetCookie().map(c=>c.split(';')[0]);
 async function call(path,status=200,data,cookie='',method=data?'POST':'GET'){
-  const response=await fetch(base+path,{method,headers:{cookie,'Content-Type':'application/json'},body:JSON.stringify(data)});
+  const response=await fetch(base+path,{method,headers:{cookie:[...session,cookie].filter(Boolean).join('; '),'Content-Type':'application/json'},body:JSON.stringify(data)});
   assert.equal(response.status,status,method+' '+path);
   const body=await response.text();
   if(path.includes('/account/'))return response.headers.get('set-cookie')?.split(';')[0];
@@ -49,7 +54,7 @@ const login=await call(account+'login',200,users[0]);
 assert.equal((await call(room,200,undefined,login)).user,users[0].name);
 // Exactly one writer can advance a shared revision, even under concurrent edits.
 const statuses=await Promise.all(Array.from({length:100},async(_,i)=>{
-  const res=await fetch(base+project,{method:'PUT',headers:{'Content-Type':'application/json'},
+  const res=await fetch(base+project,{method:'PUT',headers:{'Content-Type':'application/json',...(session.length&&{cookie:session.join('; ')})},
     body:JSON.stringify({...third,title:'Writer '+i})});
   await res.body?.cancel();
   return res.status;

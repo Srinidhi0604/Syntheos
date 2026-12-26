@@ -70,6 +70,8 @@ const query=new URLSearchParams(location.search),ref=RunReview.context(query);
 
 let active=null,viewer,run=null,model=null,rows=[],meta=null,local=null,drawn=false,selected=-1;
 let token=0,loadSerial=0,records=[],offline=false,reading=true,surface=false,previous=null;
+// A handoff with a target but no run has nothing to review, so the run form opens once the archive says so.
+let arriving=!query.has('runId')&&!!ref.pdb;
 const link=(label,url)=>{const a=el('a','btn',label);a.href=url;return a};
 const labLink=c=>link('View run in Protein Lab 3D',RunReview.url('protein-research',c));
 const researchLink=c=>link('Search literature',RunReview.url('agent',c));
@@ -178,6 +180,7 @@ function showMatches(){
     add(b,'strong',null,item.protein.pdb_id+' / '+item.protein.chain_id);
     add(b,'span',null,item.run_id.slice(0,8));add(b,'span',null,item.generated_at?.slice(0,10)||'Open');
   }
+  if(arriving&&!reading&&!offline&&!available.length){arriving=false;configure(true)}
 }
 function pick(i){
   selected=rows[i]?i:-1;
@@ -652,7 +655,15 @@ document.addEventListener('DOMContentLoaded',()=>{
   }
   if(query.has('runId')){
     plot.set([], '');tab(0);$('stageHint').textContent='Opening saved report...';search(false);
-  }else openTarget(ref.pdb||ref.acc?ref:null);
+  }else{
+    openTarget(ref.pdb||ref.acc?ref:null);
+    // Arriving with a target carries that identity into the run form, so a handoff does not have to be
+    // retyped to be run. Browsing from here still leaves the form alone, as the form's own note promises.
+    if(ref.pdb){
+      $('pdbId').value=ref.pdb;$('chainId').value=ref.chain||'A';
+      setNote(ref.pdb+(ref.chain?' chain '+ref.chain:'')+' is loaded in the run form. Add the goal and any protected sites, then run the benchmark.',false);
+    }
+  }
   loadRuns(true);
 });
 })();

@@ -1,6 +1,6 @@
 // Demo sign-in in front of the gateway. Loaded with `node --import ./platform/auth.mjs platform/server.mjs`, so server.mjs stays untouched.
 // Better Auth keeps the users and sessions. Every failure here lets people in: a demo must never lock its owner out.
-// shortcut: any email and password is accepted and APIs are not gated, replace enter() with real credential checks before hosting this.
+// shortcut: any email and password is accepted, so the session is real but the password is not. Replace enter() with real credential checks before hosting this.
 import http from 'node:http';
 import {randomBytes,createHash} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs';
@@ -8,6 +8,8 @@ import {resolve} from 'node:path';
 
 const HOME='/workspace',YEAR=60*60*24*365,MARKER='syntheos.demo';
 const APP=/^\/(?:workspace|app|search|routines|imports|ingest|admin)(?:\/|$)/;
+// The only API a signed-out caller may reach: signing in itself, and the share links a collaborator opens without an account.
+const OPEN=/^\/api\/(?:auth|shared)(?:\/|$)/;
 const page=readFileSync(new URL('../src/main/resources/templates/login.html',import.meta.url));
 // The typed password is only checked for being there. Better Auth is given this constant instead, so nobody's real password is ever stored.
 const PASSWORD='syntheos-demo-sign-in';
@@ -88,6 +90,13 @@ async function route(req,res){
     json(res,200,{},{'set-cookie':[MARKER,'syntheos.session_token','syntheos.session_data'].map(n=>n+'=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax')});
     return true;
   }
+  // The rest of the API needs a session, answered as JSON: an API client must never be handed the sign-in page.
+  // Decoded and with repeated slashes collapsed, because that is the form server.mjs and Spring match on.
+  let api=path;try{api=decodeURIComponent(path).replace(/\/+/g,'/')}catch{}
+  if(api.startsWith('/api/')&&!OPEN.test(api)&&!await signedIn(req)){
+    req.resume();
+    return json(res,401,{error:'Sign in to use this API.'}),true;
+  }
   if(req.method!=='GET')return false;
   if(path==='/api/auth/status')return json(res,200,{in:await signedIn(req)}),true;
   if(path==='/login'){
@@ -96,7 +105,7 @@ async function route(req,res){
       'content-security-policy':"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'"},page);
     return true;
   }
-  // Only page visits are sent to sign in: scripts, health checks and API calls pass. A very long address passes too, as it would not fit in ?next=.
+  // Only page visits are sent to sign in; scripts and health checks pass. A very long address passes too, as it would not fit in ?next=.
   const visit=(req.headers['sec-fetch-dest']??(req.headers.accept?.includes('text/html')?'document':''))==='document';
   if(!visit||!APP.test(path)||req.url.length>4000||await signedIn(req))return false;
   send(res,303,{location:'/login?next='+encodeURIComponent(req.url)});
