@@ -73,3 +73,14 @@ test('the saved report shows what the active-site gate protected',()=>{
   assert.ok(/site_protection/.test(page)&&/sumProtection/.test(page),'the benchmark page writes it into that place');
   assert.ok(/site_protection/.test(read('pipeline.py')),'the service still records it');
 });
+
+test('the worker image copies every root module the service imports',()=>{
+  // CI imports the service from the repository root, where every module exists, so a module missing from the image only shows when the worker container exits.
+  const {existsSync}=require('node:fs');
+  const copied=new Set([...read('platform/worker.Dockerfile').matchAll(/^COPY (.*) \.\/?$/gm)].flatMap(m=>m[1].split(/\s+/)).filter(f=>f.endsWith('.py')));
+  assert.ok(copied.has('pipeline.py'),'the check read the COPY lines');
+  const missing=[];
+  for(const file of copied)for(const m of read(file).matchAll(/^(?:from|import) ([a-z_]+)/gm))
+    if(existsSync(join(__dirname,'..',m[1]+'.py'))&&!copied.has(m[1]+'.py'))missing.push(m[1]+'.py');
+  assert.deepEqual([...new Set(missing)],[],'copy these into platform/worker.Dockerfile');
+});
