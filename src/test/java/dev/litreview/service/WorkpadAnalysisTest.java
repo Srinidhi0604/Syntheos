@@ -40,7 +40,7 @@ class WorkpadAnalysisTest {
         assertEquals(WorkpadAnalysis.UNAVAILABLE,s.status());
         assertTrue(s.detail().startsWith("No prediction, and no confidence to report:"),s.detail());
         assertFalse(s.detail().matches(".*\\d+\\.\\d+.*"),"no confidence may be invented: "+s.detail());
-        assertTrue(s.evidence().contains("ESMFold2"),s.evidence());
+        assertTrue(s.evidence().contains("ESMFold2")&&s.evidence().contains("HTTP 410"),s.evidence());// the real reason, not a deployment gap
         assertEquals("https://docs.biohub.ai/api/protein/models/fold",s.links().get(0).href());
     }
     @Test void echoesTheDrawnTopologyAsTheResearchersOwn(){
@@ -142,6 +142,8 @@ class WorkpadAnalysisTest {
     }
     @Test void anEmptyProposalStillAnswersEveryStep(){
         var steps=new WorkpadAnalysis(null,null,null).analyze(new WorkpadAnalysis.Proposal(null,null,null,null,null,null));
-        for(String id:List.of("sequence","sequenceProfile","fold","topology","topologyMatch","knownStructure","stability","benchmark","wetlab","hypothesis"))step(steps,id);
+        // Every step answers, in this order: the fold step is unavailable upstream, so it never precedes a step that can answer.
+        assertEquals(List.of("sequence","sequenceProfile","topology","topologyMatch","knownStructure","stability","fold","benchmark","wetlab","hypothesis"),
+            steps.stream().map(WorkpadAnalysis.Step::id).toList());
     }
 }

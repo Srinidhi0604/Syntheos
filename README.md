@@ -215,11 +215,11 @@ The legacy ink reader assigns its own confidence. Its reading order — left to 
 |---|---|---|
 | **Sequence** | done / unavailable | `FoldService.cleanSequence`: 10–400 letters from the 20 standard amino acids. Reports length and composition |
 | **Sequence profile** | done / unavailable | Computed from your sequence alone: molecular weight from ExPASy average residue masses plus one water; net charge counting Lys and Arg as +1 and Asp and Glu as −1, His neutral at pH 7, termini excluded; GRAVY as the mean Kyte-Doolittle value |
-| **Predicted fold (ESMFold)** | unavailable | See [below](#why-the-fold-step-is-unavailable). It reports the real reason and no confidence number |
 | **Drawn topology** | done / unavailable | Echoes your own sketch, labelled as read from the canvas and *not* predicted |
 | **Sketch against the solved structure** | done / unavailable | Counts `HELIX` and `SHEET` records in the real structure file of the PDB id or accession you named, and says whether your sketch is simpler, richer or the same size. Secondary structure is never inferred from coordinates; for an AlphaFold model, which carries no such records, the step says so and points you at DSSP |
 | **Known structure** (one per id, up to 5) | done / unavailable | Live UniProt: name, gene, organism, length, AlphaFold mean pLDDT, PDB cross-references. For a PDB id: title, method, resolution |
 | **Variant effect (AlphaMissense)** | done / unavailable | `MutationService.check`: verdict, reasons and caveats. Needs both an accession and a variant such as `L99A`. Up to 5 × 5 |
+| **Predicted fold (ESMFold)** | unavailable | See [below](#why-the-fold-step-is-unavailable). It reports the real reason and no confidence number |
 | **Benchmark the design** | manual | Link to `/app/benchmarks`. Labelled "next step, not a result" |
 | **Plan the wet-lab work** | manual | Links to all five Protein Lab stages. Same label |
 | **Test the hypothesis** | manual | Opens the research agent in Deep mode with your hypothesis as the question |
@@ -242,7 +242,7 @@ Worked example, checked against primary sources: ubiquitin's 76-residue sequence
 
 `FoldService` folds a pasted sequence through `https://api.esmatlas.com/foldSequence/v1/pdb/`. **That endpoint is retired and now answers HTTP 410.** It was replaced by ESMFold2, which needs a [Biohub](https://docs.biohub.ai/api/protein/models/fold) API key and answers with JSON that carries coordinates and a `plddt` array of undocumented scale instead of a PDB file.
 
-It was left unported on purpose. Writing a PDB from raw `N×37×3` coordinates means guessing atom ordering, and showing a confidence from an undocumented scale means printing a number nobody can check. The Workpad's fold step therefore reports the outage and no number. This breakage predates the Workpad and affects `/app/proteins` sequence folding too.
+It was left unported on purpose. Writing a PDB from raw `N×37×3` coordinates means guessing atom ordering, and showing a confidence from an undocumented scale means printing a number nobody can check. The Workpad's fold step therefore reports the outage and no number, and the checklist runs it after the steps that do answer, beside the "next step, not a result" cards, rather than in the middle of the live results. This breakage predates the Workpad and affects `/app/proteins` sequence folding too.
 
 ### OCR
 

@@ -48,10 +48,11 @@ public class WorkpadAnalysis {
         emit.accept(sequenceStep(p.sequence(),sequence));
         emit.accept(profileStep(sequence));
         emit.accept(topologyStep(p));
-        emit.accept(foldStep(sequence));
         emit.accept(topologyMatchStep(p));
         knownStructureSteps(p.proteins()).forEach(emit);
         stabilitySteps(p.proteins(),p.variants()).forEach(emit);
+        // Folding is unavailable upstream, so it sits after the steps that answer and beside the next-step cards, not among the results.
+        emit.accept(foldStep(sequence));
         emit.accept(new Step("benchmark","Benchmark the design",MANUAL,
             "Next step, not a result: run the stability benchmark suite to score this design against the reference set.","",
             List.of(new Link("Open stability benchmarks","/app/benchmarks"))));
@@ -107,10 +108,15 @@ public class WorkpadAnalysis {
             List.of());
     }
 
+    // Why no fold is possible at all, wired in or not: true for every unavailable path, so both state it.
+    private static final String FOLD_RETIRED="The public ESMFold endpoint this app folds with (api.esmatlas.com) has been retired and answers HTTP 410. It was replaced by ESMFold2, which needs a Biohub API key, so folding is unavailable here until that is wired up.";
+    private static final Link FOLD_DOCS=new Link("ESMFold2 API docs","https://docs.biohub.ai/api/protein/models/fold");
+
     private Step foldStep(String sequence){
         String id="fold",title="Predicted fold (ESMFold)";
         if(sequence==null)return new Step(id,title,UNAVAILABLE,"Needs a valid sequence; none was read from the sketch.","",List.of());
-        if(folds==null)return new Step(id,title,UNAVAILABLE,"The fold service is not available in this deployment.","",List.of());
+        if(folds==null)return new Step(id,title,UNAVAILABLE,
+            "No prediction, and no confidence to report: the public ESMFold endpoint this app folds with was retired upstream.",FOLD_RETIRED,List.of(FOLD_DOCS));
         try{
             FoldService.Fold f=folds.fold(sequence);
             return new Step(id,title,DONE,
@@ -118,9 +124,7 @@ public class WorkpadAnalysis {
                 "Measured over the alpha carbons of the returned model.",
                 List.of(new Link("Fold and view in 3D","/app/proteins")));
         }catch(RuntimeException e){
-            return new Step(id,title,UNAVAILABLE,"No prediction, and no confidence to report: "+message(e)+".",
-                "The public ESMFold endpoint this app folds with (api.esmatlas.com) has been retired. It was replaced by ESMFold2, which needs a Biohub API key, so folding is unavailable here until that is wired up.",
-                List.of(new Link("ESMFold2 API docs","https://docs.biohub.ai/api/protein/models/fold")));
+            return new Step(id,title,UNAVAILABLE,"No prediction, and no confidence to report: "+message(e)+".",FOLD_RETIRED,List.of(FOLD_DOCS));
         }
     }
 
