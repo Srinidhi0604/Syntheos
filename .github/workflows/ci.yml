@@ -45,7 +45,7 @@ jobs:
       - run: docker compose up --build -d --wait --wait-timeout 180
       - name: Gateway and workspace tests
         run: >-
-          node --test platform/ocr.test.mjs platform/auth.test.mjs tools/check-protein-lab.cjs
+          node --test platform/ocr.test.mjs platform/auth.test.mjs platform/projects.test.mjs tools/check-protein-lab.cjs
           tools/check-benchmark-explorer.cjs tools/check-run-review.cjs
           tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs
           tools/check-web-contracts.cjs tools/check-theme.cjs

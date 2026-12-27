@@ -1,4 +1,4 @@
-import {existsSync,mkdirSync,readFileSync,readdirSync,writeFileSync,renameSync,rmSync} from 'node:fs';
+import {existsSync,mkdirSync,readFileSync,readdirSync,writeFileSync,renameSync,rmSync,linkSync} from 'node:fs';
 import {dirname,resolve} from 'node:path';
 import {randomUUID,randomBytes,pbkdf2,timingSafeEqual} from 'node:crypto';
 import {promisify,isDeepStrictEqual} from 'node:util';
@@ -17,6 +17,16 @@ function write(file,value){
   try{
     writeFileSync(temp,JSON.stringify(value),{mode:0o600,flag:'wx',flush:true});
     renameSync(temp,file);
+  }finally{rmSync(temp,{force:true})}
+}
+// Creates the file only if it does not exist, in one step: a hard link fails with EEXIST where rename would replace the target, and
+// the record appears whole or not at all. existsSync before it is a courtesy; this is the check that holds across processes.
+export function writeNew(file,value){
+  mkdirSync(dirname(file),{recursive:true});
+  const temp=file+'.'+randomUUID()+'.tmp';
+  try{
+    writeFileSync(temp,JSON.stringify(value),{mode:0o600,flag:'wx',flush:true});
+    try{linkSync(temp,file)}catch(e){if(e.code==='EEXIST')check(false,409);throw e}
   }finally{rmSync(temp,{force:true})}
 }
 const fields=(obj,names)=>Object.fromEntries(names.split(' ').map(k=>[k,obj[k]??null]));
@@ -147,8 +157,7 @@ async function account(res,token,mode,{name,password}){
     const record=register?{salt:randomBytes(16).toString('base64')}:load(file);
     const hash=await derive(password,Buffer.from(record.salt,'base64'),600000,32,'sha256');
     if(register){
-      check(!existsSync(file),409);
-      write(file,{...record,hash:hash.toString('base64')});
+      writeNew(file,{...record,hash:hash.toString('base64')});
     }else check(timingSafeEqual(hash,Buffer.from(record.hash,'base64')),401);
   }
   sessions.delete(token);
