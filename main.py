@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from pipeline import run_design
+from request_ids import CHAIN_ID_PATTERN, PDB_ID_PATTERN
 
 RUNS_DIR = os.path.join("data", "design-runs")
 _RUNS_LOCK = threading.RLock()
@@ -28,8 +29,8 @@ class DesignRequest(BaseModel):
     PDB ID, the same shape the page enforces (_run_path below does the same job for a run id). rounds is one model call each:
     the default is 3 and a run that has not found its candidates in 10 will not, so 10 is the ceiling. A value outside a limit
     is a 422 naming the field, not a silent clamp and not a 502."""
-    pdb_id: str = Field(pattern=r"^[0-9][A-Za-z0-9]{3}$")
-    chain_id: str = Field("A", pattern=r"^[A-Za-z0-9]{1,4}$")
+    pdb_id: str = Field(pattern=PDB_ID_PATTERN)
+    chain_id: str = Field("A", pattern=CHAIN_ID_PATTERN)
     goal: str = Field("", max_length=2000)
     protected_sites: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=200)
     rounds: int = Field(3, ge=1, le=10)

@@ -1,6 +1,5 @@
 import json
 import os
-import re
 import random
 import tempfile
 import time
@@ -22,6 +21,7 @@ from benchmarks import (
 from compute_benchmark_pipeline import ComputeBenchmarkPipeline
 from functional_site_analysis import FunctionalSite, Ligand, analyze_structure, assess_mutation
 from protein_analysis import SCHEMA_VERSION, POLICY_VERSION, candidate_analysis, structure_context
+from request_ids import valid_chain_id, valid_pdb_id
 
 # A proposal must stay further than this from every protected residue. The gate, its rejection text, the report's wording and
 # the safety rate all read it, so changing it here changes all four.
@@ -94,14 +94,12 @@ class InputProcessor:
 
     @staticmethod
     def fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites, cache_dir=None):
-        if not isinstance(pdb_id, str) or not re.fullmatch(r"[1-9][A-Za-z0-9]{3}", pdb_id):
-            raise ValueError("invalid pdb_id: expected four alphanumeric characters starting with a digit")
-        if not isinstance(chain_id, str) or not re.fullmatch(r"[A-Za-z0-9]{1,2}", chain_id):
+        # run_design is also called directly (run_benchmark_suite.py), past the request model, and pdb_id becomes a file name and a URL.
+        if not valid_pdb_id(pdb_id):
+            raise ValueError(f"invalid pdb_id {pdb_id!r}: a PDB ID is four characters, a digit 1-9 then three letters or digits")
+        if not valid_chain_id(chain_id):
             raise ValueError("Invalid chain ID")
         pdb_id = pdb_id.upper()
-        # run_design is also called directly (run_benchmark_suite.py), past the request model, and this value becomes a file name and a URL.
-        if not re.fullmatch(r"[0-9][A-Z0-9]{3}", pdb_id):
-            raise ValueError(f"invalid pdb_id {pdb_id!r}: a PDB ID is four characters, a digit then three letters or digits")
         cache_dir = cache_dir or os.path.join(tempfile.gettempdir(), "syntheos-pdb")
         os.makedirs(cache_dir, exist_ok=True)
         pdb_file = os.path.join(cache_dir, f"{pdb_id}.pdb")
@@ -600,7 +598,6 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                                  for name in ("BLOCK", "REVIEW", "NO_FLAG", "UNKNOWN")},
     }
 
-    scorecards = []
     scorecards = []
     for candidate in passing:
         try:

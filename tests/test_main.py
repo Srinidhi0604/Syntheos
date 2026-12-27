@@ -41,7 +41,7 @@ def _stub_run(calls):
     return run_design
 
 
-@pytest.mark.parametrize("pdb_id", ["../../etc/passwd", "../1LYZ", "/tmp/x", "1LY", "1LYZZ", "ABCD", "1LY.", ""])
+@pytest.mark.parametrize("pdb_id", ["../../etc/passwd", "../1LYZ", "/tmp/x", "1LY", "1LYZZ", "ABCD", "1LY.", "", "0ABC"])
 def test_a_pdb_id_that_is_not_four_characters_of_a_pdb_id_is_refused_before_any_work(pdb_id, monkeypatch):
     calls = []
     monkeypatch.setattr(main, "run_design", _stub_run(calls))
@@ -56,7 +56,7 @@ def test_a_round_count_outside_1_to_10_is_refused(rounds, monkeypatch):
     assert client.post("/api/v1/design", json={"pdb_id": "1LYZ", "rounds": rounds}).status_code == 422 and calls == []
 
 
-@pytest.mark.parametrize("body", [{"protected_sites": [-1]}, {"protected_sites": list(range(201))}, {"goal": "x" * 2001}, {"chain_id": "../a"}, {"chain_id": ""}])
+@pytest.mark.parametrize("body", [{"protected_sites": [-1]}, {"protected_sites": list(range(201))}, {"goal": "x" * 2001}, {"chain_id": "../a"}, {"chain_id": ""}, {"chain_id": "ABC"}])
 def test_the_other_fields_are_bounded_too(body, monkeypatch):
     calls = []
     monkeypatch.setattr(main, "run_design", _stub_run(calls))
@@ -73,7 +73,7 @@ def test_a_lower_case_pdb_id_and_the_usual_request_are_accepted(monkeypatch, tmp
     assert client.post("/api/v1/design", json={"pdb_id": "1LYZ"}).status_code == 200  # the defaults alone are a valid request
 
 
-@pytest.mark.parametrize("pdb_id", ["../1LYZ", "/tmp/x", "1LY", "1LYZ/../1LYZ"])
+@pytest.mark.parametrize("pdb_id", ["../1LYZ", "/tmp/x", "1LY", "1LYZ/../1LYZ", "0ABC"])
 def test_the_pipeline_refuses_a_bad_id_itself_before_any_request(pdb_id, monkeypatch):
     # run_benchmark_suite.py calls run_design directly, past the request model.
     monkeypatch.setattr(pipeline.requests, "get", lambda *a, **k: pytest.fail("a request was made for " + pdb_id))
@@ -91,3 +91,14 @@ def test_the_pipeline_lets_a_real_id_through_to_the_download(monkeypatch, tmp_pa
     monkeypatch.setattr(pipeline.requests, "get", get)
     with pytest.raises(Reached):
         pipeline.InputProcessor.fetch_and_prepare("1lyz", "A", "", [], cache_dir=str(tmp_path))
+
+
+def test_the_request_model_and_the_pipeline_read_one_definition_of_a_valid_id():
+    # A request the API accepts must not die inside the pipeline as a 502, so neither side may keep its own pattern.
+    import request_ids as validation
+    assert main.DesignRequest.model_fields["pdb_id"].metadata[0].pattern == validation.PDB_ID_PATTERN
+    assert main.DesignRequest.model_fields["chain_id"].metadata[0].pattern == validation.CHAIN_ID_PATTERN
+    for pdb_id in ("1LYZ", "9abc", "4HHB"):
+        assert validation.valid_pdb_id(pdb_id)
+    for pdb_id in ("0ABC", "1LY", "1LYZZ", "../1L"):
+        assert not validation.valid_pdb_id(pdb_id)
