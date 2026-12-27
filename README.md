@@ -294,7 +294,7 @@ Or run the bundled transformers sidecar, `tools/ocr/deepseek_ocr_server.py`. Bot
 
 | Benchmarks | What they measure |
 |---|---|
-| 1–3, system level | Active-site and oligomer interface safety rate (raw round-1 LLM proposals versus the gated Syntheos output), 3D clash-free and biophysical QC pass rate, end-to-end design latency (target under 30 s per protein) |
+| 1–3, system level | Active-site and oligomer interface safety rate (raw round-1 LLM proposals), 3D clash-free and biophysical QC pass rate, end-to-end design latency (target under 30 s per protein) |
 | 4–8, candidate level | ΔΔG proxy (FreeSASA relative solvent accessibility against Tien et al. maxima, plus side-chain volume change), ΔTm proxy (loop rigidification, cavity filling, crowding penalty), salt-bridge gain or loss, surface aggregation and solubility from Kyte-Doolittle, BLOSUM62 and secondary-structure compatibility |
 
 Benchmarks 1–3 run across five proteins: `1LYZ`, `2LZM`, `1BNI`, `1PGA`, `1UBQ`. Benchmarks 4–8 produce a five-metric scorecard per candidate, which is sent to Agnes AI (`agnes-2.5-pro`, failing over to `agnes-3.0-flash`) through `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode. The answer contains ranked verdicts with a tier, a composite confidence, a biophysical summary, a trade-off note and an executive recommendation.

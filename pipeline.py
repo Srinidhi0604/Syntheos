@@ -673,7 +673,6 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     benchmarks = {
         "benchmark_1_active_site_safety_rate": {
             "round_1_raw_llm_pct": _safety_rate(round1, shielding),
-            "final_syntheos_pct": _safety_rate([r for r in evaluated if r.get("status") == "PASSED"], shielding),
             "total_proposed": len(evaluated),
         },
         "benchmark_2_qc_pass_rate": {

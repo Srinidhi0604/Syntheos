@@ -36,4 +36,4 @@
 
 **Strain propagation**: A yes or no from a hand-picked formula over a mutation's volume change and estimated ΔΔG. It is an estimate, not a measured B-factor change.
 
-**Final safety rate**: The share of passing proposals that clear the active-site limit and have no interface contacts. Passing already requires both, so it cannot fall below 100. Only the round 1 rate can show a problem.
+**Round 1 safety rate**: The share of the model's round 1 proposals that clear the active-site limit and have no interface contacts, before any gate. A rate over the proposals that passed is not reported: passing already requires both, so it could not fall below 100.

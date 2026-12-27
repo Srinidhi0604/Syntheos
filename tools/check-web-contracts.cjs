@@ -93,13 +93,24 @@ test('the saved report shows the functional-site check, and says it does not dec
   assert.ok(/functionalCheckText/.test(read('src/main/resources/static/benchmarks.js')),'the benchmark page renders it');
 });
 
-test('the safety card says its final rate is the gate agreeing with itself',()=>{
-  // PASSED and "safe" use the same two conditions, so the final rate cannot be below 100. BENCHMARKS.md says so; the page has to.
+test('the safety card reports the round 1 rate and no rate over proposals that already passed the gate',()=>{
+  // PASSED and "safe" use the same two conditions, so a rate over the passed proposals cannot be below 100 and says nothing.
   const page=read('src/main/resources/static/benchmarks.js');
   const card=page.split('\n').find(line=>line.includes("key:'benchmark_1_active_site_safety_rate'"));
   assert.ok(card,'the card is defined');
-  assert.ok(/measures agreement with the geometry gate/.test(card)&&/cannot fall below 100/.test(card),'the card says the final rate cannot fail');
-  assert.ok(/different denominators|only the proposals that passed/.test(card),'the card says the two rates are over different sets');
+  assert.ok(/round_1_raw_llm_pct/.test(card),'the round 1 rate is shown');
+  assert.ok(!/final_syntheos_pct|Syntheos, final/.test(card),'no rate over the gated output is shown');
+  for(const file of ['pipeline.py','run_benchmark_suite.py','BENCHMARKS.md'])
+    assert.ok(!/final_syntheos_pct/.test(read(file)),file+' still reports the rate over the gated output');
+});
+
+test('the candidate table shows the ESM-2 log-likelihood ratio and says it is not part of the composite',()=>{
+  // esm_llr is the one metric measured against experimental ddG (Spearman +0.25), carried at weight 0.0 in COMPOSITE_WEIGHTS.
+  const html=read('src/main/resources/templates/benchmark-workspace.html'),page=read('src/main/resources/static/benchmarks.js');
+  assert.ok(/<th>ESM-2 LLR<br><small>not in composite<\/small><\/th>/.test(html),'the column is headed and labelled unweighted');
+  assert.ok(/fmt\(m\.esm_llr,'num'\)/.test(page),'the column reads the scorecard value');
+  const heads=html.split('id="candBody"')[0].split('<thead>').pop().match(/<th>/g).length;
+  assert.equal(heads,12,'the heading row has one cell for each cell renderTable writes');
 });
 
 test('fields that are estimates are not presented as recorded from the structure, or as methods the code lacks',()=>{

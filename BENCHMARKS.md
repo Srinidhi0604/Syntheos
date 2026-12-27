@@ -32,7 +32,7 @@ These compare the raw Round 1 proposals with the gated, closed-loop output of a 
 
 | # | Benchmark | What it answers | How it is computed |
 |---|---|---|---|
-| 1 | Active-site and oligomer interface safety rate | Do proposals stay away from the catalytic site and the other chains? | Percentage of scored candidates with `active_site_dist_A > 6.0` **and** `interface_contacts == 0` (contacts counted with `NeighborSearch` at 4.5 Å across chains). Reported as `round_1_raw_llm_pct` (unguided baseline) versus `final_syntheos_pct` (everything that passed the gate) |
+| 1 | Active-site and oligomer interface safety rate | Do proposals stay away from the catalytic site and the other chains? | Percentage of scored candidates with `active_site_dist_A > 6.0` **and** `interface_contacts == 0` (contacts counted with `NeighborSearch` at 4.5 Å across chains). Reported as `round_1_raw_llm_pct`, the model's round 1 proposals before any gate. No rate is reported for proposals that passed the gate, because passing requires both conditions and the figure could not fall below 100 |
 | 2 | 3D clash-free and biophysical QC pass rate | How many proposals clear every structural and accessibility check? | Percentage with `status == "PASSED"`, split into `round_1_pct` and `round_2_plus_pct` so the effect of rejection feedback is visible |
 | 3 | End-to-end design latency | Does a whole run finish quickly enough? | `time.perf_counter()` around fetch → rounds → scoring → judge, stored as `seconds` with `target_seconds: 30` and `rounds_run` |
 
@@ -130,7 +130,7 @@ python run_benchmark_suite.py --output benchmark_summary_report.json
 python run_benchmark_suite.py --skip-judge
 ```
 
-The report is rewritten after each protein, so an interrupted run keeps what finished. Alongside the per-protein benchmarks it carries a `summary` block: mean round-1 versus final safety rate, mean round-1 versus round-2+ QC pass rate, mean latency, mean ΔTm, total candidates and how many proteins got ranked verdicts.
+The report is rewritten after each protein, so an interrupted run keeps what finished. Alongside the per-protein benchmarks it carries a `summary` block: mean round-1 safety rate, mean round-1 versus round-2+ QC pass rate, mean latency, mean ΔTm, total candidates and how many proteins got ranked verdicts.
 
 ## Scorecard metric dictionary
 
@@ -165,4 +165,4 @@ This is the only metric here with measured predictive power, and it is still wei
 - The rules are hand-written heuristics calibrated on general protein behaviour; they can be wrong for a specific protein. Measured, they are wrong often enough to rank at chance: see [validation/RESULTS.md](validation/RESULTS.md).
 - RSA comes from FreeSASA on the downloaded structure; missing residues or chains change the numbers.
 - Judge verdicts are model output. Citation numbers in research reports are checked, but the judge's scores and claims are not machine-verified against the metrics.
-- Benchmark 1's raw baseline is one Round 1 sample per protein, not a statistical study. Its final rate is also circular: it measures agreement with the geometry gate that defines safety, so it cannot fail.
+- Benchmark 1's raw baseline is one Round 1 sample per protein, not a statistical study. A rate over the gated output would be circular, since it measures agreement with the geometry gate that defines safety, so none is reported.

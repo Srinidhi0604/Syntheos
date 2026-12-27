@@ -52,9 +52,6 @@ def summarize(proteins):
         "mean_round_1_safety_rate_pct": _average(
             [p["benchmarks"]["benchmark_1_active_site_safety_rate"]["round_1_raw_llm_pct"] for p in proteins]
         ),
-        "mean_final_safety_rate_pct": _average(
-            [p["benchmarks"]["benchmark_1_active_site_safety_rate"]["final_syntheos_pct"] for p in proteins]
-        ),
         "mean_round_1_qc_pass_rate_pct": _average(
             [p["benchmarks"]["benchmark_2_qc_pass_rate"]["round_1_pct"] for p in proteins]
         ),

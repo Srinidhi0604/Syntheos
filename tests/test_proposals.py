@@ -61,6 +61,12 @@ def test_a_round_never_evaluates_more_than_the_prompted_number_of_proposals(tmp_
     assert len(run["evaluated"]) == pipeline.MAX_PROPOSALS_PER_ROUND == 5
 
 
+def test_benchmark_1_reports_only_the_round_that_can_show_a_problem(tmp_path, monkeypatch):
+    # The final rate was over proposals that had already passed the same two conditions, so it could not fall below 100.
+    run, _ = _run(tmp_path, monkeypatch, [[_proposal(0)]])
+    assert set(run["benchmarks"]["benchmark_1_active_site_safety_rate"]) == {"round_1_raw_llm_pct", "total_proposed"}
+
+
 def test_a_proposal_that_is_not_an_object_is_rejected_with_a_reason_not_a_crash(tmp_path, monkeypatch):
     run, seen = _run(tmp_path, monkeypatch, [["ALA1VAL", None, 7, _proposal(0)], [_proposal(1)]], rounds=2)
     rejected = [r for r in run["evaluated"] if r["status"] == "REJECTED"]
