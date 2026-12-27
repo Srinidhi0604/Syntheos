@@ -1,0 +1,7 @@
+# Bug-class rules only: pyflakes (unused or undefined names, redefinitions) and syntax errors. Style rules are left out on purpose,
+# so the check can run clean on the code as written and fail only on something that is wrong.
+# validation/ is research tooling with its own dependencies and is not run in CI, so it is not linted here.
+extend-exclude = ["validation"]
+
+[lint]
+select = ["F", "E9"]

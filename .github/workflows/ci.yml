@@ -27,6 +27,11 @@ jobs:
         run: |
           pip install -r requirements.lock -r requirements-dev.txt
           python -c "import main, pipeline, benchmarks, agnes_judge, compute_benchmark_pipeline, esm_scorer"
+      - name: Lint
+        run: ruff check .
+      # An advisory on a pinned dependency fails this job; Dependabot proposes the bump.
+      - name: Python dependency audit
+        run: pip-audit -r requirements.lock --no-deps --disable-pip
       - name: Python service tests
         run: python -m pytest -q
       - name: Regression checks
@@ -42,6 +47,8 @@ jobs:
           node-version: '22'
       - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs
       - run: npm ci --prefix platform --omit=dev --omit=peer
+      - name: Node dependency audit
+        run: npm audit --prefix platform --omit=dev --omit=peer --audit-level=high
       - run: docker compose up --build -d --wait --wait-timeout 180
       - name: Gateway and workspace tests
         run: >-

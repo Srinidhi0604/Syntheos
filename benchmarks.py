@@ -2,7 +2,7 @@ import numpy as np
 import freesasa
 from Bio.Align import substitution_matrices
 from Bio.PDB import NeighborSearch, PDBParser
-from Bio.PDB.vectors import Vector, calc_dihedral
+from Bio.PDB.vectors import calc_dihedral
 
 import esm_scorer
 
