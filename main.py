@@ -24,6 +24,67 @@ app.add_middleware(
 )
 
 
+Coordinate = Annotated[float, Field(ge=-9999, le=9999, allow_inf_nan=False)]
+Point = tuple[Coordinate, Coordinate, Coordinate]
+
+
+class SurfaceFit(BaseModel):
+    # The browser supplies the already matched positions in display order.
+    pairs: list[tuple[Point, Point]] = Field(min_length=3, max_length=6000)
+    display_chains: tuple[list[str], list[str]] | None = None
+
+
+def aligned_pdb(chains, rotation, translation):
+    """Build an in-memory first-model display copy without persisting public downloads."""
+    import numpy as np
+    if not all(chains) or sum(map(len, chains)) > 99999:
+        raise HTTPException(422, "Expected two chains with up to 99999 atoms total")
+    records = ["REMARK   1 DISPLAY COPY A REFERENCE B ALIGNED. FIRST MODEL ATOM RECORDS ONLY"]
+    serial = 0
+    for label, lines in zip("AB", chains):
+        for line in lines:
+            if not (54 <= len(line) <= 80 and line.startswith("ATOM  ") and line.isascii() and line.isprintable()):
+                raise HTTPException(422, "Invalid ATOM record")
+            try:
+                xyz = np.array([float(line[k:k+8]) for k in (30, 38, 46)])
+            except ValueError:
+                raise HTTPException(422, "Invalid coordinates")
+            if label == "B":
+                xyz = xyz @ rotation + translation
+            fields = "".join(f"{v:8.3f}" for v in xyz)
+            if not np.isfinite(xyz).all() or len(fields) != 24:
+                raise HTTPException(422, "Coordinates exceed PDB format")
+            serial += 1
+            records.append(f"ATOM  {serial:5d}" + line[11:21] + label + line[22:30] + fields + line[54:])
+        records.append("TER")
+    return "\n".join(records) + "\nEND\n"
+
+
+@app.post("/api/v1/superpose")
+def superpose(request: SurfaceFit):
+    """Rigidly fit paired C-alpha coordinates. No file writes or model calls."""
+    import numpy as np
+    from Bio.PDB import Superimposer
+    from Bio.PDB.Atom import Atom
+
+    fixed, moving = np.asarray(request.pairs, dtype=float).transpose(1, 0, 2)
+    if any(np.linalg.matrix_rank(x - x.mean(axis=0)) < 2 for x in (fixed, moving)):
+        raise HTTPException(422, "Non-collinear positions required")
+
+    def atoms(points):
+        return [Atom("CA", p, 0., 1., " ", " CA ", i, element="C") for i, p in enumerate(points, 1)]
+
+    fit = Superimposer()
+    fit.set_atoms(atoms(fixed), atoms(moving))
+    rotation, translation = fit.rotran
+    aligned = moving @ rotation + translation
+    distances = np.linalg.norm(fixed - aligned, axis=1)
+    return {"pdb": aligned_pdb(request.display_chains, rotation, translation) if request.display_chains else None,
+            "rmsd": float(fit.rms), "distances": distances.tolist(),
+            "aligned": aligned.tolist(), "rotation": rotation.tolist(),
+            "translation": translation.tolist()}
+
+
 class ReportedFailure(BaseModel):
     """A paper-verified mutation failure pin from MutationEvidence."""
     variant: str = Field(pattern=r"^[ACDEFGHIKLMNPQRSTVWY][1-9][0-9]{0,4}[ACDEFGHIKLMNPQRSTVWY]$")

@@ -24,6 +24,12 @@ public class StructureController {
     private final FoldService folds;
     public StructureController(StructureService resolver,ProteinSources sources,FoldService folds){this.resolver=resolver;this.sources=sources;this.folds=folds;}
 
+    @GetMapping("/api/structures/pae/{accession}")
+    public ResponseEntity<String> pae(@PathVariable String accession){
+        var matrix=sources.alignedError(accession).orElseThrow(()->new NotFound("No matching aligned error file available"));
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).cacheControl(CacheControl.maxAge(Duration.ofMinutes(15))).body(matrix);
+    }
+
     @GetMapping("/api/structures/file/{source}/{id}.pdb")
     public ResponseEntity<String> file(@PathVariable String source,@PathVariable String id){
         String body=sources.model(source,id).orElseThrow(()->new NotFound("No structure file available"));

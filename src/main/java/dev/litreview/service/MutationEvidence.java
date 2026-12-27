@@ -61,6 +61,10 @@ public class MutationEvidence {
         return analyse(protein.accession(),protein.name(),protein.gene(),protein.sequence(),savedDocuments(),null);
     }
 
+    public List<Doc> libraryDocuments(){
+        return workspace.state().library.stream().map(p->doc(p,"library")).toList();
+    }
+
     private List<Doc> savedDocuments(){
         List<Doc> docs=new ArrayList<>();
         WorkspaceState state=workspace.state();
