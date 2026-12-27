@@ -113,6 +113,14 @@ test('the candidate table shows the ESM-2 log-likelihood ratio and says it is no
   assert.equal(heads,12,'the heading row has one cell for each cell renderTable writes');
 });
 
+test('each page loads its logic module before its page script, so the page never reaches for an undefined helper',()=>{
+  for(const [template,logic,page] of [['benchmark-workspace.html','benchmarks-logic.js','benchmarks.js'],['workpad.html','workpad-logic.js','workpad.js'],['protein-workspace.html','proteins-logic.js','proteins.js']]){
+    const html=read('src/main/resources/templates/'+template);
+    const at=name=>html.indexOf('src="/'+name);
+    assert.ok(at(logic)>0&&at(page)>at(logic),template+' loads '+logic+' before '+page);
+  }
+});
+
 test('fields that are estimates are not presented as recorded from the structure, or as methods the code lacks',()=>{
   // compute_benchmark_pipeline.py builds an unweighted C-alpha contact graph and a hand-picked strain formula; there is no elastic network.
   const page=read('src/main/resources/static/benchmarks.js');

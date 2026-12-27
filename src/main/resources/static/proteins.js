@@ -320,13 +320,8 @@ async function draw(mine,{entry,downloadName,retry,metadata}){
 }
 
 /* ---------- details, legend, sequence ---------- */
-function checkIdSafe(href){return /^https:\/\/(alphafold\.ebi\.ac\.uk|www\.uniprot\.org|www\.ebi\.ac\.uk)\//.test(href)}
-function confidenceResidues(){
-  const meta=state.modelMeta;
-  if(state.source==='af'&&meta&&Array.isArray(meta.residues)&&meta.residues.length)
-    return meta.residues.map(r=>({letter:r.aa||'X',resi:String(r.resi),plddt:r.plddt,sequenceIndex:r.sequenceIndex,chain:r.chain}));
-  return (state.stripItems||[]).map(x=>({letter:x.letter,resi:x.resi,plddt:x.plddt??x.b,sequenceIndex:x.sequenceIndex,chain:x.chain}));
-}
+const {checkIdSafe}=ProteinsLogic;
+const confidenceResidues=()=>ProteinsLogic.confidenceResidues(state);
 const pct=x=>(x*100).toFixed(x>0&&x<.1?1:0)+'%';
 function renderLegend(){
   const box=$('legend');
