@@ -1,0 +1,403 @@
+{
+  "source": "validation/RESULTS.md",
+  "measured": [
+    "2026-12-22",
+    "2026-12-25"
+  ],
+  "notes": {
+    "verdict": "The scorecard does not predict stability. Benchmark 4 lands at chance and the composite is marginally below it, so ranking candidates by composite score is no better than shuffling them. The mechanism is visible in the output: the ddG proxy returns exactly 0.0 for 539 of 669 variants, because its three rules fire only on narrow conjunctions of burial, hydrophobicity and volume change. In 81% of cases it has no opinion and the composite falls back to its base of 60.",
+    "gate": "Benchmark 1 is circular. The \"100% active-site safety rate\" measures agreement with the geometry gate that defines safety, so it cannot fail. The gate itself is sound - distances, clash counts and disulfide detection are measured from coordinates - but its pass rate is not evidence about stability.",
+    "more_data": "More data does not help this model. The linear model is flat from about 1,000 variants; boosting plateaus near 30,000. De-duplication changes the result by under 0.035, so leakage was not what produced the earlier numbers. Training on 468k variants lifts S669 rho from +0.346 (S669-only cluster-CV) to +0.391, a gain well inside the intervals, and it stays about 0.07 below MAESTRO. With these ten features the limit is the features, not the number of measurements: a run at 3M variants would land on the same plateau. Closing the gap needs new inputs, not more rows."
+  },
+  "tables": {
+    "s669": {
+      "header": [
+        "Predictor",
+        "rho",
+        "AUC"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "MAESTRO",
+            "+0.463",
+            "0.685"
+          ],
+          "ours": false,
+          "rho": 0.463,
+          "auc": 0.685
+        },
+        {
+          "cells": [
+            "ACDC-NN",
+            "+0.454",
+            "0.711"
+          ],
+          "ours": false,
+          "rho": 0.454,
+          "auc": 0.711
+        },
+        {
+          "cells": [
+            "INPS-Seq",
+            "+0.440",
+            "0.716"
+          ],
+          "ours": false,
+          "rho": 0.44,
+          "auc": 0.716
+        },
+        {
+          "cells": [
+            "ACDC-NN-Seq",
+            "+0.431",
+            "0.707"
+          ],
+          "ours": false,
+          "rho": 0.431,
+          "auc": 0.707
+        },
+        {
+          "cells": [
+            "DUET",
+            "+0.416",
+            "0.665"
+          ],
+          "ours": false,
+          "rho": 0.416,
+          "auc": 0.665
+        },
+        {
+          "cells": [
+            "SDM",
+            "+0.392",
+            "0.669"
+          ],
+          "ours": false,
+          "rho": 0.392,
+          "auc": 0.669
+        },
+        {
+          "cells": [
+            "Dynamut",
+            "+0.374",
+            "0.672"
+          ],
+          "ours": false,
+          "rho": 0.374,
+          "auc": 0.672
+        },
+        {
+          "cells": [
+            "ThermoNet",
+            "+0.373",
+            "0.678"
+          ],
+          "ours": false,
+          "rho": 0.373,
+          "auc": 0.678
+        },
+        {
+          "cells": [
+            "mCSM",
+            "+0.363",
+            "0.641"
+          ],
+          "ours": false,
+          "rho": 0.363,
+          "auc": 0.641
+        },
+        {
+          "cells": [
+            "I-Mutant3.0-Seq",
+            "+0.346",
+            "0.657"
+          ],
+          "ours": false,
+          "rho": 0.346,
+          "auc": 0.657
+        },
+        {
+          "cells": [
+            "Syntheos geometry + ESM-2, gradient boosted (CV)",
+            "+0.330",
+            "0.638"
+          ],
+          "ours": true,
+          "rho": 0.33,
+          "auc": 0.638
+        },
+        {
+          "cells": [
+            "Syntheos geometry + ESM-2, linear (CV)",
+            "+0.312",
+            "0.628"
+          ],
+          "ours": true,
+          "rho": 0.312,
+          "auc": 0.628
+        },
+        {
+          "cells": [
+            "Syntheos geometry features refit, linear (CV)",
+            "+0.280",
+            "0.613"
+          ],
+          "ours": true,
+          "rho": 0.28,
+          "auc": 0.613
+        },
+        {
+          "cells": [
+            "MuPro",
+            "+0.255",
+            "0.606"
+          ],
+          "ours": false,
+          "rho": 0.255,
+          "auc": 0.606
+        },
+        {
+          "cells": [
+            "ESM-2 650M zero-shot",
+            "+0.251",
+            "0.592"
+          ],
+          "ours": true,
+          "rho": 0.251,
+          "auc": 0.592
+        },
+        {
+          "cells": [
+            "ESM-2 35M zero-shot",
+            "+0.237",
+            "0.631"
+          ],
+          "ours": true,
+          "rho": 0.237,
+          "auc": 0.631
+        },
+        {
+          "cells": [
+            "Syntheos ddG proxy (benchmark 4)",
+            "+0.012",
+            "0.485"
+          ],
+          "ours": true,
+          "rho": 0.012,
+          "auc": 0.485
+        },
+        {
+          "cells": [
+            "Syntheos composite score",
+            "-0.058",
+            "0.439"
+          ],
+          "ours": true,
+          "rho": -0.058,
+          "auc": 0.439
+        }
+      ],
+      "title": "S669, 669 experimentally measured variants"
+    },
+    "ssym": {
+      "header": [
+        "Score",
+        "Signs oppose",
+        "Median abs(s_dir + s_inv) / median abs(s_dir) (ideal 0)",
+        "rho vs experiment, direct / inverse"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "ddG proxy",
+            "0 of 14 nonzero pairs",
+            "0.00 (it returns 0 for at least one direction in 328 of 342 pairs)",
+            "+0.225 / +0.011"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "ESM-2 35M llr",
+            "12%",
+            "1.79",
+            "+0.110 / +0.046"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "composite minus 60",
+            "20%",
+            "2.20",
+            "+0.173 / -0.036"
+          ],
+          "ours": false
+        }
+      ],
+      "title": "Ssym antisymmetry, 342 pairs"
+    },
+    "tsuboyama": {
+      "header": [
+        "Predictor",
+        "all (655,336)",
+        "pLDDT >= 90 (324,016)",
+        "70 to 90 (156,605)",
+        "< 70 (2,826, 4 proteins)"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "ddG proxy",
+            "+0.216",
+            "+0.235",
+            "+0.202",
+            "+0.113"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "composite",
+            "+0.132",
+            "+0.160",
+            "+0.132",
+            "+0.092"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "ESM-2 35M llr",
+            "+0.271",
+            "+0.335",
+            "+0.181",
+            "+0.298"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "linear geometry+ESM, fit on S669, applied unchanged",
+            "+0.444",
+            "+0.483",
+            "+0.365",
+            "+0.280"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "random predictor",
+            "-0.001",
+            "-0.002",
+            "-0.004",
+            "-0.008"
+          ],
+          "ours": false
+        }
+      ],
+      "title": "Tsuboyama mega-scale, 655,336 variants"
+    },
+    "af_vs_crystal": {
+      "header": [
+        "Score",
+        "all (526)",
+        "pLDDT >= 90 (263)",
+        "70 to 90 (185)",
+        "< 70 (78)"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "ddG proxy",
+            "-0.027 / -0.030",
+            "-0.069 / -0.058",
+            "-0.053 / -0.047",
+            "+0.221 / +0.153"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "composite",
+            "-0.075 / -0.088",
+            "-0.066 / -0.084",
+            "-0.120 / -0.078",
+            "+0.003 / -0.123"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "ESM-2 llr",
+            "+0.220 / +0.354",
+            "+0.272 / +0.286",
+            "+0.166 / +0.509",
+            "+0.252 / +0.282"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "linear geometry+ESM, cluster-CV",
+            "+0.373 / +0.425",
+            "+0.456 / +0.417",
+            "+0.235 / +0.428",
+            "+0.384 / +0.430"
+          ],
+          "ours": false
+        }
+      ],
+      "title": "S669 re-scored on AlphaFold models, crystal / AlphaFold"
+    },
+    "training": {
+      "header": [
+        "Training set",
+        "Variants (proteins)",
+        "Linear rho",
+        "Gradient boosting rho"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Tsuboyama, de-duplicated",
+            "467,759 (515)",
+            "+0.391 [+0.22, +0.56], AUC 0.657",
+            "+0.376 [+0.20, +0.55]"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "Tsuboyama, not de-duplicated",
+            "655,336 (764)",
+            "+0.391",
+            "+0.409 [+0.22, +0.59]"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "FireProtDB ProTherm slice, de-duplicated",
+            "5,178 (130)",
+            "+0.336 [+0.15, +0.51]",
+            "+0.322"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "FireProtDB, not de-duplicated",
+            "5,757 (163)",
+            "+0.344",
+            "+0.341"
+          ],
+          "ours": false
+        }
+      ],
+      "title": "Trained on the other tiers, tested on S669"
+    }
+  }
+}

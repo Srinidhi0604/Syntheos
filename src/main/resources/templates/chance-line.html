@@ -1,0 +1,15 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The Chance Line · Syntheos</title>
+<script src="/theme.js"></script><link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" href="/chance-line.css?v=1"><script src="/shell.js"></script><script src="/chance-line-logic.js" defer></script><script src="/chance-line.js" defer></script></head>
+<body th:with="nav='chance-line'" data-section="chance-line">
+<aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
+<div class="app-main cl-app">
+<header class="app-head"><h1>The Chance Line</h1></header>
+<main class="cl-main">
+<div class="cl-width">
+<p class="cl-lede">Every scorer below is tested against experimentally measured stability changes. The line at zero is what shuffling the candidates gives you. A score that cannot clear the shaded band beside it has no measured skill, and that includes ours.</p>
+<p class="hint" id="clStamp" role="status">Loading the measurements...</p>
+<div id="clPanels"></div>
+</div>
+</main>
+</div>
+</body></html>

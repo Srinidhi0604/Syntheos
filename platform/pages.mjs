@@ -10,7 +10,7 @@ const agentPaths=new Set(pages.keys());
 import {publicPages} from './public-pages.mjs';
 publicPages(template,pages);
 for(const [section,name] of Object.entries({
-  workpad:'workpad',proteins:'protein-workspace','protein-research':'protein-research',benchmarks:'benchmark-workspace'
+  workpad:'workpad',proteins:'protein-workspace','protein-research':'protein-research',benchmarks:'benchmark-workspace','chance-line':'chance-line'
 })){
   const source=template(name);
   if(/\sth:(?!with="nav='[^']+'"|attr="data-api=\$\{benchmarkApi\}"|replace="~\{fragments\/app-sidebar :: sidebar\}")/.test(source))continue;

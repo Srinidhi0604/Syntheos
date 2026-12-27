@@ -163,7 +163,44 @@ public class MutationCheck {
         try { loop.propose("P00001", "any goal"); require(false, "Unreadable answer"); } catch (MutationProposer.AiUnavailable e) { require(e.getMessage().contains("could not be read"), "An unreadable answer is reported"); }
         try { loop.propose("P00002", "any goal"); require(false, "No scores"); } catch (MutationService.NoScores expected) { }
 
-        System.out.println("PASS: mutation notation, text scan, fixed verdict rules, confidence caveats, input errors, AlphaFold DB limits, paper evidence and the AI proposal loop");
+        // 9. Changes the user's own papers report as failures: found conservatively, named to the model, never shown as passed
+        var failDocs = List.of(
+            paper.apply("10.2/a", "TST R3H abolished activity."),
+            paper.apply("10.2/b", "TST R3A did not abolish activity."),
+            paper.apply("10.2/c", "TST R3H abolished activity, but R3K retained it."),
+            paper.apply("10.2/d", "TST C6S failed to express in E. coli."),
+            paper.apply("10.2/e", "TST R3W was insoluble and R3G was fine."),
+            paper.apply("10.2/f", "TST R3G caused no aggregation."),
+            paper.apply("10.2/g", "TST R3K was insoluble but rescued by a second-site change."));
+        java.util.function.BiFunction<String, String, String> failureOf = (v, doi) -> MutationEvidence.analyse(tst, failDocs).pins().stream()
+            .filter(p -> p.variant().equals(v) && p.doi().equals(doi)).findFirst().orElseThrow().failure();
+        require("abolish".equals(failureOf.apply("R3H", "10.2/a")), "A sentence that says one change abolished activity is a reported failure");
+        require("failed to express".equals(failureOf.apply("C6S", "10.2/d")), "Failure to express is a reported failure");
+        require(failureOf.apply("R3A", "10.2/b") == null, "'did not abolish' is negated, so it is not a failure");
+        require(failureOf.apply("R3G", "10.2/f") == null, "'no aggregation' is negated, so it is not a failure");
+        require(failureOf.apply("R3H", "10.2/c") == null && failureOf.apply("R3K", "10.2/c") == null, "A sentence naming two changes blames neither");
+        require(failureOf.apply("R3W", "10.2/e") == null && failureOf.apply("R3G", "10.2/e") == null, "'R3W insoluble and R3G fine' blames neither: one sentence, two changes");
+        require(failureOf.apply("R3K", "10.2/g") == null, "A rescue or tolerated word in the sentence withholds the veto");
+
+        var vetoPins = MutationEvidence.analyse(tst, List.of(
+            paper.apply("10.3/a", "TST R3K abolished SECRETWORD activity."), paper.apply("10.3/b", "TST R3H abolished activity."))).pins();
+        var vetoLoop = new MutationProposer(new MutationService(new Fake()), fake, acc -> vetoPins);
+        prompts.clear();
+        answers.add(json.apply(new String[] {"R3K", "conservative", "C6S", "polar swap"}));
+        var vetoed = vetoLoop.propose("P00001", "keep it stable");
+        require(prompts.size() == 1 && prompts.get(0).contains("do not propose these") && prompts.get(0).contains("R3K (abolish)") && prompts.get(0).contains("R3H (abolish)"), "The model is told which changes failed: " + prompts.get(0));
+        require(!prompts.get(0).contains("SECRETWORD"), "Paper sentences never enter the prompt: only the change and a fixed cue word");
+        var byCode = new java.util.HashMap<String, MutationProposer.Candidate>();
+        for (var c : vetoed.rounds().get(0).candidates()) byCode.put(c.variant(), c);
+        require(byCode.get("R3K").status().equals("flag") && byCode.get("R3K").check().verdict().equals("pass"), "R3K passes the fixed rules alone, but a paper reports it failed, so it is only flagged");
+        require(byCode.get("R3K").veto() != null && byCode.get("R3K").rejectionReasons().stream().anyMatch(r -> r.contains("reports this change as a failure") && r.contains("SECRETWORD") && r.contains("doi:10.3/a")), "The flag carries the paper's sentence and DOI: " + byCode.get("R3K").rejectionReasons());
+        require(byCode.get("C6S").status().equals("pass") && byCode.get("C6S").veto() == null, "A change no paper reports as failed is judged as before");
+        require(vetoed.note().contains("report as failures"), "The result says vetoes were applied: " + vetoed.note());
+        prompts.clear();
+        answers.add(json.apply(new String[] {"R3K", "a", "C6S", "b"}));
+        require(loop.propose("P00001", "keep it stable").rounds().get(0).candidates().stream().filter(c -> c.variant().equals("R3K")).allMatch(c -> c.status().equals("pass") && c.veto() == null) && !prompts.get(0).contains("do not propose"), "With no papers the loop behaves exactly as before");
+
+        System.out.println("PASS: mutation notation, text scan, fixed verdict rules, confidence caveats, input errors, AlphaFold DB limits, paper evidence, the AI proposal loop and the paper-reported failure list");
     }
 
     /** Three tiny proteins: P00001 has scores and a model, P00002 has no scores, P00003 has a table for a different sequence. */

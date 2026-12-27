@@ -44,7 +44,7 @@
 .pin.conflict{background:var(--risk);border-radius:1px;transform:rotate(45deg) scale(.85)}
 .pin.unclear{border:1.5px solid var(--muted)}
 .mut-evidence .btn{margin-top:10px}
-.mut-alt.conflict{border-color:var(--risk-line);color:var(--risk)}
+.mut-alt.conflict,.mut-alt.failure{border-color:var(--risk-line);color:var(--risk)}
 .mut-pins h3{font-size:12px;font-weight:500;color:var(--muted);margin:16px 0 8px}
 .mut-pin{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-control);font-size:13px}
 .mut-pin.conflict{border-color:var(--risk-line)}
@@ -53,7 +53,7 @@
 .mut-pin blockquote{margin:8px 0;padding:0 0 0 10px;border-left:2px solid var(--line);color:var(--ink-2);line-height:1.5}
 .mut-pin a{font-size:12px;color:var(--accent)}
 .mut-chip{display:inline-block;padding:1px 8px;border-radius:6px;font-size:11px;font-weight:500;background:var(--raised);color:var(--ink-2)}
-.mut-chip.agree{background:var(--ok-soft);color:var(--ok)}.mut-chip.conflict{background:var(--risk-soft);color:var(--risk)}
+.mut-chip.agree{background:var(--ok-soft);color:var(--ok)}.mut-chip.conflict{background:var(--risk-soft);color:var(--risk)}.mut-chip.failure{background:var(--risk-soft);color:var(--risk)}
 
 /* AI candidates */
 .mut-ai{margin-top:16px;border:1px solid var(--line);border-radius:var(--r-control);padding:0 12px}

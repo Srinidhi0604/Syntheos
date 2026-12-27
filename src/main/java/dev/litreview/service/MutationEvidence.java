@@ -25,10 +25,14 @@ public class MutationEvidence {
     /** What a paper's sentence says about a change, read from fixed keyword lists. */
     static final List<String> HARMFUL=List.of("loss of function","loss-of-function","inactivat","pathogenic","oncogenic","deleterious","dominant-negative","dominant negative","destabili","unfold","misfold","disrupt","abolish","impair","hotspot","defective","loses ","lost ","reduced dna binding","reduced activity","gain-of-function","gain of function","cancer-associated");
     static final List<String> TOLERATED=List.of("benign","neutral","tolerated","no effect","no significant","did not affect","does not affect","not affect","retain","preserv","wild-type-like","wild type-like","polymorphism","common variant","stabiliz","thermostab","rescue","restor","second-site","no loss of","without loss");
+    /** Words that report a change as having failed: no activity, no expression, no fold. Narrower than HARMFUL on purpose: a wrong entry here removes a change from every later design run. */
+    static final List<String> FAILURES=List.of("abolish","no detectable","inactive","inactivat","insoluble","failed to express","did not express","no expression","aggregat","misfold","loss of activity","loss of function","catalytically dead","no activity","lost all");
+    private static final Pattern NEGATED=Pattern.compile("\\b(?:not|no|never|without|neither|nor|fail(?:s|ed)? to)\\b|n't");
+    static final int NEGATION_WINDOW=40;
     static final int MAX_QUOTE=420,MAX_PINS=200,MAX_UNMATCHED=30;
 
-    /** One reading of one change in one paper. status: agree, conflict or unclear (the paper or the prediction gives no clear call). */
-    public record Pin(String variant,int position,String status,String reading,String cue,String score,String cls,String note,String quote,String doi,String title,String year,String source,String field){}
+    /** One reading of one change in one paper. status: agree, conflict or unclear (the paper or the prediction gives no clear call). failure is the word that makes the sentence a reported failure of this change (abolish, insoluble, ...), or null: see {@link #failureCue}. */
+    public record Pin(String variant,int position,String status,String reading,String cue,String score,String cls,String note,String quote,String doi,String title,String year,String source,String field,String failure){}
     /** A change the text writes that could not be tied to this protein, and why. */
     public record Unmatched(String written,String why,String doi,String title){}
     public record Publication(String title,String doi,String year,String source,String excerpt){}
@@ -105,16 +109,17 @@ public class MutationEvidence {
                     String quote=sentence(text,m.start(),m.end());
                     if(!text.contains(quote))continue; // never show a quote that is not in the paper
                     if(!seenPins.add(v.code()+"|"+key+"|"+quote)||pins.size()>=MAX_PINS)continue;
-                    if(land!=null)pins.add(pin(land,v,quote,d,field.getKey()));
+                    String failure=failureCue(quote);
+                    if(land!=null)pins.add(pin(land,v,quote,d,field.getKey(),failure));
                     else pins.add(new Pin(v.code(),v.position(),"unscored",null,null,null,null,null,
-                        quote,d.doi(),d.title(),d.year(),d.source(),field.getKey()));
+                        quote,d.doi(),d.title(),d.year(),d.source(),field.getKey(),failure));
                 }
             }
         }
         return new Evidence(accession,pins,unmatched,seenDocs.size(),null,publications);
     }
 
-    private static Pin pin(MutationService.Landscape land,VariantNotation.Variant v,String quote,Doc d,String field){
+    private static Pin pin(MutationService.Landscape land,VariantNotation.Variant v,String quote,Doc d,String field,String failure){
         double score=land.scores()[v.position()-1][VariantNotation.AMINO.indexOf(v.mutant())];
         String cls=score<0?null:MutationService.classOf(score);
         String lower=quote.toLowerCase(Locale.ROOT);
@@ -126,7 +131,25 @@ public class MutationEvidence {
         else if(cls.equals("Amb")){status="unclear";note=String.format("AlphaMissense is uncertain about this change (%.2f).",score);}
         else if(reading.equals("harmful")==cls.equals("LPath")){status="agree";note=String.format("The paper and AlphaMissense (%.2f, %s) agree.",score,cls.equals("LPath")?"likely pathogenic":"likely benign");}
         else{status="conflict";note=String.format("The paper reads as %s but AlphaMissense says %s (%.2f).",reading,cls.equals("LPath")?"likely pathogenic":"likely benign",score);}
-        return new Pin(v.code(),v.position(),status,reading,cue,score<0?null:String.format(Locale.ROOT,"%.2f",score),cls,note,quote,d.doi(),d.title(),d.year(),d.source(),field);
+        return new Pin(v.code(),v.position(),status,reading,cue,score<0?null:String.format(Locale.ROOT,"%.2f",score),cls,note,quote,d.doi(),d.title(),d.year(),d.source(),field,failure);
+    }
+    /**
+     * The failure word in a sentence that reports one change as having failed, or null. Conservative by design: a sentence names exactly one change
+     * (otherwise "R175H abolished it, K120R did not" would blame both), carries no word that reads as tolerated, and no negation within
+     * {@value #NEGATION_WINDOW} characters before a failure word ("did not abolish"). Any doubt gives null, so a change is only ever missing from the list, never wrongly on it.
+     */
+    static String failureCue(String quote){
+        if(VariantNotation.scan(quote).stream().map(m->m.variant().code()).distinct().count()!=1)return null;
+        String lower=quote.toLowerCase(Locale.ROOT);
+        if(firstCue(lower,TOLERATED)!=null)return null;
+        String found=null;
+        for(String cue:FAILURES){
+            int at=lower.indexOf(cue);
+            if(at<0)continue;
+            if(NEGATED.matcher(lower.substring(Math.max(0,at-NEGATION_WINDOW),at)).find())return null;
+            if(found==null)found=cue;
+        }
+        return found;
     }
     private static String firstCue(String lower,List<String> cues){for(String c:cues)if(lower.contains(c))return c.trim();return null;}
 

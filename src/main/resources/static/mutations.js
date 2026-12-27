@@ -275,10 +275,12 @@ function summarise(){
   const sum=$('mutEvSummary'),box=$('mutConflicts');box.replaceChildren();
   const e=s.ev;if(!e)return;
   const conflicts=[...s.byVariant].filter(([,ps])=>ps.some(p=>p.status==='conflict'));
+  const failures=[...s.byVariant].filter(([,ps])=>ps.some(p=>p.failure));
   if(!e.papersRead)sum.textContent='No papers to read yet. Save papers to your library, run a research session on this protein, or search below.';
   else if(!e.pins.length)sum.textContent=`Read ${e.papersRead} paper${e.papersRead===1?'':'s'}. None names an amino-acid change of this protein.${e.unmatched.length?` ${e.unmatched.length} mention${e.unmatched.length===1?'':'s'} could not be tied to it.`:''}`;
-  else sum.textContent=`Read ${e.papersRead} paper${e.papersRead===1?'':'s'}: ${s.byVariant.size} change${s.byVariant.size===1?'':'s'} found, ${conflicts.length} where a paper conflicts with AlphaMissense.${e.searched?` Includes a live search for ${e.searched}.`:''}`;
+  else sum.textContent=`Read ${e.papersRead} paper${e.papersRead===1?'':'s'}: ${s.byVariant.size} change${s.byVariant.size===1?'':'s'} found, ${conflicts.length} where a paper conflicts with AlphaMissense, ${failures.length} reported as a failure.${e.searched?` Includes a live search for ${e.searched}.`:''}`;
   for(const [v] of conflicts){const b=el('button','mut-alt conflict',v);b.type='button';b.title='A paper conflicts with AlphaMissense';b.onclick=()=>{$('mutIn').value=v;check(v)};box.append(b)}
+  for(const [v] of failures){const b=el('button','mut-alt failure',v);b.type='button';b.title='A paper reports this change as a failure. The AI is told not to propose it.';b.onclick=()=>{$('mutIn').value=v;check(v)};box.append(b)}
 }
 const STATUS_TEXT={agree:'Agrees with AlphaMissense',conflict:'Conflicts with AlphaMissense',unclear:'No clear call'};
 function showPins(box,variant){
@@ -289,6 +291,7 @@ function showPins(box,variant){
   for(const p of pins){
     const item=el('div','mut-pin '+p.status);
     const top=el('div','mut-pin-top');top.append(el('span','mut-chip '+p.status,STATUS_TEXT[p.status]));
+    if(p.failure)top.append(el('span','mut-chip failure',`Reported as a failure (“${p.failure}”)`));
     const meta=[p.year,p.source,p.field].filter(Boolean).join(' · ');
     item.append(top,el('b',null,p.title||'Untitled paper'),el('small',null,meta));
     const q=el('blockquote',null,p.quote);item.append(q);
