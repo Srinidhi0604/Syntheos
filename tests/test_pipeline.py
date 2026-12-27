@@ -1,5 +1,14 @@
 """Characterization tests for the rates the benchmark page reports. Offline: nothing here makes a request."""
 import pipeline
+
+
+def test_reported_failure_matches_offset_pdb_numbering():
+    ctx = {"chain_id": "A", "residue_map": {101: "ALA", 102: "CYS", 103: "ASP"}}
+    pin = {"variant": "C3V", "failure": "insoluble", "quote": "C3V was insoluble."}
+    positions = pipeline._chain_position_map(ctx, "GACDE")
+    proposal = {"chain": "A", "res_num": 102, "mut_res3": " val "}
+    assert pipeline._reported_failure_for_proposal(proposal, ctx, {"C3V": pin}, positions) == pin
+    assert pipeline._reported_failure_for_proposal({**proposal, "res_num": 101}, ctx, {"C3V": pin}, positions) is None
 from pipeline import _functional_assessment, _pass_rate, _reject_unmeasured_interface, _safety_rate
 
 

@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import random
 import tempfile
 import time
@@ -8,6 +9,7 @@ import uuid
 import freesasa
 import numpy as np
 import requests
+from Bio.Align import PairwiseAligner
 from Bio.PDB import NeighborSearch, PDBParser
 
 from agnes_judge import agnes_api_key, evaluate_with_agnes_reasoning
@@ -29,6 +31,14 @@ ACTIVE_SITE_CLEARANCE_A = 6.0
 # The prompt asks for this many proposals a round and run_design stops at it, so a reply with a thousand does not become a thousand
 # evaluations. It is not in PROPOSALS_SCHEMA: structured outputs do not honour an array maximum, so the cap has to live here.
 MAX_PROPOSALS_PER_ROUND = 5
+MAX_REPORTED_FAILURES_IN_PROMPT = 30
+_REPORTED_VARIANT = re.compile(r"^[ACDEFGHIKLMNPQRSTVWY][1-9][0-9]{0,4}[ACDEFGHIKLMNPQRSTVWY]$")
+_AA3_TO_1 = {
+    "ALA": "A", "ARG": "R", "ASN": "N", "ASP": "D", "CYS": "C",
+    "GLN": "Q", "GLU": "E", "GLY": "G", "HIS": "H", "ILE": "I",
+    "LEU": "L", "LYS": "K", "MET": "M", "PHE": "F", "PRO": "P",
+    "SER": "S", "THR": "T", "TRP": "W", "TYR": "Y", "VAL": "V",
+}
 RCSB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
 AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
 PROPOSALS_SCHEMA = {
@@ -282,6 +292,9 @@ Available Residues in Chain {context['chain_id']}: {context.get('sequence_previe
 Previous Physics Engine Rejection Logs (LEARN FROM THESE AND DO NOT REPEAT THEM):
 {json.dumps(rejection_logs, indent=2) if rejection_logs else "None yet (Round 1)"}
 
+Reported failures in the user's own papers (DO NOT PROPOSE THESE CHANGES):
+{json.dumps(context.get('reported_failures', [])[:MAX_REPORTED_FAILURES_IN_PROMPT], indent=2) if context.get('reported_failures') else "None supplied for this target"}
+
 Task:
 Propose exactly {MAX_PROPOSALS_PER_ROUND} targeted point mutations to achieve the goal.
 Return ONLY valid JSON matching this exact schema:
@@ -408,6 +421,121 @@ def _functional_assessment(structure, chain, res_num, mut_res3, sites, ligands):
         return {"decision": "UNKNOWN", "error": f"{type(exc).__name__}: {exc}", "findings": []}
 
 
+def _normalise_reported_failures(failures):
+    """Keep bounded, well-formed paper pins and the first source for each exact variant."""
+    if not isinstance(failures, list):
+        return []
+    unique = {}
+    for item in failures[:200]:
+        if not isinstance(item, dict):
+            continue
+        variant = item.get("variant")
+        failure = item.get("failure")
+        quote = item.get("quote")
+        if not isinstance(variant, str) or not _REPORTED_VARIANT.fullmatch(variant):
+            continue
+        if not isinstance(failure, str) or not failure.strip():
+            continue
+        if not isinstance(quote, str) or not quote.strip():
+            continue
+        unique.setdefault(variant, {
+            "variant": variant,
+            "failure": failure.strip()[:80],
+            "quote": quote.strip()[:420],
+            "doi": item.get("doi")[:200] if isinstance(item.get("doi"), str) else None,
+            "title": item.get("title")[:300] if isinstance(item.get("title"), str) else None,
+        })
+    return list(unique.values())
+
+
+def _chain_position_map(ctx, uniprot_sequence):
+    """Map observed PDB residue numbers to UniProt positions by sequence alignment."""
+    if (not isinstance(uniprot_sequence, str) or not uniprot_sequence
+            or not re.fullmatch(r"[ACDEFGHIKLMNPQRSTVWY]+", uniprot_sequence.upper())):
+        return {}
+    residues = list(ctx["residue_map"].items())
+    chain_sequence = "".join(_AA3_TO_1.get(name, "X") for _, name in residues)
+    if not chain_sequence:
+        return {}
+    aligner = PairwiseAligner()
+    aligner.mode = "local"
+    aligner.match_score = 2
+    aligner.mismatch_score = -1
+    aligner.open_gap_score = -8
+    aligner.extend_gap_score = -1
+    alignments = aligner.align(uniprot_sequence.upper(), chain_sequence)
+    if not alignments:
+        return {}
+    coordinates = alignments[0].coordinates
+    mapped = {}
+    aligned_residues = 0
+    identical_residues = 0
+    for segment in range(coordinates.shape[1] - 1):
+        target_start, target_end = coordinates[0, segment:segment + 2]
+        query_start, query_end = coordinates[1, segment:segment + 2]
+        target_len, query_len = target_end - target_start, query_end - query_start
+        if target_len <= 0 or target_len != query_len:
+            continue
+        for offset in range(target_len):
+            target_pos, query_pos = target_start + offset, query_start + offset
+            aligned_residues += 1
+            if uniprot_sequence[target_pos].upper() == chain_sequence[query_pos]:
+                identical_residues += 1
+                mapped[residues[query_pos][0]] = int(target_pos) + 1
+    if aligned_residues < max(1, int(len(residues) * 0.8)):
+        return {}
+    if identical_residues / aligned_residues < 0.9:
+        return {}
+    return mapped
+
+
+def _reported_failure_for_proposal(proposal, ctx, failures, position_map):
+    """Match a paper pin only after mapping the PDB residue onto the canonical sequence."""
+    if not isinstance(proposal, dict):
+        return None
+    chain = proposal.get("chain") or ctx["chain_id"]
+    if chain != ctx["chain_id"]:
+        return None
+    res_num = proposal.get("res_num")
+    if type(res_num) is not int:
+        return None
+    wt = _AA3_TO_1.get(ctx["residue_map"].get(res_num))
+    mutant = _AA3_TO_1.get(str(proposal.get("mut_res3", "")).strip().upper())
+    if wt is None or mutant is None or wt == mutant:
+        return None
+    uniprot_position = position_map.get(res_num)
+    if type(uniprot_position) is not int:
+        return None
+    return failures.get(f"{wt}{uniprot_position}{mutant}")
+
+
+def _reported_failure_rejection(proposal, ctx, failure, round_num, proposal_index):
+    """Record a paper-reported failure as a deterministic rejection with its citation intact."""
+    chain = proposal.get("chain") or ctx["chain_id"]
+    res_num = proposal.get("res_num")
+    mut_res3 = str(proposal.get("mut_res3", "")).upper()
+    wt_res3 = ctx["residue_map"].get(res_num)
+    citation = f" doi:{failure['doi']}" if failure.get("doi") else ""
+    title = f" ({failure['title']})" if failure.get("title") else ""
+    reason = (f"A paper in the user's saved evidence reports {failure['variant']} as a failure "
+              f"({failure['failure']}): \"{failure['quote']}\"{title}{citation}")
+    return {
+        "mutation": f"{wt_res3}{res_num}->{mut_res3}",
+        "chain": chain,
+        "res_num": res_num,
+        "wt_res3": wt_res3,
+        "mut_res3": mut_res3,
+        "status": "REJECTED",
+        "metrics": dict(_UNKNOWN_METRICS),
+        "interface_contacts": None,
+        "round": round_num,
+        "proposal_index": proposal_index,
+        "ai_rationale": proposal.get("rationale", ""),
+        "reasons": [reason],
+        "reported_failure": failure,
+    }
+
+
 def _has_protected_sites(catalytic_sites, sites_absent):
     """True when at least one supplied site is in the chain. Sites the chain lacks protect nothing, so a list of
     only those must not earn a safety rate."""
@@ -526,7 +654,8 @@ def _run_behavioral_pipeline(ctx, passing, scorecards, limit=5):
     return behavioral
 
 
-def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True):
+def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True,
+               reported_failures=None, uniprot_sequence=None):
     started = time.perf_counter()
     ctx = InputProcessor.fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites)
     physics = LocalPhysicsEngine(ctx["pdb_file"])
@@ -538,6 +667,14 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     functional_sites = [FunctionalSite(**site) for site in functional_analysis.sites]
     functional_ligands = [Ligand(**ligand) for ligand in functional_analysis.ligands]
     reference = structure_context(ctx)
+    normalised_failures = _normalise_reported_failures(reported_failures)
+    if normalised_failures and (not isinstance(uniprot_sequence, str) or not uniprot_sequence):
+        raise ValueError("A UniProt sequence is required to map paper-reported failures safely onto PDB residue numbers")
+    failures_by_variant = {failure["variant"]: failure for failure in normalised_failures}
+    chain_position_map = _chain_position_map(ctx, uniprot_sequence) if normalised_failures else {}
+    if normalised_failures and not chain_position_map:
+        raise ValueError("The PDB chain did not align closely enough to the UniProt sequence; paper-reported failures were not applied")
+    ctx["reported_failures"] = normalised_failures
 
     evaluated = []
     rejection_logs = []
@@ -570,6 +707,12 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                 refusal = _refuse_proposal(proposal, physics.structure[0], ctx)
                 if refusal is not None:
                     refusal.update(round=round_num, proposal_index=proposal_index)
+                    evaluated.append(refusal)
+                    rejection_logs.append({"mutation": refusal["mutation"], "reasons": refusal["reasons"]})
+                    continue
+                reported_failure = _reported_failure_for_proposal(proposal, ctx, failures_by_variant, chain_position_map)
+                if reported_failure is not None:
+                    refusal = _reported_failure_rejection(proposal, ctx, reported_failure, round_num, proposal_index)
                     evaluated.append(refusal)
                     rejection_logs.append({"mutation": refusal["mutation"], "reasons": refusal["reasons"]})
                     continue
@@ -737,6 +880,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
         "provider_status": {"mutant_modeling": "not_configured", "stability_prediction": "not_configured"},
         "provenance": {"reference_sha256": reference["sha256"]},
         "warnings": list(functional_analysis.warnings) + scoring_failures,
+        "reported_failures": normalised_failures,
         "protein": {
             "pdb_id": ctx["pdb_id"],
             "chain_id": ctx["chain_id"],

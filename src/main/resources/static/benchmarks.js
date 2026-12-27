@@ -662,6 +662,26 @@ function renderReport(run){
   // What the 6.0 \u00c5 active-site check actually covered in this run. Reports saved before it was recorded show nothing.
   $('sumProtection').textContent=protein.site_protection?formatFieldValue(protein.site_protection):'';
   $('sumProtection').hidden=!protein.site_protection;
+  const failureBox=$('reportedFailures');failureBox.replaceChildren();
+  const paperFailures=run.reported_failures||[];
+  const flagged=(run.evaluated||[]).filter(item=>item.reported_failure);
+  if(paperFailures.length||flagged.length){
+    const details=el('details'),summary=el('summary');
+    summary.textContent='Paper-reported failures: '+paperFailures.length+' · proposals vetoed: '+flagged.length;
+    details.append(summary);
+    for(const item of paperFailures){
+      const pin=el('p','hint');
+      const citation=[item.title,item.doi?'doi:'+item.doi:null].filter(Boolean).join(' · ');
+      pin.append(el('strong',null,item.variant+' — '+item.failure+' '),document.createTextNode('“'+item.quote+'”'+(citation?' '+citation:'')));
+      details.append(pin);
+    }
+    for(const item of flagged){
+      const row=el('p','hint');
+      row.append(el('strong',null,'Vetoed proposal: '+(item.mutation||'?')+' '),document.createTextNode((item.reasons||[]).join(' ')));
+      details.append(row);
+    }
+    failureBox.append(details);
+  }
   const checks=(run.scorecards||[]).map(c=>[c.mutation,RunReview.functionalCheckText(c.functional_site_assessment)]).filter(([,text])=>text);
   $('funcCheckRows').replaceChildren(...checks.map(([mutation,text])=>el('li',null,formatFieldValue(mutation)+': '+text)));
   $('funcCheck').hidden=!checks.length;
@@ -693,6 +713,38 @@ async function runBenchmark(){
       protected_sites:$('sites').value.split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite),
       use_judge:$('useJudge').checked
     };
+    const sameActiveChain=!active?.chain||active.chain===payload.chain_id;
+    const sameActivePdb=active?.pdb?.toUpperCase()===payload.pdb_id;
+    const listedByActiveProtein=active?.acc&&meta?.accession===active.acc&&Array.isArray(meta.pdbIds)&&
+      meta.pdbIds.some(id=>id.toUpperCase()===payload.pdb_id);
+    const accession=!local&&active?.acc&&sameActiveChain&&(sameActivePdb||listedByActiveProtein)?active.acc:null;
+    payload.reported_failures=[];
+    if(accession){
+      setNote('Checking your saved papers for reported failures...',false);
+      let details=meta?.accession===accession?meta:null;
+      if(!details?.sequence){
+        const detailsResponse=await fetch('/api/structures/entry/'+encodeURIComponent(accession),{
+          signal:AbortSignal.timeout(18000)
+        });
+        if(!detailsResponse.ok)throw Error('Could not verify the UniProt sequence for this structure; the design run was not started.');
+        details=await detailsResponse.json();
+      }
+      if(String(details.accession||'').toUpperCase()!==String(accession).toUpperCase()||typeof details.sequence!=='string'||!details.sequence||
+        !Array.isArray(details.pdbIds)||!details.pdbIds.some(id=>id.toUpperCase()===payload.pdb_id))
+        throw Error('Could not map this PDB entry to the UniProt sequence; the design run was not started.');
+      payload.uniprot_sequence=details.sequence;
+      const evidenceResponse=await fetch('/api/mutations/'+encodeURIComponent(accession)+'/evidence',{
+        signal:AbortSignal.timeout(20000)
+      });
+      if(!evidenceResponse.ok)throw Error('Could not check saved-paper failures for this protein; the design run was not started.');
+      const evidence=await evidenceResponse.json();
+      if(String(evidence.accession||'').toUpperCase()!==String(accession).toUpperCase()||!Array.isArray(evidence.pins))
+        throw Error('The saved-paper failure response was incomplete; the design run was not started.');
+      payload.reported_failures=evidence.pins.filter(pin=>pin&&typeof pin.failure==='string'&&pin.failure.trim()&&
+        typeof pin.variant==='string'&&typeof pin.quote==='string'&&pin.quote.trim()).map(pin=>({
+          variant:pin.variant,failure:pin.failure,quote:pin.quote,doi:pin.doi||null,title:pin.title||null
+        }));
+    }
     const created=await call('/api/v1/design',{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)
     });

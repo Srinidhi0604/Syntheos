@@ -24,6 +24,15 @@ app.add_middleware(
 )
 
 
+class ReportedFailure(BaseModel):
+    """A paper-verified mutation failure pin from MutationEvidence."""
+    variant: str = Field(pattern=r"^[ACDEFGHIKLMNPQRSTVWY][1-9][0-9]{0,4}[ACDEFGHIKLMNPQRSTVWY]$")
+    failure: str = Field(min_length=1, max_length=80)
+    quote: str = Field(min_length=1, max_length=420)
+    doi: str | None = Field(default=None, max_length=200)
+    title: str | None = Field(default=None, max_length=300)
+
+
 class DesignRequest(BaseModel):
     """What a caller may ask for. pdb_id becomes a file name and part of a download URL, so it is held to the shape of a real
     PDB ID, the same shape the page enforces (_run_path below does the same job for a run id). rounds is one model call each:
@@ -33,10 +42,10 @@ class DesignRequest(BaseModel):
     chain_id: str = Field("A", pattern=CHAIN_ID_PATTERN)
     goal: str = Field("", max_length=2000)
     protected_sites: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=200)
+    reported_failures: list[ReportedFailure] = Field(default_factory=list, max_length=200)
+    uniprot_sequence: str | None = Field(default=None, pattern=r"^[A-Z]+$", max_length=100000)
     rounds: int = Field(3, ge=1, le=10)
     use_judge: bool = True
-
-
 def _run_path(run_id):
     # The same job for a run id that DesignRequest does for a pdb_id: nothing from a request reaches a path unchecked.
     if not run_id or any(sep in run_id for sep in ("..", "/", "\\")):
@@ -81,6 +90,8 @@ def create_design(request: DesignRequest):
             catalytic_sites=request.protected_sites,
             rounds=request.rounds,
             use_judge=request.use_judge,
+            reported_failures=[item.model_dump() for item in request.reported_failures],
+            uniprot_sequence=request.uniprot_sequence,
         )
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc))
@@ -99,6 +110,7 @@ def create_design(request: DesignRequest):
         "structure_context": run.get("structure_context"),
         "candidate_analyses": run.get("candidate_analyses", []),
         "aggregate_metrics": run.get("aggregate_metrics"),
+        "reported_failure_count": len(run.get("reported_failures", [])),
     }
 
 
@@ -146,6 +158,8 @@ def get_design(run_id: str):
         "provider_status": run.get("provider_status"),
         "provenance": run.get("provenance"),
         "warnings": run.get("warnings", []),
+        "reported_failures": run.get("reported_failures", []),
+        "evaluated": run.get("evaluated", []),
     }
 
 
