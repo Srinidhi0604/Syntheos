@@ -30,6 +30,11 @@ POSITIVE_RESIDUES = {"LYS", "ARG", "HIS"}
 HYDROPHOBIC_RESIDUES = {"VAL", "ILE", "LEU", "MET", "PHE", "TYR", "TRP"}
 
 
+# Brandes' algorithm below is pure Python, O(residues x contacts). Past this many residues the percentile is not computed and is
+# reported as unavailable (None), never as 0.0: Stage A reads a number as a claim about the site.
+MAX_CENTRALITY_RESIDUES = 2000
+
+
 class ComputeBenchmarkPipeline:
     def __init__(self, api_key, pdb_path):
         self.api_key = agnes_api_key(api_key) or ""
@@ -37,6 +42,7 @@ class ComputeBenchmarkPipeline:
         self.parser = PDBParser(QUIET=True)
         self.structure = self.parser.get_structure("target", pdb_path)
         self.model = self.structure[0]
+        self._centrality_cache = {}
 
     def _call_agnes(self, model, prompt, temperature=0.2, fallback_model=FALLBACK_MODEL):
         headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
@@ -163,10 +169,24 @@ class ComputeBenchmarkPipeline:
         n = len(residues)
         if n < 3:
             return 0.0
+        # 52 and 52A are two residues: key by (number, insertion code) and read the one chain[res_num] returns, the one with none.
         numbers = [r.id[1] for r in residues]
-        if res_num not in numbers:
+        keys = [(r.id[1], r.id[2].strip()) for r in residues]
+        if (res_num, "") not in keys:
             return 0.0
+        if n > MAX_CENTRALITY_RESIDUES:
+            return None
+        cache = self._centrality_cache
+        if chain.id not in cache:
+            cache[chain.id] = self._chain_centrality(residues, numbers)
+        centrality = cache[chain.id]
+        target = centrality[keys.index((res_num, ""))]
+        below = int(np.sum(centrality < target))
+        return round(100.0 * below / n, 1)
 
+    def _chain_centrality(self, residues, numbers):
+        """Betweenness of every residue on the contact graph. It does not depend on which residue is asked about, so it is built once."""
+        n = len(residues)
         ns = NeighborSearch([r["CA"] for r in residues])
         index_by_id = {res.id: index for index, res in enumerate(residues)}
         adjacency = [[] for _ in range(n)]
@@ -179,10 +199,7 @@ class ComputeBenchmarkPipeline:
                 if abs(numbers[index] - numbers[other_index]) > 2 and other_index not in adjacency[index]:
                     adjacency[index].append(other_index)
 
-        centrality = self._betweenness_centrality(adjacency)
-        target = centrality[numbers.index(res_num)]
-        below = int(np.sum(centrality < target))
-        return round(100.0 * below / n, 1)
+        return self._betweenness_centrality(adjacency)
 
     def stage_a_decision_triage(self, protein_ctx, candidate, micro_env):
         """Stage A: agnes-sys1-1.0 decides feasibility and assigns a stress scenario."""

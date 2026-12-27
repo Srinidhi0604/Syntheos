@@ -142,18 +142,20 @@ class StabilityBenchmarkEngine:
         return "C"
 
     def chain_sequence(self, chain_id):
-        """(one-letter sequence, PDB numbers) for the residues present in a chain.
+        """(one-letter sequence, residue keys) for the residues present in a chain.
 
         Built from ATOM records, so unresolved residues are simply absent and the
         sequence index of a residue is its position in this list, not its PDB
-        number. Callers must map through the numbers, as score() does.
+        number. A key is (PDB number, insertion code), because 52 and 52A are two
+        residues; callers map through the keys, and address a residue by (number, "")
+        as chain[number] does.
         """
         if chain_id not in self._chain_sequences:
             letters, numbers = [], []
             for residue in self.model[chain_id]:
                 if residue.id[0] == " " and residue.get_resname() in THREE_TO_ONE:
                     letters.append(THREE_TO_ONE[residue.get_resname()])
-                    numbers.append(residue.id[1])
+                    numbers.append((residue.id[1], residue.id[2].strip()))
             self._chain_sequences[chain_id] = ("".join(letters), numbers)
         return self._chain_sequences[chain_id]
 
@@ -161,12 +163,12 @@ class StabilityBenchmarkEngine:
         """ESM-2 log-likelihood ratio at the site, or None when unavailable."""
         if wt_res3 not in THREE_TO_ONE or mut_res3 not in THREE_TO_ONE:
             return None
-        sequence, numbers = self.chain_sequence(chain_id)
-        if res_num not in numbers:
+        sequence, keys = self.chain_sequence(chain_id)
+        if (res_num, "") not in keys:
             return None
         return esm_scorer.score_mutation(
             sequence,
-            numbers.index(res_num) + 1,
+            keys.index((res_num, "")) + 1,
             THREE_TO_ONE[wt_res3],
             THREE_TO_ONE[mut_res3],
         )
