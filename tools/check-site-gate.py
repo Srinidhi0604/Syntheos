@@ -1,9 +1,7 @@
 """What the active-site gate claims must match what it checked. Run: python tools/check-site-gate.py
 
-Biopython and FreeSASA are stubbed, so this needs only numpy and requests (what pipeline.py imports), not the full scientific stack; it exercises
-the reporting functions and which sites `fetch_and_prepare` records as absent. Geometry
-(LocalPhysicsEngine.evaluate) needs a real structure and is not covered here: run it inside the worker
-image, which has every dependency.
+Run inside the worker image with its installed dependencies. This exercises the reporting
+functions and which sites `fetch_and_prepare` records as absent using a stub structure.
 """
 import sys
 import tempfile
@@ -11,14 +9,6 @@ import types
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-align = types.ModuleType("Bio.Align")
-align.substitution_matrices = types.SimpleNamespace(load=lambda name: {})
-pdb = types.ModuleType("Bio.PDB")
-pdb.NeighborSearch = pdb.PDBParser = object
-vectors = types.ModuleType("Bio.PDB.vectors")
-vectors.Vector, vectors.calc_dihedral = object, lambda *a: 0.0
-sys.modules.update({"freesasa": types.ModuleType("freesasa"), "Bio": types.ModuleType("Bio"),
-                    "Bio.Align": align, "Bio.PDB": pdb, "Bio.PDB.vectors": vectors})
 
 import pipeline  # noqa: E402
 from pipeline import _has_protected_sites, _safety_rate, _site_protection_note  # noqa: E402
