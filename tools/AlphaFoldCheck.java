@@ -47,7 +47,8 @@ public class AlphaFoldCheck {
         require(css.contains(".mut-marker") && css.contains(".pae-canvas") && css.contains(".conf-plot") && css.contains(".mutation-overlay"), "styles cover markers, overlay and canvases");
 
         String review = Files.readString(statics.resolve("residue-review.js"));
-        String benchmarks = Files.readString(statics.resolve("benchmarks.js"));
+        // The wording lives in benchmarks-logic.js; the page script calls it.
+        String benchmarks = Files.readString(statics.resolve("benchmarks.js")) + Files.readString(statics.resolve("benchmarks-logic.js"));
         String research = Files.readString(statics.resolve("protein-research.js"));
         String projects = Files.readString(root.resolve("platform/projects.mjs"));
         require(controller.contains("/api/structures/compare"), "controller exposes structure comparison");
