@@ -26,6 +26,9 @@ from request_ids import valid_chain_id, valid_pdb_id
 # A proposal must stay further than this from every protected residue. The gate, its rejection text, the report's wording and
 # the safety rate all read it, so changing it here changes all four.
 ACTIVE_SITE_CLEARANCE_A = 6.0
+# The prompt asks for this many proposals a round and run_design stops at it, so a reply with a thousand does not become a thousand
+# evaluations. It is not in PROPOSALS_SCHEMA: structured outputs do not honour an array maximum, so the cap has to live here.
+MAX_PROPOSALS_PER_ROUND = 5
 RCSB_URL = "https://files.rcsb.org/download/{pdb_id}.pdb"
 AGNES_CHAT_ENDPOINT = "https://apihub.agnes-ai.com/v1/chat/completions"
 PROPOSALS_SCHEMA = {
@@ -280,7 +283,7 @@ Previous Physics Engine Rejection Logs (LEARN FROM THESE AND DO NOT REPEAT THEM)
 {json.dumps(rejection_logs, indent=2) if rejection_logs else "None yet (Round 1)"}
 
 Task:
-Propose exactly 5 targeted point mutations to achieve the goal.
+Propose exactly {MAX_PROPOSALS_PER_ROUND} targeted point mutations to achieve the goal.
 Return ONLY valid JSON matching this exact schema:
 {{
   "proposals": [
@@ -434,6 +437,21 @@ def _pass_rate(results):
     return round(100.0 * len(passed) / len(results), 1)
 
 
+def _refuse_proposal(proposal, model, ctx):
+    """A rejected result for a proposal the pipeline cannot even look up, or None. The reason goes back to the model next round."""
+    if not isinstance(proposal, dict):
+        return {"mutation": "?", "status": "REJECTED", "metrics": dict(_UNKNOWN_METRICS), "interface_contacts": None,
+                "ai_rationale": "", "reasons": [f"Proposal is not an object with chain, res_num and mut_res3: {repr(proposal)[:80]}"]}
+    chain = proposal.get("chain") or ctx["chain_id"]
+    if chain in model:
+        return None
+    res_num, mut_res3 = proposal.get("res_num"), proposal.get("mut_res3")
+    return {"mutation": f"?{res_num}->{mut_res3}", "chain": chain, "res_num": res_num, "mut_res3": mut_res3,
+            "status": "REJECTED", "metrics": dict(_UNKNOWN_METRICS), "interface_contacts": None,
+            "ai_rationale": proposal.get("rationale", ""),
+            "reasons": [f"chain {chain} is not in {ctx['pdb_id']}; choose one of {', '.join(map(str, (c.id for c in model)))}"]}
+
+
 def apply_functional_policy(result, assessment):
     """A mapped functional block is an authoritative deterministic rejection."""
     result["functional_site_assessment"] = assessment
@@ -542,10 +560,19 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             except Exception as exc:
                 ai_error = f"Round {round_num} failed: {exc}"
                 break
+            if not isinstance(proposals, list):
+                ai_error = f"Round {round_num} failed: proposals were not a list"
+                break
             if not proposals:
                 break
 
-            for proposal_index, proposal in enumerate(proposals, start=1):
+            for proposal_index, proposal in enumerate(proposals[:MAX_PROPOSALS_PER_ROUND], start=1):
+                refusal = _refuse_proposal(proposal, physics.structure[0], ctx)
+                if refusal is not None:
+                    refusal.update(round=round_num, proposal_index=proposal_index)
+                    evaluated.append(refusal)
+                    rejection_logs.append({"mutation": refusal["mutation"], "reasons": refusal["reasons"]})
+                    continue
                 chain = proposal.get("chain") or ctx["chain_id"]
                 res_num = proposal.get("res_num")
                 mut_res3 = proposal.get("mut_res3")
@@ -599,6 +626,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
     }
 
     scorecards = []
+    scoring_failures = []
     for candidate in passing:
         try:
             card = engine.score(
@@ -607,7 +635,10 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
                 candidate["mut_res3"],
                 candidate["metrics"]["active_site_dist_A"],
             )
-        except Exception:
+        except Exception as exc:
+            # A candidate that cannot be scored is not a candidate the run may forget: the run records which one and why.
+            candidate["scoring_error"] = f"{type(exc).__name__}: {exc}"
+            scoring_failures.append(f"{candidate['mutation']} could not be scored ({candidate['scoring_error']})")
             continue
         card["ai_rationale"] = candidate.get("ai_rationale", "")
         card["estimated_ddG_kcal_mol"] = candidate.get("estimated_ddG_kcal_mol")
@@ -706,7 +737,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
         "aggregate_metrics": aggregate_metrics,
         "provider_status": {"mutant_modeling": "not_configured", "stability_prediction": "not_configured"},
         "provenance": {"reference_sha256": reference["sha256"]},
-        "warnings": functional_analysis.warnings,
+        "warnings": list(functional_analysis.warnings) + scoring_failures,
         "protein": {
             "pdb_id": ctx["pdb_id"],
             "chain_id": ctx["chain_id"],
