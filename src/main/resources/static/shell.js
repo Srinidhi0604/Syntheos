@@ -472,3 +472,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   });
 });
+
+document.addEventListener('DOMContentLoaded',()=>{
+  if(!document.querySelector('.side')||document.getElementById('direct'))return;
+  const css=document.createElement('link');
+  css.rel='stylesheet';css.href='/hands-free.css';document.head.append(css);
+  const script=document.createElement('script');
+  script.src='/workpad-direct.js';document.head.append(script);
+});

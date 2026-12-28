@@ -141,7 +141,17 @@ const WorkpadStudio=(()=>{
       if(reveal)root.querySelector('[data-node="'+CSS.escape(id)+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
     }
     $('resetPreview').onclick=()=>{select('');viewer.reset()};
-    function draw(list=nodes()){paint(root,list,active,true)}
+    function draw(list=nodes()){
+      paint(root,list,active,true);
+      const mini=$('miniMap');
+      paint(mini,list,active,true);
+      mini.setAttribute('viewBox','0 0 '+parseFloat(wrap.style.minWidth||670)+' '+parseFloat(wrap.style.minHeight||405));
+      mini.hidden=!list.length;
+    }
+    $('miniMap').onclick=e=>{const n=e.target.closest('[data-node]');if(n)select(n.dataset.node)};
+    $('miniMap').onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();$('miniMap').onclick(e)}
+    };
     function inspect(){
       const body=$('inspectorBody'),n=current();
       if(isShared&&n&&document.activeElement?.dataset.blockLabel===n.id)return;
@@ -465,7 +475,7 @@ const WorkpadStudio=(()=>{
       }else mark();
     }
     function figure(){
-      const width=wrap.clientWidth,height=wrap.clientHeight+28;
+      const width=wrap.clientWidth||parseFloat(wrap.style.minWidth)||670,height=(wrap.clientHeight||parseFloat(wrap.style.minHeight)||405)+28;
       const out=svg('svg',{width,height,viewBox:'0 0 '+width+' '+height,'font-family':'Arial, sans-serif'});
       out.append(svg('rect',{width,height,fill:'#ffffff'}));
       const diagram=svg('g');paint(diagram,nodes(),null,false);out.append(diagram);ink(out,st.items);
@@ -507,7 +517,16 @@ const WorkpadStudio=(()=>{
         }));
       }
     }
-    return {render,beautify,open,png,correct,cancelDrag};
+    return {render,beautify,open,png,correct,cancelDrag,
+      context:()=>({model,ready,graph:graph(),active,isShared,tool:st.tool}),
+      pickRows(rows){
+        const ids=new Set(rows.map(r=>r.chain+':'+r.resi));
+        active=nodes().find(n=>T.members(n,model,graph().source?.chain).some(r=>ids.has(r.chain+':'+r.resi)))?.id||'';
+        draw();inspect();
+        if(active&&root.clientWidth){const n=current();scroller.scrollTo(n.x-scroller.clientWidth/2,n.y-scroller.clientHeight/2)}
+      },
+      restore(g,id,tool){if(graph()!==g)commit(st.items,g);active=id;setTool(tool);draw();inspect()}
+    };
   }
   return {create};
 })();
