@@ -168,12 +168,12 @@ class ComputeBenchmarkPipeline:
         residues = [r for r in chain if r.id[0] == " " and "CA" in r]
         n = len(residues)
         if n < 3:
-            return 0.0
+            return None
         # 52 and 52A are two residues: key by (number, insertion code) and read the one chain[res_num] returns, the one with none.
         numbers = [r.id[1] for r in residues]
         keys = [(r.id[1], r.id[2].strip()) for r in residues]
         if (res_num, "") not in keys:
-            return 0.0
+            return None
         if n > MAX_CENTRALITY_RESIDUES:
             return None
         cache = self._centrality_cache

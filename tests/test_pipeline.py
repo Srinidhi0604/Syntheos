@@ -1,4 +1,6 @@
 """Characterization tests for the rates the benchmark page reports. Offline: nothing here makes a request."""
+import pytest
+
 import pipeline
 
 
@@ -78,3 +80,52 @@ def test_an_already_rejected_proposal_just_gains_the_reason():
     result = {"status": "REJECTED", "reasons": ["Steric clash"]}
     _reject_unmeasured_interface(result, None)
     assert result["status"] == "REJECTED" and len(result["reasons"]) == 2
+
+
+def _gate(monkeypatch, contacts):
+    class Residue:
+        def get_resname(self):
+            return "ALA"
+
+    ctx = {"pdb_file": "x.pdb", "pdb_id": "1ABC", "chain_id": "A", "catalytic_sites": [], "sites_absent": []}
+    monkeypatch.setattr(pipeline.InputProcessor, "fetch_and_prepare", lambda *args: ctx)
+
+    class Physics:
+        def __init__(self, *_):
+            self.model = {"A": {1: Residue()}}
+
+        def evaluate(self, chain, res_num, mut3, sites, interface_contacts):
+            return {"status": "PASSED", "reasons": [], "metrics": {"active_site_dist_A": 12.0}}
+
+    class Scorer:
+        def __init__(self, *_):
+            pass
+
+        def interface_contacts(self, *_):
+            if isinstance(contacts, Exception):
+                raise contacts
+            return contacts
+
+        def score(self, *_):
+            return {"diagnostics": {"rsa": 0.5, "neighbor_count": 4, "delta_vol_A3": 10.0}, "metrics": {"esm_llr": None}}
+
+    monkeypatch.setattr(pipeline, "LocalPhysicsEngine", Physics)
+    monkeypatch.setattr(pipeline, "StabilityBenchmarkEngine", Scorer)
+    return pipeline.run_gate("1ABC", "A", ["A1V"], [])["results"][0]
+
+
+def test_the_gate_endpoint_rejects_a_variant_whose_interface_could_not_be_measured(monkeypatch):
+    result = _gate(monkeypatch, RuntimeError("no assembly"))
+    assert result["status"] == "REJECTED"
+    assert any("Oligomer interface contacts could not be measured" in reason for reason in result["reasons"])
+    assert result["gate"]["interface_contacts"] is None
+
+
+def test_the_gate_endpoint_still_passes_a_variant_with_zero_measured_interface_contacts(monkeypatch):
+    result = _gate(monkeypatch, 0)
+    assert result["status"] == "PASSED" and result["gate"]["interface_contacts"] == 0
+
+
+def test_a_scorecard_with_no_ddg_estimate_is_an_error_not_a_zero():
+    with pytest.raises(ValueError, match="no ddG estimate"):
+        pipeline._behavioral_candidate({"mutation": "ALA1->VAL"}, {})

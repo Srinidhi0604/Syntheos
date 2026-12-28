@@ -73,3 +73,13 @@ def test_a_chain_past_the_residue_ceiling_has_no_percentile_rather_than_a_zero(t
 
 def pytest_fail():
     raise AssertionError("the graph was searched past the ceiling")
+
+
+def test_a_chain_of_two_residues_has_no_percentile_rather_than_a_zero(tmp_path):
+    _, model = _structure(tmp_path, [("ALA", 1, " ", 0.0), ("GLY", 2, " ", 3.8)])
+    assert _pipeline(model)._hinge_centrality_percentile(model["A"], 1) is None
+
+
+def test_a_residue_with_no_blank_insertion_code_has_no_percentile_rather_than_a_zero(tmp_path):
+    _, model = _structure(tmp_path, [("ALA", 1, " ", 0.0), ("GLY", 2, "A", 3.8), ("VAL", 3, " ", 7.6), ("SER", 4, " ", 11.4)])
+    assert _pipeline(model)._hinge_centrality_percentile(model["A"], 2) is None

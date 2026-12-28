@@ -22,7 +22,8 @@ def _run(tmp_path, monkeypatch, rounds_of_proposals, scorer=None, rounds=1):
 
         def evaluate(self, chain, res_num, mut_res3, *_):
             return {"mutation": f"ALA{res_num}->{mut_res3}", "chain": chain, "res_num": res_num, "wt_res3": "ALA",
-                    "mut_res3": mut_res3, "status": "PASSED", "metrics": {"active_site_dist_A": 10}, "reasons": []}
+                    "mut_res3": mut_res3, "status": "PASSED", "metrics": {"active_site_dist_A": 10}, "reasons": [],
+                    "estimated_ddG_kcal_mol": 0.0}
 
     class Scorer:
         def __init__(self, *_):
