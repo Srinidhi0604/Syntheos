@@ -25,7 +25,8 @@ export function publicPages(template,pages){
     pages.set(path,result);
   }
   // The landing page is not ported: its comparison figures change daily, so / and /welcome are proxied to the core.
-  for(const [path,key] of Object.entries({pricing:'pricing','customer-stories':'stories',resources:'resources','ai-for-pharma':'landscape'})){
+  // Pricing shares the landing page's sourced comparison and is rendered by the core.
+  for(const [path,key] of Object.entries({'customer-stories':'stories',resources:'resources','ai-for-pharma':'landscape'})){
     render('/'+path,template('public-page').replace(/<th:block th:if="[^']+'(\w+)'[^"]*">([^]*?)<\/th:block>/g,
       (_,id,content)=>id===key?content:''));
   }

@@ -64,6 +64,7 @@ public class MarketingController {
         common(model);
         String path=request.getRequestURI();
         if ("/resources".equals(path)) return "guides";
+        if ("/pricing".equals(path)) { model.addAttribute("compare",competitors.view()); return "pricing"; }
         model.addAttribute("page",switch(path){case "/pricing"->"pricing";case "/customer-stories"->"stories";case "/ai-for-pharma"->"landscape";default->"resources";});
         return "public-page";
     }
