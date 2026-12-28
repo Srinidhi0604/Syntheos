@@ -38,6 +38,9 @@ body[data-section="protein-research"] .app-head{height:auto;min-height:var(--hea
 #path button:hover{background:var(--raised)}
 #path button[aria-current]{background:var(--btn-hover);color:var(--on-btn)}
 #path strong{font-weight:550}
+#path button{display:grid;justify-items:center;align-content:center;gap:8px}
+#path svg{width:44px;height:32px;color:var(--accent)}
+#path [aria-current] svg{color:var(--lime)}
 #entry,#records article,#papers details{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 #records article,#papers,#viz,#gaps{overflow-wrap:anywhere}
 #papers{max-height:530px;overflow-y:auto}

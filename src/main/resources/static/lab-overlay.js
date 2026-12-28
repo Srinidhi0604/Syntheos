@@ -100,7 +100,8 @@ const LabOverlay=(()=>{
     let cursor=0;
     function plot(i){
       cursor=i;const g=chart.getContext('2d'),n=pairs.length,x=k=>64+854*(k+.5)/n;
-      g.fillStyle='#f5f9f8';g.fillRect(0,0,940,226);g.font='18px system-ui';g.fillStyle='#255849';
+      const dark=document.documentElement.dataset.theme==='dark';
+      g.fillStyle=dark?'#10201c':'#f5f9f8';g.fillRect(0,0,940,226);g.font='18px system-ui';g.fillStyle=dark?'#cfe3dc':'#255849';
       g.fillText('Cα displacement (Å)   /   aligned pair index',60,25);
       g.fillText(top.toFixed(2),4,56,52);g.fillText('0',30,185);
       g.fillText('1',60,213);g.fillText(n,875,213);
@@ -110,7 +111,7 @@ const LabOverlay=(()=>{
       fit.distances.forEach((d,k)=>g.lineTo(x(k),184-137*d/top));
       g.lineTo(x(n-1),184);g.strokeStyle=gradient;g.lineWidth=2;g.stroke();
       g.fillStyle=gradient;g.globalAlpha=.38;g.fill();g.globalAlpha=1;
-      g.strokeStyle='#142f32';g.lineWidth=2;g.strokeRect(x(i)-3,37,6,150);
+      g.strokeStyle=dark?'#e8f3ef':'#142f32';g.lineWidth=2;g.strokeRect(x(i)-3,37,6,150);
       readout.textContent='Pair '+(i+1)+' · '+select.options[i].text;
     }
     function zoom(i){
@@ -127,6 +128,7 @@ const LabOverlay=(()=>{
     }};
     select.onchange=()=>choose(select.selectedIndex);
     plot(0);load();
+    addEventListener('themechange',function again(){if(chart.isConnected)plot(cursor);else removeEventListener('themechange',again)});
   }
   return {fit,mount};
 })();

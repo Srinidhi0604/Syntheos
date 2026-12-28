@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AI search for researchers — Syntheos</title>
 <meta name="description" content="Search your library, OpenAlex and Crossref with one question and get the papers that answer it.">
-<script src="/theme.js"></script><link rel="stylesheet" href="/marketing.css?v=20261212-1">
+<script src="/theme.js"></script><link rel="stylesheet" href="/marketing.css?v=20261213-1">
 </head>
 <body>
 <header th:replace="~{fragments/marketing-nav :: navigation}"></header>
@@ -49,7 +49,7 @@
             <td class="ss-col-year" th:text="${#strings.isEmpty(p.year)} ? '—' : ${p.year}">2024</td>
             <td class="ss-col-more"></td>
           </tr>
-          <tr th:if="${demoPapers.isEmpty()}" class="ss-example">
+          <tr th:if="${demoPapers.isEmpty()}" class="ss-sample">
             <td class="ss-col-paper"><span class="ss-tag">Example</span><strong>Your saved papers appear here</strong><small>Title, authors and DOI for each result</small></td>
             <td class="ss-col-abs">Search a question, save the papers that look relevant, and they will be listed here with the opening of each abstract.</td>
             <td class="ss-col-year">—</td>

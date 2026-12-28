@@ -71,15 +71,18 @@
 
 /* The theme switch (theme.js). Its two sides move one after the other, so the knob stretches like a drop on the way across; the sun is bitten into a moon. */
 theme-toggle{flex:none;display:inline-flex}
-theme-toggle button{position:relative;display:block;width:52px;height:28px;margin:0;padding:0;border:0;border-radius:var(--r-pill);background:var(--hover);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer}
+theme-toggle button{--tt-track:var(--lime);--tt-knob:var(--btn);--tt-icon:var(--lime);position:relative;display:block;flex:none;width:56px;height:28px;margin:0;padding:0;border:0;border-radius:var(--r-pill);background:var(--tt-track);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer;touch-action:manipulation;transition:background-color .3s .08s,box-shadow var(--t-fast) var(--ease),transform var(--t-fast) var(--ease)}
+theme-toggle button[aria-checked=true]{--tt-track:var(--raised);--tt-knob:var(--accent);--tt-icon:var(--on-accent)}
+theme-toggle button:hover{box-shadow:inset 0 0 0 1px var(--hair),0 0 0 3px color-mix(in srgb,var(--tt-knob) 35%,transparent)}
+theme-toggle button:active{transform:scale(.95)}
 theme-toggle button::before{content:'';position:absolute;inset:-8px -4px}   /* a 44px target */
 .tt-live{position:absolute;inset:0}
-.tt-knob{position:absolute;top:3px;bottom:3px;left:3px;right:27px;border-radius:99px;background:#fff;color:#0d1f1b;box-shadow:0 1px 3px rgba(6,24,20,.28);transition:left .24s .02s cubic-bezier(.3,.8,.3,1),right .34s .1s cubic-bezier(.3,.8,.3,1),background-color .3s .1s}
-[aria-checked=true] .tt-knob{left:27px;right:3px;background:var(--lime);transition:right .24s .02s cubic-bezier(.3,.8,.3,1),left .34s .1s cubic-bezier(.3,.8,.3,1),background-color .3s .1s}
+.tt-knob{position:absolute;top:2px;bottom:2px;left:2px;right:30px;border-radius:99px;background:var(--tt-knob);color:var(--tt-icon);transition:left .24s .02s cubic-bezier(.3,.8,.3,1),right .34s .1s cubic-bezier(.3,.8,.3,1),background-color .3s .1s}
+[aria-checked=true] .tt-knob{left:30px;right:2px;transition:right .24s .02s cubic-bezier(.3,.8,.3,1),left .34s .1s cubic-bezier(.3,.8,.3,1),background-color .3s .1s}
 .tt-knob svg{position:absolute;inset:0;margin:auto;width:18px;height:18px;fill:currentColor}
 .tt-knob svg *{transform-box:view-box;transform-origin:12px 12px;transition:transform .42s .06s var(--ease)}
 .tt-rays{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-.tt-cut{transform:translate(16px,-14px)}
+.tt-cut{fill:#000;transform:translate(16px,-14px)}   /* black in the mask: this is the bite out of the moon */
 [aria-checked=true] .tt-rays{transform:rotate(60deg) scale(0)}
 [aria-checked=true] .tt-core{transform:scale(1.75)}
 [aria-checked=true] .tt-cut{transform:translate(4px,-3.4px)}
@@ -91,3 +94,13 @@ html.inking .tt-live{view-transition-name:theme-knob}
 html.inking :not(theme-toggle *){transition:none!important}
 html.inking::view-transition-old(root),html.inking::view-transition-new(root),html.inking::view-transition-new(theme-knob){animation:none;mix-blend-mode:normal}
 html.inking::view-transition-old(theme-knob){display:none}
+
+/* Shared reactions for controls that have no styling of their own. */
+html summary:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+html :is(p,span,.v-row,.intel-links,details,.ts-row,#summary,#labCanvas,#labSources,#labContext,article,th,.editorial-copy,.preview-paper,.footer-base div)>a:not(.btn):not(.pill):not(.ss-update):hover{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}
+html :is(select,.saved-jump,.studio-action,.artifact-count,.wp-tool,.wp-width,#openLocal,li>button,.ss-searchrow>button,.product-form>button):not(:disabled):hover{box-shadow:inset 0 0 0 1px var(--accent);border-color:var(--accent)}
+html :is(#labTabs,.seg)>button:not([aria-selected=true]):hover{background:var(--raised);color:var(--ink)}
+html :is(a.mark,.nav>a.mark,#gallery>a.tile,a.ss-update):hover{opacity:.82}
+html :is(summary,select,a.mark,a.saved-jump):active{opacity:.7}
+/* Unavailable, but still readable. */
+html :is(.btn,.primary):is(:disabled,[aria-disabled=true]){opacity:1!important;background:var(--raised)!important;color:var(--muted)!important;border-color:var(--line)!important}

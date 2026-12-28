@@ -60,7 +60,7 @@
 .ts-panel .ts-row h2{margin:0 auto 0 0}
 .ts-panel .ts-row{gap:4px;margin-top:5px}
 .ts-panel .wp-tool{font-size:12px;padding:0 7px}
-.ts-panel a[aria-disabled]{opacity:.54;cursor:default}
+.ts-panel a[aria-disabled]{cursor:default}
 #inspectorBody input{width:100%;font-weight:500}
 #hypothesis .btn{font-size:12px}
 #modelPreview{height:clamp(200px,28vh,340px);overflow:hidden;border-radius:8px;background:light-dark(#f7faf9,var(--raised));margin:7px 0}
