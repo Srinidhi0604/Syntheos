@@ -70,12 +70,19 @@ public class DossierReviewer {
         },excerpts);
     }
 
+    /** Agnes spends the answer budget on hidden reasoning and returns an empty answer on the screen and
+     *  extract calls. The notes flag is what this codebase already uses for "give Agnes room and one retry". */
+    private static AiProvider.Config roomy(AiProvider.Config c){
+        return c==null||!c.name().equals("Agnes")||c.notes()?c
+            :new AiProvider.Config(c.name(),c.endpoint(),c.key(),c.model(),c.fallbacks(),c.problem(),true);
+    }
+
     public Evidence review(Context context){return new Run(context).review();}
 
     private final class Run {
         final Context c;
         final String support;
-        final AiProvider.Config config=model.get();
+        final AiProvider.Config config=roomy(model.get());
         final Map<String,String> stages=new LinkedHashMap<>();
         final Set<String> notes=new LinkedHashSet<>();
         final Map<String,Paper> papers=new LinkedHashMap<>();

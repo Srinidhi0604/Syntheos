@@ -161,6 +161,37 @@ class DossierReviewerTest {
             evidence.report().coverage_notes().toString());
     }
 
+    /** Agnes answered the small decompose call and returned empty on the bigger screen call, which silently
+     *  dropped the whole review into keyword mode. It must get the retry the notes path already uses. */
+    @Test void anEmptyAgnesAnswerIsRetriedInsteadOfEndingTheReview()throws Exception{
+        var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var calls=new AtomicInteger();
+        var mapper=new ObjectMapper();
+        server.createContext("/v1/chat/completions",exchange->{
+            String request=new String(exchange.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+            String stage=mapper.readTree(request).path("response_format").path("json_schema").path("name").asText();
+            Object reply=switch(stage){
+                case "reviewer_screen"->Map.of("keep",List.of(DOI));
+                case "reviewer_extract"->Map.of("objections",List.of());
+                default->Map.of("claims",List.of("TP53 R2H raises activity","TP53 R2H keeps stability"),"protein","TP53");
+            };
+            // Agnes burns the budget on reasoning and writes nothing the first time.
+            String content=calls.getAndIncrement()==0?"":mapper.writeValueAsString(reply);
+            byte[] bytes=mapper.writeValueAsBytes(Map.of("choices",List.of(Map.of("message",Map.of("content",content)))));
+            exchange.getResponseHeaders().add("Content-Type","application/json");
+            exchange.sendResponseHeaders(200,bytes.length);
+            try(var out=exchange.getResponseBody()){out.write(bytes);}
+        });
+        server.start();
+        try{
+            var agnes=new AiProvider.Config("Agnes","http://127.0.0.1:"+server.getAddress().getPort()+"/v1","","agnes-2.5-flash",List.of(),"");
+            var report=reviewer(agnes,paper(QUOTE)).review(CONTEXT).report();
+            assertTrue(calls.get()>=2,"the empty answer was not retried");
+            assertFalse(report.fallback(),report.coverage_notes().toString());
+            assertEquals(List.of("1. TP53 R2H raises activity","2. TP53 R2H keeps stability"),report.subclaims());
+        }finally{server.stop(0);}
+    }
+
     @Test void aRejectedKeyIsNamedInTheReport()throws Exception{
         var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         server.createContext("/v1/chat/completions",exchange->{
