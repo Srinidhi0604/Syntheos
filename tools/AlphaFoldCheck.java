@@ -42,7 +42,7 @@ public class AlphaFoldCheck {
 
         require(template.contains("id=\"modelSelect\"") && template.contains("id=\"confPanel\"") && template.contains("id=\"paePanel\""), "template contains model, confidence and PAE regions");
         require(template.contains("id=\"mutationOverlay\"") && template.contains("id=\"confCanvas\"") && template.contains("id=\"paeCanvas\""), "template contains overlay and both canvases");
-        require(template.contains("/alphafold-view.js") && template.contains("/proteins.js?v=7"), "template loads the helper before the page script");
+        require(template.contains("/alphafold-view.js") && template.contains("/proteins.js?v=8"), "template loads the helper before the page script");
 
         require(css.contains(".mut-marker") && css.contains(".pae-canvas") && css.contains(".conf-plot") && css.contains(".mutation-overlay"), "styles cover markers, overlay and canvases");
 
