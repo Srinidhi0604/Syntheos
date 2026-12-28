@@ -1,19 +1,23 @@
 (()=>{
 'use strict';
 const stages=[
- ['Cell lysis & extraction','Sample lineage','Connect existing sample records to their parent specimens and custody documents. Use coded IDs only.',
+ ['Target & samples','Sample lineage','Connect existing sample records to their parent specimens and custody documents. Use coded IDs only.',
  ['Sample ID','Parent specimen ID','Custody record ID'],'M4 17a14 14 0 1 0 28 0a14 14 0 1 0 -28 0 M12 17a6 6 0 1 0 12 0a6 6 0 1 0 -12 0 M34 8h9m-4 8h7m-12 9h9'],
- ['Protein purification','Batch history','Trace a batch back to its sample. Compare the reported purity values from existing records without ranking the batches.',
+ ['Sequence & purification','Batch history','Trace a batch back to its sample. Compare the reported purity values from existing records without ranking the batches.',
  ['Batch ID','Sample ID','Reported purity (%)'],'M4 3h27L21 16v10l-7 5V16Z M9 10h17 M30 22h14m-10 6h6'],
- ['Antibodies','Antibody evidence matrix','Group validation references by antibody and documented application. Check where the same antibody has different evidence.',
+ ['Regions & antibodies','Antibody evidence matrix','Group validation references by antibody and documented application. Check where the same antibody has different evidence.',
  ['Antibody ID or RRID','Application in the record','Validation document ID'],'M6 3l13 14v14m0-14L32 3M2 7l10 10m14 0L36 7 M35 24h10m-5-5v10'],
- ['Enzymes & reagents','Lot register','Match materials to lot numbers and see which supplier dates have passed. Dates are taken from your records.',
+ ['Structure & reagents','Lot register','Match materials to lot numbers and see which supplier dates have passed. Dates are taken from your records.',
  ['Material name','Lot ID','Expiry date'],'M8 3h15v5H8zM11 8v5l-6 6v12h21V19l-6-6V8M6 21h19M32 10h12m-12 6h9m-9 6h12'],
- ['Protein labels & detection','Result trace','Link each recorded observation to a batch and its evidence file. Check which observations have a traceable sample history.',
+ ['Detection & review','Result trace','Link each recorded observation to a batch and its evidence file. Check which observations have a traceable sample history.',
  ['Observation ID','Batch ID','Reported result with units'],'M3 3v27h42 M10 8h7m-7 6h7m-7 10h7m5-14h7m-7 8h7m5-11h7m-7 8h7m-7 9h7']
 ];
 const $=id=>document.getElementById(id),form=$('projectForm'),entry=$('entry'),api='/api/protein-projects';
 const params=new URLSearchParams(location.search),uuid=()=>crypto.randomUUID();
+const labLocationKey='syntheos.protein-lab.location';
+if(!params.size){
+ try{for(const [key,value] of new URLSearchParams(sessionStorage.getItem(labLocationKey)||''))params.set(key,value)}catch{}
+}
 let stage=Number(params.get('stage')),project,reports=[],papers=[],editing=null,busy=false,dirty=false,briefDirty=false;
 if(!stages[stage])stage=0;
 // Run permalinks use the visible stage number. Legacy project URLs use zero-based indices.
@@ -90,7 +94,29 @@ async function request(url,options){
 function blank(){return {id:uuid(),revision:0,title:'',protein:'',source:'',report:'',question:'',entries:[]}}
 function locationFor(i){
  const q=new URLSearchParams({stage:i});if(project.revision)q.set('project',project.id);
+ const saved=RunReview.context(new URLSearchParams(location.search));
+ if(saved.project===(project.revision?project.id:''))
+   for(const key of ['pdb','acc','chain'])if(saved[key])q.set(key,saved[key]);
+ if(!project.revision){
+   const incoming=new URLSearchParams(location.search);
+   for(const key of ['report','protein','source'])if(incoming.get(key))q.set(key,incoming.get(key));
+ }
  return '/app/protein-research?'+q;
+}
+function rememberLocation(){
+ try{sessionStorage.setItem(labLocationKey,location.search)}catch{}
+}
+function syncTarget(target){
+ const url=new URL(locationFor(stage),location.href);
+ const current=new URL(location.href);
+ if(current.searchParams.has('runId')){
+   url.searchParams.set('runId',current.searchParams.get('runId'));
+   url.searchParams.set('stage','4');
+ }
+ for(const key of ['pdb','acc','chain']){
+   if(target[key])url.searchParams.set(key,target[key]);else url.searchParams.delete(key);
+ }
+ history.replaceState(null,'',url);rememberLocation();
 }
 function go(i){
  if(busy||dirty&&!confirm('Discard this unsaved record?'))return;
@@ -103,23 +129,19 @@ function renderPath(){
    if(i===stage)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
    a.onclick=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go(i)}};
  });
- stages.forEach(([title,,,,d],i)=>{
-   const b=node('button'),icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
-   icon.setAttribute('viewBox','0 0 48 34');icon.setAttribute('aria-hidden','true');
-   icon.innerHTML='<path d="'+d+'" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>';
-   const meta=node('small','0'+(i+1));meta.append(node('span',['Lineage','Compare','Coverage','Timeline','Trace'][i]));
-   b.append(icon,node('strong',title),meta);b.onclick=()=>go(i);
+ stages.forEach(([title],i)=>{
+   const b=node('button');b.type='button';
+   b.append(node('strong',title));b.onclick=()=>go(i);
    if(stage===i)b.setAttribute('aria-current','step');path.append(b);
  });
  const active=path.children[stage];path.scrollLeft=active.offsetLeft-path.children[0].offsetLeft;
- if(project.revision){
-   const url=new URL(locationFor(stage),location.href);
-   if(stage===3&&requestedRun.runId&&requestedRun.project===project.id){
-     url.searchParams.set('stage','4');url.searchParams.set('runId',requestedRun.runId);
-     for(const key of ['pdb','chain','acc'])if(requestedRun[key])url.searchParams.set(key,requestedRun[key]);
-   }
-   history.replaceState(null,'',url);
+ const url=new URL(locationFor(stage),location.href);
+ if(stage===3&&requestedRun.runId&&(!project.revision||!requestedRun.project||requestedRun.project===project.id)){
+   url.searchParams.set('stage','4');url.searchParams.set('runId',requestedRun.runId);
+   for(const key of ['pdb','chain','acc'])if(requestedRun[key])url.searchParams.set(key,requestedRun[key]);
  }
+ history.replaceState(null,'',url);
+ rememberLocation();
 }
 function issue(e){
  const f=e.fields,missing=[];
@@ -267,14 +289,14 @@ function editRecord(e){
 function renderStage(){
  $('rawLab').open=false;
  renderPath();review();trace();agentPanel();
- LabViz.render({stage,project,stages,go,related,linkedRuns,reportUrl,
+ LabViz.render({stage,project,stages,go,related,linkedRuns,reportUrl,syncTarget,
    updateRun(id){
      Object.assign(requestedRun,{runId:id,project:project.id});
    },
    blocked:()=>busy||dirty||briefDirty,
    targetBlocked:()=>busy||dirty||(briefDirty&&!!project.revision),
    commit:stamp=>{
-     if(busy||dirty||briefDirty||!project.revision){warn('Save your brief and finish any pending edits first.');if(!project.revision)$('setup').open=true;$('setup').scrollIntoView({block:'center'});return}
+     if(busy||dirty||briefDirty||!project.revision){warn('Save your brief and finish any pending edits first.');if(!project.revision)brief();$('setup').scrollIntoView({block:'center'});return}
      save({...project},stamp);
    },
    inspect:e=>{
@@ -298,7 +320,7 @@ function renderStage(){
      $(e.id).focus({preventScroll:true});
    },
    add:()=>{
-     if(!project.revision||!form.hidden){$('setup').open=true;form.elements.title.focus();warn('Save your project brief first.');return}
+     if(!project.revision||!form.hidden){$('labProject').open=$('setup').open=true;form.elements.title.focus();warn('Save your project brief first.');return}
      $('rawLab').open=true;$('ledger').open=true;entry.scrollIntoView({block:'center'});
    }
  });
@@ -347,7 +369,8 @@ function shelf(){
    }));host.append(d);
  }
 }
-function brief(){
+function brief(expand=true){
+ if(expand)$('labProject').open=true;
  $('setup').hidden=false;$('setup').open=true;
  form.hidden=false;entry.hidden=true;$('edit').hidden=true;$('cancelBrief').hidden=!project.revision;
  for(const k of ['title','protein','question','report'])form.elements[k].value=project[k]||'';
@@ -368,7 +391,7 @@ async function show(){
  if(project.report&&![...reportMenu.options].some(o=>o.value===project.report))reportMenu.add(new Option('Linked review (unavailable)',project.report));
  $('projectName').textContent=project.title||'Start a protein project';
  $('setup').hidden=!!project.revision;
- if(!project.revision){brief();$('setup').open=!!project.report}
+ if(!project.revision){brief(!!project.report);$('setup').open=!!project.report}
  else{
    form.hidden=true;$('edit').hidden=false;
    const s=$('summary');s.append(node('p',project.question));
@@ -475,7 +498,7 @@ $('search').oninput=shelf;
 $('edit').onclick=()=>{if(!dirty&&!busy)brief();else warn('Finish your current record first.')};
 $('cancelBrief').onclick=()=>{$('setup').hidden=true;form.hidden=true;entry.hidden=false;briefDirty=false;$('edit').hidden=false;warn('')};
 $('cancelRecord').onclick=()=>{editRecord(null);warn('')};
-$('newProject').onclick=()=>{if(discard()){project=blank();stage=0;$('projects').value='';history.replaceState(null,'',locationFor(stage));show();$('setup').open=true;form.elements.title.focus()}};
+$('newProject').onclick=()=>{if(discard()){project=blank();stage=0;$('projects').value='';history.replaceState(null,'','/app/protein-research?stage=0');show();brief();form.elements.title.focus()}};
 $('projects').onchange=async e=>{
  const id=e.target.value;if(!id||!discard()){e.target.value=project.revision?project.id:'';return}
  try{project=await request(api+'/'+id);stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;await show()}catch(ex){warn(ex.message)}
@@ -614,6 +637,7 @@ $('export').onclick=async()=>{
  setTimeout(()=>URL.revokeObjectURL(a.href),1500);
 };
 async function init(){
+ if(!location.search&&params.size)history.replaceState(null,'','?'+params);
  const list=await request(api);
  EvidenceDesk.portfolio(list);
  reports=await request('/api/agent/sessions').catch(()=>[]);

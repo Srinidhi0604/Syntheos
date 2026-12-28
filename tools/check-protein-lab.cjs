@@ -2,11 +2,14 @@ const {readFileSync}=require('node:fs');
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {parse,profile,stats,markdown}=require('../src/main/resources/static/protein-lab-math.js');
+const {matchingShifts}=require('../src/main/resources/static/lab-signals.js');
 const text=readFileSync(__dirname+'/../src/main/resources/static/data/pdb/1LYZ.pdb','utf8');
 const model=parse(text),rows=model.chains.get('A');
 test('bundled first model, numbering and records',()=>{
   assert.equal(rows.length,129);
   assert.equal(model.bonds.length,4);
+  assert.deepEqual([...model.accessions.get('A')],['P00698']);
+  assert.match(model.names.get('A'),/LYSOZYME/);
   assert.equal(rows.filter(r=>r.bond).length,8);
   assert.ok(rows.some(r=>r.ss==='HELIX'));
   assert.ok(rows.some(r=>r.ss==='SHEET'));
@@ -14,6 +17,11 @@ test('bundled first model, numbering and records',()=>{
   assert.equal(model.resolution,'2.00');
   assert.equal(profile(rows).filter(Number.isFinite).length,123);
   assert.equal(profile(rows)[0],null);
+});
+test('mass shift suggestions respect signed differences and tolerance',()=>{
+  assert.deepEqual(matchingShifts(15.99,.1).map(([label])=>label),['Methionine oxidation']);
+  assert.deepEqual(matchingShifts(-2.016,.1).map(([label])=>label),['Disulfide formation']);
+  assert.deepEqual(matchingShifts(13,.1),[]);
 });
 test('first model only, chain-specific numbering and missing values',()=>{
   const line=text.split('\n').find(l=>l.startsWith('ATOM')&&l.slice(12,16).trim()==='CA');

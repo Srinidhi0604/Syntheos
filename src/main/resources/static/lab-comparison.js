@@ -70,8 +70,8 @@ const LabComparison=(()=>{
     return {transform,distances,rmsd:Math.sqrt(dot(distances,distances)/pairs.length),center:ca};
   }
   function matrix(json,rows){
-    const data=(Array.isArray(json)?json[0]:json)?.predicted_aligned_error,n=rows.length;
-    if(!n||n>2200||!Array.isArray(data)||data.length!==n||rows.some((r,i)=>String(i+1)!==r.resi)||
+    const data=(Array.isArray(json)?json[0]:json)?.predicted_aligned_error,n=rows?.length??data?.length;
+    if(!n||n>2200||!Array.isArray(data)||data.length!==n||rows?.some((r,i)=>String(i+1)!==r.resi)||
         data.some(row=>!Array.isArray(row)||row.length!==n||row.some(x=>!Number.isFinite(x)||x<0)))
       throw Error('No matching square PAE matrix for this continuous chain (limit 2,200 residues).');
     return data;

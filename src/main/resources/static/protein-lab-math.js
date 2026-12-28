@@ -54,11 +54,21 @@ const LabMath=(()=>{
   }
   function parse(text){
     const chains=new Map(),byId=new Map(),ranges=[],bonds=[],cells=new Map();
+    const accessions=new Map(),compound=[],splitUniprot=new Set();
     let method='',resolution='';
     const key=(c,n)=>c+':'+n;
     for(const line of text.split(/\r?\n/)){
       const tag=line.slice(0,6).trim(),at=(i,j)=>line.slice(i-1,j).trim();
       if(tag==='ENDMDL')break;
+      if(tag==='COMPND')compound.push(at(11,80));
+      if(tag==='DBREF1'&&at(27,32)==='UNP')splitUniprot.add(at(13,13));
+      if((tag==='DBREF'&&at(27,32)==='UNP')||(tag==='DBREF2'&&splitUniprot.delete(at(13,13)))){
+        const chain=at(13,13),id=tag==='DBREF'?at(34,41):at(19,40);
+        if(id){
+          if(!accessions.has(chain))accessions.set(chain,new Set());
+          accessions.get(chain).add(id);
+        }
+      }
       if(tag==='EXPDTA')method=at(11,80);
       if(line.startsWith('REMARK   2 RESOLUTION.'))resolution=line.match(/(\d+(?:\.\d+)?)\s+ANGSTROMS/)?.[1]||'';
       if(tag==='HELIX'||tag==='SHEET'){
@@ -105,7 +115,14 @@ const LabMath=(()=>{
       if(!cells.has(cell))cells.set(cell,[]);
       cells.get(cell).push(row);
     }
-    return {chains,method,resolution,ranges,bonds};
+    const names=new Map();
+    for(const entity of compound.join(' ').split(/MOL_ID:/)){
+      const name=entity.match(/MOLECULE:\s*([^;]+)/)?.[1]?.trim();
+      if(!name)continue;
+      for(const chain of (entity.match(/CHAIN:\s*([^;]+)/)?.[1]||'').split(','))
+        if(chain.trim())names.set(chain.trim(),name);
+    }
+    return {chains,method,resolution,ranges,bonds,accessions,names};
   }
   function markdown(view,summary){
     const lines=['## Structure & Sequence Dashboard Summary',
@@ -118,6 +135,7 @@ const LabMath=(()=>{
       'Review acknowledgement: '+(view.reviewedAt||'not recorded')+'. An acknowledgement does not validate the science.');
     return lines;
   }
-  return {stats,profile,parse,markdown,scaleNames:Object.keys(scales),distance,filter};
+  const scaleRange=name=>[Math.min(...scales[name]),Math.max(...scales[name])];
+  return {stats,profile,parse,markdown,scaleNames:Object.keys(scales),scaleRange,distance,filter};
 })();
 if(typeof module!=='undefined')module.exports=LabMath;
