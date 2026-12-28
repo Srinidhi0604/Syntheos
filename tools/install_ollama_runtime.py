@@ -6,8 +6,8 @@ BASE=f'https://github.com/ollama/ollama/releases/download/{VERSION}/ollama-windo
 SIZE=1742541101
 # Whole-zip digest, read from the release's sha256sum.txt and GitHub's asset digest (both agree). Informational: a ranged install never downloads the whole zip.
 ASSET_SHA256='fa72024c5efea1161a595d09838e045f2a100feb8ab0c01f4d5b3c9d92c64130'
-# TODO(human): SHA-256 of this release's zip central directory bytes. No published checksum covers those bytes, so it cannot be anchored to a published value without downloading the whole zip. Until it is set, the installer refuses to run.
-CENTRAL_SHA256=None
+# SHA-256 of this release's zip central directory (9130 bytes, 43 entries). Derived from a full download whose SHA-256 matched ASSET_SHA256, which GitHub's release checksum file and asset digest both publish.
+CENTRAL_SHA256='b8ab77c80e94157508c39044032b030e4f3973965980d5e257ea5db4fe4edb93'
 ROOT=Path('tools/ollama')
 def safe_target(root,name):
  if not name or '\x00' in name:raise ValueError(f'Unsafe archive entry name: {name!r}')
