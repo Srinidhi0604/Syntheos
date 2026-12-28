@@ -8,7 +8,8 @@ import java.util.*;
 @Controller
 public class MarketingController {
     private final dev.litreview.service.WorkspaceService workspace;
-    public MarketingController(dev.litreview.service.WorkspaceService workspace){this.workspace=workspace;}
+    private final dev.litreview.service.CompetitorService competitors;
+    public MarketingController(dev.litreview.service.WorkspaceService workspace,dev.litreview.service.CompetitorService competitors){this.workspace=workspace;this.competitors=competitors;}
     public record Feature(String slug,String name,String subtitle,String title,String description,String action,String number){}
     public record Industry(String slug,String name,String subtitle,String title,String description,List<String> useCases){}
     public record Panel(String title,String text,String label,List<String> lines){}
@@ -27,7 +28,8 @@ public class MarketingController {
         new Industry("academia","Academia","Tools for students and researchers","Move from question to literature review","Search scholarly work, save a library, screen papers and export a source-linked comparison table.",List.of("Literature discovery","Research proposals","Systematic reviews","Evidence tables","Citation management"))
     );
     private void common(Model model){model.addAttribute("features",FEATURES);model.addAttribute("industries",INDUSTRIES);}
-    @GetMapping({"/","/welcome"}) public String landing(Model model){common(model);return "landing";}
+    @GetMapping({"/","/welcome"}) public String landing(Model model){common(model);model.addAttribute("compare",competitors.view());return "landing";}
+    @GetMapping("/compare") public String compare(Model model){common(model);model.addAttribute("compare",competitors.view());return "compare";}
     @GetMapping("/solutions/{slug}") public String solution(@PathVariable String slug,Model model){
         Feature feature=FEATURES.stream().filter(f->f.slug.equals(slug)).findFirst().orElse(null);
         if(feature==null)return "redirect:/";

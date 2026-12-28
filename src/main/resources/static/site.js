@@ -14,6 +14,9 @@ document.addEventListener('click', e => {
 // Top bar turns frosted once the page scrolls (every public page loads this file).
 {const nav=document.querySelector('.nav');if(nav){const f=()=>nav.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',f,{passive:true});f()}}
 
+// Mark the menu link for the page being read.
+document.querySelectorAll('.nav nav>a').forEach(a=>{if(a.pathname===location.pathname)a.setAttribute('aria-current','page')});
+
 // Sign in / Sign out next to "Open workspace". Added only when the sign-in layer (platform/auth.mjs) answers, so there is never a dead link.
 {const right=document.querySelector('.nav-right');if(right)fetch('/api/auth/status').then(r=>r.ok?r.json():null).then(s=>{
   if(typeof s?.in!=='boolean')return;

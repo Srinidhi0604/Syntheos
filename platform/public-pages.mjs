@@ -24,8 +24,7 @@ export function publicPages(template,pages){
     if(/\sth:|<th:|\$\{/.test(result))throw Error('Unhandled public markup '+path);
     pages.set(path,result);
   }
-  render('/',template('landing'));
-  pages.set('/welcome',pages.get('/'));
+  // The landing page is not ported: its comparison figures change daily, so / and /welcome are proxied to the core.
   for(const [path,key] of Object.entries({pricing:'pricing','customer-stories':'stories',resources:'resources','ai-for-pharma':'landscape'})){
     render('/'+path,template('public-page').replace(/<th:block th:if="[^']+'(\w+)'[^"]*">([^]*?)<\/th:block>/g,
       (_,id,content)=>id===key?content:''));

@@ -1,0 +1,61 @@
+package dev.litreview.service;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDateTime;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CompetitorServiceTest {
+    @TempDir Path dir;
+    private static final LocalDateTime LATER=LocalDateTime.of(2027,1,5,12,0);
+    private CompetitorService open(CompetitorService.Fetcher f){return new CompetitorService(dir.resolve("c.json"),f,true);}
+
+    @Test void aNewPriceIsKeptWithItsSentenceAndDate()throws Exception{
+        var s=open(url->url.contains("covidence")?"<b>$359 USD</b> / year":"nothing here");
+        s.refresh(LATER);
+        assertEquals(359,s.fact("covidence_price").value());
+        assertEquals("5 Jan 2027",s.fact("covidence_price").checked());
+        assertTrue(s.fact("covidence_price").quote().contains("$359"));
+        // every other page lost its sentence, so those keep the reviewed value and date
+        assertEquals(11,s.fact("elicit_price").value());
+        assertEquals("28 Dec 2026",s.fact("elicit_price").checked());
+        assertEquals(359,open(url->"").fact("covidence_price").value(),"the read survives a restart");
+    }
+    @Test void aFailedReadOrAnImplausibleJumpKeepsTheOldValue()throws Exception{
+        var down=open(url->{throw new IOException("offline");});
+        down.refresh(LATER);
+        assertEquals(339,down.fact("covidence_price").value());
+        var wild=open(url->"$9,000 USD / year");
+        wild.refresh(LATER);
+        assertEquals(339,wild.fact("covidence_price").value());
+    }
+    @Test void itRunsOnceADay()throws Exception{
+        var s=open(url->"");
+        assertTrue(s.due(LATER));
+        s.refresh(LATER);
+        assertFalse(s.due(LATER.plusHours(23)));
+        assertTrue(s.due(LATER.plusHours(24)));
+    }
+    @Test void everyReviewedSentenceMatchesItsOwnPatternAndEveryFigureHasASource()throws Exception{
+        var facts=new com.fasterxml.jackson.databind.ObjectMapper().readTree(getClass().getResourceAsStream("/competitors.json")).get("facts");
+        for(var e:facts.properties()){
+            var f=e.getValue();
+            assertFalse(f.get("quote").asText().isBlank(),e.getKey());
+            if(!f.has("pattern"))continue;
+            assertTrue(f.get("url").asText().startsWith("https://"),e.getKey());
+            var m=java.util.regex.Pattern.compile(f.get("pattern").asText()).matcher(f.get("quote").asText());
+            assertTrue(m.find(),e.getKey());
+            assertEquals(f.get("value").asDouble(),Double.parseDouble(m.group(1).replace(",","")),e.getKey());
+        }
+    }
+    @Test void theChartsAreCountedFromTheSameData(){
+        var v=open(url->"").view();
+        assertEquals(v.columns().size(),v.table().get(0).cells().size());
+        assertEquals("8 of 8",v.workflow().get(0).label());
+        assertEquals("Syntheos",v.cost().get(0).name());
+        var st=v.stability();
+        assertEquals(st.better()+st.level()+st.worse(),st.bars().size()-1,"every published tool is on the chart");
+    }
+}

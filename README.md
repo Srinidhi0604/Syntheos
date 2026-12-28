@@ -448,6 +448,7 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `AGNES_ENDPOINT_URL` | `https://apihub.agnes-ai.com/v1/chat/completions` | Agnes gateway URL |
 | `SYNTHEOS_BENCHMARK_API` | `http://localhost:8000` | Where the `/app/benchmarks` page looks for the Python service |
 | `SYNTHEOS_BENCHMARK_ORIGINS` | `*` | CORS allow-list of the benchmark service |
+| `SYNTHEOS_COMPARE_REFRESH` | on | The landing page compares Syntheos with other tools. Once a day the app reads their public pricing pages and the OpenAlex work count and saves them to `data/competitors.json`; no user data is sent. `off` stops it and the reviewed figures in `competitors.json` are shown |
 | `SYNTHEOS_ALLOWED_HOSTS` | none | Comma-separated host names, without ports, that browser writes may be addressed to, on top of `localhost`, `127.0.0.1`, `[::1]` and the Compose name `core`. Needed only when the app is reached under another name; a write to any other `Host` is refused with a message naming it |
 | `SYNTHEOS_OCR_URL` | none | Turns Workpad OCR on: an OpenAI-compatible base URL serving DeepSeek-OCR. Without it the Workpad still works on typed labels |
 | `SYNTHEOS_OCR_MODEL` | `deepseek-ai/DeepSeek-OCR` | OCR model name |

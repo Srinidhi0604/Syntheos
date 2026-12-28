@@ -1,0 +1,50 @@
+{
+  "reviewed": "2026-12-28",
+  "facts": {
+    "elicit_price": {"value": 11, "url": "https://elicit.com/pricing", "quote": "For deeper research $11 Save 42% Per user/month, billed as $132 annually", "pattern": "For deeper research \\$([\\d.,]+) Save \\d+% Per user/month, billed as \\$[\\d,]+ annually"},
+    "elicit_index": {"value": 138, "url": "https://elicit.com/pricing", "quote": "across more than 138 million papers", "pattern": "across more than (\\d+) million papers"},
+    "elicit_run": {"value": 5000, "url": "https://elicit.com/pricing", "quote": "can screen 5,000 papers", "pattern": "can screen ([\\d,]+) papers"},
+    "undermind_price": {"value": 16, "url": "https://www.undermind.ai/pricing", "quote": "For serious, ongoing research $16 per month, billed annually", "pattern": "For serious, ongoing research \\$([\\d.]+) per month, billed annually"},
+    "undermind_team": {"value": 15, "url": "https://www.undermind.ai/pricing", "quote": "$15 per person per month, billed annually", "pattern": "\\$([\\d.]+) per person per month, billed annually"},
+    "rayyan_price": {"value": 4.99, "url": "https://www.rayyan.ai/pricing/", "quote": "$4.99 per seat, per month, billed annually", "pattern": "\\$([\\d.]+) per seat, per month, billed annually"},
+    "consensus_price": {"value": 12, "url": "https://docs.consensus.app/", "quote": "Pro: $12/mo billed annually ($144/yr)", "pattern": "\\$([\\d.]+)\\s*/\\s*mo(?:nth)? billed annually"},
+    "consensus_index": {"value": 400, "url": "https://consensus.app/.well-known/pricing.md", "quote": "index of 400M+ academic papers", "pattern": "index of (\\d+)M\\+ academic papers"},
+    "covidence_price": {"value": 339, "url": "https://www.covidence.org/pricing/", "quote": "$339 USD / year", "pattern": "\\$([\\d,]+) USD / year"},
+    "openalex_works": {"value": 301641595, "url": "https://api.openalex.org/works?per-page=1&select=id", "quote": "\"count\":301641595", "pattern": "\"count\"\\s*:\\s*(\\d+)"},
+    "kosmos_price": {"value": 200, "url": "https://edisonscientific.com/news/announcing-kosmos", "quote": "launching it at $200/run", "checked": "2026-12-28"},
+    "kosmos_run": {"value": 1500, "url": "https://edisonscientific.com/news/announcing-kosmos", "quote": "run involves reading 1500 papers", "checked": "2026-12-28"},
+    "syntheos_price": {"value": 0, "url": "/pricing", "quote": "Run Syntheos on your own machine without a subscription.", "checked": "2026-12-28"},
+    "syntheos_run": {"value": 80, "url": "", "quote": "Our code, ResearchRun.java: limit(deep ? 80 : 50)", "checked": "2026-12-28"}
+  },
+  "rivals": ["Elicit", "Undermind", "Consensus", "Rayyan", "Covidence", "Kosmos"],
+  "steps": ["Literature search", "Screening by written criteria", "Data extraction", "Quote behind each value", "Cited report", "3D protein viewer", "Mutation analysis", "Lab sample tracking"],
+  "components": [
+    {"name": "Literature search", "cells": ["Y", "Y", "Y", "Y", "-", "-", "P"]},
+    {"name": "Screening by written criteria", "cells": ["Y", "Y", "-", "-", "Y", "Y", "-"]},
+    {"name": "Data extraction", "cells": ["Y", "Y", "-", "-", "Y", "Y", "-"]},
+    {"name": "Quote behind each value", "cells": ["Y", "Y", "-", "-", "-", "Y", "P"], "note": "Syntheos keeps a value only if its quote is found in the paper's text."},
+    {"name": "Cited report", "cells": ["Y", "Y", "Y", "Y", "-", "-", "Y"]},
+    {"name": "Export (CSV, BibTeX or RIS)", "cells": ["Y", "Y", "-", "Y", "Y", "-", "-"]},
+    {"name": "PRISMA flow diagram", "cells": ["P", "Y", "-", "-", "Y", "Y", "-"], "note": "Ours is a simple flow diagram, not the full PRISMA template."},
+    {"name": "Two-reviewer screening", "cells": ["N", "Y", "-", "-", "Y", "Y", "-"]},
+    {"name": "Alerts or scheduled search", "cells": ["Y", "-", "Y", "-", "-", "-", "-"]},
+    {"name": "Mobile app", "cells": ["N", "-", "-", "-", "Y", "-", "-"]},
+    {"name": "3D protein viewer", "cells": ["Y", "-", "-", "-", "-", "-", "-"]},
+    {"name": "Mutation analysis", "cells": ["Y", "-", "-", "-", "-", "-", "-"]},
+    {"name": "Lab sample tracking", "cells": ["Y", "-", "-", "-", "-", "-", "-"]},
+    {"name": "Self-hosting", "cells": ["Y", "-", "-", "-", "-", "-", "-"]}
+  ],
+  "profiles": [
+    {"name": "Elicit", "url": "https://elicit.com/", "best": "Large systematic reviews. Its Pro plan screens up to 5,000 papers, shows supporting quotes and supports two reviewers.", "ours": "A 3D protein viewer, mutation checks and lab records beside the papers, and you can run it on your own machine.", "pick": "you are running a formal review with thousands of candidate papers."},
+    {"name": "Undermind", "url": "https://www.undermind.ai/", "best": "Finding papers. It says a search stops after about 2.5 minutes on average and reports higher recall than general agents.", "ours": "Screening, extraction with quotes, and the protein tools after the search is done.", "pick": "finding every relevant paper matters more than what you do with them next."},
+    {"name": "Consensus", "url": "https://consensus.app/", "best": "Quick cited answers over an index it puts at 400 million papers or more.", "ours": "Written screening criteria, an extraction table and protein structures.", "pick": "you want a fast answer to one question."},
+    {"name": "Rayyan", "url": "https://www.rayyan.ai/", "best": "Team screening, with conflict resolution, PRISMA diagrams and a mobile app.", "ours": "Built-in literature search, cited reports and protein structures.", "pick": "several people need to screen the same references, including on phones."},
+    {"name": "Covidence", "url": "https://www.covidence.org/", "best": "Formal systematic reviews with independent dual screening and supporting text for suggestions.", "ours": "Search, cited reports and protein tools, at no subscription cost.", "pick": "your review has to follow a strict two-reviewer method."},
+    {"name": "Kosmos", "url": "https://edisonscientific.com/news/announcing-kosmos", "best": "Long autonomous runs: it says one run reads 1,500 papers and runs analysis code.", "ours": "You watch and check each step, open the protein, and pay nothing per run.", "pick": "you want an agent to work through a large analysis on its own."}
+  ],
+  "protein": [
+    {"name": "Tamarind Bio", "url": "https://app.tamarind.bio/", "quote": "AI literature review - search, read, and summarize 11M+ papers", "text": "Many structure and stability models, including ddG scoring, plus a literature review tool. Stronger than us on model choice."},
+    {"name": "Benchling AI", "url": "https://www.benchling.com/ai", "quote": "Run domain-specific models like AlphaFold 2, Chai-1, and Boltz-2", "text": "Structure prediction tied to lab records. Stronger than us as a lab notebook."},
+    {"name": "Phylo (Biomni)", "url": "https://phylo.bio/pricing", "quote": "Pro is $100/mo", "text": "A general biology agent with an open-source version. Broader than us, with a paid hosted product."}
+  ]
+}

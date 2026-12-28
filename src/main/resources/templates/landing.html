@@ -1,4 +1,4 @@
-<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Syntheos: research and protein structures together</title><meta name="description" content="Syntheos pairs a research agent that reads the literature with a 3D viewer for the protein structures behind it."><script src="/landing-boot.js"></script><script src="/theme.js"></script><link rel="stylesheet" href="/marketing.css?v=20261228-2"><link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin></head><body class="dn">
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Syntheos: research and protein structures together</title><meta name="description" content="Syntheos pairs a research agent that reads the literature with a 3D viewer for the protein structures behind it."><script src="/landing-boot.js"></script><script src="/theme.js"></script><link rel="stylesheet" href="/marketing.css?v=20261228-8"><link rel="preload" href="/fonts/hanken-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin></head><body class="dn">
 <header th:replace="~{fragments/marketing-nav :: navigation}"></header>
 <main>
 
@@ -22,6 +22,8 @@
 <p class="reveal">No copying between tabs and no lost PDFs. Search, screening, extraction and the structures share one workspace, and every value keeps the quote it came from.</p>
 <div class="dn-actions center reveal"><a class="pill" href="/app/agent">Ask a question<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a><a class="pill lime" href="#how">How it works</a></div>
 </section>
+
+<div th:replace="~{fragments/compare :: compare(false)}"></div>
 
 <section class="dn-services" id="what" aria-labelledby="tools">
 <div class="dn-services-head"><h2 id="tools" class="reveal">Everything your review needs, under one roof</h2><div class="reveal"><span class="eyebrow">What it does</span><p>From a single mutation to a plan for the lab: seven tools that share one workspace and show their sources.</p></div></div>
@@ -66,4 +68,4 @@
 </section>
 
 <div th:replace="~{fragments/marketing-bottom :: bottom}"></div>
-</main><script src="/vendor/gsap/gsap.min.js"></script><script src="/vendor/gsap/ScrollTrigger.min.js"></script><script src="/ribbon.js"></script><script src="/helix.js"></script><script src="/landing.js?v=3"></script></body></html>
+</main><script src="/vendor/gsap/gsap.min.js"></script><script src="/vendor/gsap/ScrollTrigger.min.js"></script><script src="/ribbon.js"></script><script src="/helix.js"></script><script src="/compare.js"></script><script src="/landing.js?v=3"></script></body></html>
