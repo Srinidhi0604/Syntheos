@@ -1,0 +1,211 @@
+[
+  {
+    "topic": "start",
+    "source": "http://localhost:8080/workspace",
+    "title": "Syntheos · Research workspace",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:00.075Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "agent",
+    "source": "http://localhost:8080/app/agent",
+    "title": "Research agent · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:02.952Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "search",
+    "source": "http://localhost:8080/search",
+    "title": "Syntheos · Research workspace",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:09.415Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "imports",
+    "source": "http://localhost:8080/app/add-papers",
+    "title": "Add papers · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:18.618Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "library",
+    "source": "http://localhost:8080/app/library",
+    "title": "Library · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:22.127Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "compare",
+    "source": "http://localhost:8080/app/compare",
+    "title": "Compare papers · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:25.486Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "reports",
+    "source": "http://localhost:8080/app/reports",
+    "title": "Reports · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:28.378Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "reviews",
+    "source": "http://localhost:8080/app/reviews",
+    "title": "Systematic reviews · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:32.379Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "notes",
+    "source": "http://localhost:8080/app/notes",
+    "title": "Handwritten notes · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:36.412Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "routines",
+    "source": "http://localhost:8080/routines",
+    "title": "Syntheos · Research workspace",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:39.394Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "structures",
+    "source": "http://localhost:8080/app/proteins?id=1UBQ&source=pdb",
+    "title": "Protein structures · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:00:55.311Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "evidence",
+    "source": "http://localhost:8080/app/protein-research",
+    "title": "Protein Lab · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:03.126Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "mapping",
+    "source": "http://localhost:8080/app/proteins?id=P0CG47&source=af",
+    "title": "Protein structures · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:20.314Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "lab",
+    "source": "http://localhost:8080/app/protein-research",
+    "title": "Protein Lab · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:33.797Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "workpad",
+    "source": "http://localhost:8080/app/workpad",
+    "title": "Workpad · EvidenceLab",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:36.952Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "benchmarks",
+    "source": "http://localhost:8080/app/benchmarks",
+    "title": "Stability benchmarks · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:41.112Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "dossier",
+    "source": "http://localhost:8080/app/dossier",
+    "title": "Hypothesis Dossier · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:43.135Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "team",
+    "source": "http://localhost:8080/admin",
+    "title": "Syntheos · Research workspace",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:45.326Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  },
+  {
+    "topic": "help",
+    "source": "http://localhost:8080/resources",
+    "title": "Guides · Syntheos",
+    "commit": "891b558c1cd5b97055a11674f89313ccd198d798",
+    "capturedAt": "2026-12-28T17:01:47.398Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    }
+  }
+]
