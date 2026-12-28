@@ -481,17 +481,24 @@ $('projects').onchange=async e=>{
  try{project=await request(api+'/'+id);stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;await show()}catch(ex){warn(ex.message)}
 };
 const joinDialog=$('joinProjectDialog'),joinForm=$('joinProjectForm'),joinStatus=$('joinProjectStatus');
+const joinSubmit=joinForm.querySelector('[type="submit"]');
 let joining;
 $('openJoinProject').onclick=()=>{joinForm.reset();joinStatus.textContent='';joinDialog.showModal()};
-$('cancelJoinProject').onclick=()=>joinDialog.close();
-joinDialog.addEventListener('close',()=>{joining?.abort();joinForm.reset()});
+function closeJoin(){
+ joining?.abort();
+ joining=null;
+ joinSubmit.disabled=false;
+ joinForm.reset();
+ joinDialog.close();
+}
+$('cancelJoinProject').onclick=closeJoin;
+joinDialog.addEventListener('cancel',e=>{e.preventDefault();closeJoin()});
 joinForm.onsubmit=async e=>{
  e.preventDefault();
  if(joining||!discard())return;
- const submit=e.submitter||joinForm.querySelector('[type="submit"]');
  const attempt=joining=new AbortController();
  const fields=new FormData(joinForm);
- submit.disabled=true;
+ joinSubmit.disabled=true;
  joinStatus.textContent='Joining project…';
  try{
    const response=await fetch('/api/projects/join',{
@@ -502,20 +509,19 @@ joinForm.onsubmit=async e=>{
    if(!response.ok)throw Error(result.error||'Could not join the project.');
    const options={signal:attempt.signal};
    const [joined,list]=await Promise.all([request(api+'/'+encodeURIComponent(result.projectId),options),request(api,options)]);
-   if(attempt.signal.aborted)return;
+   if(joining!==attempt)return;
    project=joined;stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;
    history.replaceState(null,'',locationFor(stage));
    choices(list);EvidenceDesk.portfolio(list);
-   joinDialog.close();
-   await show();
+   closeJoin();
+   await show().catch(error=>warn(error.message));
  }catch(error){
-   if(!attempt.signal.aborted){
-     if(joinDialog.open)joinStatus.textContent=error.message;
-     else warn(error.message);
-   }
+   if(joining===attempt)joinStatus.textContent=error.message;
  }finally{
-   joining=null;submit.disabled=false;
-   joinForm.elements.password.value='';
+   if(joining===attempt){
+     joining=null;joinSubmit.disabled=false;
+     joinForm.elements.password.value='';
+   }
  }
 };
 // G9: the dossier is the page a lab keeps, so it carries the Workpad checks and the benchmark run behind
