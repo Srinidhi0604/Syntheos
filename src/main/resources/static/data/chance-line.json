@@ -7,7 +7,9 @@
   "notes": {
     "verdict": "The scorecard does not predict stability. Benchmark 4 lands at chance and the composite is marginally below it, so ranking candidates by composite score is no better than shuffling them. The mechanism is visible in the output: the ddG proxy returns exactly 0.0 for 539 of 669 variants, because its three rules fire only on narrow conjunctions of burial, hydrophobicity and volume change. In 81% of cases it has no opinion and the composite falls back to its base of 60.",
     "gate": "Benchmark 1 is circular. The \"100% active-site safety rate\" measures agreement with the geometry gate that defines safety, so it cannot fail. The gate itself is sound - distances, clash counts and disulfide detection are measured from coordinates - but its pass rate is not evidence about stability.",
-    "more_data": "More data does not help this model. The linear model is flat from about 1,000 variants; boosting plateaus near 30,000. De-duplication changes the result by under 0.035, so leakage was not what produced the earlier numbers. Training on 468k variants lifts S669 rho from +0.346 (S669-only cluster-CV) to +0.391, a gain well inside the intervals, and it stays about 0.07 below MAESTRO. With these ten features the limit is the features, not the number of measurements: a run at 3M variants would land on the same plateau. Closing the gap needs new inputs, not more rows."
+    "more_data": "More data does not help this model. The linear model is flat from about 1,000 variants; boosting plateaus near 30,000. De-duplication changes the result by under 0.035, so leakage was not what produced the earlier numbers. Training on 468k variants lifts S669 rho from +0.346 (S669-only cluster-CV) to +0.391, a gain well inside the intervals, and it stays about 0.07 below MAESTRO. With these ten features the limit is the features, not the number of measurements: a run at 3M variants would land on the same plateau. Closing the gap needs new inputs, not more rows.",
+    "strata": "The model ranks destabilizing variants and buried or shrinking sites and has no skill, or negative skill, on stabilizing variants and on mutations that add volume. Controls beside it: a random predictor scores +0.06 [-0.01, +0.13]; the same model refit on shuffled labels scores -0.13 [-0.30, +0.06]. Both sit near zero, though the shuffled one is not centred on it, so differences under about 0.15 here mean little. Family and source-organism strata are unavailable: S669 has no organism field, and family needs the Swiss-Prot frame (below).",
+    "power": "Variants within a protein are not independent. Resampling whole clusters widens the S669 intervals to roughly +/-0.10 to +/-0.15 (MAESTRO +0.463 [+0.32, +0.59]; geometry+ESM linear, cluster-grouped CV, +0.352 [+0.18, +0.53]). Paired cluster bootstrap, geometry+ESM linear minus MAESTRO: -0.111, SE 0.048, z -2.3. So 669 variants could tell these two apart; they cannot rank adjacent rows (e.g. MAESTRO vs ACDC-NN, 0.01 apart). Variants needed to resolve a 0.02 difference at 80% power with that SE: about 30,000 (scales as 1/SE^2; a rough extrapolation, not a measurement at that size)."
   },
   "tables": {
     "s669": {
@@ -398,6 +400,235 @@
         }
       ],
       "title": "Trained on the other tiers, tested on S669"
+    },
+    "folds": {
+      "header": [
+        "Model (grouped 5-fold CV)",
+        "rho, PDB-ID folds",
+        "rho, cluster folds"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Linear, Syntheos features",
+            "+0.280",
+            "+0.293"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "Linear, ESM-2 35M alone",
+            "+0.230",
+            "+0.256"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "Linear, Syntheos + ESM-2 35M",
+            "+0.320",
+            "+0.346 (95% CI +0.18 to +0.52)"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "GBM, geometry only",
+            "+0.257",
+            "+0.334"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "GBM, ESM-2 only",
+            "+0.168",
+            "+0.181"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "GBM, geometry + ESM-2",
+            "+0.308",
+            "+0.340"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "Random forest, geometry + ESM-2",
+            "+0.292",
+            "+0.323"
+          ],
+          "ours": false
+        }
+      ],
+      "title": "Fold grouping: PDB ID vs sequence cluster"
+    },
+    "strata": {
+      "header": [
+        "Stratum",
+        "n",
+        "rho"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "all",
+            "669",
+            "+0.35 [+0.19, +0.53] (MAESTRO +0.46)"
+          ],
+          "ours": false,
+          "n": 669,
+          "rho": 0.35,
+          "ci": [
+            0.19,
+            0.53
+          ],
+          "reference": 0.46
+        },
+        {
+          "cells": [
+            "buried (rsa < 0.2)",
+            "325",
+            "+0.37 (MAESTRO +0.55)"
+          ],
+          "ours": false,
+          "n": 325,
+          "rho": 0.37,
+          "ci": null,
+          "reference": 0.55
+        },
+        {
+          "cells": [
+            "exposed (rsa >= 0.5)",
+            "123",
+            "+0.11 [-0.14, +0.39] (MAESTRO +0.30)"
+          ],
+          "ours": false,
+          "n": 123,
+          "rho": 0.11,
+          "ci": [
+            -0.14,
+            0.39
+          ],
+          "reference": 0.3
+        },
+        {
+          "cells": [
+            "volume shrinks > 30 A^3",
+            "267",
+            "+0.40 (MAESTRO +0.61)"
+          ],
+          "ours": false,
+          "n": 267,
+          "rho": 0.4,
+          "ci": null,
+          "reference": 0.61
+        },
+        {
+          "cells": [
+            "volume grows > 30 A^3",
+            "83",
+            "-0.24 [-0.47, +0.11] (MAESTRO +0.39)"
+          ],
+          "ours": false,
+          "n": 83,
+          "rho": -0.24,
+          "ci": [
+            -0.47,
+            0.11
+          ],
+          "reference": 0.39
+        },
+        {
+          "cells": [
+            "strand",
+            "229",
+            "+0.52 (MAESTRO +0.55)"
+          ],
+          "ours": false,
+          "n": 229,
+          "rho": 0.52,
+          "ci": null,
+          "reference": 0.55
+        },
+        {
+          "cells": [
+            "destabilizing (499)",
+            "499",
+            "+0.37"
+          ],
+          "ours": false,
+          "n": 499,
+          "rho": 0.37,
+          "ci": null,
+          "reference": null
+        },
+        {
+          "cells": [
+            "stabilizing (168)",
+            "168",
+            "-0.12 [-0.29, +0.11]"
+          ],
+          "ours": false,
+          "n": 168,
+          "rho": -0.12,
+          "ci": [
+            -0.29,
+            0.11
+          ],
+          "reference": null
+        },
+        {
+          "cells": [
+            "length >= 300",
+            "64",
+            "+0.07 [-0.45, +0.51]"
+          ],
+          "ours": false,
+          "n": 64,
+          "rho": 0.07,
+          "ci": [
+            -0.45,
+            0.51
+          ],
+          "reference": null
+        }
+      ],
+      "title": "Where it works and where it fails, by stratum"
     }
-  }
+  },
+  "curve": [
+    {
+      "k": 1,
+      "rho": 0.17
+    },
+    {
+      "k": 2,
+      "rho": 0.19
+    },
+    {
+      "k": 4,
+      "rho": 0.15
+    },
+    {
+      "k": 8,
+      "rho": 0.2
+    },
+    {
+      "k": 16,
+      "rho": 0.26
+    },
+    {
+      "k": 32,
+      "rho": 0.3
+    },
+    {
+      "k": 60,
+      "rho": 0.33
+    }
+  ]
 }

@@ -71,6 +71,8 @@ async function handle(req,res){
   if(refused==='origin')return json(res,403,{error:'Cross-site request blocked'});
   if(refused==='host')
     return json(res,403,{error:`Cross-site request blocked: this server does not answer to the host "${req.headers.host}". Add it to SYNTHEOS_ALLOWED_HOSTS if it is yours.`});
+  // The Chance Line now lives in the benchmarks page; old links and the dossier's source link still land there.
+  if(req.method==='GET'&&path==='/app/chance-line'){res.writeHead(302,{location:'/app/benchmarks?view=accuracy'});return res.end()}
   if(req.method==='GET'&&servePage(path,res))return;
   if(path==='/healthz'){
     const ready=async url=>fetch(url,{signal:AbortSignal.timeout(2400)}).then(r=>{r.body?.cancel();return r.ok}).catch(()=>false);

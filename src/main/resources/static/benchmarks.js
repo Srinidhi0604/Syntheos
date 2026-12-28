@@ -73,10 +73,13 @@ const num=BenchmarkExplorer.num;
 const plot=BenchmarkExplorer.create(pick);
 const add=(p,tag,cls,text)=>{const n=el(tag,cls,text);p.append(n);return n};
 const buttons=[...document.querySelectorAll('.bench-tabs button')];
+let accuracyDrawn=false;
 function tab(index){
   buttons.forEach((b,i)=>{
     const on=i===index;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
     $(b.getAttribute('aria-controls')).hidden=!on;
+    // The measurements are fetched the first time their tab opens, so they never compete with the structure viewer.
+    if(on&&b.getAttribute('aria-controls')==='accuracyView'&&!accuracyDrawn){accuracyDrawn=true;ChanceLine.mount($('accuracyRoot'))}
   });
   viewer?.resize();
 }
@@ -84,7 +87,7 @@ buttons.forEach((b,i)=>{
   b.onclick=()=>tab(i);
   b.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();const j=(i+(e.key==='ArrowRight'?1:3))%4;tab(j);buttons[j].focus();
+    e.preventDefault();const j=(i+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length;tab(j);buttons[j].focus();
   };
 });
 function search(open){
@@ -728,5 +731,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
   loadRuns(true);
+  if(query.get('view')==='accuracy')tab(buttons.findIndex(b=>b.getAttribute('aria-controls')==='accuracyView'));
 });
 })();
