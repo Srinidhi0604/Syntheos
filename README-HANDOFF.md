@@ -103,7 +103,7 @@ Stop writers before backup. Copy the entire workspace or all corresponding named
 
 ## Verification before merging
 
-Use JDK 17, Python 3.11 and Node 22 for the host-side checks. Windows uses `./mvnw.cmd` and can use `python` in place of `python3`. Run from the repository root. The regression harness reads the packaged JAR.
+Use JDK 17, Python 3.12 and Node 22 for the host-side checks. Windows uses `./mvnw.cmd` and can use `python` in place of `python3`. Run from the repository root. The regression harness reads the packaged JAR.
 
 ```sh
 ./mvnw -B clean package

@@ -1,5 +1,5 @@
-# Resolved from requirements.txt on Python 3.11 (what CI runs). Install this, not requirements.txt, for a reproducible build.
-# Regenerate: python3.11 -m venv v && v/bin/pip install -r requirements.txt && v/bin/pip freeze > requirements.lock  (then re-add this header)
+# Resolved from requirements.txt on Python 3.12 (what CI runs). Install this, not requirements.txt, for a reproducible build.
+# Regenerate: python3.12 -m venv v && v/bin/pip install -r requirements.txt && v/bin/pip freeze > requirements.lock  (then re-add this header)
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anthropic==1.17.0
@@ -23,7 +23,7 @@ httpx==0.29.0
 httpx2==2.18.2
 idna==3.22
 jiter==0.21.0
-numpy==2.4.6
+numpy==2.5.5
 opentelemetry-api==1.46.2
 pyasn1==0.6.5
 pyasn1_modules==0.4.2
