@@ -34,3 +34,6 @@ plan.md
 
 # local demo sign-in, never committed
 *.local.md
+
+# A local review copy of the whole repo, including the account database.
+.review-live/

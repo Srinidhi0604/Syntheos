@@ -32,9 +32,20 @@ public class HypothesisDossier {
     /** Where a line of evidence came from: a label and a link a reader can open. */
     public record Source(String label,String href){}
     /** One step's evidence line. status is done or unavailable; more and quotes are extra provenance for the same line; finished is when the step ended. */
-    public record Evidence(String step,String title,String status,String evidenceLine,Source source,List<Source> more,List<String> quotes,String finished){}
+    public record Evidence(String step,String title,String status,String evidenceLine,Source source,List<Source> more,List<String> quotes,String finished,Report report){}
+    public record Report(List<Objection> objections,int dropped_count,List<String> queries_run,int papers_screened,
+                         int papers_used,List<String> coverage_notes,List<String> subclaims,Map<String,String> stages,boolean fallback){}
+    public record Objection(String subclaim_id,String stance,String objection,String quote,String why_it_matters,
+                            String severity,String resolving_experiment,String doi,String sentence,String accession,
+                            Integer residue,boolean self_critique,String letter){
+        public Objection(String id,String stance,String objection,String quote,String why,String severity,String experiment,
+                         String doi,String sentence,String accession,Integer residue,boolean self){
+            this(id,stance,objection,quote,why,severity,experiment,doi,sentence,accession,residue,self,null);
+        }
+    }
     /** What the Workpad sent. Every field is optional. */
-    public record Context(String hypothesis,String sequence,String topology,Map<String,Integer> elements,List<String> proteins,List<String> variants,String chain,List<Integer> protectedSites){}
+    public record Context(String hypothesis,String sequence,String topology,Map<String,Integer> elements,List<String> proteins,List<String> variants,String chain,List<Integer> protectedSites,
+                          boolean reviewer2,boolean deep,String doi,String scope){}
     public record Dossier(String id,String created,Context context,List<Evidence> evidence){}
 
     /** The geometry gate, as the worker answers it. */
@@ -42,10 +53,18 @@ public class HypothesisDossier {
 
     private final Gate gate;
     private final Function<String,MutationEvidence.Evidence> literature;
+    private final Function<Context,Evidence> review;
 
     @Autowired
-    public HypothesisDossier(GateClient gate,MutationEvidence evidence,ProteinSources sources){this(gate,reader(evidence,sources));}
-    public HypothesisDossier(Gate gate,Function<String,MutationEvidence.Evidence> literature){this.gate=gate;this.literature=literature;}
+    public HypothesisDossier(GateClient gate,MutationEvidence evidence,ProteinSources sources,DossierReviewer reviewer){
+        this(gate,reader(evidence,sources),reviewer::review);
+    }
+    public HypothesisDossier(Gate gate,Function<String,MutationEvidence.Evidence> literature){
+        this(gate,literature,c->no("reviewer2","Reviewer 2","Reviewer unavailable."));
+    }
+    public HypothesisDossier(Gate gate,Function<String,MutationEvidence.Evidence> literature,Function<Context,Evidence> review){
+        this.gate=gate;this.literature=literature;this.review=review;
+    }
 
     /** Proteins with no AlphaMissense table (any non-human one) still have papers, so the passages reader is the fallback. */
     private static Function<String,MutationEvidence.Evidence> reader(MutationEvidence evidence,ProteinSources sources){
@@ -59,7 +78,7 @@ public class HypothesisDossier {
         };
     }
 
-    /** Runs the four steps in order, handing each to emit as it finishes. */
+    /** Emit the original four steps, then the optional review. */
     public Dossier run(Context c,Consumer<Evidence> emit){
         List<Evidence> out=new ArrayList<>();
         Consumer<Evidence> add=e->{out.add(e);emit.accept(e);};
@@ -68,6 +87,10 @@ public class HypothesisDossier {
         add.accept(safely("gate","Geometry gate",()->gateStep(c,gated)));
         add.accept(safely("benchmarks","Measured benchmarks",()->benchmarkStep(gated[0])));
         add.accept(safely("literature","Literature check",()->literatureStep(c)));
+        if(c.reviewer2())add.accept(safely("reviewer2","Reviewer 2",()->{
+            if(c.hypothesis()==null||c.hypothesis().isBlank())return no("reviewer2","Reviewer 2","Enter a hypothesis to request a review.");
+            return review.apply(c);
+        }));
         return new Dossier(UUID.randomUUID().toString(),Instant.now().toString(),c,List.copyOf(out));
     }
 
@@ -76,7 +99,7 @@ public class HypothesisDossier {
         catch(RuntimeException e){return no(step,title,"This step failed and the others went on: "+message(e)+".");}
     }
     private static Evidence ev(String step,String title,String status,String line,Source source,List<Source> more,List<String> quotes){
-        return new Evidence(step,title,status,line,source,more==null?List.of():more,quotes==null?List.of():quotes,Instant.now().toString());
+        return new Evidence(step,title,status,line,source,more==null?List.of():more,quotes==null?List.of():quotes,Instant.now().toString(),null);
     }
     private static Evidence no(String step,String title,String why){return ev(step,title,UNAVAILABLE,why,null,null,null);}
     private static String message(Throwable e){String m=e.getMessage();return m==null||m.isBlank()?e.getClass().getSimpleName():m;}
@@ -179,7 +202,10 @@ public class HypothesisDossier {
 
     /** The values the chain needs, defaulted: chain A, no protected sites. */
     public static Context context(String hypothesis,String sequence,String topology,Map<String,Integer> elements,List<String> proteins,List<String> variants,String chain,List<Integer> sites){
+        return context(hypothesis,sequence,topology,elements,proteins,variants,chain,sites,false,false,null,null);
+    }
+    public static Context context(String hypothesis,String sequence,String topology,Map<String,Integer> elements,List<String> proteins,List<String> variants,String chain,List<Integer> sites,boolean reviewer2,boolean deep,String doi,String scope){
         return new Context(hypothesis,sequence,topology,elements==null?new LinkedHashMap<>():elements,proteins==null?List.of():proteins,variants==null?List.of():variants,
-            chain==null||chain.isBlank()?"A":chain.strip(),sites==null?List.of():sites);
+            chain==null||chain.isBlank()?"A":chain.strip(),sites==null?List.of():sites,reviewer2,deep,doi,scope);
     }
 }

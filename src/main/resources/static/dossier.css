@@ -25,7 +25,54 @@
 .dos-list a{display:block;padding:12px 14px;border:1px solid var(--dos-edge);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
 .dos-list a:hover{border-color:var(--accent)}
 .dos-list small{display:block;color:var(--muted);margin-top:2px}
+.dos-app [hidden]{display:none!important}
+.dos-app #dosForm{margin:18px 0}
+.dos-app fieldset{min-width:0;margin:0;padding:18px;border:1px solid var(--dos-edge);background:var(--surface);border-radius:14px}
+.dos-app label{font-size:14px;font-weight:550}
+.dos-app :is(textarea,input:not([type])){display:block;box-sizing:border-box;width:100%;margin-top:7px;padding:10px 12px;border-radius:9px;color:var(--ink);background:var(--raised);border:1px solid var(--dos-edge);font:inherit;line-height:1.5;resize:vertical}
+.dos-app input[type=checkbox]{vertical-align:middle;accent-color:var(--dos-ok);margin:0 5px 2px 0;width:16px;height:16px}
+.dos-app :focus-visible{outline:2px solid var(--dos-ok);outline-offset:3px}
+.dos-actions,.dos-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.dos-actions{margin-top:12px}
+.dos-proteins{margin-top:12px}
+.dos-proteins .hint{margin-top:6px}
+.dos-actions button{margin-left:auto}
+.dos-app details,#reviewOptions{border-top:1px solid var(--dos-edge);padding-top:12px;margin-top:14px;font-size:14px;line-height:1.65}
+.dos-app summary,.dos-app label:has(input[type=checkbox]){cursor:pointer}
+.dos-app summary,.dos-links,#dosBack,.dos-links a{color:var(--dos-ok)}
+.dos-grid,.dos-margin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:12px 0}
+.dos-app .dos-warning{font-size:13px;margin-top:8px;color:var(--ink-2)}
+.dos-app #dosNote,.dos-app .dos-meta{margin:10px 0}
+.dos-review,.dos-meta{overflow-wrap:anywhere}
+.dos-review{break-inside:auto;line-height:1.55}
+.dos-review .dos-head{align-items:center}
+.dos-banner{margin:16px 0 8px;padding:12px 14px;border-radius:9px;background:color-mix(in srgb,var(--dos-ok) 10%,transparent);color:var(--dos-ok)}
+.dos-margin{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;border-top:1px solid var(--dos-edge);padding-top:20px;margin:20px 0;break-inside:avoid}
+.dos-margin blockquote{margin:0 0 14px;font:1.24rem/1.65 Georgia,serif}
+.dos-margin mark{background:light-dark(#c4f6e4,#16554d);color:var(--ink);box-decoration-break:clone}
+.dos-links{font-size:13px}
+.dos-comment{position:relative;padding-left:18px;border-left:2px solid var(--dos-ok);font-size:14px}
+.dos-comment::before{content:"";position:absolute;top:9px;left:-5px;width:8px;height:8px;border-radius:50%;background:var(--dos-ok)}
+.dos-comment h3{font-size:16px;margin:6px 0}
+.dos-comment small{display:block;margin-top:8px;color:var(--muted)}
+.dos-comment b{display:block;margin-top:10px}
+.dos-severity{padding:2px 8px;border:1px solid currentColor;border-radius:6px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:11px}
+@media(max-width:720px){
+  .dos-main{padding:14px}
+  .dos-grid,.dos-margin{grid-template-columns:minmax(0,1fr)}
+  .dos-actions button{width:100%}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .dos-review,.dos-comment{animation:dos-arrive .38s ease-out backwards}
+  .dos-comment{animation-delay:.25s}
+  .dos-margin mark{animation:dos-ink .48s .1s ease-out backwards}
+  @keyframes dos-arrive{from{opacity:0;transform:translateY(7px)}}
+  @keyframes dos-ink{from{opacity:.45}}
+}
 @media print{
+  #dosForm,#dosBack,.dos-review .btn{display:none!important}
+  .dos-margin{display:block}
+  .dos-comment{margin-top:12px}
   .side,.app-head .actions,#dosNote{display:none!important}
   .app-main{margin:0!important;padding:0!important}
   .dos-main{padding:0}
