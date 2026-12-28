@@ -50,6 +50,10 @@ class CompetitorServiceTest {
             assertEquals(f.get("value").asDouble(),Double.parseDouble(m.group(1).replace(",","")),e.getKey());
         }
     }
+    @Test void ourPriceQuoteIsStillOnThePricingPage()throws Exception{
+        var page=new String(getClass().getResourceAsStream("/templates/pricing.html").readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
+        assertTrue(page.contains(open(url->"").fact("syntheos_price").quote()));
+    }
     @Test void theChartsAreCountedFromTheSameData(){
         var v=open(url->"").view();
         assertEquals(v.columns().size(),v.table().get(0).cells().size());

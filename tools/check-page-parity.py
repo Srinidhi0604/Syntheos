@@ -27,7 +27,7 @@ class Markup(HTMLParser):
 # they are read with a throwaway account registered on the gateway (the same pattern as platform/check.mjs).
 script = """
 const gateway='http://127.0.0.1:8080';
-const publicPaths=['/pricing','/customer-stories','/resources','/ai-for-pharma',
+const publicPaths=['/customer-stories','/resources','/ai-for-pharma',
   ...['medtech','consumer-goods','policy','academia','edu','cpg'].map(x=>'/industries/'+x)];
 const privatePaths=['agent','reports','reviews'].map(x=>'/app/'+x);
 const entry=await fetch(gateway+'/api/auth/email/register',{method:'POST',headers:{'Content-Type':'application/json'},

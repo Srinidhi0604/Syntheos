@@ -20,7 +20,7 @@
     <h3>A year for your team</h3><p class="cmp-sub">Cheapest paid plan, list price, billed yearly. Lower is better.</p>
     <label class="cmp-slider" hidden>People <input type="range" name="people" autocomplete="off" min="1" max="20" value="5"><output>5</output></label>
     <ol class="cmp-bars"><th:block th:each="b : ${compare.cost}"><li th:replace="~{fragments/compare :: bar(${b})}"></li></th:block></ol>
-    <p class="cmp-note">Covidence is priced per review with unlimited collaborators. Some tools also have a free plan with limits. Syntheos is free to run; a hosted AI model you connect may charge for use. Elicit's industry plans start higher than the academic price shown.</p>
+    <p class="cmp-note">Covidence is priced per review with unlimited collaborators. Some tools also have a free plan with limits. Syntheos is free to run today; a hosted AI model you connect may charge for use. Its <a href="/pricing">proposed paid plans</a> are not in this chart. Elicit's industry plans start higher than the academic price shown.</p>
   </div>
 
   <div class="cmp-pane" id="p-stab" role="tabpanel" aria-labelledby="t-stab">

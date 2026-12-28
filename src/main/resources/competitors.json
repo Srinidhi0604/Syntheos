@@ -13,7 +13,7 @@
     "openalex_works": {"value": 301641595, "url": "https://api.openalex.org/works?per-page=1&select=id", "quote": "\"count\":301641595", "pattern": "\"count\"\\s*:\\s*(\\d+)"},
     "kosmos_price": {"value": 200, "url": "https://edisonscientific.com/news/announcing-kosmos", "quote": "launching it at $200/run", "checked": "2026-12-28"},
     "kosmos_run": {"value": 1500, "url": "https://edisonscientific.com/news/announcing-kosmos", "quote": "run involves reading 1500 papers", "checked": "2026-12-28"},
-    "syntheos_price": {"value": 0, "url": "/pricing", "quote": "Run Syntheos on your own machine without a subscription.", "checked": "2026-12-28"},
+    "syntheos_price": {"value": 0, "url": "/pricing", "quote": "The comparison describes the currently available local application, which remains free to run.", "checked": "2026-12-29"},
     "syntheos_run": {"value": 80, "url": "", "quote": "Our code, ResearchRun.java: limit(deep ? 80 : 50)", "checked": "2026-12-28"}
   },
   "rivals": ["Elicit", "Undermind", "Consensus", "Rayyan", "Covidence", "Kosmos"],
@@ -39,8 +39,8 @@
     {"name": "Undermind", "url": "https://www.undermind.ai/", "best": "Finding papers. It says a search stops after about 2.5 minutes on average and reports higher recall than general agents.", "ours": "Screening, extraction with quotes, and the protein tools after the search is done.", "pick": "finding every relevant paper matters more than what you do with them next."},
     {"name": "Consensus", "url": "https://consensus.app/", "best": "Quick cited answers over an index it puts at 400 million papers or more.", "ours": "Written screening criteria, an extraction table and protein structures.", "pick": "you want a fast answer to one question."},
     {"name": "Rayyan", "url": "https://www.rayyan.ai/", "best": "Team screening, with conflict resolution, PRISMA diagrams and a mobile app.", "ours": "Built-in literature search, cited reports and protein structures.", "pick": "several people need to screen the same references, including on phones."},
-    {"name": "Covidence", "url": "https://www.covidence.org/", "best": "Formal systematic reviews with independent dual screening and supporting text for suggestions.", "ours": "Search, cited reports and protein tools, at no subscription cost.", "pick": "your review has to follow a strict two-reviewer method."},
-    {"name": "Kosmos", "url": "https://edisonscientific.com/news/announcing-kosmos", "best": "Long autonomous runs: it says one run reads 1,500 papers and runs analysis code.", "ours": "You watch and check each step, open the protein, and pay nothing per run.", "pick": "you want an agent to work through a large analysis on its own."}
+    {"name": "Covidence", "url": "https://www.covidence.org/", "best": "Formal systematic reviews with independent dual screening and supporting text for suggestions.", "ours": "Search, cited reports and protein tools, at no subscription cost today.", "pick": "your review has to follow a strict two-reviewer method."},
+    {"name": "Kosmos", "url": "https://edisonscientific.com/news/announcing-kosmos", "best": "Long autonomous runs: it says one run reads 1,500 papers and runs analysis code.", "ours": "You watch and check each step, open the protein, and pay nothing per run today.", "pick": "you want an agent to work through a large analysis on its own."}
   ],
   "protein": [
     {"name": "Tamarind Bio", "url": "https://app.tamarind.bio/", "quote": "AI literature review - search, read, and summarize 11M+ papers", "text": "Many structure and stability models, including ddG scoring, plus a literature review tool. Stronger than us on model choice."},

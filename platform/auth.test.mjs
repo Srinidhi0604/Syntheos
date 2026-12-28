@@ -207,7 +207,9 @@ test('sign-in forms and redirects preserve the workspace and gate private APIs',
     assert.equal(r.status,303);
     assert.equal(new URL(r.headers.get('location'),base).searchParams.get('next'),path);
   }
-  for(const path of ['/','/pricing','/login','/login/','/app/workpad'])assert.equal((await visit(base,path)).status,200,path);
+  for(const path of ['/login','/login/','/app/workpad'])assert.equal((await visit(base,path)).status,200,path);
+  // Public, but rendered by the core: with no core running they answer 503, not a sign-in redirect.
+  for(const path of ['/','/pricing'])assert.equal((await visit(base,path)).status,503,path);
   const login=await visit(base,'/login?next=/app/workpad',c);
   assert.equal(login.status,303);
   assert.equal(login.headers.get('location'),'/app/workpad');
