@@ -1,6 +1,9 @@
 import topology from '../src/main/resources/static/workpad-topology.js';
 import {projectApi,projectExists} from './projects.mjs';
 import {projectAccess} from './project-access.mjs';
+import {withAuth} from './session.mjs';
+import {orgs} from './orgs.mjs';
+import {sharedBoards} from './shared-boards.mjs';
 import {ocr as recognize} from './ocr.mjs';
 import {servePage} from './pages.mjs';
 import {crossSite} from './same-site.mjs';
@@ -21,6 +24,9 @@ db.exec(`PRAGMA journal_mode=WAL;
 const latest=db.prepare('SELECT * FROM board WHERE project=? ORDER BY revision DESC LIMIT 1');
 const insert=db.prepare('INSERT INTO board VALUES(?,?,?,?)');
 const access=projectAccess(db);
+const organisations=orgs(db);
+await organisations.seed();
+const shared=sharedBoards(db,{latest,insert,membership:organisations.membership});
 function json(res,status,value){
   res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});
   res.end(JSON.stringify(value));
@@ -88,6 +94,13 @@ async function handle(req,res){
   try{decoded=decodeURIComponent(path)}catch{return json(res,400,{})}
   // Match project routes before proxying. Spring also resolves path segments and matrix parameters.
   const normalized=posix.normalize(decoded.replaceAll('\\','/').replace(/;[^/]*/g,'')).replace(/(.)\/$/,'$1');
+  if(/^\/api\/shared-boards(?:\/|$)/.test(normalized)||/^\/api\/orgs\/[^/]+\/boards(?:\/|$)/.test(normalized))
+    return shared.handle(req,res,normalized,json);
+  if(/^\/api\/orgs(?:\/|$)/.test(normalized)){
+    if(await organisations.handle(req,res,normalized,json))return;
+    req.resume();
+    return json(res,404,{error:'Organization route unavailable.'});
+  }
   if(normalized==='/api/projects/join')return access.join(req,res,json);
   const status=normalized.match(/^\/api\/projects\/([0-9a-f-]{36})\/access$/i);
   if(status&&req.method==='GET'){
@@ -148,7 +161,9 @@ async function handle(req,res){
   res.on('close',()=>upstream.destroy());
   req.pipe(upstream);
 }
-http.createServer((req,res)=>handle(req,res).catch(err=>{
+const server=http.createServer(withAuth((req,res)=>handle(req,res).catch(err=>{
   console.error('Gateway request failed',err.code||err.name);
   if(!res.headersSent)json(res,503,{error:'Service unavailable'});else res.destroy();
-})).listen(Number(process.env.PORT||8080),process.env.BIND||'127.0.0.1');
+})));
+server.on('upgrade',shared.upgrade);
+server.listen(Number(process.env.PORT||8080),process.env.BIND||'127.0.0.1');

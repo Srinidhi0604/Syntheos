@@ -159,6 +159,23 @@ Open [Topology Studio](http://localhost:8080/app/workpad) to import a public str
 
 Run `node --test tools/check-workpad-topology.cjs` for the diagram tests.
 
+### Shared Workpad boards
+
+1. Open [Sign in](http://localhost:8080/login). Create an account with your email and a password of 12–128 characters, then use those credentials to sign in. The workspace menu in the sidebar signs you out.
+2. In **Team & usage**, enter a name and password under **Organizations** to create one. The creator is its owner. To invite someone, have them create an account, then enter that email in **Add member**. Alternatively, give them the organization ID and password so they can sign in and select **Join organization**.
+3. Under **Shared Workpad boards**, create a board or open one from the selected organization. You can also create and open shared boards from Workpad. Send the board link to teammates who belong to the organization.
+4. Open the same board in two signed-in browsers to see live diagram and ink edits, collaborators' cursors, and connection status. Shared boards survive reloads and restarts. Open Workpad without a shared board for your browser-local draft.
+
+For a seeded local demo, put these example settings in a local Compose `.env` file (or set them in the shell that launches Compose), then run `docker compose up -d --build --wait`. The gateway seeds the owner and organization when the organization ID is first configured.
+
+```dotenv
+SYNTHEOS_DEMO_OWNER_EMAIL=demo-owner@example.com
+SYNTHEOS_DEMO_OWNER_PASSWORD=demo-owner-workpad-2026
+SYNTHEOS_DEMO_ORG_PASSWORD=demo-org-workpad-2026
+```
+
+Sign in as `demo-owner@example.com` with `demo-owner-workpad-2026`. The seeded organization is **Syntheos Demo Lab**. Its ID is `79a003a5-54d6-4c16-9000-25ddac7a1c8f` and its join password is `demo-org-workpad-2026`. Set your own passwords for ongoing use. You can set `SYNTHEOS_DEMO_ORG_ID` and `SYNTHEOS_DEMO_ORG_NAME` before seeding to choose a different ID and name.
+
 ### The goal
 
 **Make the loop unlimited.** A researcher should be able to propose any structure, have Syntheos check whether it already exists in AlphaFold DB or the PDB, and then carry that same structure forward into every test that decides whether the hypothesis is any good: what the proposed changes do, what they buy, how thermal stability moves, whether the active site survives.
@@ -739,7 +756,7 @@ Two further checks need a running app holding the 101-paper corpus: `tools/valid
 
 ## Security and privacy
 
-- **No authentication, authorization or CSRF protection.** The member list at `/admin` is only a roster.
+- **Local gateway sign-in and organization permissions.** The gateway verifies email and password, uses an HTTP-only SameSite session cookie, checks origins for writes and WebSocket connections, and restricts shared boards to their organization's members. Email registration is local and does not verify control of the mailbox. The standalone Spring compatibility service relies on the trusted local network.
 - **The server listens on this machine only** (`server.address=127.0.0.1` in `application.properties`). Keep it that way: the port trusts the `X-Syntheos-User` header that the gateway sets, so anyone who can reach it directly can read and edit anyone's notes and runs. Compose overrides the address for the container network, where only the gateway can reach it.
 
 - With a hosted provider, questions and paper excerpts, including uploaded PDFs, are sent to that provider.

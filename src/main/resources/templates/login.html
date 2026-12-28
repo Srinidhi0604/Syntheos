@@ -5,17 +5,16 @@
 <form class="side enter" method="post" action="/api/auth/email/enter" aria-labelledby="inTitle">
 <h1 id="inTitle">Welcome back.</h1><p class="sub">Sign in to your workspace.</p>
 <label for="inEmail">Email address</label><input id="inEmail" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required>
-<label for="inPass">Password</label><input id="inPass" name="password" type="password" autocomplete="current-password" placeholder="••••••••••" required>
+<label for="inPass">Password</label><input id="inPass" name="password" type="password" autocomplete="current-password" placeholder="••••••••••" maxlength="128" required>
 <p class="note" role="alert"></p>
 <button class="go" type="submit"><span>Sign in</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
 <p class="swap">New to Syntheos?<button type="button" data-to="up">Create an account</button></p>
 </form>
 
-<form class="side create" method="post" action="/api/auth/email/enter" aria-labelledby="upTitle" inert>
-<input type="hidden" name="mode" value="up">
+<form class="side create" method="post" action="/api/auth/email/register" aria-labelledby="upTitle" inert>
 <h1 id="upTitle">Create account</h1><p class="sub">Let's get you started.</p>
 <label for="upEmail">Email address</label><input id="upEmail" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="254" required>
-<label for="upPass">Password</label><input id="upPass" name="password" type="password" autocomplete="new-password" required>
+<label for="upPass">Password</label><input id="upPass" name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required>
 <p class="note" role="alert"></p>
 <button class="go" type="submit"><span>Create account</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></button>
 <p class="swap">Already a member?<button type="button" data-to="in">Sign in</button></p>

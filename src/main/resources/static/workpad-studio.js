@@ -110,7 +110,7 @@ const WorkpadStudio=(()=>{
       }
     }
   }
-  function create({st,commit,setTool,save,bbox}){
+  function create({st,commit,setTool,save,bbox,editable,isShared}){
     const root=$('topology'),wrap=$('canvasWrap'),scroller=$('diagramScroll'),status=$('importStatus');
     const graph=()=>st.topology,nodes=()=>graph().nodes;
     let active='',linking='',drag=null,previous,previousItems,model=null,cached='',ticket=0,meta=null,ready=false;
@@ -143,7 +143,9 @@ const WorkpadStudio=(()=>{
     $('resetPreview').onclick=()=>{select('');viewer.reset()};
     function draw(list=nodes()){paint(root,list,active,true)}
     function inspect(){
-      const body=$('inspectorBody'),n=current();body.replaceChildren();
+      const body=$('inspectorBody'),n=current();
+      if(isShared&&n&&document.activeElement?.dataset.blockLabel===n.id)return;
+      body.replaceChildren();
       if(!n){
         body.append(el('p','hint',nodes().length?'Select a block to rename, reclassify or link it. Drag to move.':'Pick a block or a motif. Use Select to move it, or Pen to draw.'));
         return;
@@ -151,8 +153,10 @@ const WorkpadStudio=(()=>{
       const caption=n.ref?n.ref.kind+' \u00b7 '+n.ref.start+' \u2013 '+n.ref.end:n.ends?'SSBOND \u00b7 '+n.ends.join(' / '):'Schematic annotation';
       body.append(el('p','hint',caption));
       const name=el('input');name.value=n.label;name.maxLength=80;name.setAttribute('aria-label','Block label');
+      name.dataset.blockLabel=n.id;
       name.onchange=()=>change({label:name.value.trim()||T.kinds[n.kind]});
       name.onkeydown=e=>{if(e.key==='Enter')name.blur()};
+      if(isShared)name.onblur=()=>requestAnimationFrame(()=>{if(name.isConnected)inspect()});
       const row=el('div','ts-row'),actions=el('div','ts-row');
       body.append(name,row,actions);
       for(const [kind,label] of Object.entries(T.kinds)){
@@ -244,11 +248,11 @@ const WorkpadStudio=(()=>{
       if(e.button!==0)return;
       const id=e.target.closest('[data-node]')?.dataset.node||'',connecting=!!linking;
       pick(id);
-      if(!id||connecting)return;
+      if(!id||connecting||!editable())return;
       const [x,y]=point(e);
       const node=current();
       const group=nodes().filter(n=>n===node||node.kind==='domain'&&Math.abs(n.x-node.x)<98&&Math.abs(n.y-node.y)<74);
-      drag={x,y,node,group};root.setPointerCapture(e.pointerId);
+      drag={x,y,group,positions:new Map()};root.setPointerCapture(e.pointerId);
     };
     root.onpointermove=e=>{
       if(!drag)return;
@@ -257,11 +261,13 @@ const WorkpadStudio=(()=>{
       const snap=v=>Math.round(v/5)*5;
       const dx=Math.max(...drag.group.map(a=>(a.kind==='domain'?103:60)-a.x),snap(x-drag.x));
       const dy=Math.max(...drag.group.map(a=>(a.kind==='domain'?78:43)-a.y),snap(y-drag.y));
-      drag.list=nodes().map(a=>drag.group.includes(a)?{...a,x:a.x+dx,y:a.y+dy}:a);
-      draw(drag.list);
+      drag.positions=new Map(drag.group.map(a=>[a.id,{x:a.x+dx,y:a.y+dy}]));
+      draw(dragged(drag.positions));
     };
-    root.onpointerup=()=>{const list=drag?.list;drag=null;if(list)update(list)};
-    root.onpointercancel=()=>{drag=null;draw()};
+    function dragged(positions){return nodes().map(n=>positions.has(n.id)?{...n,...positions.get(n.id)}:n)}
+    function cancelDrag(){if(drag){drag=null;draw()}linking=''}
+    root.onpointerup=()=>{const positions=drag?.positions;drag=null;if(positions?.size)update(dragged(positions))};
+    root.onpointercancel=cancelDrag;
     root.onkeydown=e=>{
       const id=e.target.closest('[data-node]')?.dataset.node;
       if(id&&['Enter',' '].includes(e.key)){e.preventDefault();pick(id)}
@@ -336,6 +342,7 @@ const WorkpadStudio=(()=>{
       }
     }
     async function open(q,requested){
+      if(!editable())return;
       closeHits();
       const token=++ticket;
       const original=graph().nodes;
@@ -359,6 +366,7 @@ const WorkpadStudio=(()=>{
         }
         const result=await coordinates(s);
         if(token!==ticket)return;
+        if(!editable())throw Error('Wait for the shared board to reconnect, then retry the import.');
         s={...s,chain:s.chain??result.model.chains.keys().next().value};
         const imp=T.fromRecords(result.model,s.chain,uid);
         imp.nodes=T.layout(imp.nodes,result.model,s.chain,layout.value==='spatial');
@@ -420,8 +428,15 @@ const WorkpadStudio=(()=>{
       }
       $('claimStatus').textContent=target&&!valid?'Check the target ID.':!valid?'Link a PDB or UniProt ID for Protein Lab.':'Review the question before starting research.';
     }
-    // Treat a text edit as one undo step and keep each keystroke in the browser draft.
+    // Treat a text edit as one undo step. Shared fields publish when the edit is finished.
     for(const id of fields){
+      if(isShared){
+        $(id).onchange=()=>{
+          if($(id).value!==graph()[id])commit(st.items,{...graph(),[id]:$(id).value});
+        };
+        $(id).onblur=()=>{$(id).value=graph()[id]};
+        continue;
+      }
       let editing=false;
       $(id).onblur=()=>{editing=false};
       $(id).oninput=()=>{
@@ -440,10 +455,10 @@ const WorkpadStudio=(()=>{
       const height=list.reduce((h,n)=>Math.max(h,n.y+116),Math.max(405,bounds?bounds.y+bounds.h:0));
       wrap.style.minWidth=width+'px';wrap.style.minHeight=height+'px';
       $('padEmpty').hidden=!!(st.items.length||list.length);
-      for(const id of fields)if($(id).value!==g[id])$(id).value=g[id];
+      for(const id of fields)if($(id).value!==g[id]&&(!isShared||document.activeElement!==$(id)))$(id).value=g[id];
       links();
       if(!current())active=linking='';
-      draw();inspect();
+      draw(drag?.positions.size?dragged(drag.positions):list);inspect();
       if(cached!==JSON.stringify(g.source)){
         if(cached!=='')query.value=g.source?.pdb||g.source?.acc||'';
         sync(g.source);
@@ -492,7 +507,7 @@ const WorkpadStudio=(()=>{
         }));
       }
     }
-    return {render,beautify,open,png,correct};
+    return {render,beautify,open,png,correct,cancelDrag};
   }
   return {create};
 })();

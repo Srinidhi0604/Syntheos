@@ -33,6 +33,19 @@
 #topology g[data-node]:focus-visible{outline:2px dashed var(--accent)}
 #topology g[data-node]:active{cursor:grabbing}
 #canvasWrap:not([data-tool=select]) #topology{pointer-events:none;z-index:0}
+#sharedCursors{position:absolute;inset:0;z-index:9;pointer-events:none}
+.wp-share-cursor{position:absolute;white-space:nowrap;font-size:11px;font-weight:700;line-height:1.2;background:rgba(255,255,255,.92);border-radius:3px;padding:0 3px 2px 0}
+.wp-share-cursor::before{display:block;content:"";width:9px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 75%,52% 78%,27% 100%)}
+.wp-share-status{align-self:center;font-size:12px;font-weight:650}
+.wp-share-status[data-state=connected]{color:var(--accent)}
+.wp-share label{display:block;margin:.4rem 0}
+.wp-share label select,.wp-share .ts-row select,.wp-share form input{min-width:0;flex:1}
+.wp-share label select{width:100%}
+.wp-share form{margin-top:.4rem}
+.wp-share a.btn:not([href]){display:none}
+#sharedOnline{list-style:none;margin:.3rem 0 .5rem;padding:0;display:flex;flex-wrap:wrap;gap:.3rem .7rem}
+#sharedOnline li{font-size:12px}
+#sharedOnline li::before{content:"";display:inline-block;width:.55em;height:.55em;margin-right:.35em;border-radius:50%;background:var(--peer)}
 .wp-label-input,#shapeOverlay{z-index:4}
 #shapeOverlay button{pointer-events:auto;cursor:pointer;font:inherit;border:1px solid #d9e8e0;color:#14625c;background:#fff}
 #padEmpty{z-index:3;inset:0;display:grid;align-content:center;justify-items:center;gap:10px;color:#5a706e}

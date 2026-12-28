@@ -66,14 +66,14 @@ Configure the gateway for one existing Protein Lab project. Open the saved proje
 
 Keep the password out of tracked files and pass it only to the gateway. The project, history, boards, and review routes for the configured UUID require a project grant. Other project UUIDs retain their existing behavior. Serve protected projects through the gateway and keep the Spring core internal.
 
-Each collaborator signs in with their email, then opens Protein Lab and selects **Join Project**. Each new session needs to join again. A fallback cookie or a new session created for the same email carries no project grant.
+Each collaborator signs in with their email, then opens Protein Lab and selects **Join Project**. Each new session needs to join again.
 
 For future collaboration code, `GET /api/projects/{uuid}/access` returns `userId`, `displayName`, `projectId`, and `hasAccess` for the current verified session. Gateway code can use the same `projectAccess.context(req, id)` check. The gateway's `workspace.sqlite` under `PLATFORM_DATA` stores durable associations in `project_membership` with columns `user_id`, `project_id`, and `authenticated_at`. Membership records show who joined. Current access also requires a grant tied to the active personal session.
 
 ## Local email sign-in
 
-The sign-in page accepts a formatted email address and any nonempty password. The password is not verified or stored, and the email does not prove account ownership. This mode is for local use. Use the same email to return to existing workspace data under that email.
+Create an account with an email and a password of 12–128 characters. The gateway uses Better Auth's scrypt password hashing and checks its SQLite session store on authenticated requests. Accounts created through this form get a new workspace identity. Data from the former passwordless demo form remains under its original identity.
 
-The sidebar's **Local workspace** menu displays the active account name. Each distinct email maps to its own user ID. Future collaboration code can use the ID and project access status rather than the display name to identify participants.
+The sidebar's **Local workspace** menu displays the active account and provides sign-out. Shared Workpad boards use organization membership tied to the account ID. See [Shared Workpad boards](../README.md#shared-workpad-boards) for local demo credentials and setup.
 
-Previously created username/password accounts retain their own database and authentication endpoints under `/api/auth/personal/`. Signing in through the email form creates or opens the separate local email identity.
+Previously created username/password accounts keep their stored credentials and identity. Sign in with `USERNAME@accounts.syntheos.local` and the established password, or use the existing endpoints under `/api/auth/personal/`.
