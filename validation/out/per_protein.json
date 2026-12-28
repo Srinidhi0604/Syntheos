@@ -1,0 +1,87 @@
+{
+ "chains": [
+  {
+   "n": 12,
+   "protein": "3c2iA",
+   "rho": -0.125874
+  },
+  {
+   "n": 51,
+   "protein": "2jieA",
+   "rho": 0.023258
+  },
+  {
+   "n": 27,
+   "protein": "1g3pA",
+   "rho": 0.075443
+  },
+  {
+   "n": 20,
+   "protein": "1o6xA",
+   "rho": 0.161776
+  },
+  {
+   "n": 13,
+   "protein": "1a7vA",
+   "rho": 0.247935
+  },
+  {
+   "n": 31,
+   "protein": "3dv0I",
+   "rho": 0.453894
+  },
+  {
+   "n": 29,
+   "protein": "2wqgA",
+   "rho": 0.476582
+  },
+  {
+   "n": 17,
+   "protein": "2pr5A",
+   "rho": 0.552148
+  },
+  {
+   "n": 17,
+   "protein": "1n88A",
+   "rho": 0.552487
+  },
+  {
+   "n": 68,
+   "protein": "2ptlA",
+   "rho": 0.572511
+  },
+  {
+   "n": 11,
+   "protein": "1fxaA",
+   "rho": 0.645455
+  },
+  {
+   "n": 50,
+   "protein": "1divA",
+   "rho": 0.697193
+  },
+  {
+   "n": 49,
+   "protein": "1guaB",
+   "rho": 0.731633
+  },
+  {
+   "n": 46,
+   "protein": "2hbbA",
+   "rho": 0.746762
+  },
+  {
+   "n": 13,
+   "protein": "1ft8A",
+   "rho": 0.906593
+  }
+ ],
+ "chains_shown": 15,
+ "chains_total": 94,
+ "median_rho": 0.552148,
+ "min_variants": 10,
+ "note": "only chains with at least 10 variants are scored; the rest are too small for a correlation to mean anything",
+ "positive": 14,
+ "variants_shown": 454,
+ "variants_total": 669
+}

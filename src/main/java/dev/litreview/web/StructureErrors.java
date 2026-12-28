@@ -23,6 +23,7 @@ public class StructureErrors {
     @ExceptionHandler(MutationProposer.AiUnavailable.class) ResponseEntity<?> noAi(MutationProposer.AiUnavailable e){return reply(503,e.getMessage());}
     @ExceptionHandler(MutationService.NoScores.class) ResponseEntity<?> noScores(MutationService.NoScores e){return reply(404,e.getMessage());}
     @ExceptionHandler(dev.litreview.service.ClaimGraphService.Unknown.class) ResponseEntity<?> unknownProtein(dev.litreview.service.ClaimGraphService.Unknown e){return reply(404,e.getMessage());}
+    @ExceptionHandler(FoldService.NoKey.class) ResponseEntity<?> noKey(FoldService.NoKey e){return reply(503,e.getMessage());}
     @ExceptionHandler(FoldService.Busy.class) ResponseEntity<?> busy(FoldService.Busy e){return reply(429,e.getMessage());}
     @ExceptionHandler(ProteinSources.Unavailable.class) ResponseEntity<?> unavailable(){return reply(503,"The structure service did not answer. Try again in a moment.");}
 

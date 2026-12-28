@@ -110,7 +110,7 @@ test('the candidate table shows the ESM-2 log-likelihood ratio and says it is no
   assert.ok(/<th>ESM-2 LLR<br><small>not in composite<\/small><\/th>/.test(html),'the column is headed and labelled unweighted');
   assert.ok(/fmt\(m\.esm_llr,'num'\)/.test(page),'the column reads the scorecard value');
   const heads=html.split('id="candBody"')[0].split('<thead>').pop().match(/<th>/g).length;
-  assert.equal(heads,12,'the heading row has one cell for each cell renderTable writes');
+  assert.equal(heads,13,'the heading row has one cell for each cell renderTable writes');
 });
 
 test('each page loads its logic module before its page script, so the page never reaches for an undefined helper',()=>{

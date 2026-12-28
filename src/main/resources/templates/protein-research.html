@@ -100,12 +100,12 @@
 </details></div>
 <aside id="labSide" class="paper">
 <div id="labTabs" role="tablist" aria-label="Workspace panels">
-<button role="tab" aria-controls="labModel">3D Structure View</button>
-<button role="tab" aria-controls="labPapers">Phase Literature</button>
-<button role="tab" aria-controls="labPins">Pinned Annotations</button>
-<button role="tab" aria-controls="labFile">My PDB</button>
+<button role="tab" id="tabLabModel" aria-controls="labModel">3D Structure View</button>
+<button role="tab" id="tabLabPapers" aria-controls="labPapers">Phase Literature</button>
+<button role="tab" id="tabLabPins" aria-controls="labPins">Pinned Annotations</button>
+<button role="tab" id="tabLabFile" aria-controls="labFile">My PDB</button>
 </div>
-<section id="labModel" role="tabpanel">
+<section id="labModel" role="tabpanel" aria-labelledby="tabLabModel">
 <strong id="modelLabel">No target</strong>
 <div id="structureControls" hidden>
 <div class="source-grid">
@@ -120,7 +120,7 @@
 <p class="v-key"><span class="ss-helix">Helix</span> &middot; <span class="ss-sheet">Sheet</span> &middot; Coil &middot; Yellow outline = selection</p>
 <div id="selectedLabel"></div>
 </section>
-<section id="labFile" role="tabpanel" hidden>
+<section id="labFile" role="tabpanel" aria-labelledby="tabLabFile" hidden>
 <h3>Project reference</h3>
 <p>Open a private preview in all five stages. The first model stays in this browser tab and is excluded from project saves.</p>
 <button type="button" class="btn" id="previewFile">Load local .pdb file</button>
@@ -129,8 +129,8 @@
 <div class="v-row"><button class="btn" id="fileReset">Reset</button><button class="btn" id="fileRemove">Detach reference</button></div>
 <p class="v-help">Previously saved references remain part of project history.</p>
 </section>
-<section id="labPins" role="tabpanel" hidden></section>
-<section id="labPapers" role="tabpanel" hidden>
+<section id="labPins" role="tabpanel" aria-labelledby="tabLabPins" hidden></section>
+<section id="labPapers" role="tabpanel" aria-labelledby="tabLabPapers" hidden>
 <section id="desk"  class="paper desk" hidden aria-label="Scientific review"></section>
 <section id="trace" class="paper" hidden>
 <div class="line"><div><small>RECORD CONNECTIONS</small><h3>Trace an observation</h3></div>

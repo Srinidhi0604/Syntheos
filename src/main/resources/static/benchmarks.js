@@ -73,10 +73,13 @@ const num=BenchmarkExplorer.num;
 const plot=BenchmarkExplorer.create(pick);
 const add=(p,tag,cls,text)=>{const n=el(tag,cls,text);p.append(n);return n};
 const buttons=[...document.querySelectorAll('.bench-tabs button')];
+let accuracyDrawn=false;
 function tab(index){
   buttons.forEach((b,i)=>{
     const on=i===index;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1;
     $(b.getAttribute('aria-controls')).hidden=!on;
+    // The measurements are fetched the first time their tab opens, so they never compete with the structure viewer.
+    if(on&&b.getAttribute('aria-controls')==='accuracyView'&&!accuracyDrawn){accuracyDrawn=true;ChanceLine.mount($('accuracyRoot'))}
   });
   viewer?.resize();
 }
@@ -84,7 +87,7 @@ buttons.forEach((b,i)=>{
   b.onclick=()=>tab(i);
   b.onkeydown=e=>{
     if(!['ArrowLeft','ArrowRight'].includes(e.key))return;
-    e.preventDefault();const j=(i+(e.key==='ArrowRight'?1:3))%4;tab(j);buttons[j].focus();
+    e.preventDefault();const j=(i+(e.key==='ArrowRight'?1:buttons.length-1))%buttons.length;tab(j);buttons[j].focus();
   };
 });
 function search(open){
@@ -460,12 +463,14 @@ function renderTable(run){
   const body=$('candBody');body.replaceChildren();
   const cards=run.scorecards||[];
   $('candEmpty').hidden=cards.length>0;
+  if(run.ranking&&run.ranking.note)$('rankingNote').textContent=run.ranking.note;
   cards.forEach((card,index)=>{
     const m=card.metrics||{};
     const row=el('tr',index===0?'top':null);
     const cells=[
       [String(index+1),''],
       [card.mutation,'mut'],
+      [fmt(card.predicted_ddg_kcal_mol,'num')+(card.predicted_ddg_kcal_mol!=null&&card.prediction_model&&card.prediction_model.typical_error_kcal!=null?' \u00b1 '+card.prediction_model.typical_error_kcal:''),card.predicted_ddg_kcal_mol==null?'':(card.predicted_ddg_kcal_mol>=0?'good':'bad')],
       [fmt(m.composite_score_100!==undefined?m.composite_score_100:card.composite_score_100,'n'),''],
       [fmt(m.ddG_kcal_mol,'num'),m.ddG_kcal_mol<=0?'good':'bad'],
       [fmt(m.predicted_dTm_C,'num'),m.predicted_dTm_C>0?'good':(m.predicted_dTm_C<0?'bad':'')],
@@ -778,5 +783,6 @@ document.addEventListener('DOMContentLoaded',()=>{
     }
   }
   loadRuns(true);
+  if(query.get('view')==='accuracy')tab(buttons.findIndex(b=>b.getAttribute('aria-controls')==='accuracyView'));
 });
 })();

@@ -65,7 +65,7 @@ All routes are GET and are forwarded by the gateway. Errors use `{"message": "..
    - Predictions: selector for multiple models (`Model v… · provider · identifier`), metadata, then raw coordinates text, then draw.
    - PDB remains available through the legacy source switch and selector.
 3. Loading/error states: lookup failure, metadata unavailable, coordinates unavailable, viewer failure (WebGL/file/draw) and PAE load failure each show a specific message with retry where useful.
-4. Source badges state prediction/experimental origin (`AlphaFold DB — predicted`, `RCSB PDB — experimental`, or `Predicted by ESMFold (not AlphaFold DB)`).
+4. Source badges state prediction/experimental origin (`AlphaFold DB — predicted`, `RCSB PDB — experimental`, or `Predicted by ESMFold2 (not AlphaFold DB)`).
 5. Facts show provider, model/version, modelled range, mean pLDDT (labelled as prediction confidence, not stability), PAE state, coordinate/cache state, retrieval time and AlphaFold provenance link.
 6. Confidence panel: line/scatter plot of per-residue pLDDT with band background, mean/residue count and a live readout (sequence position, PDB residue, chain, residue, pLDDT and band). Hover/click/keyboard selection stays synchronised with the sequence strip and 3D highlight. The legend shows band shares when confidence colouring is active.
 7. PAE panel:

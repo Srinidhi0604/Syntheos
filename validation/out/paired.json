@@ -1,0 +1,165 @@
+{
+ "gap_is": "Syntheos minus the tool",
+ "n_boot": 1000,
+ "seed": 0,
+ "tally": {
+  "indistinguishable": 18,
+  "syntheos_better": 1,
+  "syntheos_worse": 0
+ },
+ "tools": [
+  {
+   "gap": 0.135912,
+   "hi": 0.288171,
+   "lo": 0.037279,
+   "n": 669,
+   "tool": "MuPro",
+   "verdict": "syntheos_better"
+  },
+  {
+   "gap": 0.108481,
+   "hi": 0.298009,
+   "lo": -0.080036,
+   "n": 667,
+   "tool": "FoldX",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": 0.045135,
+   "hi": 0.193094,
+   "lo": -0.071031,
+   "n": 669,
+   "tool": "I-Mutant3.0-Seq",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": 0.03717,
+   "hi": 0.143065,
+   "lo": -0.054964,
+   "n": 667,
+   "tool": "I-Mutant3.0",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": 0.03717,
+   "hi": 0.143065,
+   "lo": -0.054964,
+   "n": 667,
+   "tool": "SAAFEC-Seq",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": 0.028524,
+   "hi": 0.113239,
+   "lo": -0.041278,
+   "n": 669,
+   "tool": "mCSM",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": 0.018102,
+   "hi": 0.135743,
+   "lo": -0.076752,
+   "n": 669,
+   "tool": "ThermoNet",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": 0.017635,
+   "hi": 0.170831,
+   "lo": -0.116793,
+   "n": 669,
+   "tool": "Dynamut",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.000672,
+   "hi": 0.109815,
+   "lo": -0.109687,
+   "n": 669,
+   "tool": "SDM",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.024596,
+   "hi": 0.058035,
+   "lo": -0.08946,
+   "n": 669,
+   "tool": "DUET",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.02505,
+   "hi": 0.05542,
+   "lo": -0.095237,
+   "n": 666,
+   "tool": "PremPS",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.025562,
+   "hi": 0.069408,
+   "lo": -0.092398,
+   "n": 666,
+   "tool": "PopMusic",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.035945,
+   "hi": 0.105463,
+   "lo": -0.123246,
+   "n": 667,
+   "tool": "DDGun3D",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.040101,
+   "hi": 0.087308,
+   "lo": -0.129022,
+   "n": 669,
+   "tool": "ACDC-NN-Seq",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.041961,
+   "hi": 0.103308,
+   "lo": -0.139535,
+   "n": 642,
+   "tool": "DDGun",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.047868,
+   "hi": 0.038999,
+   "lo": -0.107624,
+   "n": 667,
+   "tool": "INPS3D",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.04906,
+   "hi": 0.059562,
+   "lo": -0.129021,
+   "n": 669,
+   "tool": "INPS-Seq",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.0626,
+   "hi": 0.061381,
+   "lo": -0.141874,
+   "n": 669,
+   "tool": "ACDC-NN",
+   "verdict": "indistinguishable"
+  },
+  {
+   "gap": -0.072023,
+   "hi": 0.043462,
+   "lo": -0.168158,
+   "n": 669,
+   "tool": "MAESTRO",
+   "verdict": "indistinguishable"
+  }
+ ],
+ "versus": "Syntheos geometry + ESM-2, linear (trained off-S669)"
+}

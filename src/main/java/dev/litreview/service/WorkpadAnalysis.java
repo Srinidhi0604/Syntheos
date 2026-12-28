@@ -109,18 +109,18 @@ public class WorkpadAnalysis {
     }
 
     // Why no fold is possible at all, wired in or not: true for every unavailable path, so both state it.
-    private static final String FOLD_RETIRED="The public ESMFold endpoint this app folds with (api.esmatlas.com) has been retired and answers HTTP 410. It was replaced by ESMFold2, which needs a Biohub API key, so folding is unavailable here until that is wired up.";
+    private static final String FOLD_RETIRED="Folding uses ESMFold2 through the Biohub API, which needs an account and a BIOHUB_API_KEY. The older public ESM Atlas endpoint was retired (HTTP 410). With no key, or if Biohub does not answer, there is no prediction.";
     private static final Link FOLD_DOCS=new Link("ESMFold2 API docs","https://docs.biohub.ai/api/protein/models/fold");
 
     private Step foldStep(String sequence){
-        String id="fold",title="Predicted fold (ESMFold)";
+        String id="fold",title="Predicted fold (ESMFold2)";
         if(sequence==null)return new Step(id,title,UNAVAILABLE,"Needs a valid sequence; none was read from the sketch.","",List.of());
         if(folds==null)return new Step(id,title,UNAVAILABLE,
-            "No prediction, and no confidence to report: the public ESMFold endpoint this app folds with was retired upstream.",FOLD_RETIRED,List.of(FOLD_DOCS));
+            "No prediction, and no confidence to report: no fold was run (no Biohub key is set, or the service did not answer).",FOLD_RETIRED,List.of(FOLD_DOCS));
         try{
             FoldService.Fold f=folds.fold(sequence);
             return new Step(id,title,DONE,
-                "ESMFold predicted a structure of "+f.length()+" residues with mean pLDDT "+f.meanConfidence()+" of 100 ("+MutationService.bandOf(f.meanConfidence())+" confidence).",
+                "ESMFold2 predicted a structure of "+f.length()+" residues with mean pLDDT "+f.meanConfidence()+" of 100 ("+MutationService.bandOf(f.meanConfidence())+" confidence).",
                 "Measured over the alpha carbons of the returned model.",
                 List.of(new Link("Fold and view in 3D","/app/proteins")));
         }catch(RuntimeException e){

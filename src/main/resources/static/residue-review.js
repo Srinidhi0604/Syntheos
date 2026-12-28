@@ -322,7 +322,7 @@ window.ResidueReview=(()=>{
       modelId:s.source==='af'?(s.selectedModelId||s.accession):''};
     $('searchTools').hidden=true;$('inspect').hidden=false;$('inspect').parentNode.scrollTop=0;
     $('dismissReview').onclick=dismiss;
-    $('modelRef').textContent=({af:'Predicted',pdb:'PDB',fold:'ESMFold'})[s.source]+' / '+(model||'Temporary model');
+    $('modelRef').textContent=({af:'Predicted',pdb:'PDB',fold:'ESMFold2'})[s.source]+' / '+(model||'Temporary model');
     $('siteName').textContent=letter+residue+(end?'–'+range.at(-1).letter+end:'')+' · Chain '+(chain||'—');
     $('siteMetric').textContent=confidence||'Structure numbering';
     const d=drafts.get(key)||{};

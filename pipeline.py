@@ -654,6 +654,101 @@ def _run_behavioral_pipeline(ctx, passing, scorecards, limit=5):
     return behavioral
 
 
+MAX_GATE_VARIANTS = 10
+
+
+def run_gate(pdb_id, chain_id, variants, catalytic_sites):
+    """The geometry gate and the measured features for variants the caller already chose: no model, no API key, no invented mutations.
+
+    It returns measurements, never a verdict about stability and never `composite_score_100`: validation/RESULTS.md measured that composite
+    against ddG and it ranks inside the noise band around chance. The proxy scores (ddG, dTm, salt bridge, solubility) are left out
+    for the same reason, so what comes back is distances, burial, packing, volume change and the ESM log-likelihood ratio when it is installed.
+    A variant that cannot be checked says why in `error` and does not stop the others.
+    """
+    from Bio.Data.IUPACData import protein_letters_1to3, protein_letters_3to1
+
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    ctx = InputProcessor.fetch_and_prepare(pdb_id, chain_id, "", catalytic_sites)
+    physics = LocalPhysicsEngine(ctx["pdb_file"])
+    engine = StabilityBenchmarkEngine(ctx["pdb_file"])
+    chain = physics.model[ctx["chain_id"]]
+    results = []
+    for written in variants[:MAX_GATE_VARIANTS]:
+        entry = {"variant": written, "status": "ERROR", "reasons": [], "gate": None, "measured": None, "error": None}
+        results.append(entry)
+        parts = re.fullmatch(r"([A-Za-z])(\d{1,5})([A-Za-z])", written.strip())
+        if not parts:
+            entry["error"] = "Write the change as one letter, a number and one letter, for example L99A."
+            continue
+        wild, number, mutant = parts.group(1).upper(), int(parts.group(2)), parts.group(3).upper()
+        if wild not in protein_letters_1to3 or mutant not in protein_letters_1to3:
+            entry["error"] = "Both letters must be standard amino acids."
+            continue
+        entry["variant"] = f"{wild}{number}{mutant}"
+        if number not in chain:
+            entry["error"] = f"Residue {number} is not observed in chain {ctx['chain_id']} of {ctx['pdb_id']}."
+            continue
+        found = protein_letters_3to1.get(chain[number].get_resname().title())
+        if found != wild:
+            # A numbering mismatch would check the wrong residue, so it is refused instead of evaluated.
+            entry["error"] = f"Chain {ctx['chain_id']} has {found or chain[number].get_resname()} at {number} in {ctx['pdb_id']}, not {wild}."
+            continue
+        mut3 = protein_letters_1to3[mutant].upper()
+        try:
+            contacts = engine.interface_contacts(ctx["chain_id"], number)
+        except Exception:
+            contacts = None
+        try:
+            gate = physics.evaluate(ctx["chain_id"], number, mut3, ctx["catalytic_sites"], contacts)
+            card = engine.score(ctx["chain_id"], number, mut3, gate["metrics"].get("active_site_dist_A"))
+        except Exception as exc:
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+            continue
+        entry["status"] = gate["status"]
+        entry["reasons"] = gate["reasons"]
+        entry["gate"] = {**gate["metrics"], "interface_contacts": contacts}
+        diagnostics = card["diagnostics"]
+        entry["measured"] = {"rsa": diagnostics["rsa"], "neighbor_count": diagnostics["neighbor_count"],
+                             "delta_vol_A3": diagnostics["delta_vol_A3"], "esm_llr": card["metrics"]["esm_llr"]}
+    return {
+        "pdb_id": ctx["pdb_id"], "chain_id": ctx["chain_id"], "protected_sites": ctx["catalytic_sites"],
+        "sites_absent": ctx["sites_absent"], "clearance_A": ACTIVE_SITE_CLEARANCE_A,
+        "source": {"url": RCSB_URL.format(pdb_id=ctx["pdb_id"]), "retrieved": started}, "results": results,
+    }
+
+
+def rank_scorecards(scorecards):
+    """Sorts in place, best first, and says what it sorted by.
+
+    The key is the fitted geometry + ESM-2 model's predicted ddG (higher = more stabilizing). How well that ranks, and how
+    far off its values typically are, is measured on S669 and read from the model file, never typed here. A candidate with
+    no prediction (ESM-2 not installed, or the weights file missing) goes after every predicted one, ordered by the
+    composite among themselves, and the returned note says the composite was used so no one reads it as the model."""
+    predicted = [c for c in scorecards if c.get("predicted_ddg_kcal_mol") is not None]
+    if predicted:
+        scorecards.sort(key=lambda c: (c.get("predicted_ddg_kcal_mol") is not None,
+                                       c.get("predicted_ddg_kcal_mol") if c.get("predicted_ddg_kcal_mol") is not None else 0.0,
+                                       c["composite_score_100"]), reverse=True)
+    else:
+        scorecards.sort(key=lambda c: c["composite_score_100"], reverse=True)
+    model = predicted[0].get("prediction_model") if predicted else None
+    if model:
+        low, high = model["holdout_ci95"]
+        accuracy = (f"Tested on S669 without having seen it, the model ranks variants at Spearman {model['holdout_spearman']:+.2f} "
+                    f"(95% interval {low:+.2f} to {high:+.2f}). A predicted value is typically {model['typical_error_kcal']} kcal/mol "
+                    f"from the measured one, where always guessing the average is off by {model['mean_guess_error_kcal']}: use it to "
+                    f"order candidates, not to predict a value. The hand-weighted composite is reported but ranks at chance "
+                    f"(Spearman {model['composite_spearman']:+.2f}).")
+    if len(predicted) == len(scorecards) and predicted:
+        return {"basis": "fitted_model", "model": model,
+                "note": "Ranked by the fitted geometry + ESM-2 model's predicted ddG, best (most stabilizing) first. " + accuracy}
+    if predicted:
+        return {"basis": "mixed", "model": model,
+                "note": "Some candidates have no ESM-2 score and are ranked after the rest by the hand-weighted composite, which ranks at chance. " + accuracy}
+    return {"basis": "composite_fallback", "model": None,
+            "note": "No fitted-model prediction was available (ESM-2 not installed or weights missing), so candidates are ordered by the hand-weighted composite, which ranks at chance on S669 (validation/RESULTS.md). Treat the order as unranked."}
+
+
 def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True,
                reported_failures=None, uniprot_sequence=None):
     started = time.perf_counter()
@@ -788,7 +883,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
         card["functional_site_assessment"] = candidate.get("functional_site_assessment")
         scorecards.append(card)
 
-    scorecards.sort(key=lambda c: c["composite_score_100"], reverse=True)
+    ranking_basis = rank_scorecards(scorecards)
 
     verdicts = {"status": "unavailable", "reason": ai_error or "no passing candidates"}
     if use_judge and scorecards:
@@ -864,6 +959,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             "rank": index,
             "mutation": card["mutation"],
             "composite_score_100": card["composite_score_100"],
+            "predicted_ddg_kcal_mol": card.get("predicted_ddg_kcal_mol"),
             "metrics": card["metrics"],
         }
         for index, card in enumerate(scorecards, start=1)
@@ -902,6 +998,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
         "executive_recommendation": verdicts.get("executive_recommendation", ""),
         "judge": {k: v for k, v in verdicts.items() if k not in ("ranked_verdicts", "executive_recommendation", "ranked_candidates")},
         "scorecards": scorecards,
+        "ranking": ranking_basis,
         "ranked_candidates": ranked_candidates,
         "viewer": build_viewer_payload(ctx, evaluated, ranked_candidates),
         "evaluated": evaluated,
