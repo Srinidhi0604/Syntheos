@@ -526,8 +526,7 @@ async function evidenceSections(p){
     out.push('Goal — '+(run.protein.goal||'Unrecorded'),
      'Active-site gate — '+(run.protein.site_protection||'Not reported by this run'),
      'Proposals by — '+RunReview.formatFieldValue(run.ai).replace(/\n/g,' · '),
-     'Composite is a reported number, not a validated stability ranking: against the 669 experimental '
-     +'\u0394\u0394G values of S669 it ranks at Spearman \u22120.058, no better than chance. Candidates are ordered by '+(run.ranking&&run.ranking.basis==='fitted_model'?'the fitted geometry + ESM-2 model (about +0.33 Spearman, cross-validated)':'the composite, because no fitted-model prediction was available for this run')+'. See validation/RESULTS.md.');
+     (run.ranking&&run.ranking.note?run.ranking.note:'No ranking note was recorded for this run.')+' See validation/RESULTS.md.');
     for(const [key,value] of Object.entries(run.benchmarks||{}))
      out.push('- '+key.replace(/_/g,' ')+' — '+RunReview.formatFieldValue(value).replace(/\n/g,' · '));
     for(const c of (run.ranked_candidates||[]).slice(0,5))

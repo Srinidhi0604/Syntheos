@@ -33,15 +33,33 @@ def metrics(**over):
 DIAG = {"rsa": 0.31, "neighbor_count": 7, "delta_vol_A3": -40.2}
 
 
-def test_the_shipped_weights_carry_their_own_out_of_sample_numbers():
+def test_the_shipped_weights_carry_their_own_held_out_numbers():
     m = benchmarks.stability_model()
     assert m is not None, benchmarks._MODEL["error"]
     assert m["feature_names"][-1] == "esm_llr" and len(m["beta"]) == len(m["mu"]) == len(m["sd"]) == 10
-    lo, hi = m["cv_ci95_cluster_folds"]
-    assert lo < m["cv_spearman_cluster_folds"] < hi
+    lo, hi = m["holdout_ci95"]
+    assert lo < m["holdout_spearman"] < hi
     # The reason this model exists: it must clear the chance band the composite sits inside (about +-0.07).
-    assert m["cv_spearman_cluster_folds"] > 0.2 and lo > 0.07
-    assert "S669" in m["dataset"] and "optimistic" in m["caveat"]
+    assert m["holdout_spearman"] > 0.2 and lo > 0.07
+    assert "S669" in m["evaluated_on"] and "none seen in training" in m["evaluated_on"]
+    assert "cross-assay" in m["caveat"]
+    # A predicted value that is no better than always guessing the average must say so, not look precise.
+    assert 0 < m["typical_error_kcal"] <= m["mean_guess_error_kcal"] * 1.05
+    assert m["recalibration"]["slope"] > 0, "a negative slope would reverse the ranking"
+
+
+def test_the_shipped_weights_are_exactly_the_model_validation_measured():
+    """models/stability-linear.json states its accuracy; that must be the accuracy of these very weights, as recorded in
+    validation/out. Refit without re-measuring, or the reverse, and this fails."""
+    import json
+    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "validation", "out")
+    table = json.load(open(os.path.join(out, "s669_table.json")))["rows"]
+    cold = json.load(open(os.path.join(out, "cold.json")))["cold"]
+    m = benchmarks.stability_model()
+    x = np.array([r["x"] for r in table])
+    raw = ((x - np.array(m["mu"])) / np.array(m["sd"])) @ np.array(m["beta"]) + m["intercept"]
+    assert np.abs(raw - np.array([r["cold"] for r in table])).max() < 1e-4
+    assert m["holdout_spearman"] == round(cold["rho"], 3) and m["holdout_ci95"] == [round(cold["lo"], 3), round(cold["hi"], 3)]
 
 
 def test_runtime_features_match_the_validation_loader_exactly():
@@ -49,8 +67,23 @@ def test_runtime_features_match_the_validation_loader_exactly():
     m = benchmarks.stability_model()
     mt, dg = metrics(), dict(DIAG)
     row = np.array(feature_row({"metrics": mt, "diagnostics": dg}))
-    expected = round(float(((row - np.array(m["mu"])) / np.array(m["sd"])) @ np.array(m["beta"]) + m["intercept"]), 2)
+    raw = float(((row - np.array(m["mu"])) / np.array(m["sd"])) @ np.array(m["beta"]) + m["intercept"])
+    expected = round(m["recalibration"]["slope"] * raw + m["recalibration"]["intercept"], 2)
     assert benchmarks.fitted_prediction(mt, dg) == expected
+
+
+def test_recalibration_changes_the_units_and_never_the_order():
+    m = benchmarks.stability_model()
+    llrs = [-9.0, -6.0, -3.0, -1.0, 0.5]
+    values = [benchmarks.fitted_prediction(metrics(esm_llr=v), DIAG) for v in llrs]
+    assert values == sorted(values) and len(set(values)) == len(values)
+    assert m["recalibration"]["slope"] != 1.0  # the file says it rescaled, and it did
+
+
+def test_a_saved_report_records_which_weights_ranked_it():
+    info = benchmarks.prediction_model_info()
+    assert info["weights_id"] == benchmarks.stability_model()["weights_id"] and len(info["weights_id"]) == 12
+    assert info["typical_error_kcal"] > 0 and info["mean_guess_error_kcal"] > 0
 
 
 def test_no_esm_score_means_no_prediction_not_a_zero_filled_one():
@@ -82,7 +115,7 @@ def test_a_missing_weights_file_is_not_a_crash(tmp_path):
 
 def card(name, composite, predicted):
     return {"mutation": name, "composite_score_100": composite, "predicted_ddg_kcal_mol": predicted,
-            "prediction_model": {"name": "m"} if predicted is not None else None}
+            "prediction_model": benchmarks.prediction_model_info() if predicted is not None else None}
 
 
 def test_ranking_follows_the_model_not_the_composite():
@@ -96,7 +129,7 @@ def test_without_predictions_the_fallback_is_named_as_chance_level():
     cards = [card("a", 50, None), card("b", 80, None)]
     note = rank_scorecards(cards)
     assert [c["mutation"] for c in cards] == ["b", "a"]
-    assert note["basis"] == "composite_fallback" and "-0.058" in note["note"] and "unranked" in note["note"]
+    assert note["basis"] == "composite_fallback" and "chance" in note["note"] and "unranked" in note["note"]
 
 
 def test_a_candidate_with_no_prediction_never_outranks_one_with():
@@ -110,3 +143,14 @@ def test_score_carries_both_numbers_and_never_drops_the_composite():
     """The composite stays in the payload for saved runs and the Chance Line, beside the model's prediction."""
     src = open(benchmarks.__file__).read()
     assert '"composite_score_100": composite_score(metrics)' in src and '"predicted_ddg_kcal_mol": predicted' in src
+
+
+def test_the_ranking_note_quotes_the_model_file_and_nothing_else():
+    """Every figure in the note is read from the model file, so refitting cannot leave a stale one behind."""
+    cards = [card("a", 50, -0.4), card("b", 70, 0.1)]
+    note = rank_scorecards(cards)["note"]
+    m = benchmarks.stability_model()
+    for figure in (f"{m['holdout_spearman']:+.2f}", f"{m['typical_error_kcal']}", f"{m['mean_guess_error_kcal']}",
+                   f"{m['composite_spearman']:+.2f}", f"{m['holdout_ci95'][0]:+.2f}", f"{m['holdout_ci95'][1]:+.2f}"):
+        assert figure in note, figure
+    assert "not to predict a value" in note  # the units are not a promise

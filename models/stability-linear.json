@@ -1,6 +1,6 @@
 {
   "kind": "linear, standardised least squares, tiny ridge",
-  "target": "experimental ddG (S669 convention: negative = destabilizing; a higher prediction is more stabilizing)",
+  "target": "experimental ddG in kcal/mol (negative = destabilizing; a higher prediction is more stabilizing)",
   "feature_names": [
     "ddG_kcal_mol",
     "predicted_dTm_C",
@@ -14,54 +14,62 @@
     "esm_llr"
   ],
   "mu": [
-    0.11001494768310903,
-    0.03134529147982063,
-    -0.08221225710014948,
-    75.82660687593423,
-    -0.5381165919282511,
-    0.9461883408071748,
-    0.25451420029895383,
-    10.980568011958146,
-    -24.731390134529164,
-    -4.647645739910314
+    0.148135899042436,
+    -0.018179554001097477,
+    -0.0958314003578766,
+    69.81720501369296,
+    -1.3026494412721081,
+    0.9577004397563703,
+    0.37677761411322824,
+    13.536226988684344,
+    5.447957815885043,
+    -5.131149916944471
   ],
   "sd": [
-    0.8126640571181455,
-    0.32344970993109856,
-    0.2905546622377939,
-    37.039022899311675,
-    1.544689551341519,
-    0.22564566144231657,
-    0.22558201460676475,
-    5.983628309739112,
-    48.30088216531812,
-    2.12471300622101
+    0.995457876613207,
+    0.4266087594401696,
+    0.42852489316734665,
+    40.069538704346684,
+    1.5298803757729005,
+    0.20127172540438246,
+    0.23583170923229665,
+    6.071055501602652,
+    55.71288637633732,
+    2.0863307605320536
   ],
   "beta": [
-    0.10344019029832986,
-    -0.005005179470856741,
-    0.04087405586843189,
-    -0.220337349383823,
-    0.11880557940814222,
-    -0.01945671620634203,
-    0.1579253356059805,
-    -0.06673424461829017,
-    0.4048684120859687,
-    0.334419405494719
+    -0.11269633070735383,
+    -0.0087397078850521,
+    -0.050275658309644075,
+    -0.17906175695255672,
+    0.12879005080498968,
+    0.03877249480108354,
+    0.09524228402535295,
+    -0.13526468657119245,
+    0.21232392052156104,
+    0.2685702662579457
   ],
-  "intercept": -0.9616846038863975,
-  "dataset": "S669 (Pancotti et al. 2022)",
-  "n_variants": 669,
-  "n_proteins": 94,
-  "n_dropped_no_esm": 0,
-  "cv_spearman_pdb_folds": 0.329,
-  "cv_spearman_cluster_folds": 0.352,
-  "cv_ci95_cluster_folds": [
-    0.184,
-    0.526
+  "intercept": -0.5932467621090046,
+  "recalibration": {
+    "slope": 1.181341,
+    "intercept": -0.251149,
+    "fit_on": "S669, two numbers; the error below holds them out by cluster"
+  },
+  "weights_id": "8607332ee14e",
+  "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+  "n_variants": 467759,
+  "n_proteins": 515,
+  "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+  "holdout_spearman": 0.391,
+  "holdout_ci95": [
+    0.214,
+    0.564
   ],
-  "in_sample_spearman": 0.426,
+  "holdout_auc": 0.657,
+  "typical_error_kcal": 1.13,
+  "mean_guess_error_kcal": 1.24,
+  "composite_spearman": -0.058,
   "esm_model": "esm2_t12_35M_UR50D",
-  "fitted_utc": "2026-12-28T09:23:52Z",
-  "caveat": "Fitted on all of S669. A variant that is itself in S669 scores optimistically; the cross-validated figures are the out-of-sample estimate."
+  "fitted_utc": "2026-12-28T11:25:57Z",
+  "caveat": "Fit on one kind of stability measurement and checked against another, so this is cross-assay transfer. It orders candidates; its predicted values are typically off by the error above, little better than always guessing the average."
 }

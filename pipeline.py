@@ -534,7 +534,7 @@ def run_gate(pdb_id, chain_id, variants, catalytic_sites):
     """The geometry gate and the measured features for variants the caller already chose: no model, no API key, no invented mutations.
 
     It returns measurements, never a verdict about stability and never `composite_score_100`: validation/RESULTS.md measured that composite
-    at Spearman -0.058 against ddG, inside the noise band around chance. The proxy scores (ddG, dTm, salt bridge, solubility) are left out
+    against ddG and it ranks inside the noise band around chance. The proxy scores (ddG, dTm, salt bridge, solubility) are left out
     for the same reason, so what comes back is distances, burial, packing, volume change and the ESM log-likelihood ratio when it is installed.
     A variant that cannot be checked says why in `error` and does not stop the others.
     """
@@ -593,9 +593,9 @@ def run_gate(pdb_id, chain_id, variants, catalytic_sites):
 def rank_scorecards(scorecards):
     """Sorts in place, best first, and says what it sorted by.
 
-    The key is the fitted geometry + ESM-2 model's predicted ddG (higher = more stabilizing): it measures about
-    +0.33 against experiment, where the composite measures at chance (validation/RESULTS.md). A candidate with no
-    prediction (ESM-2 not installed, or the weights file missing) goes after every predicted one, ordered by the
+    The key is the fitted geometry + ESM-2 model's predicted ddG (higher = more stabilizing). How well that ranks, and how
+    far off its values typically are, is measured on S669 and read from the model file, never typed here. A candidate with
+    no prediction (ESM-2 not installed, or the weights file missing) goes after every predicted one, ordered by the
     composite among themselves, and the returned note says the composite was used so no one reads it as the model."""
     predicted = [c for c in scorecards if c.get("predicted_ddg_kcal_mol") is not None]
     if predicted:
@@ -604,14 +604,22 @@ def rank_scorecards(scorecards):
                                        c["composite_score_100"]), reverse=True)
     else:
         scorecards.sort(key=lambda c: c["composite_score_100"], reverse=True)
+    model = predicted[0].get("prediction_model") if predicted else None
+    if model:
+        low, high = model["holdout_ci95"]
+        accuracy = (f"Tested on S669 without having seen it, the model ranks variants at Spearman {model['holdout_spearman']:+.2f} "
+                    f"(95% interval {low:+.2f} to {high:+.2f}). A predicted value is typically {model['typical_error_kcal']} kcal/mol "
+                    f"from the measured one, where always guessing the average is off by {model['mean_guess_error_kcal']}: use it to "
+                    f"order candidates, not to predict a value. The hand-weighted composite is reported but ranks at chance "
+                    f"(Spearman {model['composite_spearman']:+.2f}).")
     if len(predicted) == len(scorecards) and predicted:
-        return {"basis": "fitted_model", "model": predicted[0].get("prediction_model"),
-                "note": "Ranked by the fitted geometry + ESM-2 model's predicted ddG, best (most stabilizing) first."}
+        return {"basis": "fitted_model", "model": model,
+                "note": "Ranked by the fitted geometry + ESM-2 model's predicted ddG, best (most stabilizing) first. " + accuracy}
     if predicted:
-        return {"basis": "mixed", "model": predicted[0].get("prediction_model"),
-                "note": "Some candidates have no ESM-2 score and are ranked after the rest by the hand-weighted composite, which measures at chance."}
+        return {"basis": "mixed", "model": model,
+                "note": "Some candidates have no ESM-2 score and are ranked after the rest by the hand-weighted composite, which ranks at chance. " + accuracy}
     return {"basis": "composite_fallback", "model": None,
-            "note": "No fitted-model prediction was available (ESM-2 not installed or weights missing), so candidates are ordered by the hand-weighted composite, which measures at chance (Spearman -0.058 on S669). Treat the order as unranked."}
+            "note": "No fitted-model prediction was available (ESM-2 not installed or weights missing), so candidates are ordered by the hand-weighted composite, which ranks at chance on S669 (validation/RESULTS.md). Treat the order as unranked."}
 
 
 def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True):

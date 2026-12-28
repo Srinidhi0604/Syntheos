@@ -71,8 +71,8 @@ COMPOSITE_WEIGHTS = {
     "solubility_score": 0.1,
     "active_site_clearance_A": 0.0,
     # esm_llr is reported, never scored. It is the one metric here with measured
-    # predictive power (Spearman +0.25 against 669 experimental ddG values, where
-    # every weighted metric below scores at chance), but these weights were picked
+    # predictive power (against 669 experimental ddG values; see validation/out/scoreboard.json),
+    # where every weighted metric below scores at chance, but these weights were picked
     # by hand and never fit, so a weight for it would be invented too. See
     # validation/RESULTS.md before changing any number in this table.
     "esm_llr": 0.0,
@@ -96,9 +96,9 @@ def composite_score(metrics):
     return int(min(100, max(0, value)))
 
 
-# The ranking model: linear on the nine geometry features plus ESM-2, fit on S669 by validation/fit_model.py.
-# It replaces composite_score as the ranking key because the composite measures at chance (Spearman -0.058 on
-# S669) and this measures about +0.33 grouped-cross-validated. The file carries its own cross-validated numbers.
+# The ranking model: linear on the nine geometry features plus ESM-2, fit on de-duplicated Tsuboyama by
+# validation/fit_model.py. It replaces composite_score as the ranking key because the composite ranks at chance. How well
+# each does, measured on S669, is in the model file and in validation/out: do not restate a figure here.
 STABILITY_MODEL_PATH = os.environ.get(
     "SYNTHEOS_STABILITY_MODEL",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "stability-linear.json"),
@@ -122,7 +122,10 @@ def stability_model():
                 if len(m[key]) != n:
                     raise ValueError(f"{key} has {len(m[key])} values for {n} features")
             float(m["intercept"])
-            m["cv_spearman_cluster_folds"], m["cv_ci95_cluster_folds"], m["dataset"]
+            float(m["recalibration"]["slope"]), float(m["recalibration"]["intercept"])
+            for key in ("holdout_spearman", "holdout_ci95", "dataset", "evaluated_on", "typical_error_kcal",
+                        "mean_guess_error_kcal", "composite_spearman", "weights_id"):
+                m[key]
             _MODEL["model"] = m
         except (OSError, ValueError, KeyError, TypeError) as exc:
             _MODEL["error"] = f"stability model unavailable ({type(exc).__name__}: {exc})"
@@ -130,7 +133,10 @@ def stability_model():
 
 
 def fitted_prediction(metrics, diagnostics):
-    """Predicted ddG on the S669 convention (negative = destabilizing, higher = more stabilizing), or None.
+    """Predicted ddG in kcal/mol, on S669's scale (negative = destabilizing, higher = more stabilizing), or None.
+
+    The linear fit is recalibrated by the two numbers in the model file so the value is in S669's units. That keeps the
+    order and fixes the scale; it is still only as good as the typical error the file reports beside it.
 
     None, never a guess, when the model file is missing or when ESM-2 gave no score: the model was fit with that
     feature present, so filling it with zero would be an invented number."""
@@ -147,7 +153,8 @@ def fitted_prediction(metrics, diagnostics):
     }
     x = np.array([float(row[name]) for name in model["feature_names"]])
     z = (x - np.array(model["mu"])) / np.array(model["sd"])
-    return round(float(z @ np.array(model["beta"]) + model["intercept"]), 2)
+    raw = float(z @ np.array(model["beta"]) + model["intercept"])
+    return round(model["recalibration"]["slope"] * raw + model["recalibration"]["intercept"], 2)
 
 
 def prediction_model_info():
@@ -158,8 +165,13 @@ def prediction_model_info():
     return {
         "name": "linear geometry + ESM-2",
         "dataset": m["dataset"],
-        "cv_spearman": m["cv_spearman_cluster_folds"],
-        "cv_ci95": m["cv_ci95_cluster_folds"],
+        "evaluated_on": m["evaluated_on"],
+        "weights_id": m["weights_id"],  # a saved report records which weights ranked it
+        "holdout_spearman": m["holdout_spearman"],
+        "holdout_ci95": m["holdout_ci95"],
+        "typical_error_kcal": m["typical_error_kcal"],
+        "mean_guess_error_kcal": m["mean_guess_error_kcal"],
+        "composite_spearman": m["composite_spearman"],
         "n_variants": m["n_variants"],
         "convention": "negative = destabilizing; higher = more stabilizing",
     }
