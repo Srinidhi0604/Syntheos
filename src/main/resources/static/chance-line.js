@@ -29,7 +29,7 @@ function line({name,sub,rho,tail,v,ours,ci,ref,label,dp}){
   row.title=name+': '+(label||VERDICT_TEXT[v]);
   return row;
 }
-const chart=(rows,cls)=>{const w=el('div','cl-chart'+(cls?' '+cls:''));w.setAttribute('role','img');w.append(...rows);return w};
+const chart=(rows,label,cls)=>{const w=el('div','cl-chart'+(cls?' '+cls:''));w.setAttribute('role','img');w.setAttribute('aria-label',label);w.append(...rows);return w};
 const keyLine=text=>el('p','hint cl-key',text);
 
 function grid(table){
@@ -68,7 +68,8 @@ function hero(d){
   out.append(el('p','cl-note','The best Syntheos model ranks ahead of '+beaten+' of '+theirs.length+' published tools in this table and '
     +signed(top.rho-best.rho).replace('+','')+' behind the best one.'
     +(composite?' The composite score sits '+VERDICT_TEXT[verdict(composite.rho)]+'.':'')));
-  out.append(chart(rows.map(r=>line({name:r.cells[0],rho:r.rho,v:verdict(r.rho),ours:r.ours,tail:signed(r.rho)+'  AUC '+r.auc.toFixed(3)}))));
+  out.append(chart(rows.map(r=>line({name:r.cells[0],rho:r.rho,v:verdict(r.rho),ours:r.ours,tail:signed(r.rho)+'  AUC '+r.auc.toFixed(3)})),
+    'Spearman rho of each predictor against measured ddG, with a rule at zero and a shaded band of noise around it. Every value is listed in the text below.'));
   out.append(keyLine('Rule at zero: shuffling the candidates. Shaded band: \u00b1'+NOISE+', the 95% interval on rho at this sample size. Syntheos rows are outlined.'));
   out.append(el('p','cl-note',d.notes.verdict));
   return out;
@@ -83,7 +84,7 @@ function failures(d){
     if(typeof r.reference==='number')bits.push('MAESTRO '+signed(r.reference,2));
     return line({name:r.cells[0],sub:bits.join(' \u00b7 '),rho:r.rho,v,ci:r.ci,ref:r.reference,label:STRATUM_TEXT[v],dp:2});
   });
-  out.append(chart(rows,'all-ours'));
+  out.append(chart(rows,'Spearman rho per stratum, with a rule at zero, the 95% interval as a whisker and MAESTRO as a tick. Every value is listed beside its stratum.','all-ours'));
   out.append(el('p','cl-note',d.notes.strata));
   out.append(el('p','hint cl-key',d.notes.power));
   return out;
@@ -91,7 +92,8 @@ function failures(d){
 
 function curve(d){
   const out=card('Learning curve','Mean rho on held-out clusters by number of training clusters. Shuffled labels stay near zero.');
-  out.append(chart(d.curve.map(p=>line({name:p.k+' training clusters',rho:p.rho,v:strataVerdict(p.rho,null),ours:false,dp:2})),'all-ours'));
+  out.append(chart(d.curve.map(p=>line({name:p.k+' training clusters',rho:p.rho,v:strataVerdict(p.rho,null),ours:false,dp:2})),
+    'Mean rho on held-out clusters against the number of training clusters. Every value is listed beside its row.','all-ours'));
   return out;
 }
 
@@ -118,7 +120,20 @@ function gate(d){
   return out;
 }
 
+const TIERS=['s669','strata','ssym','tsuboyama','af_vs_crystal','training','folds'];
+const NOTES=['verdict','gate','strata','more_data','power'];
+// A data file with a hole in it is named, rather than failing later as a property access on undefined.
+function check(d){
+  const gone=[
+    ...TIERS.filter(k=>!d?.tables?.[k]?.rows?.length).map(k=>'tables.'+k),
+    ...(Array.isArray(d?.curve)&&d.curve.length?[]:['curve']),
+    ...NOTES.filter(k=>typeof d?.notes?.[k]!=='string').map(k=>'notes.'+k),
+    ...(Array.isArray(d?.measured)&&d?.source?[]:['measured and source'])];
+  if(gone.length)throw Error('the data file is missing '+gone.join(', '));
+}
+
 function render(root,d){
+  check(d);
   root.replaceChildren(
     el('p','hint cl-stamp','Measured '+d.measured.join(' and ')+'. Read from '+d.source+'; nothing on this page is typed in by hand.'),
     hero(d),failures(d),curve(d),gate(d),others(d));

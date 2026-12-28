@@ -1,8 +1,8 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stability benchmarks · Syntheos</title>
-<script src="/theme.js"></script><link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" href="/benchmarks.css?v=4"><link rel="stylesheet" href="/chance-line.css?v=2"><script src="/shell.js"></script><script src="/run-review.js" defer></script><script src="/secondary-structure.js" defer></script><script src="/structure-viewer.js" defer></script>
+<script src="/theme.js"></script><link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" href="/benchmarks.css?v=5"><link rel="stylesheet" href="/chance-line.css?v=2"><script src="/shell.js"></script><script src="/run-review.js" defer></script><script src="/secondary-structure.js" defer></script><script src="/structure-viewer.js" defer></script>
 <script src="/protein-lab-math.js" defer></script><script src="/lab-review.js" defer></script>
 <script src="/lab-picker.js" defer></script><script src="/benchmark-explorer.js" defer></script>
-<script src="/benchmarks-logic.js" defer></script><script src="/chance-line-logic.js" defer></script><script src="/chance-line.js?v=2" defer></script><script src="/benchmarks.js?v=11" defer></script></head>
+<script src="/benchmarks-logic.js" defer></script><script src="/chance-line-logic.js" defer></script><script src="/chance-line.js?v=3" defer></script><script src="/benchmarks.js?v=11" defer></script></head>
 <body th:with="nav='benchmarks'" data-section="benchmarks" th:attr="data-api=${benchmarkApi}">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main bench-app">
@@ -65,13 +65,13 @@
 <div class="bench-layout">
 <div class="analysis-column">
 <nav class="bench-tabs" aria-label="Benchmark views" role="tablist">
-<button type="button" role="tab" aria-controls="overview">Overview</button>
-<button type="button" role="tab" aria-controls="plotView">Coordinates</button>
-<button type="button" role="tab" aria-controls="notesView">Report notes</button>
-<button type="button" role="tab" aria-controls="matrixView">Compare runs</button>
-<button type="button" role="tab" aria-controls="accuracyView">Measured accuracy</button>
+<button type="button" role="tab" id="tabOverview" aria-controls="overview">Overview</button>
+<button type="button" role="tab" id="tabCoordinates" aria-controls="plotView">Coordinates</button>
+<button type="button" role="tab" id="tabNotes" aria-controls="notesView">Report notes</button>
+<button type="button" role="tab" id="tabCompare" aria-controls="matrixView">Compare runs</button>
+<button type="button" role="tab" id="tabAccuracy" aria-controls="accuracyView">Accuracy</button>
 </nav>
-<section id="overview" role="tabpanel">
+<section id="overview" role="tabpanel" aria-labelledby="tabOverview">
 <div id="structureSummary" class="card panel-content"></div>
 <div id="stage" class="card panel-content"><h2>Saved reports</h2><p id="stageHint" class="hint"></p><div id="matches"></div></div>
 <div id="result" hidden>
@@ -83,7 +83,7 @@
 <div id="cards"></div></details>
 </div>
 </section>
-<section id="plotView" role="tabpanel" hidden>
+<section id="plotView" role="tabpanel" aria-labelledby="tabCoordinates" hidden>
 <div class="card panel-content"><h2>Coordinate explorer</h2>
 <div id="plotTools" hidden><div class="two"><label>Horizontal axis<select id="plotX"></select></label><label>Vertical axis<select id="plotY"></select></label></div>
 <div id="scatter"></div>
@@ -91,7 +91,7 @@
 <p class="hint" id="plotted"></p><div class="line"><button class="btn" id="fullRange">Full range</button><button class="btn" id="swapAxes">Swap axes</button></div></div>
 <p id="plotHelp" class="hint"></p></div>
 </section>
-<section id="notesView" role="tabpanel" hidden>
+<section id="notesView" role="tabpanel" aria-labelledby="tabNotes" hidden>
 <p id="noNotes" class="card panel-content">Open a saved report to read its notes.</p>
 <div id="noteReader" hidden>
 <section class="card panel-content">
@@ -119,14 +119,14 @@
 
 <h3>Recorded highlights</h3><div class="highlights" id="highlights"></div></details>
 </div></section>
-<section id="matrixView" role="tabpanel" hidden>
+<section id="matrixView" role="tabpanel" aria-labelledby="tabCompare" hidden>
 <div class="card panel-content"><h2>Report comparison</h2><p class="hint">Select two saved reports to compare their coverage and runtime.</p>
 <div class="two"><label>Report A<select id="leftRun"></select></label><label>Report B<select id="rightRun"></select></label></div>
 <div id="comparison"></div></div>
 <div class="card panel-content"><h2>Suite overview</h2><p class="hint">Latest saved report per structure and chain. Reference proteins without saved data remain visible.</p>
 <div id="matrix"></div></div>
 </section>
-<section id="accuracyView" role="tabpanel" hidden><div id="accuracyRoot" class="cl-app"></div></section>
+<section id="accuracyView" role="tabpanel" aria-labelledby="tabAccuracy" hidden><div id="accuracyRoot" class="cl-app"></div></section>
 </div>
 <aside class="card panel-content" id="runStructure" aria-label="3D structure">
 <div class="line between"><h2>3D structure</h2><span class="tag" id="viewerId">No target</span></div>

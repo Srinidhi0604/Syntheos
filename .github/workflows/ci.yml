@@ -56,7 +56,7 @@ jobs:
           tools/check-benchmark-explorer.cjs tools/check-run-review.cjs
           tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs
           tools/check-web-contracts.cjs tools/check-theme.cjs
-          tools/check-benchmarks.cjs tools/check-workpad.cjs tools/check-proteins.cjs tools/check-chance-line.cjs tools/check-dossier.cjs
+          tools/check-benchmarks.cjs tools/check-workpad.cjs tools/check-proteins.cjs tools/check-chance-line.cjs tools/check-chance-line-render.cjs tools/check-dossier.cjs
       - run: python3 tools/check-page-parity.py
       # Run inside the worker: pipeline.py needs numpy, and /app puts it on sys.path.
       - run: docker compose cp tools/check-site-gate.py worker:/app/check-site-gate.py && docker compose exec -T worker python /app/check-site-gate.py
