@@ -7,7 +7,8 @@ import {configureAuth,readSession,rememberSession} from './session.mjs';
 import {accountEmail,validPassword} from './credentials.mjs';
 
 const HOME='/workspace',USER='x-syntheos-user';
-const APP=/^\/(?:workspace|app|search|routines|imports|ingest|admin)(?:\/|$)/;
+const APP=/^\/(?:workspace|app|search|routines|imports|ingest|admin|reports|reviews)(?:\/|$)/;
+export const FORM_WRITE=/^\/(?:agent\/(?:ask|remove)|library\/(?:add|remove)|reports\/create|reviews\/(?:create|screen)|routines\/(?:create|run|toggle)|imports\/(?:extract|publishers|reparse|resolve|retry)|app\/add-papers|ingest|imports|save|search\/history\/(?:clear|remove))$/;
 const OPEN=/^\/api\/(?:auth|shared)(?:\/|$)/;
 const IDENTITY=/^\/(?:api\/(?:notes|agent)|app|workspace|agent|reports|reviews)(?:\/|$)/;
 const page=readFileSync(new URL('../src/main/resources/templates/login.html',import.meta.url),'utf8');
@@ -173,7 +174,8 @@ async function route(req,res,path,url){
   // Let the gateway return its normal 403 for foreign writes, even when signed out.
   const privateApi=path.startsWith('/api/')&&!OPEN.test(path)&&!crossSite(req);
   const adminWrite=path.startsWith('/admin/')&&req.method==='POST';
-  if((privateApi||adminWrite)&&!await readSession(req)){
+  const formWrite=req.method==='POST'&&FORM_WRITE.test(path)&&!crossSite(req);
+  if((privateApi||adminWrite||formWrite)&&!await readSession(req)){
     req.resume();json(res,401,{error:'Sign in to use this API.'});return true;
   }
   if(req.method!=='GET')return false;
@@ -188,8 +190,7 @@ async function route(req,res,path,url){
     return true;
   }
   // Workpad opens unsigned for browser-local drawing. Its shared-board APIs verify the session.
-  const visit=(req.headers['sec-fetch-dest']??(req.headers.accept?.includes('text/html')?'document':''))==='document';
-  if(!visit||!APP.test(path)||path==='/app/workpad'||await readSession(req))return false;
+  if(!APP.test(path)||path==='/app/workpad'||await readSession(req))return false;
   send(res,303,{location:'/login?next='+encodeURIComponent(req.url.length<=4000?req.url:HOME)});
   return true;
 }

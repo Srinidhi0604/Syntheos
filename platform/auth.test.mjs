@@ -8,6 +8,8 @@ import {join} from 'node:path';
 import net from 'node:net';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
+import {readdirSync,readFileSync} from 'node:fs';
+import {FORM_WRITE} from './auth.mjs';
 
 const root=new URL('..',import.meta.url),running=new Set(),dirs=[];
 after(()=>{for(const p of running)p.kill();for(const d of dirs)try{rmSync(d,{recursive:true,force:true,maxRetries:5,retryDelay:100})}catch{}});
@@ -216,6 +218,19 @@ test('sign-in forms and redirects preserve the workspace and gate private APIs',
     assert.match(r.headers.get('content-type'),/application\/json/,path);
   }
   assert.notEqual((await fetch(base+'/api/shared/some-token')).status,401);
+  const forms=['/agent/ask','/agent/remove','/app/add-papers','/imports','/imports/extract','/ingest','/library/add','/reports/create','/reviews/create','/reviews/screen','/routines/create','/routines/run','/routines/toggle','/save','/search/history/clear','/search/history/remove'];
+  for(const path of forms){
+    const out=await fetch(base+path,{method:'POST',redirect:'manual'});
+    assert.equal(out.status,401,path);
+    assert.notEqual((await fetch(base+path,{method:'POST',redirect:'manual',headers:{cookie:c}})).status,401,path);
+    assert.equal((await fetch(base+path,{method:'POST',redirect:'manual',headers:{origin:'https://evil.example'}})).status,403,path+' cross-site');
+  }
+  for(const path of ['/workspace','/reports/x/download','/reviews']){
+    const r=await fetch(base+path,{redirect:'manual',headers:{accept:'*/*'}});
+    assert.equal(r.status,303,path);
+    assert.match(r.headers.get('location'),/^\/login/,path);
+  }
+  for(const path of ['/app/workpad','/login','/app.css'])assert.equal((await fetch(base+path,{redirect:'manual'})).status,200,path);
   assert.equal((await fetch(base+'/api/boards/'+crypto.randomUUID(),{headers:{cookie:c}})).status,404);
 });
 
@@ -243,7 +258,8 @@ test('the app receives the verified identity without accepting a browser-supplie
   const identity='personal:'+user.id;
   assert.equal(decodeURIComponent(await ask('/api/notes',{cookie:c})),identity);
   assert.equal(decodeURIComponent(await ask('/api/agent/sessions?x=1',{cookie:c,'X-Syntheos-User':'bo@x.org'})),identity);
-  assert.equal(await ask('/search',{'X-Syntheos-User':'bo@x.org'}),null);
+  assert.equal((await fetch(base+'/search',{redirect:'manual',headers:{'X-Syntheos-User':'bo@x.org'}})).status,303);
+  assert.equal(await ask('/search',{cookie:c,'X-Syntheos-User':'bo@x.org'}),null);
   assert.equal((await fetch(base+'/api/notes',{headers:{'X-Syntheos-User':'bo@x.org'}})).status,401);
 });
 
@@ -298,4 +314,17 @@ test('a write must be addressed to a name this server answers to, however well i
   for(const host of ['localhost:18086','127.0.0.1:8080','[::1]:8080','lab.example.org'])
     assert.notEqual((await write(host,'http://'+host)).status,403,host);
   assert.notEqual((await write('evil.test:8080')).status,403,'no Origin is left alone, as the gateway\'s own proxying and the Compose checks send none');
+});
+
+test('every Spring form POST outside /api and /admin is in the sign-in gate',()=>{
+  const dir=new URL('../src/main/java/dev/litreview/web/',import.meta.url);
+  const missing=[];
+  for(const f of readdirSync(dir).filter(f=>f.endsWith('.java'))){
+    const src=readFileSync(new URL(f,dir),'utf8');
+    if(/@RequestMapping\("\/api\//.test(src))continue;
+    for(const m of src.matchAll(/@PostMapping\(\s*(?:value\s*=\s*)?(\{[^}]*\}|"[^"]*")/g))
+      for(const [,path] of m[1].matchAll(/"([^"]*)"/g))
+        if(!/^\/(?:api|admin)\//.test(path)&&!FORM_WRITE.test(path))missing.push(f+' '+path);
+  }
+  assert.deepEqual(missing,[]);
 });
