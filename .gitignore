@@ -31,3 +31,6 @@ graphify-out/
 validation/data/
 validation/*.json
 plan.md
+
+# local demo sign-in, never committed
+*.local.md
