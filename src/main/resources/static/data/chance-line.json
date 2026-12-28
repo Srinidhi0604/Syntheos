@@ -957,5 +957,375 @@
       "set": "Tsuboyama mega-scale, de-duplicated against S669",
       "variants": 467759
     }
+  },
+  "calibration": {
+    "cold": {
+      "always_the_average_heldout": {
+        "mae": 1.241708,
+        "rmse": 1.641499
+      },
+      "as_is": {
+        "mae": 1.149278,
+        "rmse": 1.570289
+      },
+      "deciles": [
+        {
+          "decile": 1,
+          "measured": -2.036716,
+          "n": 67,
+          "predicted": -1.532388,
+          "recalibrated": -2.061421
+        },
+        {
+          "decile": 2,
+          "measured": -1.80294,
+          "n": 67,
+          "predicted": -1.115098,
+          "recalibrated": -1.56846
+        },
+        {
+          "decile": 3,
+          "measured": -1.430224,
+          "n": 67,
+          "predicted": -0.948634,
+          "recalibrated": -1.371809
+        },
+        {
+          "decile": 4,
+          "measured": -1.170955,
+          "n": 67,
+          "predicted": -0.779094,
+          "recalibrated": -1.171525
+        },
+        {
+          "decile": 5,
+          "measured": -0.729091,
+          "n": 66,
+          "predicted": -0.627877,
+          "recalibrated": -0.992886
+        },
+        {
+          "decile": 6,
+          "measured": -0.846433,
+          "n": 67,
+          "predicted": -0.492732,
+          "recalibrated": -0.833233
+        },
+        {
+          "decile": 7,
+          "measured": -0.683179,
+          "n": 67,
+          "predicted": -0.35975,
+          "recalibrated": -0.676136
+        },
+        {
+          "decile": 8,
+          "measured": -0.453164,
+          "n": 67,
+          "predicted": -0.229265,
+          "recalibrated": -0.521989
+        },
+        {
+          "decile": 9,
+          "measured": -0.246851,
+          "n": 67,
+          "predicted": -0.104876,
+          "recalibrated": -0.375044
+        },
+        {
+          "decile": 10,
+          "measured": -0.213821,
+          "n": 67,
+          "predicted": 0.174668,
+          "recalibrated": -0.044807
+        }
+      ],
+      "intercept": -0.251149,
+      "recalibrated_heldout": {
+        "mae": 1.127375,
+        "rmse": 1.550704
+      },
+      "rho": 0.391368,
+      "sd_measured": 1.634784,
+      "sd_predicted": 0.496908,
+      "slope": 1.181341,
+      "stretched_to_measured_spread": {
+        "mae": 1.353205,
+        "rmse": 1.850877,
+        "sd": 1.634784
+      }
+    },
+    "cross_validated": {
+      "always_the_average_heldout": {
+        "mae": 1.241708,
+        "rmse": 1.641499
+      },
+      "as_is": {
+        "mae": 1.166606,
+        "rmse": 1.578179
+      },
+      "deciles": [
+        {
+          "decile": 1,
+          "measured": -1.884149,
+          "n": 67,
+          "predicted": -2.255361,
+          "recalibrated": -1.855798
+        },
+        {
+          "decile": 2,
+          "measured": -1.783119,
+          "n": 67,
+          "predicted": -1.682076,
+          "recalibrated": -1.461588
+        },
+        {
+          "decile": 3,
+          "measured": -1.633328,
+          "n": 67,
+          "predicted": -1.412399,
+          "recalibrated": -1.27615
+        },
+        {
+          "decile": 4,
+          "measured": -0.853836,
+          "n": 67,
+          "predicted": -1.136747,
+          "recalibrated": -1.086603
+        },
+        {
+          "decile": 5,
+          "measured": -0.961485,
+          "n": 66,
+          "predicted": -0.964475,
+          "recalibrated": -0.968143
+        },
+        {
+          "decile": 6,
+          "measured": -0.560657,
+          "n": 67,
+          "predicted": -0.813422,
+          "recalibrated": -0.864274
+        },
+        {
+          "decile": 7,
+          "measured": -0.611791,
+          "n": 67,
+          "predicted": -0.687893,
+          "recalibrated": -0.777956
+        },
+        {
+          "decile": 8,
+          "measured": -0.525299,
+          "n": 67,
+          "predicted": -0.541691,
+          "recalibrated": -0.677423
+        },
+        {
+          "decile": 9,
+          "measured": -0.331552,
+          "n": 67,
+          "predicted": -0.293563,
+          "recalibrated": -0.506802
+        },
+        {
+          "decile": 10,
+          "measured": -0.471627,
+          "n": 67,
+          "predicted": 0.236656,
+          "recalibrated": -0.142206
+        }
+      ],
+      "intercept": -0.304938,
+      "recalibrated_heldout": {
+        "mae": 1.183533,
+        "rmse": 1.593364
+      },
+      "rho": 0.331778,
+      "sd_measured": 1.634784,
+      "sd_predicted": 0.69625,
+      "slope": 0.687633,
+      "stretched_to_measured_spread": {
+        "mae": 1.439797,
+        "rmse": 1.944142,
+        "sd": 1.634784
+      }
+    },
+    "n": 669,
+    "note": "recalibrated_heldout fits the slope and intercept on four folds of whole sequence clusters and applies them to the fifth; the app shows this error, not the in-sample one"
+  },
+  "ablation": {
+    "features": [
+      {
+        "change": -0.087299,
+        "feature": "delta_vol_A3",
+        "hi": -0.000915,
+        "lo": -0.155722,
+        "resolved": true,
+        "rho_without": 0.244478
+      },
+      {
+        "change": -0.062471,
+        "feature": "esm_llr",
+        "hi": -0.004079,
+        "lo": -0.154908,
+        "resolved": true,
+        "rho_without": 0.269307
+      },
+      {
+        "change": -0.021554,
+        "feature": "solubility_score",
+        "hi": 0.007783,
+        "lo": -0.061712,
+        "resolved": false,
+        "rho_without": 0.310224
+      },
+      {
+        "change": -0.002629,
+        "feature": "blosum62_score",
+        "hi": 0.024737,
+        "lo": -0.029047,
+        "resolved": false,
+        "rho_without": 0.329149
+      },
+      {
+        "change": 0.003333,
+        "feature": "predicted_dTm_C",
+        "hi": 0.009888,
+        "lo": -0.001171,
+        "resolved": false,
+        "rho_without": 0.33511
+      },
+      {
+        "change": 0.004215,
+        "feature": "ddG_kcal_mol",
+        "hi": 0.025276,
+        "lo": -0.009316,
+        "resolved": false,
+        "rho_without": 0.335992
+      },
+      {
+        "change": 0.0051,
+        "feature": "ss_compatible",
+        "hi": 0.010225,
+        "lo": -0.000169,
+        "resolved": false,
+        "rho_without": 0.336878
+      },
+      {
+        "change": 0.005273,
+        "feature": "salt_bridge_delta",
+        "hi": 0.018141,
+        "lo": -0.00737,
+        "resolved": false,
+        "rho_without": 0.33705
+      },
+      {
+        "change": 0.00598,
+        "feature": "rsa",
+        "hi": 0.044135,
+        "lo": -0.022086,
+        "resolved": false,
+        "rho_without": 0.337757
+      },
+      {
+        "change": 0.019779,
+        "feature": "neighbor_count",
+        "hi": 0.039752,
+        "lo": -0.004102,
+        "resolved": false,
+        "rho_without": 0.351557
+      }
+    ],
+    "full": 0.331778,
+    "n": 669,
+    "note": "This measures what the current ten features add to each other on S669; not evidence about features not in the model. Resolved means the interval on the change excludes zero."
+  },
+  "per_protein": {
+    "chains": [
+      {
+        "n": 12,
+        "protein": "3c2iA",
+        "rho": -0.125874
+      },
+      {
+        "n": 51,
+        "protein": "2jieA",
+        "rho": 0.023258
+      },
+      {
+        "n": 27,
+        "protein": "1g3pA",
+        "rho": 0.075443
+      },
+      {
+        "n": 20,
+        "protein": "1o6xA",
+        "rho": 0.161776
+      },
+      {
+        "n": 13,
+        "protein": "1a7vA",
+        "rho": 0.247935
+      },
+      {
+        "n": 31,
+        "protein": "3dv0I",
+        "rho": 0.453894
+      },
+      {
+        "n": 29,
+        "protein": "2wqgA",
+        "rho": 0.476582
+      },
+      {
+        "n": 17,
+        "protein": "2pr5A",
+        "rho": 0.552148
+      },
+      {
+        "n": 17,
+        "protein": "1n88A",
+        "rho": 0.552487
+      },
+      {
+        "n": 68,
+        "protein": "2ptlA",
+        "rho": 0.572511
+      },
+      {
+        "n": 11,
+        "protein": "1fxaA",
+        "rho": 0.645455
+      },
+      {
+        "n": 50,
+        "protein": "1divA",
+        "rho": 0.697193
+      },
+      {
+        "n": 49,
+        "protein": "1guaB",
+        "rho": 0.731633
+      },
+      {
+        "n": 46,
+        "protein": "2hbbA",
+        "rho": 0.746762
+      },
+      {
+        "n": 13,
+        "protein": "1ft8A",
+        "rho": 0.906593
+      }
+    ],
+    "chains_shown": 15,
+    "chains_total": 94,
+    "median_rho": 0.552148,
+    "min_variants": 10,
+    "note": "only chains with at least 10 variants are scored; the rest are too small for a correlation to mean anything",
+    "positive": 14,
+    "variants_shown": 454,
+    "variants_total": 669
   }
 }

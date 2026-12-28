@@ -69,10 +69,36 @@ function hero(d){
     +', with an interval of '+signed(gap.lo)+' to '+signed(gap.hi)+': '+sb.n_variants+' variants cannot resolve it.'));
   out.append(el('p','cl-note','Of '+d.paired.tools.length+' published tools, distinguishably better than Syntheos: '+tally.syntheos_worse
     +'. Cannot be told apart from it: '+tally.indistinguishable+'. Distinguishably worse: '+tally.syntheos_better+'. Read the order below as noise, not a ranking.'));
-  out.append(chart(rows.map(r=>{
-    const sub=[r.kind==='syntheos'?r.note:'',r.complete?'':'n '+r.n+': did not predict every variant'].filter(Boolean).join(' \u00b7 ');
-    return line({name:r.name,sub,rho:r.rho,v:verdict(r.rho),ours:r.kind==='syntheos',ci:[r.lo,r.hi],tail:signed(r.rho)+'  AUC '+r.auc.toFixed(3)});
-  }),'Spearman rho of each predictor against measured ddG, with a rule at zero, a shaded band of noise around it and a whisker for each 95% interval. Every value is listed beside its row.'));
+  const ORDER={rho:(a,b)=>b.rho-a.rho,auc:(a,b)=>b.auc-a.auc,name:(a,b)=>a.name.localeCompare(b.name)};
+  const params=new URLSearchParams(location.search);
+  const state={sort:params.get('sort') in ORDER?params.get('sort'):'rho',full:params.get('coverage')==='full'};
+  const bars=()=>{
+    const shown=rows.filter(r=>!state.full||r.complete).sort(ORDER[state.sort]);
+    const c=chart(shown.map(r=>{
+      const sub=[r.kind==='syntheos'?r.note:'',r.complete?'':'n '+r.n+': did not predict every variant'].filter(Boolean).join(' \u00b7 ');
+      return line({name:r.name,sub,rho:r.rho,v:verdict(r.rho),ours:r.kind==='syntheos',ci:[r.lo,r.hi],tail:signed(r.rho)+'  AUC '+r.auc.toFixed(3)});
+    }),'Spearman rho of '+shown.length+' predictors against measured ddG, with a rule at zero, a shaded band of noise around it and a whisker for each 95% interval. Every value is listed beside its row.');
+    return c;
+  };
+  let current=bars();
+  const ctl=el('div','cl-controls');
+  const pick=el('select');pick.id='clSort';
+  for(const [k,t] of [['rho','Rho, best first'],['auc','AUC, best first'],['name','Name']]){const o=el('option',null,t);o.value=k;pick.append(o)}
+  pick.value=state.sort;
+  const lab=el('label',null,'Sort by ');lab.htmlFor='clSort';
+  const box=el('input');box.type='checkbox';box.id='clFull';box.checked=state.full;
+  const boxLab=el('label','cl-check');boxLab.append(box,' Only tools that predicted every variant');
+  const sync=()=>{
+    state.sort=pick.value;state.full=box.checked;
+    const q=new URLSearchParams(location.search);
+    if(state.sort==='rho')q.delete('sort');else q.set('sort',state.sort);
+    if(state.full)q.set('coverage','full');else q.delete('coverage');
+    history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);
+    const next=bars();current.replaceWith(next);current=next;
+  };
+  pick.addEventListener('change',sync);box.addEventListener('change',sync);
+  ctl.append(lab,pick,boxLab);
+  out.append(ctl,current);
   out.append(keyLine('Rule at zero: shuffling the candidates. Shaded band: \u00b1'+NOISE+', the 95% interval on rho at this sample size. Syntheos rows are outlined.'));
   out.append(el('p','hint cl-key','Indistinguishable is not "as good as": the point estimate is still below the best tool, and an interval on a difference at this size is wide. '
     +'Syntheos is fit to a different kind of measurement than S669 holds, and what the published tools were trained on is not known here. '
@@ -103,6 +129,31 @@ function failures(d){
   out.append(chart(rows,'Spearman rho per stratum, with a rule at zero, the 95% interval as a whisker and MAESTRO as a tick. Every value is listed beside its stratum.','all-ours'));
   out.append(el('p','cl-note',d.notes.strata));
   out.append(el('p','hint cl-key',d.notes.power));
+  return out;
+}
+
+function measures(d){
+  const out=card('How far off the numbers are, and what carries them','Each panel is written by a script in validation/ and read here unchanged.');
+  const c=d.calibration.cold,money=x=>x.toFixed(2);
+  const cal=el('section','cl-sub-card');
+  cal.append(el('h3',null,'Calibration: is a predicted kcal/mol a kcal/mol?'),
+    el('p','cl-note','Predictions span a standard deviation of '+money(c.sd_predicted)+' against '+money(c.sd_measured)+' measured. Typical error is '
+      +money(c.recalibrated_heldout.mae)+' kcal/mol after rescaling, held out by cluster; always guessing the average is off by '+money(c.always_the_average_heldout.mae)
+      +'. Stretching the predictions to the measured spread makes them worse, at '+money(c.stretched_to_measured_spread.mae)+'. Use the value to order candidates, not to predict a number.'),
+    grid({header:['Predicted decile','n','Mean predicted','Mean rescaled','Mean measured'],
+      rows:c.deciles.map(r=>({ours:false,cells:[String(r.decile),String(r.n),signed(r.predicted,2),signed(r.recalibrated,2),signed(r.measured,2)]}))}));
+  const ab=el('section','cl-sub-card'),A=d.ablation;
+  ab.append(el('h3',null,'Ablation: what each feature adds'),
+    el('p','hint','Drop one feature, refit, score under the same cluster-grouped cross-validation. '+A.note),
+    grid({header:['Feature dropped','rho without it','Change','95% interval','Interval excludes zero'],
+      rows:A.features.map(r=>({ours:false,cells:[r.feature,signed(r.rho_without),signed(r.change),signed(r.lo)+' to '+signed(r.hi),r.resolved?'yes':'no']}))}));
+  const pp=el('section','cl-sub-card'),P=d.per_protein;
+  pp.append(el('h3',null,'Per protein: broad skill or a few chains?'),
+    el('p','cl-note',P.chains_shown+' of '+P.chains_total+' chains have at least '+P.min_variants+' variants, covering '+P.variants_shown+' of '+P.variants_total
+      +'. The other chains are too small for a correlation to mean anything. Median chain rho is '+signed(P.median_rho)+'; '+P.positive+' of '+P.chains_shown+' are above zero.'),
+    chart(P.chains.map(r=>line({name:r.protein,sub:'n '+r.n,rho:r.rho,v:verdict(r.rho),ours:false})),
+      'Spearman rho of the cold model within each of '+P.chains_shown+' chains, with a rule at zero. Every value is listed beside its row.','all-ours'));
+  out.append(cal,ab,pp);
   return out;
 }
 
@@ -147,6 +198,9 @@ function check(d){
     ...(d?.scoreboard?.rows?.length?[]:['scoreboard']),
     ...(d?.paired?.tools?.length?[]:['paired']),
     ...(d?.cold?.cold&&d?.cold?.trained_on?[]:['cold']),
+    ...(d?.calibration?.cold?.deciles?.length?[]:['calibration']),
+    ...(d?.ablation?.features?.length?[]:['ablation']),
+    ...(d?.per_protein?.chains?.length?[]:['per_protein']),
     ...NOTES.filter(k=>typeof d?.notes?.[k]!=='string').map(k=>'notes.'+k),
     ...(Array.isArray(d?.measured)&&d?.source?[]:['measured and source'])];
   if(gone.length)throw Error('the data file is missing '+gone.join(', '));
@@ -156,7 +210,7 @@ function render(root,d){
   check(d);
   root.replaceChildren(
     el('p','hint cl-stamp','Measured '+d.measured.join(' and ')+'. Read from '+d.source+'; nothing on this page is typed in by hand.'),
-    hero(d),failures(d),curve(d),gate(d),others(d));
+    hero(d),failures(d),measures(d),curve(d),gate(d),others(d));
 }
 
 // Fetched once, on first call; a later call redraws from the same response.

@@ -1,0 +1,87 @@
+{
+ "features": [
+  {
+   "change": -0.087299,
+   "feature": "delta_vol_A3",
+   "hi": -0.000915,
+   "lo": -0.155722,
+   "resolved": true,
+   "rho_without": 0.244478
+  },
+  {
+   "change": -0.062471,
+   "feature": "esm_llr",
+   "hi": -0.004079,
+   "lo": -0.154908,
+   "resolved": true,
+   "rho_without": 0.269307
+  },
+  {
+   "change": -0.021554,
+   "feature": "solubility_score",
+   "hi": 0.007783,
+   "lo": -0.061712,
+   "resolved": false,
+   "rho_without": 0.310224
+  },
+  {
+   "change": -0.002629,
+   "feature": "blosum62_score",
+   "hi": 0.024737,
+   "lo": -0.029047,
+   "resolved": false,
+   "rho_without": 0.329149
+  },
+  {
+   "change": 0.003333,
+   "feature": "predicted_dTm_C",
+   "hi": 0.009888,
+   "lo": -0.001171,
+   "resolved": false,
+   "rho_without": 0.33511
+  },
+  {
+   "change": 0.004215,
+   "feature": "ddG_kcal_mol",
+   "hi": 0.025276,
+   "lo": -0.009316,
+   "resolved": false,
+   "rho_without": 0.335992
+  },
+  {
+   "change": 0.0051,
+   "feature": "ss_compatible",
+   "hi": 0.010225,
+   "lo": -0.000169,
+   "resolved": false,
+   "rho_without": 0.336878
+  },
+  {
+   "change": 0.005273,
+   "feature": "salt_bridge_delta",
+   "hi": 0.018141,
+   "lo": -0.00737,
+   "resolved": false,
+   "rho_without": 0.33705
+  },
+  {
+   "change": 0.00598,
+   "feature": "rsa",
+   "hi": 0.044135,
+   "lo": -0.022086,
+   "resolved": false,
+   "rho_without": 0.337757
+  },
+  {
+   "change": 0.019779,
+   "feature": "neighbor_count",
+   "hi": 0.039752,
+   "lo": -0.004102,
+   "resolved": false,
+   "rho_without": 0.351557
+  }
+ ],
+ "full": 0.331778,
+ "n": 669,
+ "note": "This measures what the current ten features add to each other on S669; not evidence about features not in the model. Resolved means the interval on the change excludes zero."
+}

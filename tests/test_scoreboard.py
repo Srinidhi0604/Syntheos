@@ -90,7 +90,35 @@ def test_script_outputs_regenerate_byte_for_byte_from_the_committed_table(tmp_pa
     import baselines
     import paired
     shutil.copy(scoreboard.OUT_DIR / "s669_table.json", tmp_path / "s669_table.json")
-    baselines.main(str(tmp_path))
-    paired.main(str(tmp_path))
-    for name in ("scoreboard.json", "paired.json"):
+    import ablation
+    import calibration
+    import per_protein
+    for module in (baselines, paired, calibration, ablation, per_protein):
+        module.main(str(tmp_path))
+    for name in ("scoreboard.json", "paired.json", "calibration.json", "ablation.json", "per_protein.json"):
         assert (tmp_path / name).read_bytes() == (scoreboard.OUT_DIR / name).read_bytes(), f"{name} is stale: re-run it"
+
+
+def test_calibration_of_a_perfect_predictor_is_the_identity():
+    """Self-check: feed the measurements in as the predictions and the slope must be exactly 1, the intercept 0, the error 0."""
+    import sys
+    import numpy as np
+    sys.path.insert(0, str(ROOT / "validation"))
+    import calibration
+    y = np.sin(np.arange(60) * 1.7) * 2 - 0.5
+    m = calibration.measure(y.copy(), y, np.array([f"c{i // 6}" for i in range(60)]))
+    assert (round(m["slope"], 9), round(m["intercept"], 9), m["as_is"]["mae"]) == (1.0, 0.0, 0.0)
+
+
+def test_per_protein_never_scores_a_chain_too_small_to_mean_anything():
+    import json
+    d = json.loads((scoreboard.OUT_DIR / "per_protein.json").read_text())
+    assert all(c["n"] >= d["min_variants"] for c in d["chains"])
+    assert d["chains_shown"] == len(d["chains"]) < d["chains_total"] and d["variants_shown"] < d["variants_total"]
+
+
+def test_ablation_lists_every_feature_once():
+    import json
+    a = json.loads((scoreboard.OUT_DIR / "ablation.json").read_text())
+    names = json.loads((scoreboard.OUT_DIR / "s669_table.json").read_text())["features"]
+    assert sorted(f["feature"] for f in a["features"]) == sorted(names)

@@ -21,7 +21,7 @@ def run(script, *args):
 
 def main(data_dir, seqs_json):
     run("cold_model.py", data_dir, seqs_json, OUT)  # the only step that reads the dataset
-    for script in ("baselines.py", "paired.py"):
+    for script in ("baselines.py", "paired.py", "calibration.py", "ablation.py", "per_protein.py"):
         run(script, OUT)
     run("scoreboard.py")
 

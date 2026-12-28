@@ -41,3 +41,7 @@
 .cl-table tbody th{font-weight:550}
 .cl-table tr.ours :is(th,td){background:light-dark(#edf7f2,var(--raised))}
 @media (max-width:760px){.cl-row{grid-template-columns:1fr 100px}.cl-track{grid-column:1/-1;order:3}}
+.cl-controls{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 0}
+.cl-controls select{font:inherit;padding:4px 8px;width:auto}
+.cl-controls label{display:inline-flex;align-items:center;gap:6px;margin:0;width:auto}
+.cl-controls input{width:auto;margin:0}
