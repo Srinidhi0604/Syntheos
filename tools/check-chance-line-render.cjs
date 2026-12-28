@@ -45,7 +45,7 @@ test('every chart carries a non-empty accessible name, because role=img hides it
 test('the happy path draws one row per scoreboard row, stratum and curve point, and fetches once across two mounts',async()=>{
   const calls={n:0},mod=load(serving(DATA,calls)),a=node(),b=node();
   await mod.mount(a);await mod.mount(b);
-  const want=DATA.tables.s669.rows.length+DATA.tables.strata.rows.length+DATA.curve.length;
+  const want=DATA.scoreboard.rows.length+DATA.tables.strata.rows.length+DATA.curve.length;
   assert.equal(rows(a),want);
   assert.equal(rows(b),want);
   assert.equal(calls.n,1);
@@ -75,11 +75,27 @@ test('a failed load is retried on the next mount instead of being cached',async(
 });
 
 test('a hole in the data file is named, draws nothing, and never surfaces as a property access',async()=>{
-  for(const gap of ['tables.strata','tables.folds','curve','notes.strata','notes.power']){
+  for(const gap of ['tables.strata','tables.folds','curve','scoreboard','paired','cold','notes.strata','notes.power']){
     const box=node();
     await load(serving(without(gap))).mount(box);
     assert.equal(rows(box),0,gap+' still drew rows');
     assert.ok(text(box).includes(gap),gap+' is not named in: '+text(box));
     assert.ok(!/undefined|Cannot read/i.test(text(box)),gap+' leaked an internal error');
+  }
+});
+
+test('every published tool is drawn, and one that did not predict every variant is marked rather than dropped',async()=>{
+  const box=node();
+  await load(serving(DATA)).mount(box);
+  const hero=charts(box)[0];
+  const drawn=find(hero,x=>/\bcl-name\b/.test(x.className));
+  const published=DATA.scoreboard.rows.filter(r=>r.kind==='published');
+  assert.equal(drawn.length,DATA.scoreboard.rows.length);
+  for(const r of published)assert.ok(drawn.some(n=>text(n).startsWith(r.name)),r.name+' is missing from the chart');
+  const incomplete=DATA.scoreboard.rows.filter(r=>!r.complete);
+  assert.ok(incomplete.length>0,'fixture has no incomplete tool to test with');
+  for(const r of incomplete){
+    const row=drawn.find(n=>text(n).startsWith(r.name));
+    assert.match(text(row),/did not predict every variant/,r.name+' is not marked incomplete');
   }
 });

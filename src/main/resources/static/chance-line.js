@@ -53,26 +53,42 @@ function stat(label,rho,name,v){
 }
 
 function hero(d){
-  const rows=d.tables.s669.rows;
-  const theirs=rows.filter(r=>!r.ours),mine=rows.filter(r=>r.ours);
-  const best=mine.reduce((a,b)=>b.rho>a.rho?b:a);
+  const sb=d.scoreboard,rows=sb.rows,theirs=rows.filter(r=>r.kind==='published');
+  const role=k=>rows.find(r=>r.role===k);
+  const cold=role('cold'),composite=role('composite');
   const top=theirs.reduce((a,b)=>b.rho>a.rho?b:a);
-  const composite=mine.find(r=>/composite/i.test(r.cells[0]));
-  const beaten=theirs.filter(r=>r.rho<best.rho).length;
-  const out=card(d.tables.s669.title,'Spearman rho against measured ddG, higher is better.');
+  const gap=d.paired.tools.find(t=>t.tool===top.name),tally=d.paired.tally;
+  const out=card(sb.title,'Spearman rho against measured ddG, higher is better. Whiskers are 95% intervals from resampling whole protein clusters.');
   const trio=el('div','cl-stats');
-  trio.append(stat('Best Syntheos model',best.rho,best.cells[0],verdict(best.rho)),
-    stat('Best published tool',top.rho,top.cells[0],verdict(top.rho)));
+  trio.append(stat('Syntheos, trained off-S669',cold.rho,'never saw S669; the like-for-like row',verdict(cold.rho)),
+    stat('Best published tool',top.rho,top.name,verdict(top.rho)));
   if(composite)trio.append(stat('Shipped composite score',composite.rho,'unvalidated; the score the fitted model replaced',verdict(composite.rho)));
   out.append(trio);
-  out.append(el('p','cl-note','The best Syntheos model ranks ahead of '+beaten+' of '+theirs.length+' published tools in this table and '
-    +signed(top.rho-best.rho).replace('+','')+' behind the best one.'
-    +(composite?' The composite score sits '+VERDICT_TEXT[verdict(composite.rho)]+'.':'')));
-  out.append(chart(rows.map(r=>line({name:r.cells[0],rho:r.rho,v:verdict(r.rho),ours:r.ours,tail:signed(r.rho)+'  AUC '+r.auc.toFixed(3)})),
-    'Spearman rho of each predictor against measured ddG, with a rule at zero and a shaded band of noise around it. Every value is listed in the text below.'));
+  out.append(el('p','cl-note','Trained on '+d.cold.trained_on.variants.toLocaleString()+' variants from another assay, with every chain related to S669 removed, Syntheos scores '
+    +signed(cold.rho)+'. The best published tool, '+top.name+', scores '+signed(top.rho)+'. That gap is '+Math.abs(gap.gap).toFixed(3)
+    +', with an interval of '+signed(gap.lo)+' to '+signed(gap.hi)+': '+sb.n_variants+' variants cannot resolve it.'));
+  out.append(el('p','cl-note','Of '+d.paired.tools.length+' published tools, distinguishably better than Syntheos: '+tally.syntheos_worse
+    +'. Cannot be told apart from it: '+tally.indistinguishable+'. Distinguishably worse: '+tally.syntheos_better+'. Read the order below as noise, not a ranking.'));
+  out.append(chart(rows.map(r=>{
+    const sub=[r.kind==='syntheos'?r.note:'',r.complete?'':'n '+r.n+': did not predict every variant'].filter(Boolean).join(' \u00b7 ');
+    return line({name:r.name,sub,rho:r.rho,v:verdict(r.rho),ours:r.kind==='syntheos',ci:[r.lo,r.hi],tail:signed(r.rho)+'  AUC '+r.auc.toFixed(3)});
+  }),'Spearman rho of each predictor against measured ddG, with a rule at zero, a shaded band of noise around it and a whisker for each 95% interval. Every value is listed beside its row.'));
   out.append(keyLine('Rule at zero: shuffling the candidates. Shaded band: \u00b1'+NOISE+', the 95% interval on rho at this sample size. Syntheos rows are outlined.'));
+  out.append(el('p','hint cl-key','Indistinguishable is not "as good as": the point estimate is still below the best tool, and an interval on a difference at this size is wide. '
+    +'Syntheos is fit to a different kind of measurement than S669 holds, and what the published tools were trained on is not known here. '
+    +'The cross-validated row answers a different question: how a model fit on S669 generalises to S669 clusters it has not seen.'));
   out.append(el('p','cl-note',d.notes.verdict));
   return out;
+}
+
+function pairedTable(d){
+  const sec=el('section','cl-sub-card');
+  sec.append(el('h3',null,'Syntheos against each published tool, paired'),
+    el('p','hint',d.paired.versus+'. The gap is Syntheos minus the tool, scored on the variants both predicted, resampling the same protein clusters for both.'));
+  const VERDICTS={syntheos_better:'Syntheos is better',syntheos_worse:'the tool is better',indistinguishable:'cannot be told apart'};
+  sec.append(grid({header:['Tool','n','Gap','95% interval','Verdict'],
+    rows:d.paired.tools.map(t=>({ours:false,cells:[t.tool,String(t.n),signed(t.gap),signed(t.lo)+' to '+signed(t.hi),VERDICTS[t.verdict]]}))}));
+  return sec;
 }
 
 function failures(d){
@@ -101,6 +117,7 @@ function others(d){
   const t=d.tables;
   const box=el('details','cl-card cl-more');
   box.append(el('summary',null,'Other benchmarks, each scored on its own'));
+  box.append(pairedTable(d));
   for(const [key,title,sub] of [
     ['ssym',t.ssym.title,SEPARATE+' A sound predictor gives s(A to B) = -s(B to A).'],
     ['tsuboyama',t.tsuboyama.title,SEPARATE+' Spearman rho by structure confidence.'],
@@ -120,13 +137,16 @@ function gate(d){
   return out;
 }
 
-const TIERS=['s669','strata','ssym','tsuboyama','af_vs_crystal','training','folds'];
+const TIERS=['strata','ssym','tsuboyama','af_vs_crystal','training','folds'];
 const NOTES=['verdict','gate','strata','more_data','power'];
 // A data file with a hole in it is named, rather than failing later as a property access on undefined.
 function check(d){
   const gone=[
     ...TIERS.filter(k=>!d?.tables?.[k]?.rows?.length).map(k=>'tables.'+k),
     ...(Array.isArray(d?.curve)&&d.curve.length?[]:['curve']),
+    ...(d?.scoreboard?.rows?.length?[]:['scoreboard']),
+    ...(d?.paired?.tools?.length?[]:['paired']),
+    ...(d?.cold?.cold&&d?.cold?.trained_on?[]:['cold']),
     ...NOTES.filter(k=>typeof d?.notes?.[k]!=='string').map(k=>'notes.'+k),
     ...(Array.isArray(d?.measured)&&d?.source?[]:['measured and source'])];
   if(gone.length)throw Error('the data file is missing '+gone.join(', '));

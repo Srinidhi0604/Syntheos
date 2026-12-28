@@ -1,6 +1,7 @@
-"""The Chance Line page must show exactly what validation/RESULTS.md says."""
+"""The Chance Line page and RESULTS.md must show exactly what the measurement scripts wrote to validation/out."""
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -9,27 +10,37 @@ scoreboard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(scoreboard)
 
 
-def rendered():
-    return json.dumps(scoreboard.build(), indent=2, ensure_ascii=False) + "\n"
+def test_committed_json_and_results_md_match_their_sources():
+    assert scoreboard.problems() == []
 
 
-def test_committed_json_matches_results_md():
-    assert scoreboard.OUT.read_text(encoding="utf-8") == rendered(), "run python3 -I validation/scoreboard.py"
+def test_every_published_tool_is_listed_with_the_n_it_predicted():
+    built = scoreboard.build()["scoreboard"]
+    published = [r for r in built["rows"] if r["kind"] == "published"]
+    assert len(published) == built["published"]["total"] == 19
+    assert built["published"]["complete"] == sum(r["complete"] for r in published) == 11
+    assert all(r["complete"] == (r["n"] == built["n_variants"]) for r in published)  # the flag can only mean "predicted all"
+    rows = {r["name"]: r for r in built["rows"]}
+    shown = lambda r: (round(r["rho"], 3), round(r["auc"], 3))  # noqa: E731  the page prints three places
+    assert shown(rows["MAESTRO"]) == (0.463, 0.685)
+    assert shown(rows["Syntheos composite score"]) == (-0.058, 0.439)
+    assert rows["DDGun"]["n"] == 642 and not rows["DDGun"]["complete"]
 
 
-def test_the_composite_and_the_best_published_tool_are_read_correctly():
-    rows = {r["cells"][0]: r for r in scoreboard.build()["tables"]["s669"]["rows"]}
-    assert (rows["MAESTRO"]["rho"], rows["MAESTRO"]["auc"], rows["MAESTRO"]["ours"]) == (0.463, 0.685, False)
-    composite = rows["Syntheos composite score"]
-    assert (composite["rho"], composite["auc"], composite["ours"]) == (-0.058, 0.439, True)
+def test_the_comparison_is_paired_and_the_direction_is_stated():
+    paired = scoreboard.build()["paired"]
+    tally = paired["tally"]
+    assert tally == {"syntheos_better": 1, "indistinguishable": 18, "syntheos_worse": 0}
+    assert sum(tally.values()) == len(paired["tools"]) == 19
+    for t in paired["tools"]:
+        want = "syntheos_better" if t["lo"] > 0 else "syntheos_worse" if t["hi"] < 0 else "indistinguishable"
+        assert t["verdict"] == want, t["tool"]
 
 
-def test_a_changed_digit_in_results_md_is_caught(tmp_path, monkeypatch):
-    edited = tmp_path / "RESULTS.md"
-    edited.write_text(scoreboard.RESULTS.read_text(encoding="utf-8").replace("| MAESTRO | +0.463 |", "| MAESTRO | +0.464 |"),
-                      encoding="utf-8")
-    monkeypatch.setattr(scoreboard, "RESULTS", edited)
-    assert rendered() != scoreboard.OUT.read_text(encoding="utf-8")
+def test_the_cold_model_never_saw_s669():
+    cold = scoreboard.build()["cold"]
+    assert abs(cold["cold"]["rho"] - 0.3914) < 1e-4
+    assert cold["trained_on"]["removed_proteins"] > 0  # homologs of S669 were taken out before fitting
 
 
 def test_strata_cells_are_parsed_into_numbers():
@@ -49,9 +60,37 @@ def test_curve_and_notes_are_read():
     assert "*" not in built["notes"]["power"] and "  " not in built["notes"]["power"]
 
 
-def test_a_changed_strata_digit_is_caught(tmp_path, monkeypatch):
+def _copy_out(tmp_path, monkeypatch):
+    shutil.copytree(scoreboard.OUT_DIR, tmp_path / "out")
+    monkeypatch.setattr(scoreboard, "OUT_DIR", tmp_path / "out")
+    return tmp_path / "out"
+
+
+def test_a_hand_edited_script_output_is_caught(tmp_path, monkeypatch):
+    out = _copy_out(tmp_path, monkeypatch)
+    sb = json.loads((out / "scoreboard.json").read_text(encoding="utf-8"))
+    sb["rows"][0]["rho"] += 0.001
+    (out / "scoreboard.json").write_text(json.dumps(sb), encoding="utf-8")
+    assert scoreboard.problems()  # both the page JSON and the RESULTS.md table now disagree with their source
+
+
+def test_a_changed_digit_in_results_md_prose_still_matters(tmp_path, monkeypatch):
     edited = tmp_path / "RESULTS.md"
     edited.write_text(scoreboard.RESULTS.read_text(encoding="utf-8").replace("| 123 | +0.11 [-0.14", "| 123 | +0.12 [-0.14"),
                       encoding="utf-8")
     monkeypatch.setattr(scoreboard, "RESULTS", edited)
-    assert rendered() != scoreboard.OUT.read_text(encoding="utf-8")
+    assert scoreboard.problems()
+
+
+def test_script_outputs_regenerate_byte_for_byte_from_the_committed_table(tmp_path):
+    """A script edited without re-running it leaves stale numbers behind. baselines.py and paired.py read only
+    out/s669_table.json, so CI can rebuild them without the dataset and compare."""
+    import sys
+    sys.path.insert(0, str(ROOT / "validation"))
+    import baselines
+    import paired
+    shutil.copy(scoreboard.OUT_DIR / "s669_table.json", tmp_path / "s669_table.json")
+    baselines.main(str(tmp_path))
+    paired.main(str(tmp_path))
+    for name in ("scoreboard.json", "paired.json"):
+        assert (tmp_path / name).read_bytes() == (scoreboard.OUT_DIR / name).read_bytes(), f"{name} is stale: re-run it"

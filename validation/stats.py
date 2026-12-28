@@ -77,6 +77,26 @@ def bootstrap_ci(metric, pred, truth, groups=None, n_boot=1000, seed=0, alpha=0.
     return point, float(lo), float(hi), n
 
 
+def paired_bootstrap(a, b, truth, groups, n_boot=1000, seed=0, alpha=0.05):
+    """(rho(a) - rho(b), lo, hi, n) on the same variants, resampling whole groups so both predictors see the same draw.
+    The interval on a difference is what says whether two predictors can be told apart; two overlapping intervals
+    on their separate rhos cannot say that."""
+    a, b, truth, groups = (np.asarray(v) for v in (a, b, truth, groups))
+    a, b, truth = a.astype(float), b.astype(float), truth.astype(float)
+    n = len(truth)
+    point = spearman(a, truth) - spearman(b, truth)
+    members = [np.flatnonzero(groups == g) for g in np.unique(groups)]
+    rng = np.random.default_rng(seed)
+    diffs = []
+    for _ in range(n_boot):
+        idx = np.concatenate([members[k] for k in rng.integers(0, len(members), len(members))])
+        d = spearman(a[idx], truth[idx]) - spearman(b[idx], truth[idx])
+        if not math.isnan(d):
+            diffs.append(d)
+    lo, hi = np.percentile(diffs, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    return float(point), float(lo), float(hi), n
+
+
 def weighted_spearman(a, b, w):
     """Spearman with per-observation weights (weighted Pearson on ranks)."""
     ra, rb, w = ranks(a), ranks(b), np.asarray(w, float)
