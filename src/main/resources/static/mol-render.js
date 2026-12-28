@@ -1,6 +1,6 @@
 (()=>{
 const v=new PDBeMolstarPlugin(),root=document.getElementById('viewer');
-let url,params,active=[],base=[],ligands=[],running=false,tail=Promise.resolve(),initialized=false;
+let dim=.25,url,params,active=[],base=[],ligands=[],running=false,tail=Promise.resolve(),initialized=false;
 const bar=document.createElement('div');
 bar.style.cssText='position:fixed;top:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;gap:4px;z-index:12;pointer-events:none';
 document.body.append(bar);
@@ -84,7 +84,15 @@ function query(r){
 const ligandLabel=r=>r.resn+' · '+(r.chain?'chain '+r.chain+' · ':'')+r.resi;
 function parse(text){
   const seen=new Set();api.rows=[];ligands=[];
+  api.rows.ranges=[];api.rows.bonds=[];
   for(const s of text.split(/\r?\n/)){
+    const at=(i,j)=>s.slice(i-1,j).trim();
+    const type=at(1,6);
+    if(type==='HELIX'||type==='SHEET'){
+      const helix=type==='HELIX';
+      api.rows.ranges.push({type,chain:helix?at(20,20):at(22,22),start:helix?at(22,26):at(23,27),end:at(34,38)});
+    }
+    if(type==='SSBOND')api.rows.bonds.push([at(16,16)+':'+at(18,22),at(30,30)+':'+at(32,36)]);
     const het=s.startsWith('HETATM');
     if(!het&&(!s.startsWith('ATOM  ')||s.slice(12,16).trim()!=='CA'))continue;
     const chain=s[21]?.trim(),resi=s.slice(22,27).trim(),resn=s.slice(17,20).trim(),k=chain+':'+resi;
@@ -106,7 +114,7 @@ async function mark(items,zoom){
     return;
   }
   const data=items.map(r=>({...query(r),color:r.color??0xf09028,opacity:1}));
-  await v.visual.select({data,nonSelectedColor:0x9db8b2,nonSelectedOpacity:.25,keepColors:false,keepRepresentations:true});
+  await v.visual.select({data,nonSelectedColor:0x9db8b2,nonSelectedOpacity:dim,keepColors:false,keepRepresentations:true});
   if(zoom)await v.visual.focus(data);
 }
 function wire(){
@@ -124,7 +132,8 @@ const api=window.mol={mol:true,rows:[],plugin:v,
     for(const control of bar.children)control.disabled=true;
     report('');
     if(url)URL.revokeObjectURL(url);
-    active=[];base=[];parse(text);
+    dim=.25;active=[];base=[];parse(text);
+    api.entry={id:entry.id,source:entry.source};
     url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
     style.value=styles[look.style]?look.style:'cartoon';
     colour.value=themes[look.colour]?look.colour:'chain';
@@ -146,16 +155,40 @@ const api=window.mol={mol:true,rows:[],plugin:v,
   })},
   colour(c){colour.value=themes[c]?c:'chain';base=[];return queue(async()=>{await shade();await mark(active,false)})},
   style(s){style.value=styles[s]?s:'cartoon';return queue(async()=>{
-    params.visualStyle={polymer:styles[style.value]};await v.visual.update(params,true);await shade();await mark(active,true);
+    const camera=v.plugin.canvas3d.camera.getSnapshot();
+    params.visualStyle={polymer:styles[style.value]};await v.visual.update(params,true);await shade();await mark(active,false);
+    v.plugin.canvas3d.requestCameraReset({snapshot:camera,durationMs:0});
     await v.visual.toggleSpin(running,false);
   })},
+  get ligands(){return ligands},
+  async capture(){
+    await tail;
+    return {active,dim,running,style:style.value,colour:colour.value,camera:v.plugin.canvas3d.camera.getSnapshot()};
+  },
+  async restore(s){
+    dim=s.dim;
+    if(style.value!==s.style)await api.style(s.style);
+    if(colour.value!==s.colour)await api.colour(s.colour);
+    active=s.active;
+    await queue(()=>mark(active,false));
+    v.plugin.canvas3d.requestCameraReset({snapshot:s.camera,durationMs:0});
+    await api.spin(s.running);
+  },
+  opacity(value){dim=value;return queue(()=>mark(active,false))},
   spin(on){running=on;spin.setAttribute('aria-pressed',String(on));if(initialized)return v.visual.toggleSpin(on,false)},
   reset(){active=[];return queue(async()=>{await mark([],false);await v.visual.reset({camera:true})})},
-  mark(items){
+  zoom(factor){
+    return queue(()=>{
+      const canvas=v.plugin.canvas3d,s=canvas.camera.getSnapshot();
+      const position=s.position.map((p,i)=>s.target[i]+(p-s.target[i])/factor);
+      canvas.requestCameraReset({snapshot:{...s,position,radius:s.radius/factor},durationMs:180});
+    });
+  },
+  mark(items,focus=true){
     active=items.flatMap(group=>Array.isArray(group.residues)?
       group.residues.map(r=>({...r,color:group.color})):group);
     const selected=active;
-    return queue(()=>mark(selected,true));
+    return queue(()=>mark(selected,focus));
   },
   tint(items){base=items.map(r=>({...query(r),color:r.color}));return queue(()=>mark([],false))},
   paint(values){return api.tint(api.rows.map(r=>{const t=Math.max(-1,Math.min(1,((values[r.resi]??50)-50)/50));return {...r,color:0xffffff-Math.round(Math.abs(t)*255)*(t>0?257:65792)}}))},

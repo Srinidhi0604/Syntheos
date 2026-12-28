@@ -1,0 +1,13 @@
+#assistantDock{position:fixed;z-index:90;bottom:18px;right:20px;max-width:calc(100vw - 40px);color:var(--ink);font:14px var(--font)}
+#assistantDock [hidden]{display:none!important}
+#assistantDock button{font:600 13px var(--font);color:inherit;cursor:pointer;background:none;border:0;padding:9px;border-radius:10px}
+#assistantDock button:disabled{opacity:.45;cursor:default}
+#assistantDock #launchVoice,#assistantDock #goDirect,#assistantDock #mic[aria-pressed=true]{color:var(--on-btn);background:var(--btn)}
+#assistantDock #launchVoice{box-shadow:0 3px 15px #143e3226;padding:11px 18px;border-radius:24px}
+#assistantDock #direct,#assistantDock .feedback{display:flex;align-items:center;border:1px solid var(--line);box-shadow:0 5px 25px #143e3226;background:var(--surface);border-radius:16px;padding:7px}
+#assistantDock #direct{width:min(560px,calc(100vw - 40px));box-sizing:border-box}
+#assistantDock .feedback{position:absolute;bottom:calc(100% + 8px);left:0;right:0;padding-left:14px;overflow-wrap:anywhere}
+#assistantDock #ticker{flex:1}
+#direct #directive{min-width:0;flex:1;background:none;border:none;color:var(--ink);font:16px var(--font);padding:6px}
+#direct .listenState{color:var(--accent);font:600 12px var(--font);padding-inline:4px}
+@media(max-width:620px){#direct .listenState:not(:empty){position:absolute;bottom:100%;left:8px;background:var(--surface);padding:5px;border-radius:8px}#direct:has(.listenState:not(:empty)) .feedback{bottom:calc(100% + 30px)}}

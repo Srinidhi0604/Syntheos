@@ -38,6 +38,8 @@ const LabAnalysis=(()=>{
     };
   }
   let previous;
+  const request=new URLSearchParams(location.search);
+  let requestedPanel=request.get('panel'),secondId=request.get('second');
   function mount(ctx){
     if(previous?.stage===ctx.stage&&previous.rows===ctx.rows&&previous.project===ctx.project&&
       previous.id===ctx.id&&previous.acc===ctx.acc&&(ctx.stage!==2||previous.name===ctx.name))return;
@@ -61,6 +63,11 @@ const LabAnalysis=(()=>{
       detail.ontoggle=()=>{
         if(detail.open&&!box.childElementCount)make(box,ctx);
       };
+      if(requestedPanel===name&&ctx.rows.length){
+        requestedPanel=null;
+        detail.open=true;
+        requestAnimationFrame(()=>detail.scrollIntoView({block:'start'}));
+      }
       if(name==='3D comparison'&&ctx.second&&ctx.rows.length)detail.open=true;
     }
   }
@@ -166,6 +173,9 @@ const LabAnalysis=(()=>{
     });
     const progress=status(box),output=add(box,'div');
     if(ctx.second)load(ctx.second.text,ctx.second.name,true);
+    else if(!ctx.local&&secondId&&/^[a-z0-9]{4,10}$/i.test(secondId)){
+      id.value=secondId;secondId=null;fetchButton.click();
+    }
     function load(text,name,privateFile=false){
       const model=LabMath.parse(text);
       output.replaceChildren();

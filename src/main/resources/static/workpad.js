@@ -715,6 +715,7 @@ $('exampleBoard').onclick=()=>{
 };
 if(!isShared)load();
 studio=WorkpadStudio.create({st,commit,setTool,save,bbox,editable,isShared});
+window.workpadStudio=studio;
 setTool('select');resize();render();runShapes();renderStructure();
 const selectSharedOrg=WorkpadShared.picker(sharedId);
 if(isShared){

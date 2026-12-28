@@ -1,20 +1,32 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workpad · EvidenceLab</title>
 <script src="/theme.js"></script><link rel="stylesheet" href="/app.css?v=5"><link rel="stylesheet" href="/workpad.css?v=1"><script src="/shell.js"></script><script src="/workpad-shapes.js?v=1" defer></script><script src="/run-review.js" defer></script><link rel="stylesheet" href="/workpad-studio.css">
 <script src="/protein-lab-math.js" defer></script><script src="/secondary-structure.js" defer></script><script src="/structure-viewer.js" defer></script>
-<script src="/workpad-topology.js" defer></script><script src="/workpad-studio.js?v=2" defer></script><script src="/workpad-logic.js" defer></script><script src="/workpad-shared.js" defer></script><script src="/workpad.js?v=7" defer></script></head>
+<script src="/workpad-topology.js" defer></script><script src="/workpad-studio.js?v=2" defer></script><script src="/workpad-logic.js" defer></script><script src="/workpad-shared.js" defer></script><script src="/workpad.js?v=7" defer></script><link rel="stylesheet" href="/workpad-stage.css"><link rel="stylesheet" href="/hands-free.css"><script src="/workpad-direct.js" defer></script></head>
 <body th:with="nav='workpad'" data-section="workpad">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main wp-app">
-<header class="app-head"><h1>Workpad <span>Topology Studio</span></h1>
+<header class="app-head"><h1>Workpad </h1>
+<div id="viewModes" role="group" aria-label="Workspace layout">
+<button data-mode="hero" aria-pressed="true">3D Hero</button><button data-mode="split" aria-pressed="false">Split</button><button data-mode="studio" aria-pressed="false">2D Studio</button></div>
 <div class="actions">
 <span class="wp-share-status" id="sharedStatus" role="status" hidden></span>
+<button class="btn" id="splitPanels" aria-expanded="false">Inspector &amp; boards</button>
 <button class="btn" id="downloadBtn">Export PNG</button>
 <button class="btn primary" id="exportSvg"><svg class="i"><use href="/icons.svg#download"/></svg>Export Clean SVG</button>
 </div></header>
-<div class="wp-layout">
+<div class="wp-layout" data-view="hero">
+<section class="ts-panel" id="stage3d">
+<div class="ts-row"><h2>3D structure</h2><button id="resetPreview" class="wp-tool" disabled>Reset</button></div>
+<div id="emptyModel"><svg class="i"><use href="/icons.svg#protein"/></svg><strong>Explore a structure in 3D</strong><button class="btn" id="findModel">Search PDB or UniProt</button></div><div id="modelPreview" hidden></div>
+<p id="previewStatus" class="hint">Import a structure to select residues in either view.</p>
+</section>
+<form id="direct"><div class="feedback" hidden><output id="ticker"></output><button type="button" id="dismiss" aria-label="Dismiss">×</button></div>
+<button type="button" id="mic" aria-label="Dictate command" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="19"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0014 0M12 17v5"/></svg></button>
+<input id="directive" aria-label="Direct Workpad" maxlength="600" autocomplete="off" placeholder="Try “surface then color by chain”">
+<button type="button" id="undoDirect" disabled>Undo</button><button id="goDirect">Run</button></form>
 <section class="wp-board" aria-label="Sketch board">
 <div class="ts-search">
-<label for="structureQuery">Load PDB / UniProt as 2D Diagram</label>
+<label for="structureQuery">PDB or UniProt structure</label>
 <div class="ts-row">
 <div class="ts-combo"><input id="structureQuery" maxlength="140" type="search" autocomplete="off" placeholder="Search by protein, gene, PDB or UniProt ID" aria-controls="structureHits"><div id="structureHits" hidden></div></div>
 <button id="loadStructure" class="btn primary">Import</button>
@@ -24,7 +36,7 @@
 <label>Diagram layout <select id="projectionMode"><option value="spatial">Spatial 3D projection</option><option value="linear">Linear N→C schematic</option></select></label>
 <p class="hint" id="importStatus" role="status">Use a public structure, drop a motif or draw your own schematic.</p>
 </div>
-<div id="palette" role="toolbar" aria-label="Structural blocks">
+<svg id="miniMap" data-theme="light" aria-label="Linked topology"></svg><button class="btn" id="editDiagram">Edit topology ↗</button><div id="palette" role="toolbar" aria-label="Structural blocks">
 <details id="motifs"><summary>Motifs</summary><div><small>Illustrative templates</small></div></details>
 </div>
 <div class="wp-tools" role="toolbar" aria-label="Drawing tools">
@@ -79,11 +91,7 @@
 <div id="sharedPresence" hidden><strong>Online</strong><ul id="sharedOnline"></ul></div>
 <a href="/app/workpad" id="sharedLocal" hidden>Open local Workpad</a>
 </section>
-<section class="ts-panel">
-<div class="ts-row"><h2>Linked 3D preview</h2><button id="resetPreview" class="wp-tool" disabled>Reset</button></div>
-<div id="modelPreview" hidden></div>
-<p id="previewStatus" class="hint">Import a structure to select residues in either view.</p>
-</section>
+
 <section class="ts-panel" id="inspector"><h2>Topology inspector</h2>
 <div id="inspectorBody"></div></section>
 <section class="ts-panel" id="hypothesis"><h2>Hypothesis &amp; evidence</h2>
