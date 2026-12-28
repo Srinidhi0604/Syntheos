@@ -3,6 +3,6 @@ freesasa>=2.2,<3
 fastapi>=0.110,<1
 uvicorn>=0.29,<1
 requests>=2.31,<3
-numpy>=1.26,<3
+numpy>=2.5.5,<3
 anthropic>=1,<2
 google-genai>=1,<2
