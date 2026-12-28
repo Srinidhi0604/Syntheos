@@ -320,7 +320,7 @@ Measured on 669 experimentally characterised variants, benchmarks 4–8 rank can
 
 The 3D geometry gate is the sound part: distances, clash counts and disulfide detection are measured from coordinates. The composite score on top of it should not be presented as a stability ranking. Method, full table and reproduction steps: [validation/README.md](validation/README.md).
 | `requirements.txt` | Python dependencies, as the version ranges they are written against |
-| `requirements.lock` | The exact versions those ranges resolved to on Python 3.11. The worker image installs this, so two builds of one commit get the same code |
+| `requirements.lock` | The exact versions those ranges resolved to on Python 3.12. The worker image installs this, so two builds of one commit get the same code |
 
 Benchmark definitions, formulas and limits: [BENCHMARKS.md](BENCHMARKS.md).
 
@@ -332,7 +332,7 @@ Install the dependencies, set the key, then start the service from the project r
 python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` is the readable list of ranges. For the exact versions CI and the worker image use, install `requirements.lock` instead. To regenerate it after changing a range, resolve on Python 3.11 in a clean virtual environment: `python3.11 -m venv v && v/bin/pip install -r requirements.txt && v/bin/pip freeze > requirements.lock`, then put the two comment lines back at its top. `google-genai` is installed for `SYNTHEOS_AI_PROVIDER=gemini`; `torch` and `fair-esm` are left out on purpose, because `esm_scorer.py` returns no score without them rather than failing.
+`requirements.txt` is the readable list of ranges. For the exact versions CI and the worker image use, install `requirements.lock` instead. To regenerate it after changing a range, resolve on Python 3.12 in a clean virtual environment: `python3.12 -m venv v && v/bin/pip install -r requirements.txt && v/bin/pip freeze > requirements.lock`, then put the two comment lines back at its top. `google-genai` is installed for `SYNTHEOS_AI_PROVIDER=gemini`; `torch` and `fair-esm` are left out on purpose, because `esm_scorer.py` returns no score without them rather than failing.
 
 ```bash
 # macOS / Linux

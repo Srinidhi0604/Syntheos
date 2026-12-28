@@ -21,7 +21,7 @@ jobs:
         run: ./mvnw -B -DskipTests package
       - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       # Nothing used to install or import the benchmark service, so a syntax error in it passed CI.
       - name: Python service imports
         run: |
