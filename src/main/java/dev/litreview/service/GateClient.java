@@ -18,6 +18,8 @@ public class GateClient implements HypothesisDossier.Gate {
 
     // A first run downloads the structure from RCSB, which the worker retries, so this is longer than the shared 18 second default.
     private final RestClient client=HttpClients.bounded(Duration.ofSeconds(100));
+    // Read the body as text and parse it here: the server's converters are Jackson 3, so they cannot bind a Jackson 2 JsonNode.
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON=new com.fasterxml.jackson.databind.ObjectMapper();
     private final String base;
 
     public GateClient(){this(System.getenv("SYNTHEOS_WORKER_URL"));}
@@ -28,10 +30,15 @@ public class GateClient implements HypothesisDossier.Gate {
         Map<String,Object> body=new LinkedHashMap<>();
         body.put("pdb_id",pdbId);body.put("chain_id",chain);body.put("variants",variants);body.put("protected_sites",sites);
         try{
-            return client.post().uri(base+"/api/v1/gate").body(body).retrieve().body(JsonNode.class);
+            String answer=client.post().uri(base+"/api/v1/gate").body(body).retrieve().body(String.class);
+            if(answer==null||answer.isBlank())throw new Unavailable("The benchmark service returned an empty answer, so the structure could not be checked.");
+            try{return JSON.readTree(answer);}
+            catch(com.fasterxml.jackson.core.JacksonException broken){
+                throw new Unavailable("The benchmark service returned an answer that could not be read: "+broken.getOriginalMessage());
+            }
         }catch(RestClientResponseException e){
             String detail=e.getResponseBodyAsString();
-            try{JsonNode d=new com.fasterxml.jackson.databind.ObjectMapper().readTree(detail).path("detail");if(d.isTextual())detail=d.asText();else if(d.isArray()&&d.size()>0)detail=d.get(0).path("msg").asText(detail);}catch(Exception ignored){/* keep the raw body */}
+            try{JsonNode d=JSON.readTree(detail).path("detail");if(d.isTextual())detail=d.asText();else if(d.isArray()&&d.size()>0)detail=d.get(0).path("msg").asText(detail);}catch(Exception ignored){/* keep the raw body */}
             throw new Unavailable("The benchmark service refused the request ("+e.getStatusCode().value()+"): "+(detail.length()>200?detail.substring(0,200):detail));
         }catch(ResourceAccessException e){
             throw new Unavailable("The benchmark service is not reachable, so the structure could not be checked.");
