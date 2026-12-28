@@ -7,12 +7,9 @@
 #labAnalysis .la-diff-scale{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px}
 #labAnalysis .la-diff-scale i{background:linear-gradient(90deg,#3795be,#de3333);height:8px;flex:1;border-radius:4px}
 #labAnalysis .la-readout{font-size:13px;display:block;margin-bottom:10px}
-#labAnalysis details{margin-top:12px}
-#labAnalysis{border-radius:16px;border:1px solid #d5e6df;margin:16px 0;min-width:0;background:#fff;color:#183f37;overflow-wrap:anywhere}
-#labAnalysis .la-bar{display:flex;flex-wrap:wrap;gap:4px;padding:5px;background:#f0f6f3;border-radius:15px}
-#labAnalysis .la-bar button{flex:1 1 88px;font-weight:550;border:0;box-shadow:none;background:transparent;line-height:1.25;padding:8px}
-#labAnalysis .la-bar button:hover{background:#e1f0e9}
-#labAnalysis .la-bar button[aria-expanded=true]{background:#126051;color:white}
+#labAnalysis{margin:14px 0;min-width:0;overflow-wrap:anywhere}
+#labAnalysis>details{border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-top:8px}
+#labAnalysis>details>summary{padding:10px 14px;cursor:pointer;font-weight:550}
 #labAnalysis .la-panel{padding:14px 16px;min-width:0}
 #labAnalysis h3{font-size:17px;margin:0 0 8px}
 #labAnalysis label{display:grid;min-width:0;max-width:100%;font-size:12px;font-weight:550;gap:5px;flex:1 1 120px}
@@ -32,9 +29,10 @@
 #labAnalysis .la-scale{display:flex;gap:8px;font-size:12px;align-items:center}
 #labAnalysis .la-scale i{background:linear-gradient(90deg,#065248,#f5f8e2);height:10px;flex:1;border-radius:5px}
 #labAnalysis .v-help:empty{display:none}
-@media(max-width:600px){#labAnalysis .la-bar button{flex-basis:42%}#labAnalysis .la-panel{padding:12px}}
+@media(max-width:600px){#labAnalysis .la-panel{padding:12px}}
 #labAnalysis svg.ls-plot{width:100%;height:auto;display:block;background:#f5faf8;border-radius:12px;margin:12px 0;cursor:crosshair;touch-action:pan-y}
 #labAnalysis .ls-keys{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 #labAnalysis .ls-keys label{display:inline-flex;flex-direction:row;align-items:center;gap:6px;padding:6px 9px;border:1px solid #d4e4dd;border-radius:10px;overflow-wrap:anywhere}
 #labAnalysis .ls-keys input{width:auto;min-height:0}
 #labAnalysis .ls-text{width:100%;padding:10px;border-radius:10px;border:1px solid #c7dad2;font:13px monospace}
+#labAnalysis .ls-matches{max-height:12rem;overflow:auto;font-size:14px;padding-inline-start:20px}

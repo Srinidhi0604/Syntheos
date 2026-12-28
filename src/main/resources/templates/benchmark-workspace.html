@@ -9,12 +9,13 @@
 <header class="app-head"><h1>Stability benchmarks</h1>
 <div class="actions">
 <a class="btn" id="openStructures" href="/app/proteins">Protein structures</a>
-<button class="btn" id="configure" aria-controls="newBenchmark" aria-expanded="false">Configure</button>
+<button class="btn" id="configure" aria-controls="newBenchmark" aria-expanded="false">New benchmark</button>
 </div></header>
 <main class="bench-main">
 <div class="bench-width">
 <div id="newBenchmark" class="card" hidden>
-<p class="hint">Separate configuration. Browsing structures and saved reports leaves this form unchanged.</p>
+<h2>Run a benchmark</h2>
+<p class="hint" id="benchmarkService" role="status">Connecting to the benchmark service…</p>
 <form id="runForm">
 <label for="pdbId">PDB ID</label>
 <input id="pdbId" placeholder="PDB ID" maxlength="4" pattern="[0-9][A-Za-z0-9]{3}" title="Four characters, e.g. 1LYZ" autocomplete="off" required>
@@ -28,7 +29,7 @@
 <button type="submit" class="primary wide" id="runBtn">Run benchmark</button>
 </form>
 
-<h2>Benchmark proteins</h2><ul class="rows" id="presetList"></ul>
+<details class="preset-picker"><summary>Use a benchmark example</summary><ul class="rows" id="presetList"></ul></details>
 </div>
 
 <div class="runbar card">

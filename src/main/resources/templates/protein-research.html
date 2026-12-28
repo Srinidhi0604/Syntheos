@@ -37,6 +37,9 @@
 </dialog>
 <main id="bench" th:attr="data-api=${benchmarkApi}">
 <div id="notice" role="status"></div>
+<div class="lab-navigation">
+<nav id="path" aria-label="Protein Lab stages"></nav>
+<details id="labProject"><summary>Project &amp; reports</summary>
 <details class="desk" id="portfolio"><summary>Project dashboard</summary></details>
 <section id="brief">
 <div class="line"><div><small id="revision">PROJECT BRIEF</small><h2 id="projectName">Start a protein project</h2></div>
@@ -52,15 +55,12 @@
 <p id="handoff" hidden></p>
 <div class="line"><button class="primary">Save brief</button><button type="button" id="cancelBrief" class="btn">Cancel</button></div>
 </form></details></section>
-<div id="reportScan"></div>
-<nav id="path" aria-label="Protein Lab stages"></nav>
+<div id="reportScan"></div></details></div>
 <div id="labSplit">
 <div id="labMain">
 <section class="paper" id="dashboard">
-<div class="line"><small id="labPhase"></small><div class="v-row"><a id="labAsk" class="btn">Research agent</a><button class="primary" id="saveView">Save view</button></div></div>
-<h2 id="labHeading"></h2>
+<div class="line lab-stage-head"><h2 id="labHeading"></h2><div class="v-row"><a id="labAsk" class="btn">Research agent</a><button class="primary" id="saveView">Save view</button></div></div>
 <p role="status" id="labStatus"></p>
-<section id="labDrop" hidden></section>
 <section id="labPicker" aria-label="Protein picker">
 <div id="targetSearch">
 <label for="targetQuery">Search by protein name, gene, UniProt accession, or PDB ID</label>
@@ -83,8 +83,8 @@
 <p>Private preview across all stages. Coordinates and preview edits stay in this tab. Return to the project to save changes.</p>
 <button type="button" class="btn" id="closeLocal">Return to project</button>
 </div>
-<section id="labAnalysis" aria-label="Structure and evidence tools"></section>
 <div id="labCanvas"></div>
+<section id="labAnalysis" aria-label="Stage tools"></section>
 <section id="stageReview" class="v-block" aria-label="Review this stage"></section>
 </section>
 <details id="rawLab"><summary>Lab Records, Custody &amp; CSV Import</summary>
