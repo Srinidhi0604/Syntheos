@@ -187,7 +187,11 @@ async function route(req,res){
     return json(res,401,{error:'Sign in to use this API.'}),true;
   }
   if(req.method!=='GET')return false;
-  if(path==='/api/auth/status')return json(res,200,{in:await signedIn(req)}),true;
+  if(path==='/api/auth/status'){
+    const active=await signedIn(req);
+    const user=active?(await sessionReaders.get(req)().catch(()=>null))?.user:null;
+    return json(res,200,{in:active,user:user?{id:user.id,displayName:user.name}:null}),true;
+  }
   if(path==='/login'){
     if(await signedIn(req))send(res,303,{location:safe(url.searchParams.get('next'))});
     else send(res,200,{'content-type':'text/html; charset=utf-8','x-content-type-options':'nosniff','referrer-policy':'same-origin',

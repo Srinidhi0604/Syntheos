@@ -84,14 +84,15 @@ document.addEventListener('DOMContentLoaded',()=>{
  const me=document.querySelector('.side-foot .me .t');if(!me)return;
  const {el}=Shell;
  const open=el('button','workspace-status','Local workspace');
- open.type='button';open.title='View service status and usage';me.replaceChildren(open);
+ open.type='button';open.title='View account, service status and usage';me.replaceChildren(open);
  open.onclick=async()=>{
    const dialog=el('dialog','sample-library'),close=el('button','btn','Close');
    dialog.setAttribute('aria-label','Workspace status');
    close.onclick=()=>dialog.close();
+   const account=el('p','workspace-account','Loading account…');
    const services=el('div'),usage=el('div');
    const providers=el('div');
-   dialog.append(close,el('h2',null,'Workspace status'),services,usage,providers);
+   dialog.append(close,el('h2',null,'Workspace status'),account,services,usage,providers);
    dialog.onclose=()=>dialog.remove();
    document.body.append(dialog);dialog.showModal();
    services.textContent='Checking services…';usage.textContent='Loading usage…';
@@ -100,6 +101,10 @@ document.addEventListener('DOMContentLoaded',()=>{
      if(!response.ok&&path!=='/healthz')throw Error();
      return response.json();
    }
+   read('/api/auth/status').then(({in:active,user})=>{
+     account.textContent=user?.displayName?'Signed in as '+user.displayName:
+       active?'Signed in without a workspace account':'Signed out';
+   }).catch(()=>account.textContent='Account status unavailable.');
    read('/healthz').then(({app,benchmarks,boards,ocr})=>{
      if(typeof app!=='boolean')throw Error();
      services.replaceChildren();

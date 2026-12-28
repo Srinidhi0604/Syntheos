@@ -74,4 +74,6 @@ For future collaboration code, `GET /api/projects/{uuid}/access` returns `userId
 
 The sign-in page accepts a formatted email address and any nonempty password. The password is not verified or stored, and the email does not prove account ownership. This mode is for local use. Use the same email to return to existing workspace data under that email.
 
+The sidebar's **Local workspace** menu displays the active account name. Each distinct email maps to its own user ID. Future collaboration code can use the ID and project access status rather than the display name to identify participants.
+
 Previously created username/password accounts retain their own database and authentication endpoints under `/api/auth/personal/`. Signing in through the email form creates or opens the separate local email identity.

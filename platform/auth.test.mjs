@@ -119,6 +119,9 @@ test('personal credentials persist and demo sessions cannot sign in as a persona
   assert.equal(registration.status,200,await registration.clone().text());
   const first=cookie(registration);
   assert.equal(await isIn(g.base,first),true);
+  const account=await fetch(g.base+'/api/auth/status',{headers:{cookie:first}}).then(r=>r.json());
+  assert.equal(account.user.displayName,'researcher');
+  assert.ok(account.user.id);
   assert.equal((await personal(g.base,'register','researcher','different-passphrase')).status,409);
   assert.equal((await personal(g.base,'enter','researcher','different-passphrase')).status,401);
   assert.equal((await personal(g.base,'enter','unknown',password)).status,401);
@@ -154,11 +157,22 @@ test('the sign-in page uses email format checks and accepts any nonempty passwor
     assert.equal((await login(email,'x')).status,400,email);
   }
   assert.equal((await login('a@lab.org','')).status,400);
+  const status=c=>fetch(base+'/api/auth/status',{headers:{cookie:c}}).then(r=>r.json());
+  assert.deepEqual(await status(''),{in:false,user:null});
+  assert.deepEqual(await status('syntheos.demo=1'),{in:true,user:null});
+  let firstId;
   for(const password of ['x',' ', 'an entirely different password']){
     const response=await login('Research+trial@example.org',password);
     assert.equal(response.status,200);
-    assert.equal(await isIn(base,cookie(response)),true);
+    const account=await status(cookie(response));
+    assert.equal(account.in,true);
+    assert.equal(account.user.displayName,'Research+trial@example.org');
+    assert.ok(account.user.id);
+    firstId??=account.user.id;
+    assert.equal(account.user.id,firstId);
   }
+  const second=await login('another@example.org','x');
+  assert.notEqual((await status(cookie(second))).user.id,firstId);
 });
 
 test('sign-in on a healthy gateway',async t=>{
