@@ -45,7 +45,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs
+      - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs && node tools/check-claim-graph.cjs
       - run: npm ci --prefix platform --omit=dev --omit=peer
       - name: Node dependency audit
         run: npm audit --prefix platform --omit=dev --omit=peer --audit-level=high

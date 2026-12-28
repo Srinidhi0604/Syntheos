@@ -27,3 +27,17 @@
 #portfolio summary{color:var(--accent)}
 #priorNotes summary{cursor:pointer;margin:10px 0}
 .desk [role=status]{color:var(--accent)}
+/* Text ↔ structure: a snippet that can show its residue in 3D, and the residue it is showing. */
+#strip span.peek{outline:2px dashed var(--accent);outline-offset:0}
+.residue-linked{cursor:default}
+.residue-linked:hover,.residue-linked:focus-within{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.claim-filters{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin:10px 0}
+.claim-filters label{margin:0;font-size:11px;color:var(--muted)}
+.claim-filters select{min-width:140px}
+.claim-kind{display:inline-block;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-size:11px;color:var(--muted)}
+/* Two columns whatever the panel width: a conflict is only readable as two sources set against each other. */
+.claim-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;column-gap:15px;align-content:start}
+@media (max-width:560px){.claim-pair{grid-template-columns:1fr}}
+.diff-new{--diff:var(--accent)}.diff-reinforced{--diff:var(--ok,var(--accent))}
+.diff-weakened{--diff:var(--warn,var(--accent))}.diff-superseded{--diff:var(--risk,var(--accent))}
+:is(#intelligence,.desk) article.diff-entry{border-left:3px solid var(--diff,var(--line));padding-left:12px}

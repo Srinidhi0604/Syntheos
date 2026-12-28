@@ -2,6 +2,9 @@ window.EvidenceDesk=(()=>{
   'use strict';
   const {add,button,link,cite,disclosure,locationFor}=Intelligence;
   const $=id=>document.getElementById(id),api='/api/scientific-review/',projects='/api/protein-projects/';
+  const ACCESSION=/^[A-Z][0-9][A-Z0-9]{3,7}[0-9]$/;
+  const CONFLICT_LABEL={'direction':'Opposite direction','effect size':'Different effect size','interpretation':'Opposite reading'};
+  const DIFF_LABEL={'new':'New answer',reinforced:'Reinforced',weakened:'Weakened',superseded:'Superseded'};
   let ctx,activeTab=0;
   const topics=[/extract|lysis|lineage|specimen/i,/puri[f t]|batch|chromatograph/i,/antibod|immunoglobulin|specificity/i,/reagent|enzyme|supplier|lot number/i,/detect|measurement|quantif|assay/i];
   const name=r=>r.model+' · '+r.chain+' · '+r.letter+r.residue+(r.end?'–'+r.end:'');
@@ -139,6 +142,140 @@ window.EvidenceDesk=(()=>{
       }
     }
     return found;
+  }
+  /* The contradiction radar reads the server's claim graph, which indexes every corroborated change passage by entity
+     and residue. pairs()/conflicts() above stay as the local screen: the radar falls back to them when the graph is
+     unavailable or the project has no accession. */
+  /** The two labels go in the grid's first row and the two quotes in its second, so the sentences start on one line. */
+  function claimLabel(parent,claim){
+    const facts=[claim.direction&&claim.direction+' '+claim.endpoint,claim.magnitude,
+      claim.stance&&'reads as '+claim.stance,claim.cue&&'cue · '+claim.cue].filter(Boolean);
+    return add(parent,'small',facts.length?facts.join(' · '):'No directional wording in this sentence');
+  }
+  function claimQuote(parent,claim){
+    return Intelligence.linkResidue(cite(parent,claim),claim.position);
+  }
+  function picker(parent,label,value,options,fn){
+    const wrap=add(parent,'label',label),select=add(wrap,'select');
+    for(const [v,text] of options)select.add(new Option(text,v));
+    select.value=value||'';select.onchange=()=>fn(select.value);
+    return select;
+  }
+  /** The radar owns one element and redraws only that, so filters and live events never rebuild the rest of the tab
+      (the manual source comparison below it holds the researcher's own two picks). */
+  function radar(parent,c){
+    const host=add(parent,'div');
+    c.redrawRadar=()=>drawRadar(host,c);
+    return c.redrawRadar();
+  }
+  async function drawRadar(host,c){
+    if(ctx!==c)return;
+    host.replaceChildren();
+    const id=(c.p.protein||'').trim().toUpperCase();
+    if(!ACCESSION.test(id)){
+      add(host,'p','Link a UniProt accession to this project to build its claim graph.');
+      conflicts(host,c.data?.pins||[]);return;
+    }
+    c.radar=c.radar||{conflictsOnly:'true',node:'',stance:'',kind:''};
+    add(host,'p','Loading the claim graph…');
+    const mine=c.radarRun=(c.radarRun||0)+1;
+    let g;
+    try{g=await Intelligence.claims(id,c.radar)}
+    catch{
+      if(ctx!==c||mine!==c.radarRun)return;
+      host.replaceChildren();
+      add(host,'p','The claim graph is unavailable. Showing the local language screen instead.');
+      conflicts(host,c.data?.pins||[]);return;
+    }
+    if(ctx!==c||mine!==c.radarRun)return;
+    host.replaceChildren();
+    const t=g.totals;
+    add(host,'h3','Contradiction radar · '+t.conflicts+' conflicting pair'+(t.conflicts===1?'':'s')
+      +' across '+t.conflictedNodes+' of '+t.nodes+' indexed changes');
+    add(host,'p',g.note);
+    add(host,'small',t.claims+' claims and '+t.mentions+' further residue mentions from '+g.papersRead
+      +' saved papers · built '+new Date(g.builtAt).toLocaleString());
+    const filters=add(host,'div','','claim-filters');
+    const again=patch=>{Object.assign(c.radar,patch);drawRadar(host,c)};
+    picker(filters,'Changes',c.radar.conflictsOnly,[['true','Conflicting only'],['','All indexed changes']],v=>again({conflictsOnly:v}));
+    // From the unfiltered list: a picker that forgot its other options once one was chosen would be a trap.
+    picker(filters,'Change',c.radar.node,[['','Every change'],
+      ...(g.allNodes||[]).map(n=>[n.variant,n.variant+' · '+n.claims+' claims'+(n.conflicts?' · '+n.conflicts+' conflicts':'')])],v=>again({node:v}));
+    picker(filters,'Stance',c.radar.stance,[['','Any stance'],...g.stances.map(s=>[s,s])],v=>again({stance:v}));
+    picker(filters,'Conflict kind',c.radar.kind,[['','Any kind'],...g.kinds.map(k=>[k,CONFLICT_LABEL[k]||k])],v=>again({kind:v}));
+    const status=add(host,'p');status.setAttribute('role','status');
+    button(filters,'Rebuild now',async()=>{
+      status.textContent='Rebuilding from the saved papers…';
+      try{
+        const res=await fetch('/api/claims/'+encodeURIComponent(id)+'/refresh',{method:'POST'});
+        if(!res.ok)throw Error();
+        if(ctx===c)drawRadar(host,c);
+      }catch{status.textContent='The rebuild failed. Try again.'}
+    });
+    if(!g.nodes.length)add(host,'p','No sequence-matched change passages for this protein yet.');
+    else{
+      const list=disclosure(host,'Indexed changes ('+g.nodes.length+')',!g.conflicts.length);
+      for(const n of g.nodes){
+        const row=add(list,'article');
+        add(row,'strong',n.variant+(n.conflicts?' · '+n.conflicts+' conflict'+(n.conflicts===1?'':'s'):''));
+        add(row,'small',['position '+n.position,n.claims+' claims',n.papers.length+' papers',
+          n.stances.join(' / ')||'no clear reading'].join(' · '));
+        button(row,'Only this change',()=>again({node:n.variant,conflictsOnly:''}));
+        Intelligence.linkResidue(row,n.position);
+      }
+    }
+    if(!g.conflicts.length)add(host,'p','No conflicting pairs match these filters.');
+    for(const e of g.conflicts){
+      const block=add(host,'article');
+      add(block,'strong',e.variant+(e.endpoint?' · '+e.endpoint:''));
+      add(block,'span',CONFLICT_LABEL[e.kind]||e.kind,'claim-kind');
+      add(block,'p',e.reason);
+      const row=add(block,'div','','claim-pair');
+      for(const side of [e.left,e.right])claimLabel(row,side);
+      for(const side of [e.left,e.right])claimQuote(row,side);
+    }
+  }
+  async function reviewDiffs(parent,c){
+    const id=(c.p.protein||'').trim().toUpperCase();
+    add(parent,'h3','Living review diffs');
+    add(parent,'p','Each build compares the saved papers against the state at the previous build. An entry records what the sources now say about one change and one outcome, with the papers that moved it. A diff is not a finding.');
+    if(!ACCESSION.test(id)){add(parent,'p','Link a UniProt accession to this project to follow its answers over time.');return}
+    const host=add(parent,'div');
+    c.redrawDiffs=()=>drawDiffs(host,c,id);
+    return c.redrawDiffs();
+  }
+  async function drawDiffs(host,c,id){
+    if(ctx!==c)return;
+    host.replaceChildren();add(host,'p','Reading the diff history…');
+    let data;
+    try{data=await Intelligence.diffs(id)}
+    catch{if(ctx===c){host.replaceChildren();add(host,'p','The diff history is unavailable.')}return}
+    if(ctx!==c)return;
+    host.replaceChildren();
+    const counts=Object.entries(data.counts||{});
+    if(counts.length){
+      const metrics=add(host,'div','','intel-metrics');
+      for(const [kind,n] of counts){const cell=add(metrics,'div');add(cell,'b',String(n));add(cell,'small',DIFF_LABEL[kind]||kind)}
+    }
+    if(!data.batches.length){
+      add(host,'p','No answer has moved yet. Ingest a paper that reports a direction for an indexed change and this list fills in.');return;
+    }
+    for(const b of data.batches){
+      const group=disclosure(host,new Date(b.at).toLocaleString()+' · '+b.diffs.length+' change'
+        +(b.diffs.length===1?'':'s')+' · '+b.papersRead+' papers',b===data.batches[0]);
+      add(group,'small','Build trigger · '+b.trigger);
+      for(const d of b.diffs){
+        const row=add(group,'article','','diff-entry diff-'+String(d.kind).replace(/\s+/g,'-'));
+        add(row,'span',DIFF_LABEL[d.kind]||d.kind,'claim-kind');
+        add(row,'strong',d.statement);
+        add(row,'p',d.rationale);
+        for(const doi of d.citations||[]){
+          if(/^10\.\d+\//.test(doi))link(row,doi,'https://doi.org/'+doi);
+          else add(row,'small','Citation · '+doi);
+        }
+        Intelligence.linkResidue(row,d.position);
+      }
+    }
   }
   function gapList(c){
     const {p,config,data}=c,items=[];
@@ -340,7 +477,7 @@ window.EvidenceDesk=(()=>{
   function compare(parent,c){
     if(!c.data)add(parent,'p',c.unavailable?'Literature unavailable.':'Link a UniProt accession to search the library.');
     const pins=c.data?.pins||[];
-    conflicts(parent,pins);
+    radar(parent,c);
     const sources=[...pins,...c.p.reviews.filter(x=>x.passage).map(r=>({title:name(r)+' · researcher link',quote:r.passage,doi:r.doi})),...(c.data?.publications||[])];
     if(sources.length<2){add(parent,'p','At least two source passages are needed for manual comparison.');return}
     add(parent,'h3','Compare sources manually');
@@ -355,7 +492,7 @@ window.EvidenceDesk=(()=>{
     if(ctx!==c)return;
     const root=$('desk');root.replaceChildren();
     const nav=add(root,'div','','desk-nav'),panel=add(root,'div'),gaps=gapList(c);
-    const tabs=['Overview','Disagreements','Evidence gaps ('+gaps.length+')','Review room','Dossier'];
+    const tabs=['Overview','Disagreements','Evidence gaps ('+gaps.length+')','Review room','Dossier','Review diffs'];
     tabs.forEach((label,i)=>button(nav,label,()=>{activeTab=i;render(c)}).setAttribute('aria-pressed',String(i===activeTab)));
     link(nav,'Workpad ↗','/app/workpad#'+new URLSearchParams({project:c.p.id,title:c.p.title,protein:c.p.protein||''})).target='_blank';
     if(c.loading){add(panel,'p','Reading project evidence…');return}
@@ -372,6 +509,7 @@ window.EvidenceDesk=(()=>{
     }
     if(activeTab===3)return room(panel,c);
     if(activeTab===4)return dossier(panel,c);
+    if(activeTab===5)return reviewDiffs(panel,c);
     const metrics=add(panel,'div','','intel-metrics');
     for(const [value,label] of [[c.p.entries.length,'Stage records'],[c.p.reviews.length,'Structure annotations'],
       [c.data?.publications.length??'—','Related publications'],[c.room?.events.filter(x=>x.revision===c.p.revision).length??'—','Review events this revision']]){
@@ -385,8 +523,22 @@ window.EvidenceDesk=(()=>{
     if(!refs.querySelector('a,article'))add(refs,'p','No linked sources found.');
     button(panel,'Refresh evidence',()=>open(c.p,c.config,true));
   }
+  // A newly ingested paper redraws only the view that reads the claim graph, leaving the rest of the tab alone:
+  // every other tab holds a saved record or a form the researcher is filling in. The stream opens on the first
+  // project opened, not on page load, so a page that never opens the desk holds no connection.
+  let watching=false;
+  function watch(){
+    if(watching)return;
+    watching=true;
+    Intelligence.onLibraryChange?.(()=>{
+      if(!ctx||ctx.loading)return;
+      if(activeTab===1)ctx.redrawRadar?.();
+      else if(activeTab===5)ctx.redrawDiffs?.();
+    });
+  }
   async function open(p,config,refresh=false){
     const host=$('desk');host.hidden=!p.revision;host.replaceChildren();
+    if(p.revision)watch();
     const stage=ctx?.stage??0;
     if(ctx?.p.id!==p.id)activeTab=0;
     ctx=null;if(!p.revision)return;
@@ -398,5 +550,5 @@ window.EvidenceDesk=(()=>{
     c.room=roomData.value;c.data=source.value;c.unavailable=source.status==='rejected';c.loading=false;
     render(c);EvidenceDesk.stage(c.stage);
   }
-  return {open,portfolio,stage,conflicts,pairs};
+  return {open,portfolio,stage,conflicts,pairs,radar,reviewDiffs};
 })();
