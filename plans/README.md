@@ -3,6 +3,7 @@
 Written against commit `1a09731` (branch `main`) on 2026-12-22 by a read-only audit.
 Every plan is self-contained: an executor needs no other plan and no prior conversation.
 
+**Plans 044–056 (a third audit, against `a98396e`): 044, 045 and 046 are DONE; 047–056 are TODO. Their files are kept, not deleted, because they were never committed and git history cannot restore them. See the section near the end.**
 **Plan files are deleted once their plan is done.** Every plan below is done, so none remain; this table is the record of what was
 planned, what was decided and what was found. The text of any plan is in git history: `git log --diff-filter=D --format=%h -- plans/`
 lists the commit that removed them, and `git show <that commit>^:plans/NNN-name.md` reads one.
@@ -87,6 +88,19 @@ After that, plans within a tier are independent and may run in any order or in p
 | 041 | The final safety rate is the gate agreeing with itself, and the page presented it as an improvement | 2 | S | DONE (the card now says so. The number is unchanged: removing it is a product decision) |
 | 042 | "Elastic-network hinge centrality" and the strain formula claimed methods the code lacks | 2 | S | DONE (relabelled in the page, docstrings, BENCHMARKS.md, README and glossary; JSON keys kept so saved runs parse. Stage A's prompt still says "critical dynamic hinge" and rejects above 85, hand-picked and unvalidated: left alone because changing it changes model behaviour) |
 | 043 | An omitted confidence became 50 and an omitted tier "silver"; no record of which model answered | 3 | S | DONE (both stay absent and show no chip; `rank` still falls back to list order, which is the order the model returned; each behavioral stage records `answered_by`, and a double failure names both models) |
+| 044 | Sign-in must cover Spring's form writes and non-browser page reads | 1 | S | DONE (`2652fb2`, merged `f2edb4d`. Allowlist kept rather than inverted, and `/ingest`, `/imports` added to it; a drift test now fails if a form `POST` is missing. One existing test had asserted the loophole and was changed. The live curl checks were not run; the node tests cover the same status codes) |
+| 045 | The Ollama installer: refuse hostile archive entries, pin what it downloads | 1 | M | DONE (`aba60d3`, pin `51d8f0c`. No published checksum covers the central directory, so it was derived from a full download whose SHA-256 matched the published asset digest. A live ranged fetch verifies against the pin and all 43 entries pass `safe_target`) |
+| 046 | A value that could not be measured must not be reported as a reassuring number (centrality `0.0`, gate endpoint, ddG default) | 2 | S | DONE (`51d8f0c`. The ddG reachability check tripped four test stubs in `test_proposals.py`, read as a fixture artifact; the stub now supplies a ddG and a missing ddG is recorded as `ANALYSIS_FAILED`, not an error. That reading was not run against production) |
+| 047 | Label the two ddG sign conventions and the imputed RSA | 2 | S | TODO |
+| 048 | A structure that failed sequence alignment must not report every residue as matched | 2 | S | TODO |
+| 049 | AlphaFold cache saves must serialize a snapshot, not the live map | 3 | S | TODO |
+| 050 | Gap finding gets its own worker; document and bound its model-call fan-out | 3 | S | TODO |
+| 051 | Four small confirmed defects (dossier list NPE, fold permit, OCR quota, cross-chain proposal) | 3 | M | TODO |
+| 052 | Protein page safety net: a pure module with tests, plus a recorded smoke baseline | 4 | M | TODO |
+| 053 | Split `proteins.js` along its seams | 4 | L | TODO (needs 052) |
+| 054 | One structure loader, one `add()`, one cancellation idiom, one set of id patterns | 4 | M | TODO |
+| 055 | Measure the AlphaFold cache; bound only what needs it | 4 | S | TODO (may close as "not needed") |
+| 056 | One "is the page mid-edit?" predicate; decompose `workpad-studio.js create()` | 4 | M | TODO (needs 052, 054) |
 
 ### Plans 021–037 — a later audit, against `ae2d4f8`
 
@@ -114,6 +128,41 @@ were written against commit `83550ca` and executed afterwards. Plan 036 was the 
 cheap half was: a foreign `Host` with a matching `Origin` passed both servers. Its expensive half, a real browser rebound to this
 machine, was not arranged, so the change is recorded as defence against an unproven path.
 
+### Plans 044–056 — a third audit, against `a98396e`
+
+Written 2026-12-28 after the work that landed since `83550ca`: 131 commits and 285 files. This audit went where the first two did not:
+the areas their "Not audited" note names, and the harsh-review items the second audit "knowingly left out" (god classes, duplicated
+front-end idioms). Four read-only audits fanned out, then **every finding was re-opened and, where it could be run, run**. That changed
+the result: two headline claims were killed and five were down-graded (see "Considered and rejected" below).
+
+Verification baseline at `a98396e`, run for this audit and all green:
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@27/libexec/openjdk.jdk/Contents/Home   # the project targets 17; 27 builds it
+./mvnw -B -o test                                    # Tests run: 215, Failures: 0, Errors: 0, BUILD SUCCESS
+.venv/bin/ruff check . && .venv/bin/python -m pytest -q    # All checks passed; 129 passed
+.venv/bin/python tools/run_regressions.py            # PASS
+node --test platform/auth.test.mjs platform/shared-boards.test.mjs   # 9 pass, 0 fail
+node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs && node tools/check-claim-graph.cjs   # ok
+```
+
+Execution order. Tiers 1–3 are independent of one another and may run in parallel; tier 4 waits for them.
+
+| Tier | Plans | Why |
+|---|---|---|
+| 1 | 044, 045 | Security boundary and the installer. No dependency on each other. |
+| 2 | 046, 047, 048 | Numbers that would mislead a scientist. 047 after 046 (same files). |
+| 3 | 049, 050, 051 | Correctness and responsiveness. 049 before 055. |
+| 4 | 052 → 053; 054 → 056; 055 after 049 | Refactors. 053 needs 052's baseline. 056 needs 052 and 054. |
+
+Severity as *demonstrated*, not as first reported:
+
+- **044** is a boundary bug, not a remote hole. Cross-origin writes are refused with 403 (`same-site.mjs`), so no website can drive it; it needs a local, signed-out client.
+- **045** was read, not run (the installer downloads 1.7 GB).
+- **046**: two of three parts are reachable; the ddG default is latent (it cannot be reached through the normal flow) and the plan makes it fail loudly instead.
+- **048** is a wrong count, not a wrong residue: `MutationEvidence` already discloses the unaligned numbering.
+- **055** was measured: the real cache holds 3 structures in 27 KB, so the plan starts by measuring and may close with "not needed".
+
 ## Considered and rejected
 
 Do not re-audit these; each was opened and dismissed with a reason.
@@ -126,9 +175,18 @@ Do not re-audit these; each was opened and dismissed with a reason.
 | `Paper.setDoi` lacks the null guard its sibling setters have | Latent only. `BibService.java:22` defaults the field to `""`, so no parser path produces null; it would need a hand-edited or legacy `"doi": null` in persisted JSON. Worth hardening, not a bug. |
 | No authentication, authorization or CSRF; binds all interfaces; paper text sent to the LLM provider | `README.md` documents all of these as deliberate for a local single-user prototype. Plan 002 addresses the one place that contradicts it. |
 | Routines save without enrichment; interrupted runs not resumed; whole-state deep copy on read | Already in README's known-issues list. The deep-copy item is extended with exact call sites in plans 013 and 014. |
+| (audit 3) The unauthenticated write hole is a CSRF hole | No. `POST /library/add` and `/agent/remove` with a foreign `Origin` return 403; `crossSite()` runs before the 401. Plan 044 is graded as a local boundary bug. |
+| (audit 3) A no-Origin write skips the `/api/` gate | No. An unauthenticated `POST /api/protein-projects/…` with no Origin returns 401. The `!crossSite(req)` term only makes the 403 win over the 401. |
+| (audit 3) `rsa or 0.0` breaks the "never guess" policy | It is the policy: `benchmarks.py:299-303` documents it and why. The real contradiction is `pipeline.py:614` (plan 046). |
+| (audit 3) A wrong residue can be shown for a mutation after a failed alignment | `MutationEvidence.java:96,100` already tells the reader the numbering is the structure's own and may differ. Only the `matched` count is wrong (plan 048). |
+| (audit 3) `agent-report.html:67-68` renders an unvalidated URL | `VisualService.media()` (`:72-75`) throws unless a provider URL starts with `https://`; every other URL is a server-built `/api/agent/sessions/…` path. |
+| (audit 3) The two ddG fields are shown side by side in the UI | Only one ddG column is read by `benchmarks.js:477`. Both are in the JSON, so plan 047 labels them; it does not flip a sign. |
+| (audit 3) The three AlphaFold caches are an operational problem | True in code, not at this scale: 3 structures, 27 KB. Plan 055 measures first. `structures` must never be evicted (projects reference it). |
+| (audit 3) `benchmarks.js:9` redefines `el`, silently reformatting all text; `protein-lab-viz.js:561` shadows `window.history`; `renderLegacyConfidenceFromMeta` ignores its parameter; org member-add enumeration oracle | Real, low leverage, deliberately not planned. Do not re-audit. |
 
 ## Not audited
 
-`replica/`, all CSS, 18 templates beyond their URL-sink greps, most `static/*.js` beyond
-matched regions, `tools/install_ollama_runtime.py` (it downloads and unpacks a remote
-archive — give it its own pass), and git history for secrets added then removed.
+After the third audit (`a98396e`): `replica/` was read (docs and design tokens only), `tools/install_ollama_runtime.py` has its own plan (045),
+and the template URL sinks were checked. **Still not audited:** all CSS, most `static/*.js` beyond the protein, benchmarks, lab and workpad
+files named in plans 052–056, and the Python `validation/` package beyond `score.py`. Git history was scanned across all refs for
+Google/GitHub/`sk-` key shapes and private-key headers: no hit (a pattern scan, not a guarantee).
