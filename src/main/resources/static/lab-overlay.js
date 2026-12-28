@@ -70,6 +70,12 @@ const LabOverlay=(()=>{
         const loaded=await viewer.load({text:file,id:'PAIR',source:'pdb',kind:'experimental',colour:'chain'});
         if(!loaded||ticket!==generation)return;
         const ic=viewer.instance;
+        if(ic.mol){
+          await ic.tint(ic.rows.map(r=>{
+            const i=lookup[1].get(String(r.resi));
+            return {...r,color:r.chain==='A'?0x0c7968:i==null?0xb5bfbd:heat(fit.distances[i])};
+          }));
+        }else{
         const seen=new Set();
         for(const [serial,atom] of Object.entries(ic.atoms)){
           const j=atom.chain==='A'?0:1,i=lookup[j].get(String(atom.resi));
@@ -78,7 +84,9 @@ const LabOverlay=(()=>{
           ic.atomPrevColors[serial]=atom.color;
         }
         if(!seen.has('A')||!seen.has('B'))throw Error('One chain missing');
-        ic.drawCls.draw();ready=true;host.style.visibility='';viewer.resize();
+        ic.drawCls.draw();
+        }
+        ready=true;host.style.visibility='';viewer.resize();
         info.textContent='Green reference · blue to red moving chain · gray unmatched. Click either model or a spike to zoom.';
         host.pick=a=>{const i=lookup[a.chain==='A'?0:1].get(String(a.resi));if(i!=null)choose(i)};
         if(select.selectedIndex>=0)zoom(select.selectedIndex);

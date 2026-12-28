@@ -62,3 +62,14 @@ test('the Workpad does not call a benchmark link history when it opens the run f
   assert.ok(!workpad.includes('Benchmark history'),'no link labelled "Benchmark history"');
   assert.ok(workpad.includes('Run a stability benchmark'),'the runless link says what it opens');
 });
+test('Spatial projection preserves IDs, bonds and links and separates imported spans',()=>{
+  const {nodes,model,chain}=data('1LYZ');
+  const result=t.layout(nodes,model,chain,true);
+  const blocks=result.filter(n=>n.ref);
+  assert.ok(blocks.some(n=>Math.abs(n.angle)>5));
+  for(const [i,a] of blocks.entries())for(const b of blocks.slice(i+1))
+    assert.ok(Math.abs(a.x-b.x)>=120||Math.abs(a.y-b.y)>=126);
+  const graph=ns=>ns.map(n=>[n.id,n.next,n.ref,n.anchors]);
+  assert.deepEqual(graph(result),graph(nodes));
+  assert.ok(t.layout(result,model,chain,false).filter(n=>n.ref).every(n=>n.angle===0));
+});

@@ -49,7 +49,7 @@ public class SecurityHeaders extends OncePerRequestFilter {
             // iCn3D's bundled jQuery uses dynamic script evaluation for its script transport.
             // Keep that permission inside the isolated viewer document only.
             policy=policy.replace("script-src 'self'","script-src 'self' 'unsafe-eval'")
-                         .replace("connect-src 'self'","connect-src 'self' blob:");
+                         .replace("connect-src 'self'","connect-src 'self' blob: data:");
         }
         res.setHeader("Content-Security-Policy",policy);
         res.setHeader("X-Content-Type-Options","nosniff");

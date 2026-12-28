@@ -65,6 +65,56 @@ const WorkpadTopology=(()=>{
     });
     return nodes;
   }
+  const dot=(a,b)=>a.reduce((sum,x,i)=>sum+x*b[i],0);
+  const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+  // Jacobi rotations diagonalize the symmetric 3x3 scatter matrix.
+  function axes(points){
+    const center=[0,1,2].map(i=>points.reduce((s,p)=>s+p[i],0)/points.length);
+    const xyz=points.map(p=>sub(p,center));
+    const mat=center.map((_,i)=>center.map((_,j)=>xyz.reduce((s,p)=>s+p[i]*p[j],0)));
+    const basis=[[1,0,0],[0,1,0],[0,0,1]];
+    for(let k=0;k<12;k++)for(const [i,j] of [[0,1],[0,2],[1,2]]){
+      if(Math.abs(mat[i][j])<1e-10)continue;
+      const a=.5*Math.atan2(2*mat[i][j],mat[i][i]-mat[j][j]),c=Math.cos(a),s=Math.sin(a);
+      function rotate(row){const x=row[i],y=row[j];row[i]=c*x+s*y;row[j]=c*y-s*x}
+      mat.forEach(rotate);basis.forEach(rotate);
+      for(let l=0;l<3;l++){
+        const col=mat.map(row=>row[l]);rotate(col);mat[i][l]=col[i];mat[j][l]=col[j];
+      }
+    }
+    const vectors=[0,1,2].sort((i,j)=>mat[j][j]-mat[i][i]).map(i=>basis.map(row=>row[i]));
+    const dir=sub(points.at(-1),points[0]);
+    if(dot(dir,vectors[0])<0)vectors[0]=vectors[0].map(v=>-v);
+    return {center,vectors};
+  }
+  function layout(nodes,model,chain,spatial){
+    const mapped=nodes.filter(n=>n.ref),coordinates=rows=>rows.map(r=>r.xyz).filter(Boolean);
+    const pts=coordinates(model.chains.get(chain)||[]);
+    const top=100+64*Math.ceil(nodes.filter(n=>n.ends).length/5);
+    const linear=place(mapped,top);
+    const positions=new Map(linear.map(({id,x,y,down})=>[id,{x,y,down,angle:0}]));
+    if(spatial&&pts.length>=3){
+      const {center,vectors}=axes(pts),project=v=>vectors.slice(0,2).map(u=>dot(u,v));
+      const blocks=[];
+      for(const n of mapped){
+        const p=coordinates(members(n,model,chain));if(!p.length)continue;
+        const a=axes(p),[x,y]=project(sub(a.center,center)),[dx,dy]=project(a.vectors[0]);
+        blocks.push({id:n.id,x,y,angle:p.length>1?Math.atan2(dx,-dy)*180/Math.PI:0});
+      }
+      const radius=Math.max(1,...blocks.map(p=>Math.max(Math.abs(p.x),Math.abs(p.y))));
+      const side=Math.max(520,Math.sqrt(mapped.length)*153),used=[];
+      for(const n of mapped){
+        const p=blocks.find(b=>b.id===n.id),pos=positions.get(n.id);
+        const cx=p?80+side*(.5+.5*p.x/radius):pos.x,cy=p?top+side*(.5+.5*p.y/radius):pos.y;
+        for(let k=0;;k++){
+          const r=19*Math.sqrt(k),x=cx+r*Math.cos(k*2.4),y=cy+r*Math.sin(k*2.4);
+          if(x<70||y<top-15||used.some(q=>Math.abs(x-q.x)<120&&Math.abs(y-q.y)<126))continue;
+          Object.assign(pos,{x,y,angle:p?.angle||0,down:false});used.push(pos);break;
+        }
+      }
+    }
+    return nodes.map(n=>({...n,...positions.get(n.id)}));
+  }
   function fromRecords(model,chain,uid){
     const rows=model.chains.get(chain);
     if(!rows?.length)throw Error('No ATOM records for this chain.');
@@ -108,6 +158,6 @@ const WorkpadTopology=(()=>{
     const rows=model.chains.get(chain)||[],a=rows.findIndex(r=>r.resi===n.ref.start),b=rows.findIndex(r=>r.resi===n.ref.end);
     return a<0||b<a?[]:rows.slice(a,b+1);
   }
-  return {kinds,pathNode,empty,valid,connect,remove,motifs,stamp,fromRecords,members};
+  return {kinds,pathNode,empty,valid,connect,remove,motifs,stamp,fromRecords,members,layout};
 })();
 if(typeof module!=='undefined')module.exports=WorkpadTopology;

@@ -43,6 +43,9 @@ const WorkpadStudio=(()=>{
         path('M-55 -39H36L55 -20V39H-55Z','#fff4c9','#d9bb5a');
         path('M36 -39V-20H55','#ffdf76','#d9bb5a');break;
     }
+    if(Number.isFinite(n.angle)&&n.angle)for(const child of g.children){
+      if(child.getAttribute('fill')!=='transparent')child.setAttribute('transform','rotate('+n.angle+')');
+    }
     if(selected)add('rect',{x:-52,y:-45,width:104,height:115,rx:10,stroke:'#047c66','stroke-width':2,fill:'none','stroke-dasharray':'4 3'});
     const label=n.label||T.kinds[n.kind];
     const caption=n.ends?n.ends.join(' \u2013 '):n.ref?n.ref.start+' \u2013 '+n.ref.end:'';
@@ -74,7 +77,12 @@ const WorkpadStudio=(()=>{
         const route=n.y===b.y&&f===t?
           'C'+[n.x+52*dir,start+52*f,b.x-52*dir,end+52*t,x2,end].join(' '):
           'C'+[n.x+75*dir,start+55*f,b.x+75*dir,end+55*t,x2,end].join(' ');
-        root.append(svg('path',{d:'M'+x1+' '+start+route,stroke:'#527670','stroke-width':2.2,fill:'none','marker-end':'url(#direction)'}));
+        const endpoint=(p,sign,r)=>{
+          const a=(Number(p.angle)||0)*Math.PI/180;
+          return [p.x-sign*r*Math.sin(a),p.y+sign*r*Math.cos(a)].join(' ');
+        };
+        const d=n.angle||b.angle?'M'+endpoint(n,f,34)+' C'+endpoint(n,f,70)+' '+endpoint(b,t,70)+' '+endpoint(b,t,34):'M'+x1+' '+start+route;
+        root.append(svg('path',{d,stroke:'#527670','stroke-width':2.2,fill:'none','marker-end':'url(#direction)'}));
       }
       if(T.pathNode(n))for(const first of [true,false])if(first?!incoming.has(n.id):!b){
         root.append(svg('text',{x:n.x-31,y:n.y+(first!==!!n.down?32:-24),fill:'#30504d','font-weight':700,'font-size':11},first?'N':'C'));
@@ -110,6 +118,10 @@ const WorkpadStudio=(()=>{
     const say=msg=>$('padNote').textContent=msg;
     const button=(txt,fn)=>{const b=el('button','wp-tool',txt);b.type='button';b.onclick=fn;return b};
     const update=(list,items=st.items)=>commit(items,{...graph(),nodes:list});
+    const layout=$('projectionMode');
+    layout.onchange=()=>{
+      if(model&&graph().source)update(T.layout(nodes(),model,graph().source.chain,layout.value==='spatial'));
+    };
     const change=patch=>update(nodes().map(n=>n.id===active?{...n,...patch}:n));
     const viewer=StructureViewer.create($('modelPreview'),{rotate:false,browserOnly:true,onResidue(atom){
       if(!ready)return;
@@ -349,6 +361,7 @@ const WorkpadStudio=(()=>{
         if(token!==ticket)return;
         s={...s,chain:s.chain??result.model.chains.keys().next().value};
         const imp=T.fromRecords(result.model,s.chain,uid);
+        imp.nodes=T.layout(imp.nodes,result.model,s.chain,layout.value==='spatial');
         if(imp.nodes.length>2000)throw Error('This chain exceeds the 2,000-block editor limit.');
         if(original!==nodes()||nodes().length&&!confirm('Replace the current diagram with this chain? Ink and notes stay on the board. Undo restores the diagram.')){
           throw Error('Import canceled. The board has been kept.');

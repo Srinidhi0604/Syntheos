@@ -50,7 +50,8 @@ function create(host,options={}){
   function loadFrame(){return frameLoad||=new Promise((resolve,reject)=>{
     frame=document.createElement('iframe');frame.title='3D structure';
     frame.src='/structure-viewer.html'+(options.browserOnly?'?browser-only':'');
-    frame.onload=()=>{const w=frame.contentWindow;blend();if(w.icn3d){
+    if(new URLSearchParams(location.search).get('engine')==='icn3d')frame.src+=(options.browserOnly?'&':'?')+'engine=icn3d';
+    frame.onload=()=>{const w=frame.contentWindow;if(w.mol){w.mol.pick=options.onResidue;resolve(w);return}blend();if(w.icn3d){
       if(options.browserOnly){
         // The vendored parser normally posts coordinates to DSSP when headers are absent.
         // Limit the override to this viewer's isolated iframe. Keep unassigned regions unassigned.
@@ -106,7 +107,7 @@ function create(host,options={}){
     if(options.browserOnly&&!text)throw fail('empty','Private previews require local coordinates');
     if(text==null){
       try{text=await fetchText(fileUrl(entry))}
-      catch(err){if(entry.file)throw err} // no text from our server: iCn3D can fetch a PDB or AlphaFold entry itself
+      catch(err){if(entry.file||w.mol)throw err}
       if(mine!==token)return;
     }
     // A model file with no HELIX or SHEET records draws as bare coil, because the vendored parser's DSSP fallback
@@ -117,6 +118,11 @@ function create(host,options={}){
     if(model!=null&&!SecondaryStructure.hasRecords(model)){
       const enriched=SecondaryStructure.withRecords(model);
       if(enriched!==model){model=enriched;computedSecondary=true}
+    }
+    if(w.mol&&model){
+      await w.mol.load(model,entry,look);
+      applyRotation();
+      return {text,computedSecondary};
     }
     let loaded=false;
     if(ui&&model!=null){
@@ -160,6 +166,7 @@ function create(host,options={}){
   }
 
   function applyRotation(){
+    if(frame?.contentWindow?.mol)return frame.contentWindow.mol.spin(rotating());
     const i=icn();if(!i)return;
     if(!rotating()){i.bStopRotate=true;return}
     if(!i.cam||!i.controls)return; // the instance is still being built; load() calls this again when it is drawn
@@ -178,16 +185,17 @@ function create(host,options={}){
 
   return {
     load,resize,applyRotation,
-    get instance(){return icn()},
+    get instance(){return frame?.contentWindow?.mol||icn()},
     get paused(){return paused},
     /** Wanted rotation is the caller's (for example "pane is open"); the user's pause is separate. */
     setRotation(on){wanted=on;applyRotation()},
     togglePause(){paused=!paused;applyRotation();return paused},
-    reset(){const i=icn();if(!i)return;i.transformCls.resetOrientation();i.drawCls.draw()},
-    async setColour(colour){const i=icn();if(i){await i.setOptionCls.setOption('color',tint=COLOURS[colour]||colour)}},
-    async setStyle(style){const i=icn();if(!i)return;const s=STYLES[style]||STYLES.cartoon;await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface)},
+    reset(){if(this.instance?.mol)return this.instance.reset();const i=icn();if(!i)return;i.transformCls.resetOrientation();i.drawCls.draw()},
+    async setColour(colour){if(this.instance?.mol)return this.instance.colour(colour);const i=icn();if(i){await i.setOptionCls.setOption('color',tint=COLOURS[colour]||colour)}},
+    async setStyle(style){if(this.instance?.mol)return this.instance.style(style);const i=icn();if(!i)return;const s=STYLES[style]||STYLES.cartoon;await i.setOptionCls.setOption('proteins',s.proteins);await i.setOptionCls.setOption('surface',s.surface)},
     /** One entry per residue (alpha carbons): number, one-letter-ready name, chain and the B-factor column (AlphaFold and ESMFold put confidence there). */
     residues(){
+      if(this.instance?.mol)return this.instance.rows;
       const i=icn();if(!i)return[];
       const seen=new Set();
       return Object.values(i.atoms).filter(a=>a.name==='CA'&&!a.het&&!seen.has(a.chain+':'+a.resi)&&seen.add(a.chain+':'+a.resi)).map(a=>({resi:a.resi,resn:a.resn,chain:a.chain,b:a.b})).sort((x,y)=>x.chain.localeCompare(y.chain)||Number(x.resi)-Number(y.resi));
@@ -195,6 +203,7 @@ function create(host,options={}){
     /** Colours each residue by a number from 0 to 100 on iCn3D's blue (0) to white to red (100) scale, which is its B-factor scale. `values` maps residue number to number;
      *  residues it leaves out are white. The file's own B-factors (AlphaFold's confidence) are kept aside until unpaint(). */
     async paint(values){
+      if(this.instance?.mol)return this.instance.paint(values);
       const i=icn();if(!i)return;
       if(!saved){saved=new Map();for(const k in i.atoms)saved.set(k,i.atoms[k].b)}
       for(const k in i.atoms){
@@ -208,6 +217,7 @@ function create(host,options={}){
     unpaint(){const i=icn();if(saved&&i)for(const [k,b] of saved)if(i.atoms[k])i.atoms[k].b=b;saved=null},
     /** Mark one residue in the 3D model; null clears the mark. */
     highlightRange(items){
+      if(this.instance?.mol)return this.instance.mark(items);
       const i=icn();if(!i)return;
       const wanted=new Set(items.map(x=>x.chain+'_'+x.resi)),atoms={};
       for(const [key,group] of Object.entries(i.residues)){
@@ -217,6 +227,7 @@ function create(host,options={}){
       i.hlObjectsCls.addHlObjects();i.drawCls.draw();
     },
     highlight(resi,chain){
+      if(this.instance?.mol)return this.instance.mark(resi==null?[]:[{resi,chain}]);
       const i=icn();if(!i)return;
       const key=Object.keys(i.residues).find(k=>k.endsWith('_'+chain+'_'+resi));
       i.hlObjectsCls.removeHlObjects();
@@ -224,6 +235,7 @@ function create(host,options={}){
       i.hAtoms=i.icn3dui.hashUtilsCls.cloneHash(i.residues[key]);i.bShowHighlight=true;i.hlObjectsCls.addHlObjects();i.drawCls.draw();
     },
     image(){
+      if(this.instance?.mol)return this.instance.image();
       const w=frame?.contentWindow,i=icn();if(!i||!w)return null;
       i.drawCls.draw(); // the canvas keeps its picture only right after a draw
       const canvas=w.document.querySelector('canvas');if(!canvas)return null;
@@ -231,8 +243,8 @@ function create(host,options={}){
       const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f3f7f4';c.fillRect(0,0,flat.width,flat.height);c.globalCompositeOperation=night()?'screen':'multiply';c.drawImage(canvas,0,0);
       return flat.toDataURL('image/png');
     },
-    free(){token++;if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
+    free(){token++;if(this.instance?.mol){this.instance.dispose();frame.remove();frame=frameLoad=null;return}if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
   };
 }
-window.StructureViewer={create,catalog,defaultColour,COLOURS:Object.keys(COLOURS),STYLES:Object.keys(STYLES),assets:[V+'lib/jquery-ui-1.13.2.min.css',V+'icn3d_3.55.0.css',V+'lib/jquery-3.5.0.min.js',V+'lib/jquery-ui-1.13.2.min.js',V+'icn3d_3.55.0.min.js','/structure-viewer.html'],hasWebGL};
+window.StructureViewer={create,catalog,defaultColour,COLOURS:Object.keys(COLOURS),STYLES:Object.keys(STYLES),assets:['/vendor/pdbe/pdbe-molstar-light.css','/vendor/pdbe/pdbe-molstar-plugin.js','/structure-viewer.html'],hasWebGL};
 })();
