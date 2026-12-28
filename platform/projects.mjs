@@ -122,11 +122,11 @@ function structureRef(s){
   return fields({...s,kind,model:s.model.trim(),selectedAt:s.selectedAt||now()},
     'source kind model internalId accession modelIdentifier modelVersion provider name chain residue letter selectedAt');
 }
-function projects(method,parts,input){
+function projects(method,parts,input,visible){
   const [key,action,revision]=parts;
   if(!key||key==='overview'){
     check(method==='GET',405);
-    const all=files(root).filter(f=>f.endsWith('.json')&&uuid(f.slice(0,-5))).map(f=>read(f.slice(0,-5)));
+    const all=files(root).filter(f=>f.endsWith('.json')&&uuid(f.slice(0,-5))&&visible(f.slice(0,-5))).map(f=>read(f.slice(0,-5)));
     if(!key)return all.map(p=>fields(p,'id title updated')).sort((a,b)=>b.updated.localeCompare(a.updated));
     check(action&&parts.length===2);
     const matches=x=>x?.toUpperCase()===action.toUpperCase();
@@ -198,7 +198,7 @@ function review(req,res,parts,input){
   const users=user?files(accounts).filter(f=>f.startsWith('user-')&&f.endsWith('.json')).map(f=>f.slice(5,-5)).filter(validName).sort():[];
   return {user,users,events};
 }
-export async function projectApi(req,res,path,json){
+export async function projectApi(req,res,path,json,visible=()=>true){
   try{
     const [,group,...parts]=path.slice(1).split('/');
     let input;
@@ -209,7 +209,7 @@ export async function projectApi(req,res,path,json){
       try{input=JSON.parse(Buffer.concat(chunks).toString())}catch{check(false)}
       check(input&&typeof input==='object'&&!Array.isArray(input));
     }
-    const value=group==='protein-projects'?projects(req.method,parts,input):await review(req,res,parts,input);
+    const value=group==='protein-projects'?projects(req.method,parts,input,visible):await review(req,res,parts,input);
     res.setHeader('X-Syntheos-Handler','node');
     json(res,200,value);
   }catch(e){

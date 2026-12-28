@@ -94,7 +94,8 @@ dialog .modal-actions .primary{background:var(--btn);border-color:var(--btn);col
 /* Shared collection page (public link, no sidebar) */
 .shared-page{background:var(--surface);min-height:100vh}
 .shared-header{height:var(--head-h);border-bottom:1px solid var(--line);background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:0 24px;color:var(--muted)}
-.shared-header a{color:var(--ink);font-weight:600;font-size:16px;text-decoration:none}
+.shared-header a{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:16px;text-decoration:none}
+.shared-header .brand-symbol{width:30px;height:30px;border-radius:8px;flex:none;object-fit:contain}
 .shared-main{max-width:1320px;margin:auto;padding:32px 24px}
 .shared-heading{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:24px}
 .shared-heading h1{font-size:20px;font-weight:600;margin:0 0 8px}

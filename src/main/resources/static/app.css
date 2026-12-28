@@ -146,4 +146,5 @@ dialog.sample-library{box-sizing:border-box;width:min(720px,94vw);max-height:86v
 .sample-result{background:light-dark(#ebf6f2,var(--raised));padding:12px;border-radius:9px}
 
 .workspace-status{background:transparent;border:none;font:inherit;color:inherit;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.workspace-account{overflow-wrap:anywhere}
 .sample-library label,.sample-library progress{display:block;width:100%;margin:8px 0 14px;accent-color:light-dark(#14625c,var(--accent))}
