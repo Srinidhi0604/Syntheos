@@ -1,7 +1,7 @@
 // Wording and link safety for the Hypothesis Dossier, with no page or network access so node can test it.
 const DossierLogic=(()=>{
 'use strict';
-const STEPS=['workpad','gate','benchmarks','literature'];
+const STEPS=['workpad','gate','benchmarks','literature','reviewer2'];
 const STATUS={done:'Answered',unavailable:'Not available'};
 const statusText=s=>STATUS[s]||'Unknown';
 // A source link is a path in this app or an https address. Anything else (javascript:, data:, //host) is shown as text, never linked.
@@ -20,6 +20,14 @@ function summary(d){
   const done=d.evidence.filter(e=>e.status==='done').length,n=d.evidence.length;
   return done+' of '+n+' steps answered';
 }
-return {STEPS,statusText,safeHref,external,stamp,ordered,summary};
+function passage(sentence,quote){
+  const i=sentence?.indexOf(quote)??-1;
+  return i<0?['',quote,'']:[sentence.slice(0,i),quote,sentence.slice(i+quote.length)];
+}
+function siteLink({accession,residue,letter}){
+  if(!accession||!Number.isInteger(residue)||residue<1||!letter)return null;
+  return '/app/proteins?'+new URLSearchParams({id:accession,source:'af',model:accession,residue,letter,chain:'A'});
+}
+return {STEPS,statusText,safeHref,external,stamp,ordered,summary,passage,siteLink};
 })();
 if(typeof module!=='undefined')module.exports=DossierLogic;

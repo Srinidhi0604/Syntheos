@@ -8,6 +8,34 @@
 <main class="dos-main">
 <div class="dos-width">
 <p class="dos-lede">One line of evidence per step, each with the source it came from. There is no combined score and no rank: the lines are meant to be read side by side.</p>
+<form id="dosForm">
+<fieldset id="dosFields" disabled>
+<label for="hypothesis">Hypothesis</label>
+<textarea id="hypothesis" required maxlength="2000" rows="3" placeholder="What change do you expect, and under which conditions?"></textarea>
+<div class="dos-actions">
+<label><input type="checkbox" id="reviewer2" aria-controls="reviewOptions"> Challenge this hypothesis</label>
+<span class="hint" id="estimate">Reviewer 2 · up to 5 model calls</span>
+<button class="btn primary" type="submit">Build dossier</button>
+</div>
+<div id="reviewOptions" hidden>
+<label><input id="deep" type="checkbox"> Deep review · up to 10 searches and 8 model calls</label>
+<div class="dos-grid">
+<label>Supporting paper DOI <input id="doi" maxlength="512" placeholder="Optional"></label>
+<label>Session or library ID <input id="scope" maxlength="128" placeholder="Optional"></label>
+</div>
+<p class="hint">Reviewer 2 searches for contrary evidence and checks each 10–60 word quote against the cited text. Without a model, it shows cue-word excerpts only. Coverage depends on available papers and full text.</p>
+<p class="dos-warning">Reviewer 2 is a draft for researcher review, not a finding. A verified quote proves the text exists. Its interpretation may still be wrong.</p>
+</div>
+<details><summary>Protein context (optional)</summary>
+<div class="dos-grid">
+<label>Proteins <input id="proteins" placeholder="UniProt or PDB IDs, comma separated"></label>
+<label>Variants <input id="variants" placeholder="Comma separated"></label>
+<label>Chain <input id="chain" maxlength="2"></label>
+<label>Protected sites <input id="protectedSites" placeholder="Positions, comma separated"></label>
+</div></details>
+</fieldset>
+</form>
+<a id="dosBack" href="/app/dossier" hidden>All saved dossiers</a>
 <p class="hint" id="dosNote" role="status">Loading…</p>
 <div id="dosOut"></div>
 </div>
