@@ -78,5 +78,9 @@ test('the gateway renders /app/dossier itself, with the sidebar entry active and
   assert.equal(sent.headers['x-syntheos-renderer'],'node');
   assert.ok(!/\sth:|\$\{/.test(sent.body),'template syntax left in the page');
   assert.match(sent.body,/data-section="dossier"[^>]*class="active"/);
+  const form=sent.body.match(/<form id="dosForm">([\s\S]*?)<\/form>/)[1];
+  assert.match(form.split('<details')[0],/<input id="proteins" aria-describedby="proteinHint"/);
+  assert.match(form,/id="proteinHint">Reviewer 2 needs a protein/);
+  assert.equal((form.match(/id="proteins"/g)||[]).length,1);
   assert.equal(servePage('/app/definitely-not-a-page',res),false);
 });

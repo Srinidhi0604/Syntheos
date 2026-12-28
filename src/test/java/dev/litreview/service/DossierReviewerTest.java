@@ -36,6 +36,61 @@ class DossierReviewerTest {
         return new DossierReviewer(mock(WorkspaceService.class),search,mock(DoiContentService.class),mock(ProteinSources.class),config);
     }
 
+    private static HypothesisDossier.Context dyad(String hypothesis,List<String> proteins){
+        return HypothesisDossier.context(hypothesis,null,null,null,proteins,null,null,null,true,true,null,null);
+    }
+
+    @Test void unnamedProteinPreservesModelClaimsButSkipsSearchAndExtraction()throws Exception{
+        var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var calls=new AtomicInteger();
+        var mapper=new ObjectMapper();
+        var claims=List.of("Glu35 is involved","Asp52 is involved","Activity changes");
+        server.createContext("/v1/chat/completions",exchange->{
+            exchange.getRequestBody().readAllBytes();
+            String name=calls.getAndIncrement()==0?"":"Glu35";
+            String content=mapper.writeValueAsString(Map.of("claims",claims,"protein",name));
+            byte[] bytes=mapper.writeValueAsBytes(Map.of("choices",List.of(Map.of("message",Map.of("content",content)))));
+            exchange.getResponseHeaders().add("Content-Type","application/json");
+            exchange.sendResponseHeaders(200,bytes.length);
+            try(var out=exchange.getResponseBody()){out.write(bytes);}
+        });
+        server.start();
+        try{
+            var config=new AiProvider.Config("Local model","http://127.0.0.1:"+server.getAddress().getPort()+"/v1","","fake",List.of(),"");
+            var search=mock(LiteratureSearchService.class);
+            var service=new DossierReviewer(mock(WorkspaceService.class),search,mock(DoiContentService.class),mock(ProteinSources.class),config);
+            var input=dyad("A missense mutation in the active-site catalytic dyad (Glu35 or Asp52) changes activity.",List.of());
+            for(int i=0;i<2;i++){
+                var result=service.review(input);
+                assertEquals(HypothesisDossier.UNAVAILABLE,result.status());
+                assertEquals("Could not screen sources — name a protein",result.evidenceLine());
+                assertFalse(result.report().fallback());
+                assertEquals(3,result.report().subclaims().size());
+                assertEquals(0,result.report().papers_screened());
+                assertTrue(result.report().queries_run().isEmpty());
+            }
+            verifyNoInteractions(search);
+            assertEquals(2,calls.get());
+        }finally{server.stop(0);}
+    }
+
+    @Test void residueLabelsAreNotTargetsButNamesAndGeneSymbolsStillWork(){
+        var service=reviewer(null,paper("However, lysozyme did not improve in any of the three independent measurements."));
+        for(String label:List.of("Glu35","Asp52","R175","p.Arg175","GLU35","D52")){
+            var missing=service.review(dyad(label+" changes activity. https://example.org/lysozyme/X123",List.of()));
+            assertEquals("Could not screen sources — name a protein",missing.evidenceLine(),label);
+            assertTrue(missing.report().queries_run().isEmpty());
+        }
+        for(var input:List.of(dyad("Glu35 or Asp52 changes activity.",List.of("lysozyme")),
+                              dyad("Glu35 or Asp52 changes activity in lysozyme.",List.of()))){
+            var report=service.review(input).report();
+            assertEquals(10,report.queries_run().size());
+            assertTrue(report.queries_run().stream().allMatch(q->q.startsWith("lysozyme ")));
+            assertEquals(1,report.papers_used());
+        }
+        assertTrue(service.review(dyad("R175 affects TP53.",List.of())).report().queries_run().get(0).startsWith("TP53 "));
+    }
+
     @Test void rejectsInventedQuoteEvenWithCorrectDoi()throws Exception{
         var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
         var calls=new AtomicInteger();
@@ -100,7 +155,50 @@ class DossierReviewerTest {
         var evidence=reviewer(null).review(CONTEXT);
         assertEquals(HypothesisDossier.DONE,evidence.status());
         assertTrue(evidence.report().objections().isEmpty());
-        assertTrue(evidence.evidenceLine().contains("No strong counter-evidence found"));
+        assertTrue(evidence.evidenceLine().contains("No sources were retrieved to review"));
+        // A silent "model unavailable" cost a whole evening once: it must say which reason.
+        assertTrue(evidence.report().coverage_notes().stream().anyMatch(n->n.contains("no model is configured")),
+            evidence.report().coverage_notes().toString());
+    }
+
+    @Test void aRejectedKeyIsNamedInTheReport()throws Exception{
+        var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        server.createContext("/v1/chat/completions",exchange->{
+            exchange.getRequestBody().readAllBytes();
+            byte[] bytes="{\"error\":{\"message\":\"invalid api key\"}}".getBytes();
+            exchange.sendResponseHeaders(401,bytes.length);
+            try(var out=exchange.getResponseBody()){out.write(bytes);}
+        });
+        server.start();
+        try{
+            var config=new AiProvider.Config("Agnes","http://127.0.0.1:"+server.getAddress().getPort()+"/v1","","fake",List.of(),"");
+            var report=reviewer(config,paper(QUOTE)).review(CONTEXT).report();
+            assertTrue(report.fallback());
+            assertTrue(report.coverage_notes().stream().anyMatch(n->n.contains("key rejected")),report.coverage_notes().toString());
+        }finally{server.stop(0);}
+    }
+
+    /** An empty result must say which stage came up empty: silence reads as agreement. */
+    @Test void anEmptyResultSaysWhichStageCameUpEmpty(){
+        assertTrue(reviewer(null).review(CONTEXT).evidenceLine().startsWith("No sources were retrieved to review"));
+        var other=reviewer(null,paper(QUOTE.replace("TP53","BRCA1"))).review(CONTEXT);
+        assertTrue(other.evidenceLine().startsWith("No retrieved source mentions TP53"),other.evidenceLine());
+        assertEquals(1,other.report().papers_screened());
+        // Relevant and read, but it carries no cue and no objection: only here is silence an answer.
+        var read=reviewer(null,paper("TP53 R2H showed a clear increase in activity in three independent measurements.")).review(CONTEXT);
+        assertTrue(read.evidenceLine().startsWith("No strong counter-evidence found"),read.evidenceLine());
+    }
+
+    /** A gene name or PDB id gives no sequence, so the residue cannot be checked against one; the run must go on. */
+    @Test void variantsAreStillScreenedWithoutAReferenceSequence(){
+        var noSequence=HypothesisDossier.context("TP53 R2H increases activity.",null,null,null,
+            List.of("TP53"),List.of("R2H"),null,null,true,false,null,null);
+        var report=reviewer(null,paper(QUOTE)).review(noSequence).report();
+        assertEquals(1,report.objections().size());
+        assertEquals("R2H",""+report.objections().get(0).letter()+report.objections().get(0).residue()+"H");
+        assertTrue(report.coverage_notes().stream().anyMatch(n->n.contains("No reference sequence")),report.coverage_notes().toString());
+        // A different variant of the same protein is still not this hypothesis's evidence.
+        assertTrue(reviewer(null,paper(QUOTE.replace("R2H","R3H"))).review(noSequence).report().objections().isEmpty());
     }
 
     @Test void deepReviewKeepsSupportingPaperSeparateAndDeduplicatesPapersByDoi(){

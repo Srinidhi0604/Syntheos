@@ -12,6 +12,11 @@
 <fieldset id="dosFields" disabled>
 <label for="hypothesis">Hypothesis</label>
 <textarea id="hypothesis" required maxlength="2000" rows="3" placeholder="What change do you expect, and under which conditions?"></textarea>
+<div class="dos-proteins">
+<label for="proteins">Proteins</label>
+<input id="proteins" aria-describedby="proteinHint" placeholder="Protein name, UniProt or PDB ID">
+<p class="hint" id="proteinHint">Reviewer 2 needs a protein. If your hypothesis only names positions like Glu35 or Asp52, enter the protein here. Separate multiple entries with commas.</p>
+</div>
 <div class="dos-actions">
 <label><input type="checkbox" id="reviewer2" aria-controls="reviewOptions"> Challenge this hypothesis</label>
 <span class="hint" id="estimate">Reviewer 2 · up to 5 model calls</span>
@@ -26,9 +31,8 @@
 <p class="hint">Reviewer 2 searches for contrary evidence and checks each 10–60 word quote against the cited text. Without a model, it shows cue-word excerpts only. Coverage depends on available papers and full text.</p>
 <p class="dos-warning">Reviewer 2 is a draft for researcher review, not a finding. A verified quote proves the text exists. Its interpretation may still be wrong.</p>
 </div>
-<details><summary>Protein context (optional)</summary>
+<details><summary>Variants, chain and protected sites (optional)</summary>
 <div class="dos-grid">
-<label>Proteins <input id="proteins" placeholder="UniProt or PDB IDs, comma separated"></label>
 <label>Variants <input id="variants" placeholder="Comma separated"></label>
 <label>Chain <input id="chain" maxlength="2"></label>
 <label>Protected sites <input id="protectedSites" placeholder="Positions, comma separated"></label>

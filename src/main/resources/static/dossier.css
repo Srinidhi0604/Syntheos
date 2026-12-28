@@ -34,6 +34,8 @@
 .dos-app :focus-visible{outline:2px solid var(--dos-ok);outline-offset:3px}
 .dos-actions,.dos-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
 .dos-actions{margin-top:12px}
+.dos-proteins{margin-top:12px}
+.dos-proteins .hint{margin-top:6px}
 .dos-actions button{margin-left:auto}
 .dos-app details,#reviewOptions{border-top:1px solid var(--dos-edge);padding-top:12px;margin-top:14px;font-size:14px;line-height:1.65}
 .dos-app summary,.dos-app label:has(input[type=checkbox]){cursor:pointer}
