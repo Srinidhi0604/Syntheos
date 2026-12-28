@@ -19,6 +19,7 @@ document.addEventListener('click', e => {
   if(typeof s?.in!=='boolean')return;
   const a=document.createElement('a');a.className='signin';a.href='/login';a.textContent=s.in?'Sign out':'Sign in';
   if(s.in)a.addEventListener('click',e=>{e.preventDefault();fetch('/api/auth/exit',{method:'POST'}).finally(()=>location.assign('/login'))});
+  if(s.in)right.querySelectorAll('a[href="/workspace"]').forEach(x=>{if(x.textContent==='Sign in')x.remove();else if(x.textContent==='Sign up')x.textContent='Open workspace'});
   right.prepend(a);
 }).catch(()=>{})}
 

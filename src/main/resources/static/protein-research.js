@@ -129,9 +129,11 @@ function renderPath(){
    if(i===stage)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
    a.onclick=e=>{if(!e.ctrlKey&&!e.metaKey){e.preventDefault();go(i)}};
  });
- stages.forEach(([title],i)=>{
-   const b=node('button');b.type='button';
-   b.append(node('strong',title));b.onclick=()=>go(i);
+ stages.forEach(([title,,,,d],i)=>{
+   const b=node('button'),icon=document.createElementNS('http://www.w3.org/2000/svg','svg');b.type='button';
+   icon.setAttribute('viewBox','0 0 48 34');icon.setAttribute('aria-hidden','true');
+   icon.innerHTML='<path d="'+d+'" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>';
+   b.append(icon,node('strong',title));b.onclick=()=>go(i);
    if(stage===i)b.setAttribute('aria-current','step');path.append(b);
  });
  const active=path.children[stage];path.scrollLeft=active.offsetLeft-path.children[0].offsetLeft;

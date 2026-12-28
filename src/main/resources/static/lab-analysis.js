@@ -210,8 +210,12 @@ const LabAnalysis=(()=>{
       chain.onchange();
     }
   }
+  const tone=(light,dark)=>document.documentElement.dataset.theme==='dark'?dark:light;
+  function onTheme(el,redraw){
+    addEventListener('themechange',function again(){if(el.isConnected)redraw();else removeEventListener('themechange',again)});
+  }
   function overlay(c,a,b,fit){
-    const g=c.getContext('2d'),colors=['#087362','#9a4cb9'];
+    const g=c.getContext('2d');
     const lines=[a,b].map((rows,j)=>rows.filter(r=>r.xyz).map(r=>{
       const coord=j?fit.transform(r.xyz):r.xyz;
       return {r,p:coord.map((x,i)=>x-fit.center[i])};
@@ -219,7 +223,8 @@ const LabAnalysis=(()=>{
     const scale=214/Math.max(1,...lines.flat().map(({p})=>Math.hypot(...p)));
     let yaw=.18,pitch=-.2,start,chosen;
     function draw(){
-      g.fillStyle='#f5f9f8';g.fillRect(0,0,c.width,c.height);
+      g.fillStyle=tone('#f5f9f8','#10201c');g.fillRect(0,0,c.width,c.height);
+      const colors=tone(['#087362','#9a4cb9'],['#5ccfb4','#d593ee']);
       const segments=[];
       for(const [j,line] of lines.entries()){
         let last;
@@ -242,7 +247,7 @@ const LabAnalysis=(()=>{
     c.onpointermove=e=>{if(start){yaw=start[2]+(e.clientX-start[0])*.014;pitch=start[3]+(e.clientY-start[1])*.014;draw()}};
     c.onlostpointercapture=()=>start=null;
     c.onkeydown=e=>{if(!e.key.startsWith('Arrow'))return;e.preventDefault();yaw+=e.key==='ArrowLeft'?-.12:e.key==='ArrowRight'?.12:0;pitch+=e.key==='ArrowUp'?-.12:e.key==='ArrowDown'?.12:0;draw()};
-    draw();return (pair,reset)=>{chosen=pair;if(reset){yaw=.18;pitch=-.2}draw()};
+    draw();onTheme(c,draw);return (pair,reset)=>{chosen=pair;if(reset){yaw=.18;pitch=-.2}draw()};
   }
   function pae(box,ctx){
     add(box,'h3','Predicted aligned error');
@@ -287,9 +292,9 @@ const LabAnalysis=(()=>{
     function draw(a,b){
       i=Math.max(0,Math.min(n-1,a));j=Math.max(0,Math.min(n-1,b));
       aligned.value=i+1;scored.value=j+1;
-      g.fillStyle='#fff';g.fillRect(0,0,680,680);g.imageSmoothingEnabled=n>600;
+      g.fillStyle=tone('#fff','#10201c');g.fillRect(0,0,680,680);g.imageSmoothingEnabled=n>600;
       g.drawImage(image,60,20,600,600);
-      g.fillStyle='#284f46';g.font='16px system-ui';g.textAlign='center';
+      g.fillStyle=tone('#284f46','#cfe3dc');g.font='16px system-ui';g.textAlign='center';
       g.fillText('Evaluated residue →',360,663);
       g.save();g.translate(18,320);g.rotate(-Math.PI/2);g.fillText('Alignment residue',0,0);g.restore();
       for(const x of [0,.25,.5,.75,1]){
@@ -332,7 +337,7 @@ const LabAnalysis=(()=>{
     };
     aligned.onchange=scored.onchange=()=>draw(Math.round(+aligned.value)-1,Math.round(+scored.value)-1);
     if(!ctx.pdb)button(form,'Show pair in 3D',focus);
-    download(form,c,'PAE-'+ctx.acc);draw(0,0);
+    download(form,c,'PAE-'+ctx.acc);draw(0,0);onTheme(c,()=>draw(i,j));
   }
   function experiment(drop,ctx,trace){
     const bar=row(drop);add(bar,'strong','Experiment files');
@@ -348,8 +353,9 @@ const LabAnalysis=(()=>{
     }
     button(bar,'Sample image',()=>{
       const c=canvas(preview,640,240,'Illustrative lane diagram'),g=c.getContext('2d');
-      g.fillStyle='#e4eaf2';g.fillRect(0,0,640,240);g.fillStyle='#425577';
-      for(const [i,y] of [[0,45],[0,85],[0,150],[0,195],[1,65],[2,100],[2,165],[3,65],[4,125],[5,182]])g.fillRect(i*100+42,y,60,8);
+      const lanes=()=>{g.fillStyle=tone('#e4eaf2','#16232f');g.fillRect(0,0,640,240);g.fillStyle=tone('#425577','#aec2e8');
+      for(const [i,y] of [[0,45],[0,85],[0,150],[0,195],[1,65],[2,100],[2,165],[3,65],[4,125],[5,182]])g.fillRect(i*100+42,y,60,8)};
+      lanes();onTheme(c,lanes);
       show(c,'Illustration only · synthetic lanes');
     });
     async function open(files){
@@ -410,15 +416,15 @@ const LabAnalysis=(()=>{
           let k=0;
           function draw(index){
             k=Math.max(0,Math.min(points.length-1,index));
-            g.fillStyle='#f7fbfa';g.fillRect(0,0,c.width,c.height);g.font='18px system-ui';g.fillStyle='#294d45';
+            g.fillStyle=tone('#f7fbfa','#10201c');g.fillRect(0,0,c.width,c.height);g.font='18px system-ui';g.fillStyle=tone('#294d45','#cfe3dc');
             g.textAlign='left';g.fillText(labels[+y.value]+(mode.value==='normalize'?' · normalized':''),104,27,735);
             for(let i=0;i<=4;i++){
-              g.strokeStyle='#d3e1df';g.lineWidth=1;g.beginPath();g.moveTo(104,46+i*80);g.lineTo(854,46+i*80);g.stroke();
+              g.strokeStyle=tone('#d3e1df','#2b423c');g.lineWidth=1;g.beginPath();g.moveTo(104,46+i*80);g.lineTo(854,46+i*80);g.stroke();
               g.textAlign='right';if(lo!==hi||i===2)g.fillText(fmt(hi-(hi-lo)*i/4),95,52+i*80,90);
               g.textAlign='center';g.fillText(fmt(a+(b-a)*i/4),104+i*187.5,392,90);
             }
             g.fillText(labels[+x.value],477,425,740);
-            g.strokeStyle='#087365';g.lineWidth=3;g.beginPath();
+            g.strokeStyle=tone('#087365','#5ccfb4');g.lineWidth=3;g.beginPath();
             for(const [t,v] of points)g.lineTo(X(t),Y(v));
             g.stroke();const [t,v]=points[k];g.fillStyle='#c55c24';g.beginPath();g.arc(X(t),Y(v),7,0,Math.PI*2);g.fill();
             readout.textContent='Reading '+(k+1)+' · '+labels[+x.value]+' = '+t+' · '+labels[+y.value]+' = '+fmt(v);
@@ -431,7 +437,7 @@ const LabAnalysis=(()=>{
             if(l!==k)draw(l);
           };
           c.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();draw(k+(e.key==='ArrowRight'?1:-1))}};
-          draw(0);hint(panel,'Normalization uses the selected trace minimum and maximum. The marker shows a recorded point. No melting temperature is assigned.');
+          draw(0);onTheme(c,()=>draw(k));hint(panel,'Normalization uses the selected trace minimum and maximum. The marker shows a recorded point. No melting temperature is assigned.');
           download(panel,c,'fluorescence');
         }catch(e){hint(panel,e.message)}
       }
