@@ -99,7 +99,7 @@ async function handle(req,res){
     const id=match[1].toLowerCase();
     if(access.protects(id)&&!(await access.context(req,id))?.hasAccess)
       return json(res,403,{error:'Join this project to access its board.'});
-    return board(req,res,id,match[2]);
+    return board(req,res,match[1].toLowerCase(),match[2]);
   }
   if(/^\/api\/(protein-projects|scientific-review)(?:\/|$)/.test(normalized)){
     const id=normalized.split('/')[3];
