@@ -23,14 +23,22 @@ class Markup(HTMLParser):
             self.events.append(("text", text.strip()))
 
 
-# The service is private to Compose. Read only public pages with no credentials.
+# The service is private to Compose. Public pages are read with no credentials. The three workspace pages sit behind sign-in, so
+# they are read with a throwaway account registered on the gateway (the same pattern as platform/check.mjs).
 script = """
-const paths=['/', '/welcome','/pricing','/customer-stories','/resources','/ai-for-pharma',
-  ...['medtech','consumer-goods','policy','academia','edu','cpg'].map(x=>'/industries/'+x),
-  ...['agent','reports','reviews'].map(x=>'/app/'+x)];
-for(const path of paths){
-  const [a,b]=await Promise.all([fetch('http://127.0.0.1:8080'+path),fetch(process.env.CORE_URL+path)]);
-  if(!a.ok||!b.ok||a.headers.get('x-syntheos-renderer')!=='node')throw Error(path);
+const gateway='http://127.0.0.1:8080';
+const publicPaths=['/', '/welcome','/pricing','/customer-stories','/resources','/ai-for-pharma',
+  ...['medtech','consumer-goods','policy','academia','edu','cpg'].map(x=>'/industries/'+x)];
+const privatePaths=['agent','reports','reviews'].map(x=>'/app/'+x);
+const entry=await fetch(gateway+'/api/auth/email/register',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({email:`page-parity-${crypto.randomUUID()}@demo.local`,password:crypto.randomUUID()})});
+await entry.body?.cancel();
+const cookie=entry.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
+if(!cookie)throw Error('could not sign in to read the workspace pages');
+for(const path of [...publicPaths,...privatePaths]){
+  const headers=privatePaths.includes(path)?{cookie}:{};
+  const [a,b]=await Promise.all([fetch(gateway+path,{headers,redirect:'manual'}),fetch(process.env.CORE_URL+path)]);
+  if(!a.ok||!b.ok||a.headers.get('x-syntheos-renderer')!=='node')throw Error(path+' '+a.status+' '+b.status);
   console.log(JSON.stringify([path,await a.text(),await b.text()]));
 }
 """
