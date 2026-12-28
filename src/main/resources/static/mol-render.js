@@ -6,16 +6,16 @@ bar.style.cssText='position:fixed;top:6px;left:6px;right:6px;display:flex;flex-w
 document.body.append(bar);
 const status=document.createElement('output');
 status.setAttribute('role','status');
-status.style.cssText='position:fixed;bottom:6px;left:6px;right:6px;z-index:12;pointer-events:none;font:12px system-ui;color:#14594a';
+status.style.cssText='position:fixed;bottom:6px;left:6px;right:6px;z-index:12;pointer-events:none;font:12px system-ui;color:var(--fg)';
 document.body.append(status);
 function report(message){
   status.textContent=message;
-  status.style.background=message?'#fffffff0':'transparent';
+  status.style.background=message?'var(--panel)':'transparent';
 }
 function control(tag,label,fn){
   const el=document.createElement(tag);el.title=label;el.setAttribute('aria-label',label);
   el.disabled=true;
-  el.style.cssText='pointer-events:auto;font:12px system-ui;border:1px solid #c7ded7;border-radius:7px;padding:5px;background:#fffffff0;color:#14594a;max-width:120px';
+  el.style.cssText='pointer-events:auto;font:12px system-ui;border:1px solid var(--edge);border-radius:7px;padding:5px;background:var(--panel);color:var(--fg);cursor:pointer;max-width:120px';
   const invoke=async()=>{
     try{await fn(el.value)}
     catch(error){console.warn('Molstar '+label,error);report(label+' could not finish. Try again.')}
@@ -61,6 +61,21 @@ const snapshot=control('button','HD PNG',async()=>{
   }finally{snapshot.disabled=false}
 });
 control('button','Controls',()=>v.canvas.toggleControls());
+// The page that frames this viewer owns the theme. Follow it, also while a structure is open.
+const night=()=>parent.document.documentElement.dataset.theme==='dark';
+const ground=()=>night()?{r:16,g:30,b:27}:{r:250,g:252,b:251};
+function theme(){
+  const dark=night(),page=document.documentElement.style;
+  page.setProperty('--fg',dark?'#cfe3dc':'#14594a');
+  page.setProperty('--panel',dark?'#16271ff0':'#fffffff0');
+  page.setProperty('--edge',dark?'#2f4a43':'#c7ded7');
+  page.background=document.body.style.background=dark?'#101e1b':'#fafcfb';
+  const c=ground();
+  if(initialized)v.plugin.canvas3d.setProps({renderer:{backgroundColor:c.r*65536+c.g*256+c.b}});
+}
+theme();
+parent.addEventListener('themechange',theme);
+addEventListener('pagehide',()=>parent.removeEventListener('themechange',theme));
 const queue=fn=>tail=tail.catch(console.warn).then(fn);
 function query(r){
   const m=/^(-?\d+)(.*)$/.exec(String(r.resi));
@@ -114,7 +129,7 @@ const api=window.mol={mol:true,rows:[],plugin:v,
     style.value=styles[look.style]?look.style:'cartoon';
     colour.value=themes[look.colour]?look.colour:'chain';
     params={customData:{url,format:'pdb'},alphafoldView:entry.source==='af'||entry.kind==='predicted',
-      bgColor:{r:250,g:252,b:251},hideControls:true,hideCanvasControls:['all'],pdbeLink:false,subscribeEvents:false,
+      bgColor:ground(),hideControls:true,hideCanvasControls:['all'],pdbeLink:false,subscribeEvents:false,
       visualStyle:{polymer:styles[style.value]}};
     if(!initialized){
       const done=new Promise(resolve=>{const sub=v.events.loadComplete.subscribe(ok=>{sub.unsubscribe();resolve(ok)})});
@@ -125,7 +140,7 @@ const api=window.mol={mol:true,rows:[],plugin:v,
       canvas.setProps({postprocessing:{outline:{name:'on',params:{scale:1,threshold:.33,color:0x344d48,includeTransparent:true}},
         occlusion:{name:'on',params:{...canvas.props.postprocessing.occlusion.params,samples:16,radius:5,bias:.8,blurKernelSize:15,resolutionScale:1,color:0x000000,transparentThreshold:.4,multiScale:{name:'off',params:{}}}}}});
     }else if(!await v.visual.update(params,true))throw Error('Molstar load failed');
-    await shade();
+    theme();await shade();
     for(const control of bar.children)control.disabled=false;
     ligand.disabled=!ligands.length;
   })},

@@ -60,3 +60,10 @@ test('every page with the shared styles loads the theme before them',()=>{
   }
   assert.ok(seen>=20);
 });
+
+test('the toggle uses the site palette in both themes and its moon keeps the bite',()=>{
+  const css=readFileSync(join(res,'static/tokens.css'),'utf8');
+  assert.match(css,/--tt-track:var\(--lime\);--tt-knob:var\(--btn\)/);
+  assert.match(css,/--tt-track:var\(--raised\);--tt-knob:var\(--accent\)/);
+  assert.match(css,/\.tt-cut\{fill:#000/);
+});

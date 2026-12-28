@@ -61,6 +61,7 @@ public class MarketingController {
     @GetMapping({"/pricing","/customer-stories","/resources","/ai-for-pharma"}) public String publicPage(jakarta.servlet.http.HttpServletRequest request,Model model){
         common(model);
         String path=request.getRequestURI();
+        if ("/resources".equals(path)) return "guides";
         model.addAttribute("page",switch(path){case "/pricing"->"pricing";case "/customer-stories"->"stories";case "/ai-for-pharma"->"landscape";default->"resources";});
         return "public-page";
     }

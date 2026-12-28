@@ -35,4 +35,5 @@ export function publicPages(template,pages){
   }
   pages.set('/industries/edu',pages.get('/industries/academia'));
   pages.set('/industries/cpg',pages.get('/industries/consumer-goods'));
+  render('/resources', template('guides'));
 }

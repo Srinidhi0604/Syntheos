@@ -284,7 +284,6 @@ body.dn{overflow-x:clip}
 .svc.art .go i{background:rgba(6,24,22,.6)} /* the ribbon passes behind the arrow */
 .svc:hover .go i{transform:rotate(45deg);background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
 .svc.teal{background:var(--btn);color:var(--on-btn)}
-:root[data-theme=dark] .svc.teal :is(.n,p){opacity:.95} /* the night teal is lighter, so faded white falls under 4.5:1 */
 .svc.lime{background:var(--lime);color:var(--on-lime)}
 .svc.art{background:radial-gradient(120% 90% at 70% 30%,#1d6b63,#0b302c 75%);color:#fff}
 .svc.art.deep{background:radial-gradient(120% 90% at 70% 30%,#24486b,#0c1c2e 75%)}
@@ -352,4 +351,9 @@ body.dn{overflow-x:clip}
   .dn-contact{grid-template-columns:1fr;min-height:0}.dn-contact .dn-helix{inset:0 -20% 40% -20%;opacity:.5}
 }
 @media(max-width:560px){.dn-steps{grid-template-columns:1fr}}
-@media(max-width:560px){.dn-hero h1 .ln{display:inline;overflow:visible}.nav{gap:8px}.nav-cta{height:40px;padding:0 16px;font-size:14px}.nav-cta .arrow{display:none}.mark{padding-right:12px}.nav:not(.open) theme-toggle{display:none}.nav.open theme-toggle{position:absolute;right:calc(var(--gut) + 8px);bottom:22px}} /* on a phone the switch sits in the open menu, beside its last line */
+@media(max-width:560px){.nav{gap:8px}.nav-cta{height:40px;padding:0 16px;font-size:14px}.nav-cta .arrow{display:none}.mark{padding-right:12px}.nav:not(.open) theme-toggle{display:none}.nav.open theme-toggle{position:absolute;right:calc(var(--gut) + 8px);bottom:22px}} /* on a phone the switch sits in the open menu, beside its last line */
+.ss-searchrow>button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;border:0;border-radius:var(--r-pill);background:var(--btn);color:var(--on-btn);font:500 16px var(--font);cursor:pointer}
+.ss-searchrow>button:hover{background:var(--btn-hover)}
+.dn-team{overflow:clip}   /* the gallery slides in from the right */
+.footer-cols>div>.mark{align-self:flex-start}
+:root[data-theme=dark] .svc.teal :is(.n,p){opacity:1}
