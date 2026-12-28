@@ -110,6 +110,14 @@ powershell -ExecutionPolicy Bypass -File tools/start-local.ps1
 
 The 0.6B model is small and meant to validate the pipeline, so review its output closely. For a stronger one, run `tools/ollama/ollama.exe pull qwen3:4b` while the server is up, then start with `-Model qwen3:4b`.
 
+### Running everything locally
+
+`tools/start-stack.sh` starts the gateway, the Spring service and the Python worker together with
+`.env` loaded, so `GEMINI_API_KEY`, `AGNES_API_KEY` and `BIOHUB_API_KEY` reach all three. Started
+any other way, the AI provider, the Agnes judge and the ESMFold2 fold step report themselves
+unavailable with no further explanation. `tools/start-stack.sh --check` prints which keys are set
+and starts nothing. Sign-in lives on the gateway (18080 by default), not on the Spring port.
+
 ### Stability benchmarks (Python)
 
 The `/app/benchmarks` tab needs a second, Python process next to the Spring Boot app:

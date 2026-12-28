@@ -85,6 +85,30 @@ document.addEventListener('DOMContentLoaded',()=>{
  const {el}=Shell;
  const open=el('button','workspace-status','Local workspace');
  open.type='button';open.title='View account, service status and usage';me.replaceChildren(open);
+ function bindSignOut(button,feedback){
+   button.type='button';
+   button.onclick=async()=>{
+     button.disabled=true;feedback.textContent='';
+     try{
+       const response=await fetch('/api/auth/exit',{method:'POST',signal:AbortSignal.timeout(5000)});
+       if(!response.ok)throw Error();
+       location.assign('/login');
+     }catch{
+       feedback.textContent=' Sign-out failed. Try again.';
+       button.disabled=false;
+     }
+   };
+ }
+ // Sign out sits in the sidebar itself. Without the sign-in layer (platform/auth.mjs) or a session there is nothing to sign out of.
+ Shell.result('/api/auth/status',{cache:'no-store'}).then(({data})=>{
+   if(data?.in!==true)return;
+   const row=el('button','side-signout'),label=el('span','t','Sign out'),feedback=el('span','side-signout-error');
+   row.title='Sign out';row.setAttribute('aria-label','Sign out');
+   feedback.setAttribute('role','status');
+   row.append(Shell.icon('logout'),label);
+   bindSignOut(row,feedback);
+   me.closest('.me').before(row,feedback);
+ });
  open.onclick=async()=>{
    const dialog=el('dialog','sample-library'),close=el('button','btn','Close');
    dialog.setAttribute('aria-label','Workspace status');
@@ -109,20 +133,9 @@ document.addEventListener('DOMContentLoaded',()=>{
        return;
      }
      const signOut=el('button','btn','Sign out');
-     signOut.type='button';
      const feedback=el('span');
      feedback.setAttribute('role','status');
-     signOut.onclick=async()=>{
-       signOut.disabled=true;feedback.textContent='';
-       try{
-         const response=await fetch('/api/auth/exit',{method:'POST',signal:AbortSignal.timeout(5000)});
-         if(!response.ok)throw Error();
-         location.assign('/login');
-       }catch{
-         feedback.textContent=' Sign-out failed. Try again.';
-         signOut.disabled=false;
-       }
-     };
+     bindSignOut(signOut,feedback);
      account.replaceChildren('Signed in as '+user.displayName+' ',signOut,feedback);
    }).catch(()=>account.textContent='Account status unavailable.');
    read('/healthz').then(({app,benchmarks,boards,ocr})=>{
