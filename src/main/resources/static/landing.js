@@ -82,16 +82,26 @@ mm.add('(prefers-reduced-motion: no-preference)',()=>{
 
 /* Desktop: the services rail scrubs sideways under the scroll, and each stacked block shrinks back as the next rides over it */
 mm.add('(min-width: 901px) and (prefers-reduced-motion: no-preference)',()=>{
-  const rail=$('#rail'),wrap=$('.dn-services');
+  const rail=$('#rail'),wrap=$('.dn-services'),leave=new AbortController();
   if(rail&&wrap){
-    const dist=()=>Math.max(0,rail.scrollWidth-rail.parentElement.clientWidth);
-    gsap.to(rail,{x:()=>-dist(),ease:'none',scrollTrigger:{trigger:wrap,start:'top top',end:()=>'+='+dist()*1.15,pin:true,scrub:true,invalidateOnRefresh:true,anticipatePin:1}}); // Lenis already smooths; a scrub delay left the cards sliding after the page let go
+    const dist=()=>Math.max(0,rail.scrollWidth+2*rail.offsetLeft-rail.parentElement.clientWidth); // both side margins count, or the last card stops with its edge cut off
+    /* The cards run at a steady pace, then slow to a stop over the last `soft` pixels. Meanwhile the heading and cards start to lift, so the page picks up its own speed instead of jerking free.
+       The lift is 0 at both ends of its stretch and largest half way, where the pin lets go: from there the page's own movement takes over. */
+    const pace=1.15,soft=()=>Math.min(innerHeight*.7,dist()*pace),length=()=>dist()*pace+soft()/2;
+    const slowing=p=>{const s=soft()/(length()||1),q=Math.max(0,p-1+s);return(p-(q&&q*q/(2*s)))/(1-s/2)};
+    const slide=gsap.to(rail,{x:()=>-dist(),ease:slowing,scrollTrigger:{trigger:wrap,start:'top top',end:()=>'+='+length(),pin:true,scrub:true,invalidateOnRefresh:true,anticipatePin:1}}); // Lenis already smooths; a scrub delay left the cards sliding after the page let go
+    gsap.to(wrap.children,{y:()=>-soft()/8,ease:u=>4*Math.min(u,1-u)**2,scrollTrigger:{start:()=>slide.scrollTrigger.end-soft()/2,end:()=>slide.scrollTrigger.end+soft()/2,scrub:true,invalidateOnRefresh:true}});
+    // Tab to a card that is off to the side: scroll the page to the point where the rail shows it. Mouse focus is left alone, or the card would move under the click.
+    const show=e=>{const t=slide.scrollTrigger,card=e.target.closest('.svc');if(!card||!card.matches(':focus-visible'))return;
+      scrollTo({top:card.offsetLeft<dist()?t.start+card.offsetLeft*pace:t.end-1,behavior:'instant'})};
+    rail.addEventListener('focusin',show,{signal:leave.signal});
   }
   all('.dn-block').forEach((b,i,list)=>{
     const nextB=list[i+1];if(!nextB)return;
     gsap.to(b,{scale:.94,opacity:.55,borderRadius:'36px',ease:'none',transformOrigin:'50% 0%',scrollTrigger:{trigger:nextB,start:'top bottom',end:'top top',scrub:true}});
   });
   gsap.from('.dn-team-rail',{x:120,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.dn-team',start:'top 75%'}});
+  return()=>leave.abort();
 });
 
 addEventListener('load',()=>ScrollTrigger.refresh());

@@ -270,24 +270,28 @@ body.dn{overflow-x:clip}
 .dn-intro>p{max-width:520px;color:var(--ink-2)}
 
 /* Services rail */
-.dn-services{padding:clamp(48px,6vw,80px) 0;overflow:hidden;background:var(--surface);min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,5vh,56px)}
+.dn-services{padding:clamp(48px,6vw,80px) 0;overflow:clip;background:var(--surface);min-height:100vh;display:flex;flex-direction:column;justify-content:center;gap:clamp(32px,5vh,56px)}
 .dn-services-head{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;padding:0 var(--gut)}
 .dn-services-head h2{max-width:640px}.dn-services-head>div{max-width:300px;display:flex;flex-direction:column;gap:14px;font-size:14px;color:var(--ink-2)}
-.dn-rail-wrap{padding:0 var(--gut)}
+.dn-rail-wrap{padding:0 var(--gut)}html:not(.gsap) .dn-rail-wrap{overflow-x:auto}
+@media(prefers-reduced-motion:reduce){.dn-rail-wrap{overflow-x:auto}} /* nothing moves the rail for you here, so it scrolls by hand */
 .dn-rail{display:flex;gap:12px;width:max-content;will-change:transform}
 .svc{position:relative;isolation:isolate;overflow:hidden;flex:none;width:clamp(280px,25vw,360px);aspect-ratio:9/10;border-radius:var(--r-card);padding:22px;display:flex;flex-direction:column;gap:10px;background:var(--raised);color:var(--ink);transition:transform .5s var(--ease)}
 .svc:hover{transform:translateY(-6px)}
 .svc .n{font-size:13px;opacity:.8}.svc h3{font-size:clamp(22px,2vw,28px);line-height:1.12;letter-spacing:-.02em}.svc p{font-size:14px;line-height:1.5;opacity:.82;max-width:280px}
 .svc .go{margin-top:auto;display:flex;justify-content:space-between;align-items:center;font-size:14px}
 .svc .go i{width:46px;height:46px;border-radius:50%;border:1px solid currentColor;display:grid;place-items:center;transition:transform .45s var(--ease),background-color .3s var(--ease),color .3s var(--ease)}
+.svc.art .go i{background:rgba(6,24,22,.6)} /* the ribbon passes behind the arrow */
 .svc:hover .go i{transform:rotate(45deg);background:var(--lime);border-color:var(--lime);color:var(--on-lime)}
 .svc.teal{background:var(--btn);color:var(--on-btn)}
+:root[data-theme=dark] .svc.teal :is(.n,p){opacity:.95} /* the night teal is lighter, so faded white falls under 4.5:1 */
 .svc.lime{background:var(--lime);color:var(--on-lime)}
 .svc.art{background:radial-gradient(120% 90% at 70% 30%,#1d6b63,#0b302c 75%);color:#fff}
 .svc.art.deep{background:radial-gradient(120% 90% at 70% 30%,#24486b,#0c1c2e 75%)}
+:root[data-theme=dark] .svc.art{box-shadow:0 0 0 1px var(--hair)}
 .svc .pic,.dn-photo .pic,.tile .pic{position:absolute;inset:0;z-index:-1}
-.svc .pic{inset:34% -8% -4% 18%}.tile .pic{inset:0 0 14% 0}
-.svc .pic:after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(6,24,22,.55),transparent 45%)}
+.svc .pic{inset:max(34%,118px) -8% -4% 18%}.tile .pic{inset:0 0 14% 0}
+.svc .pic:after{content:'';position:absolute;inset:0 0 0 -20%;background:linear-gradient(to top,rgba(6,24,22,.55),transparent 45%)}
 .still{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.04);transition:opacity 1s var(--ease),transform 1.4s var(--ease)}
 .still.in{opacity:1;transform:none}
 .svc.art:hover .still{transform:scale(1.05)}
@@ -340,7 +344,7 @@ body.dn{overflow-x:clip}
   .dn-hero{padding-top:calc(76px + 48px)}
   .dn-hero .dn-helix{inset:30% -30% 0 -10%;opacity:.9}
   .dn-services{min-height:0}.dn-services-head{flex-direction:column}
-  .dn-rail-wrap{overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.dn-rail .svc{scroll-snap-align:start;width:78vw}
+  .dn-rail-wrap{overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut);scrollbar-width:none;padding-block:1px}.dn-rail .svc{scroll-snap-align:start;width:78vw}
   .dn-block{position:relative;min-height:0}.dn-block+.dn-block{border-radius:0;box-shadow:none}
   .dn-photo-card{min-height:70vh}.dn-photo .pic{inset:0 0 35% 0}
   .dn-steps{grid-template-columns:1fr 1fr}.dn-steps li{min-height:220px}
