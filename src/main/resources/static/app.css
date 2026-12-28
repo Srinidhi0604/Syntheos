@@ -27,9 +27,9 @@ button{cursor:pointer}
 .side .logo{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:600;font-size:17px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
 .side .brand-symbol{display:block;width:30px;height:30px;border-radius:7px;flex:none;object-fit:contain;background:none}
 .side-nav{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px;padding:0 10px 8px;overflow-y:auto;scrollbar-width:thin}
-.side a,.side .me{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:var(--r-pill);color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
+.side a,.side .me,.side-signout{display:flex;align-items:center;gap:12px;height:38px;padding:0 12px;border-radius:var(--r-pill);color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:background-color var(--t-fast) var(--ease),color var(--t-fast) var(--ease)}
 .side-nav a .i,.side-foot .i{color:var(--muted)}
-.side-nav a:hover,.side-foot a:hover{background:var(--raised);color:var(--ink)}
+.side-nav a:hover,.side-foot a:hover,.side-signout:hover{background:var(--raised);color:var(--ink)}
 .side-nav a.active,.side-foot a.active{background:var(--raised);color:var(--ink);font-weight:500}
 .side-nav a.active .i,.side-foot a.active .i{color:var(--accent)}
 .side-label{padding:20px 14px 8px;font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.02em}
@@ -50,6 +50,8 @@ html.side-collapsed .side-sub{display:flex}
 .side .session-link:hover{background:var(--raised)}.side .session-link.active{background:var(--raised);color:var(--ink)}
 .session-link .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side-foot{margin-top:auto;flex:none;display:flex;flex-direction:column;gap:2px;padding:10px;border-top:1px solid var(--hair)}
+.side-signout{width:100%;background:none;border:0;font:inherit;text-align:left;cursor:pointer}
+.side-signout-error:not(:empty){padding:0 12px;font-size:12px;white-space:normal}
 .side .me{color:var(--muted);font-size:13px}
 .side .icon{color:var(--muted)}
 .side .me{padding-right:4px}.side .me theme-toggle{margin-left:auto}
@@ -61,8 +63,8 @@ html.side-collapsed .side .me>.i{display:none}html.side-collapsed .side .me them
 html.side-collapsed .side .t,html.side-collapsed .side-label,html.side-collapsed .side-recents,html.side-collapsed .side-cmd kbd{display:none}
 html.side-collapsed .side-brand{flex-direction:column;justify-content:center;gap:2px;height:88px;padding:0}
 html.side-collapsed .side .logo{padding:0;justify-content:center;width:100%}
-html.side-collapsed .side a,html.side-collapsed .side .me,html.side-collapsed .side-cmd{justify-content:center;padding:0}
-@media(max-width:900px){.side .me>.i{display:none}.side .me theme-toggle{margin:0}.side-sub{display:flex}.side .t,.side-label,.side-recents,.side-cmd kbd{display:none}.side-brand{justify-content:center;padding:0}.side a,.side .me,.side-cmd{justify-content:center;padding:0}#sideToggle{display:none}}
+html.side-collapsed .side a,html.side-collapsed .side .me,html.side-collapsed .side-signout,html.side-collapsed .side-cmd{justify-content:center;padding:0}
+@media(max-width:900px){.side .me>.i{display:none}.side .me theme-toggle{margin:0}.side-sub{display:flex}.side .t,.side-label,.side-recents,.side-cmd kbd{display:none}.side-brand{justify-content:center;padding:0}.side a,.side .me,.side-signout,.side-cmd{justify-content:center;padding:0}#sideToggle{display:none}}
 
 /* Page frame and header bar: 60px tall, title on the left, actions on the right. */
 .app-main{margin-left:var(--side-w);min-height:100vh;transition:margin-left var(--t-base) var(--ease)}
