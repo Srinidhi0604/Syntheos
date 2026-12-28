@@ -59,11 +59,10 @@ function renderPresets(){
 }
 
 const query=new URLSearchParams(location.search),ref=RunReview.context(query);
+const labStage=/^[0-4]$/.test(query.get('labStage'))?Number(query.get('labStage')):undefined;
 
 let active=null,viewer,run=null,model=null,rows=[],meta=null,local=null,drawn=false,selected=-1;
 let token=0,loadSerial=0,records=[],offline=false,reading=true,surface=false,previous=null;
-// A handoff with a target but no run has nothing to review, so the run form opens once the archive says so.
-let arriving=!query.has('runId')&&!!ref.pdb;
 const link=(label,url)=>{const a=el('a','btn',label);a.href=url;return a};
 const labLink=c=>link('View run in Protein Lab 3D',RunReview.url('protein-research',c));
 const researchLink=c=>link('Search literature',RunReview.url('agent',c));
@@ -140,7 +139,7 @@ function navigation(){
   links.append(run?labLink(active):link('Open in Protein Lab',RunReview.url('protein-research',active)),link('Protein structures',target));
   if(active.pdb)links.append(researchLink(active));
   else if(active.acc)links.append(link('Search literature','/app/agent?'+new URLSearchParams({q:'Find primary literature for UniProt '+active.acc+' and cite the sources.'})));
-  history.replaceState(null,'',RunReview.url('benchmarks',active));
+  history.replaceState(null,'',RunReview.url('benchmarks',{...active,stage:labStage}));
 }
 function summary(){
   const box=$('structureSummary');box.replaceChildren();
@@ -173,7 +172,6 @@ function showMatches(){
     add(b,'strong',null,item.protein.pdb_id+' / '+item.protein.chain_id);
     add(b,'span',null,item.run_id.slice(0,8));add(b,'span',null,item.generated_at?.slice(0,10)||'Open');
   }
-  if(arriving&&!reading&&!offline&&!available.length){arriving=false;configure(true)}
 }
 function pick(i){
   selected=rows[i]?i:-1;
@@ -208,7 +206,7 @@ function viewerMessage(text){
 }
 async function openTarget(next,record=null,file=null){
   const mine=++token;
-  picker.reset();setNote('');configure(false);
+  picker.reset();setNote('');
   active=next?{...next}:null;local=file;run=record;
   if(active&&!local&&ref.project&&(!ref.pdb||ref.pdb===active.pdb)&&(!ref.chain||!active.chain||ref.chain===active.chain))active.project=ref.project;
   meta=active?.acc&&meta?.accession===active.acc?meta:null;
@@ -218,6 +216,8 @@ async function openTarget(next,record=null,file=null){
   $('runModel').style.visibility='hidden';
   viewerMessage(active?'Reading coordinates\u2026':'Choose a public structure or a local PDB file.');
   $('configure').hidden=!!local;
+  configure(!local&&!run);
+  if(active?.pdb&&!run&&!local)fillRunTarget(active);
   $('runList').disabled=!!local||!records.length;
   updatePicker();search(!active||!!file);$('changeProtein').hidden=!active||!!file;
   navigation();reportPanels();summary();showMatches();tab(0);
@@ -290,6 +290,8 @@ async function loadRuns(initial=false){
   const ticket=++loadSerial,started=token;reading=true;
   try{
     const index=await call('/api/v1/design');
+    if(ticket!==loadSerial)return;
+    $('benchmarkService').textContent='Benchmark service connected.';
     const ids=(index.runs||[]).filter(id=>typeof id==='string'&&/^[a-f0-9-]{8,64}$/i.test(id));
     const wanted=initial&&RunReview.resolve(ids,ref.runId);
     if(wanted)ids.splice(0,0,...ids.splice(ids.indexOf(wanted),1));
@@ -317,6 +319,7 @@ async function loadRuns(initial=false){
   }catch{
     if(ticket!==loadSerial)return;
     reading=false;offline=true;runMenus();
+    $('benchmarkService').textContent='Benchmark service could not be reached. Use Run benchmark to retry the connection.';
     if(initial&&query.has('runId')&&started===token)openTarget(ref.pdb||ref.acc?{...ref,runId:''}:null);
     showMatches();setNote('Saved reports unavailable. Public structure search and private files still work.',true);
   }
@@ -426,7 +429,6 @@ $('reviewStatus').onchange=()=>{
 function reportPanels(){
   $('result').hidden=$('noteReader').hidden=!run;
   $('noNotes').hidden=!!run;
-  configure(false);
   $('scoreDetails').open=false;
   suite();
   if(!run)return;
@@ -706,11 +708,14 @@ async function runBenchmark(){
   const button=$('runBtn');button.disabled=true;
   setNote('Running the closed-loop design pipeline… this can take up to a minute.',false);
   try{
+    const sites=$('sites').value.trim().split(/[,\s]+/).filter(Boolean);
+    if(sites.some(site=>!/^\d+$/.test(site)||!Number.isSafeInteger(Number(site))))
+      throw Error('Enter protected sites as residue numbers separated by spaces or commas.');
     const payload={
       pdb_id:$('pdbId').value.trim().toUpperCase(),
       chain_id:$('chainId').value.trim()||'A',
       goal:$('goal').value.trim(),
-      protected_sites:$('sites').value.split(/[,\s]+/).filter(Boolean).map(Number).filter(Number.isFinite),
+      protected_sites:sites.map(Number),
       use_judge:$('useJudge').checked
     };
     const sameActiveChain=!active?.chain||active.chain===payload.chain_id;
@@ -759,23 +764,26 @@ async function runBenchmark(){
   }
 }
 
+function fillRunTarget(target){
+  const chain=target.chain||'A';
+  const changed=$('pdbId').value!==target.pdb||$('chainId').value!==chain;
+  if(!changed)return;
+  $('pdbId').value=target.pdb;$('chainId').value=chain;
+  const preset=PRESETS.find(p=>p.pdb===target.pdb&&p.chain===chain);
+  $('goal').value=preset?.goal||'';$('sites').value='';
+}
+
 document.addEventListener('DOMContentLoaded',()=>{
   $('runForm').addEventListener('submit',event=>{event.preventDefault();runBenchmark()});
   renderPresets();
-  if(ref.project){
+  if(ref.pdb||ref.acc||ref.project){
     const back=document.querySelector('a[data-section="protein-research"]');
-    if(back)back.href=RunReview.url('protein-research',{project:ref.project,stage:3});
+    if(back)back.href=RunReview.url('protein-research',{...ref,runId:'',stage:labStage??3});
   }
   if(query.has('runId')){
     plot.set([], '');tab(0);$('stageHint').textContent='Opening saved report...';search(false);
   }else{
     openTarget(ref.pdb||ref.acc?ref:null);
-    // Arriving with a target carries that identity into the run form, so a handoff does not have to be
-    // retyped to be run. Browsing from here still leaves the form alone, as the form's own note promises.
-    if(ref.pdb){
-      $('pdbId').value=ref.pdb;$('chainId').value=ref.chain||'A';
-      setNote(ref.pdb+(ref.chain?' chain '+ref.chain:'')+' is loaded in the run form. Add the goal and any protected sites, then run the benchmark.',false);
-    }
   }
   loadRuns(true);
 });

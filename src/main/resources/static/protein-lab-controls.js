@@ -20,9 +20,10 @@ const LabDisplay=(()=>{
     const bounds=limits(rows.map(r=>r.b));
     const ruler=Array.isArray(c.ruler)&&c.ruler.length===2&&c.ruler.every(n=>rows.some(r=>r.resi===n))?c.ruler:null;
     const end=Math.max(1,rows.length),start=clamp(Math.round(a.start),1,end,1);
+    const scale=valid(a.scale,LabMath.scaleNames),[min,max]=LabMath.scaleRange(scale);
     return [
-      {scale:valid(a.scale,LabMath.scaleNames),width:valid(a.width,[7,5,9,11,13,15,17,19,21]),cut:clamp(a.cut,-4.5,4.5,0.5),start,end:clamp(Math.round(a.end),start,end,end)},
-      {reference:clamp(b.reference,3,11,7)},
+      {scale,width:valid(a.width,[7,5,9,11,13,15,17,19,21]),cut:clamp(a.cut,min,max,0.5),start,end:clamp(Math.round(a.end),start,end,end)},
+      {reference:clamp(b.reference,3,11,6)},
       {radius:clamp(c.radius,4,15,6),contact:clamp(c.contact,3.5,10,6),ruler},
       {cut:bounds?clamp(d.cut,bounds.min,bounds.max,bounds.start):0,below:typeof d.below==='boolean'?d.below:kind==='af'},
       {group:valid(e.group,names),scope:valid(e.scope,scopes)}
@@ -96,10 +97,17 @@ const LabDisplay=(()=>{
     }
     if(stage===0){
       const grid=pair(box);
-      menu(grid,'Scale',s.scale,LabMath.scaleNames,value=>{s.scale=value;draw(true)});
+      menu(grid,'Scale',s.scale,LabMath.scaleNames,value=>{
+        s.scale=value;
+        const [min,max]=LabMath.scaleRange(value);
+        cut.min=min;cut.max=max;
+        const range=limits(profileView(rows,s).values);
+        cut.setDisplay(range?.start??0);
+        s.cut=Number(cut.value);draw(true);
+      });
       slider(grid,'Window',s.width,5,21,2,n=>{s.width=n;draw(true)},n=>n+' residues');
       const plot=add(box,'div'),caption=note();
-      slider(box,'Peak threshold',s.cut,-4.5,4.5,.05,n=>{s.cut=n;draw(true)},n=>n.toFixed(2));
+      const cut=slider(box,'Peak threshold',s.cut,...LabMath.scaleRange(s.scale),.01,n=>{s.cut=n;draw(true)},n=>n.toFixed(2));
       const range=pair(box);
       const fmt=n=>aa(rows[n-1]);
       const first=slider(range,'First position',s.start,1,rows.length,1,n=>{

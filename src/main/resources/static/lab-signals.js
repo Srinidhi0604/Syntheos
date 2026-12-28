@@ -18,7 +18,8 @@ const LabSignals=(()=>{
     return s;
   }
   function plot(p,xs,panels,axis,ref=null){
-    const lo=Math.min(xs[0],ref??Infinity),hi=Math.max(xs.at(-1),ref??-Infinity);
+    const first=Math.min(xs[0],ref??Infinity),last=Math.max(xs.at(-1),ref??-Infinity);
+    const pad=ref==null?0:Math.max(.5,(last-first)*.08),lo=first-pad,hi=last+pad;
     const x=v=>106+625*(v-lo)/(hi-lo||1),h=panels.length*220;
     const s=svg(p,'svg',{class:'ls-plot',viewBox:'0 0 760 '+(h+62),tabindex:0,'aria-label':axis+' · arrow keys inspect readings',fill:'#34554f','font-size':17});
     panels.forEach((lines,index)=>{
@@ -61,6 +62,7 @@ const LabSignals=(()=>{
       e.preventDefault();show(Math.max(0,Math.min(xs.length-1,cursor+(e.key==='ArrowLeft'?-1:1))));
     }};
     show(0);
+    return note;
   }
   function presets(box,ctx){
     const bar=add(box,'div',null,'v-row');
@@ -107,27 +109,55 @@ const LabSignals=(()=>{
     }
     temp.onchange=aux.onchange=reset;reset();
   }
-  function spectrum(box){
+  const shifts=[
+    ['Disulfide formation',-2.016],['Methionine oxidation',15.995],
+    ['N-terminal methionine cleavage',-131.20],['Acetylation',42.04]
+  ];
+  function matchingShifts(delta,tolerance){
+    return shifts.filter(([,mass])=>Math.abs(delta-mass)<=tolerance);
+  }
+  function spectrum(box,ctx){
     add(box,'h3','Intact mass · observed peaks');
-    add(box,'p','Paste deconvoluted neutral masses in Da and intensity, one pair per line. Enter an independent reference in the same mass convention. Differences are arithmetic only.','v-help');
-    const text=add(box,'textarea',null,'ls-text');text.placeholder='mass,intensity';text.rows=5;text.setAttribute('aria-label','Mass and intensity');
-    const ref=add(add(box,'label','Reference mass (Da)'),'input');ref.type='number';ref.step='any';
+    add(box,'p','Enter one neutral mass per line, or paste mass,intensity pairs. Use the same mass convention for the peaks and reference.','v-help');
+    const text=add(box,'textarea',null,'ls-text');text.placeholder='mass,intensity';text.rows=3;text.setAttribute('aria-label','Masses and optional intensities');
+    const fields=add(box,'div',null,'v-row');
+    const ref=add(add(fields,'label','Reference mass (Da)'),'input');ref.type='number';ref.step='any';ref.min='0';
+    if(ctx.mass){
+      ref.value=ctx.mass.toFixed(3);
+      add(box,'p','Reference starts at the calculated average mass of the observed chain.','v-help');
+    }
+    const tolerance=add(add(fields,'label','Shift tolerance (Da)'),'input');
+    Object.assign(tolerance,{type:'number',min:'.001',max:'10',step:'any',value:'.1'});
     const out=document.createElement('div');
     function render(){
       out.replaceChildren();
       try{
         if(!(ref.valueAsNumber>0))throw Error('Enter a positive reference mass.');
-        const lines=text.value.trim().split(/\r?\n/);
+        const error=tolerance.valueAsNumber;
+        if(!(error>=.001&&error<=10))throw Error('Enter a shift tolerance between 0.001 and 10 Da.');
+        const lines=text.value.trim().split(/\r?\n/).filter(line=>line.trim());
         if(/^mass\b/i.test(lines[0]))lines.shift();
         if(!lines.length||lines.length>5000)throw Error('Use 1–5,000 peaks.');
         const points=lines.map(s=>s.trim().split(/[,;\t]/).map(v=>v.trim()?Number(v):NaN));
-        if(points.some(r=>r.length!==2||!r.every(Number.isFinite)||r[0]<=0||r[1]<0))throw Error('Each row needs a positive mass and a nonnegative intensity.');
+        const measured=points.some(r=>r.length>1);
+        if(points.some(r=>r.length!==(measured?2:1)||!r.every(Number.isFinite)||r[0]<=0||r[1]<0))
+          throw Error('Use positive masses and, when supplied, a nonnegative intensity for every peak.');
         points.sort((a,b)=>a[0]-b[0]);
-        plot(out,points.map(r=>r[0]),[[{values:points.map(r=>r[1]),label:'Intensity',unit:'Intensity',color:colors[0]}]],'Mass (Da)',ref.valueAsNumber);
-        add(out,'p','Dashed line · entered reference. Hover over a peak or use arrow keys to read ΔDa.','v-help');
+        const label=measured?'Intensity':'Peak marker';
+        plot(out,points.map(r=>r[0]),[[{values:points.map(r=>measured?r[1]:1),label,unit:label,color:colors[0]}]],'Mass (Da)',ref.valueAsNumber);
+        add(out,'p','Dashed line marks the reference. Hover or use arrow keys to inspect peaks.'+
+          (measured?'':' Equal heights mark positions where no intensities were supplied.'),'v-help');
+        const results=add(out,'ul',null,'ls-matches');
+        for(const [mass] of points){
+          const delta=mass-ref.valueAsNumber,hits=matchingShifts(delta,error);
+          const change=(delta>=0?'+':'')+delta.toFixed(3)+' Da';
+          add(results,'li',fmt(mass)+' Da ('+change+') · '+(hits.length?hits.map(([name])=>name).join(', '):'No listed shift within tolerance'));
+        }
+        add(out,'p','Mass matches are candidate explanations. Confirm the mass convention and check against experimental evidence.','v-help');
       }catch(e){add(out,'p',e.message,'v-help')}
     }
-    button(box,'Plot spectrum',render);box.append(out);text.oninput=ref.oninput=()=>out.replaceChildren();
+    button(box,'Plot spectrum',render);box.append(out);text.oninput=ref.oninput=tolerance.oninput=()=>out.replaceChildren();
   }
-  return {presets,multi,spectrum};
+  return {presets,multi,spectrum,matchingShifts};
 })();
+if(typeof module!=='undefined')module.exports=LabSignals;

@@ -81,10 +81,12 @@ const LabViz=(()=>{
     const q=new URLSearchParams(location.search);
     const id=(p.protein||'').trim().toUpperCase();
     const w=p.workspaceView||{};
-    const init=first&&!p.revision;
+    const init=first&&(!p.revision||q.get('project')===p.id);
     first=false;
-    return {...w,pdbId:w.pdbId??(pdb(id)?id:''),uniprotAccession:w.uniprotAccession??(init&&acc(q.get('acc'))?q.get('acc').toUpperCase():acc(id)?id:''),
-      chainId:w.chainId??(init?q.get('chain')||'':''),ph:Number.isFinite(w.ph)?w.ph:7,
+    const incoming=init?RunReview.context(q):{};
+    const hasTarget=incoming.pdb||incoming.acc;
+    return {...w,pdbId:hasTarget?incoming.pdb:w.pdbId??(pdb(id)?id:''),uniprotAccession:hasTarget?incoming.acc:w.uniprotAccession??(acc(id)?id:''),
+      chainId:incoming.chain||(hasTarget?'':w.chainId||''),ph:Number.isFinite(w.ph)?w.ph:7.4,
       pins:Array.isArray(w.pins)?w.pins.filter(x=>x&&typeof x.label==='string'):[],notes:w.notes||''};
   }
   function refreshReview(){
@@ -114,7 +116,6 @@ const LabViz=(()=>{
     $('labAsk').href=agent.href;
     $('askStage').href=agent.href;
     $('labAsk').title=c.project.revision?'Start a stage-linked review':'Save a brief to link new research';
-    $('labPhase').textContent='0'+(c.stage+1)+' / '+c.stages[c.stage][0];
     $('labHeading').textContent=stageTitles[c.stage];
     refreshReview();
     if(loaded!==targetKey())load();
@@ -158,10 +159,29 @@ const LabViz=(()=>{
     if(manual||v.chainId&&v.chainId!==chain)delete v.display;
     v.chainId=chain;$('labChain').value=chain;
     rows=model.chains.get(chain);stats=LabMath.stats(rows.map(r=>r.aa).join(''));
+    if(!local&&v.pdbId){
+      const ids=[...model.accessions.get(chain)||[]].filter(acc);
+      // The bundled 1UBQ file retains the older P62988 cross-reference.
+      const current=v.pdbId==='1UBQ'&&chain==='A'?'P0CG48':
+        ids.includes(v.uniprotAccession)?v.uniprotAccession:ids.length===1?ids[0]:!manual&&!ids.length?v.uniprotAccession:'';
+      if(v.uniprotAccession!==current){v.uniprotAccession=current;meta=null;paperPins=[]}
+    }
     anchor=0;pick([]);selectedPaper=null;
     $('stageReview').update?.();
     if(manual){v.runId=null;if(!local)clearRunLink();touch()}
+    if(!local){
+      loaded=targetKey();ctx.syncTarget(reportContext());picker.update(v,meta,local,ctx.stage);
+      loadMetadata();
+    }
     paint();
+  }
+  async function loadMetadata(){
+    const accession=v.uniprotAccession,mine=token;
+    if(!accession||meta?.accession===accession)return;
+    const data=await read('/api/structures/entry/'+encodeURIComponent(accession)).catch(()=>null);
+    if(mine!==token||accession!==v.uniprotAccession)return;
+    meta=data;picker.update(v,meta,local,ctx.stage);
+    if(data)paint();
   }
   $('labChain').onchange=e=>setChain(e.target.value);
   async function load(){
@@ -177,13 +197,7 @@ const LabViz=(()=>{
     if(!id)return;
     if(!local&&!(source==='pdb'?pdb(id):acc(id))){info.textContent='Check the structure identifier.';return}
     const file='/api/structures/file/'+source+'/'+encodeURIComponent(id)+'.pdb';
-    const extra=known?Promise.resolve(known):v.uniprotAccession?read('/api/structures/entry/'+encodeURIComponent(v.uniprotAccession)).catch(()=>null):Promise.resolve(null);
-    extra.then(data=>{
-      if(mine!==token)return;
-      meta=data;picker.update(v,meta,local,ctx.stage);
-      if(data&&(ctx.stage===0||ctx.stage===2&&paperPins.length))paint();
-      if(!data&&v.uniprotAccession)$('targetNotice').textContent='UniProt metadata unavailable. Retry the public lookup to see other structures.';
-    });
+    if(source==='af')loadMetadata();
     try{
       let text=local?.text;
       if(!local){
@@ -216,6 +230,7 @@ const LabViz=(()=>{
     if(ctx.targetBlocked()||local){status('Finish the current edit first.');return}
     retargeted=true;delete v.display;clearRunLink();
     v.pdbId=pdb(id)?id:'';v.uniprotAccession=pdb(id)?accession:id;v.chainId='';v.runId=null;
+    ctx.syncTarget(reportContext());
     if(!ctx.project.revision){
       const f=$('projectForm').elements;
       if(!f.title.value||f.title.value===f.protein.value+' evidence review')f.title.value=id+' evidence review';
@@ -350,9 +365,11 @@ const LabViz=(()=>{
   }
   function sequence(){
     if(stats){
+      const bonds=model.bonds.filter(pair=>pair.every(id=>rows.some(r=>r.chain+':'+r.resi===id&&r.aa==='C'))).length;
       metrics(host,[['MW, kDa',(stats.mw/1000).toFixed(3)],['Theoretical pI',stats.pi.toFixed(3)],['GRAVY',stats.gravy.toFixed(3)],
-        ['W / Y / F',[stats.W,stats.Y,stats.F].join(' / ')],['Reduced \u03b5280',stats.epsilon+' M\u207b\u00b9 cm\u207b\u00b9']]);
-      msg(host,'Observed chain only. Missing residues may differ from the full sequence. Average residue masses plus water. Reduced Pace estimate excludes cystines.');
+        ['W / Y / F',[stats.W,stats.Y,stats.F].join(' / ')],['Reduced \u03b5280',stats.epsilon+' M\u207b\u00b9 cm\u207b\u00b9'],
+        ...(bonds?[['Oxidized \u03b5280',(stats.epsilon+125*bonds)+' M\u207b\u00b9 cm\u207b\u00b9']]:[])]);
+      msg(host,'Estimates use the observed chain. Mass uses average residue masses plus water.'+(bonds?' Oxidized extinction includes '+bonds+' recorded intrachain disulfides.':''));
       button(host,'Highlight W/Y',()=>{pick(rows.filter(r=>'WY'.includes(r.aa)));tab('labModel')});
       controls();
     }else msg(host,'Sequence estimates need a loaded chain containing only standard amino acid codes.');
@@ -529,7 +546,6 @@ const LabViz=(()=>{
     pick(selection);
   }
 
-  const archiveRef=RunReview.context(new URLSearchParams(location.search));
   let initialRun=true;
   function clearRunLink(){
     initialRun=false;ctx.updateRun('');
@@ -549,6 +565,7 @@ const LabViz=(()=>{
     const select=add(box,'select');select.setAttribute('aria-label','Saved analysis');
     const panel=add(box,'div');
     const current=drawToken;
+    const archiveRef=RunReview.context(new URLSearchParams(location.search));
     const request=initialRun&&archiveRef.runId&&(!archiveRef.project||!ctx.project.revision||archiveRef.project===ctx.project.id)?archiveRef:null;
     select.add(new Option('Choose a recorded run',''));
     const runs=new Map();
@@ -678,6 +695,7 @@ const LabViz=(()=>{
   function paint(){
     drawToken++;onPick=null;host.replaceChildren();status('');
     LabAnalysis.mount({rows,local:!!local,project:ctx.project.id,id:target(),pdb:v.pdbId,acc:v.uniprotAccession,chain:v.chainId,
+      name:v.pdbId==='1UBQ'?'Ubiquitin':v.pdbId==='1LYZ'?'Lysozyme':meta?.name||model?.names.get(v.chainId),mass:stats?.mw,
       text:referenceText,stage:ctx.stage,needsBrief:()=>!ctx.project.revision,
       preview,second:local?.second,localName:local?.name,
       selection:()=>selection,focus:items=>{tab('labModel');pick(items)},
@@ -689,8 +707,8 @@ const LabViz=(()=>{
     }
     if(!local&&target()&&rows.length&&[2,3].includes(ctx.stage)){
       const target=row(host);
-      const bench=link(target,v.pdbId?'Review saved benchmarks':'Open benchmark viewer',RunReview.url('benchmarks',reportContext()));
-      bench.className='btn primary';bench.target='_blank';bench.rel='noopener';
+      const bench=link(target,v.pdbId?'Stability benchmarks':'Open benchmark viewer',RunReview.url('benchmarks',{...reportContext(),stage:ctx.stage}));
+      bench.className='btn primary';
       link(target,'Protein structures',RunReview.url('proteins',reportContext())).className='btn';
     }
     [explorer,sequence,ribbon,lots,review][ctx.stage]();

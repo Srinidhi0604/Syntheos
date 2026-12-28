@@ -26,6 +26,8 @@
 #note.error,#targetNotice{color:light-dark(#974d16,var(--warn))}
 #searchCard,#newBenchmark{margin-top:12px;padding:18px}
 #newBenchmark{margin:0 0 15px}
+#newBenchmark .preset-picker{margin-top:12px}
+#newBenchmark .preset-picker summary{cursor:pointer}
 #runForm{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
 #runForm .check{display:flex;align-items:center;grid-column:span 3}
 #runForm input[type=checkbox]{width:18px}

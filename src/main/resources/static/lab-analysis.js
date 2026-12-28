@@ -37,39 +37,39 @@ const LabAnalysis=(()=>{
       finally{input.value='';input.disabled=false}
     };
   }
-  let previous,open='';
+  let previous;
   function mount(ctx){
-    const drop=document.getElementById('labDrop');
-    drop.hidden=ctx.stage!==0;
-    drop.preview=ctx.preview;
-    if(!drop.childElementCount)experiment(drop);
-    if(previous?.rows===ctx.rows&&previous.project===ctx.project&&previous.id===ctx.id&&previous.acc===ctx.acc)return;
+    if(previous?.stage===ctx.stage&&previous.rows===ctx.rows&&previous.project===ctx.project&&
+      previous.id===ctx.id&&previous.acc===ctx.acc&&(ctx.stage!==2||previous.name===ctx.name))return;
     previous=ctx;
     const root=document.getElementById('labAnalysis');root.replaceChildren();
-    const bar=add(root,'div',null,'la-bar'),panes=[];
-    const tools=[['Paper evidence',literature],['3D comparison',compare],['PAE map',pae],['DSF traces',traces],['Mass spectrum',LabSignals.spectrum]];
+    const tools=[
+      [['3D comparison',compare],['DSF traces & experiment files',(box,context)=>{
+        traces(box,context);
+        const drop=add(box,'div');drop.id='labDrop';
+        experiment(drop,context,(text,name)=>box.showTrace(text,name));
+      }]],
+      [['Mass spectrum',LabSignals.spectrum]],
+      [['Paper evidence',literature]],
+      [['PAE map',pae]],
+      []
+    ][ctx.stage];
+    root.hidden=!tools.length;
     for(const [name,make] of tools){
-      const box=add(root,'div',null,'la-panel');box.hidden=true;
-      const b=button(bar,name,()=>show(open===name?'':name));
-      const id='reviewTool'+panes.length;box.id=id;b.setAttribute('aria-controls',id);
-      panes.push({name,box,b,make});
+      const detail=add(root,'details');add(detail,'summary',name);
+      const box=add(detail,'div',null,'la-panel');
+      detail.ontoggle=()=>{
+        if(detail.open&&!box.childElementCount)make(box,ctx);
+      };
+      if(name==='3D comparison'&&ctx.second&&ctx.rows.length)detail.open=true;
     }
-    root.openTrace=()=>{show('DSF traces');return document.getElementById('reviewTool3')};
-    function show(key){
-      open=key;
-      for(const {name,box,b,make} of panes){
-        box.hidden=name!==key;b.setAttribute('aria-expanded',String(!box.hidden));
-        if(!box.hidden&&!box.childElementCount)make(box,ctx);
-      }
-    }
-    show(ctx.second&&ctx.rows.length?'3D comparison':open);
   }
   function literature(box,ctx){
     add(box,'h3','Find measurement mentions in library text');
     hint(box,'Search Tm, kcat/Km, pH or expression host mentions. Highlighted numbers may include references or figure labels. Check each quote before linking it. Scanned pages require extracted text.');
     if(ctx.local){hint(box,'Close the private preview to link published evidence to a public structure.');return}
     const controls=row(box),input=field(controls,'Protein name, accession or PDB ID');
-    input.maxLength=80;input.value=ctx.acc||ctx.id;
+    input.maxLength=80;input.value=(ctx.name||ctx.acc||ctx.id).slice(0,80);
     const action=button(controls,'Search library',search),progress=status(box),result=add(box,'div');
     input.oninput=()=>{result.replaceChildren();progress.textContent=''};
     input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();if(!action.disabled)search()}};
@@ -79,9 +79,15 @@ const LabAnalysis=(()=>{
       if(term.length<3){progress.textContent='Enter at least three characters.';return}
       action.disabled=input.disabled=true;progress.textContent='Reading saved library text…';
       try{
-        const res=await fetch('/api/structures/library-passages?target='+encodeURIComponent(term),{signal:AbortSignal.timeout(20000)});
-        if(!res.ok)throw Error('Library search failed (HTTP '+res.status+'). Check the name or identifier.');
-        const info=await res.json();if(!box.isConnected)return;
+        const terms=term===input.defaultValue?[...new Set([term,ctx.acc,ctx.pdb].filter(Boolean))]:[term];
+        let info;
+        for(const candidate of terms){
+          const res=await fetch('/api/structures/library-passages?target='+encodeURIComponent(candidate),{signal:AbortSignal.timeout(20000)});
+          if(!res.ok)throw Error('Library search failed (HTTP '+res.status+'). Check the name or identifier.');
+          info=await res.json();
+          if(!box.isConnected)return;
+          if(info.matchedPapers)break;
+        }
         progress.textContent=info.matchedPapers+' matching papers · '+info.fullTexts+' with full text · '+info.passages.length+' passages'+(info.limited?' (limited sample)':'');
         if(!info.passages.length){hint(result,'Try another name used by the paper, or import a searchable PDF in Library.');return}
         const filter=field(result,'Topic','select');
@@ -117,7 +123,8 @@ const LabAnalysis=(()=>{
                 if(ctx.needsBrief()){
                   feedback.append('Save the project brief to keep this pin. ');
                   button(feedback,'Open brief',()=>{
-                    const brief=document.getElementById('setup');brief.open=true;brief.scrollIntoView({block:'center'});
+                    const brief=document.getElementById('setup');document.getElementById('labProject').open=true;
+                    brief.open=true;brief.scrollIntoView({block:'center'});
                   });
                 }else feedback.append('Save view to keep this revision.');
               });
@@ -129,6 +136,7 @@ const LabAnalysis=(()=>{
       }catch(e){progress.textContent=e.message}
       finally{action.disabled=input.disabled=false}
     }
+    input.defaultValue=input.value;
     if(input.value)search();
   }
   function compare(box,ctx){
@@ -150,6 +158,9 @@ const LabAnalysis=(()=>{
       finally{fetchButton.disabled=false}
     });
     let ticket=0;
+    if(ctx.pdb&&ctx.acc)button(box,'Compare with AlphaFold '+ctx.acc,()=>{
+      id.value=ctx.acc;fetchButton.click();
+    });
     readFile(box,'Or open a local PDB in this tab','.pdb,.ent',LabReview.previewLimit,(text,name)=>{
       ++ticket;load(LabReview.coordinates(text,true),name,true);
     });
@@ -236,8 +247,8 @@ const LabAnalysis=(()=>{
   function pae(box,ctx){
     add(box,'h3','Predicted aligned error');
     hint(box,'PAE describes relative placement. A high local confidence score can coexist with uncertainty between regions.');
-    if(!ctx.rows.length||ctx.local||ctx.pdb||!ctx.acc){
-      hint(box,'Choose a UniProt accession and its AlphaFold model under Structure Source in stage 01. A PDB chain can use different numbering.');
+    if(ctx.local||!ctx.acc){
+      hint(box,'PAE requires an AlphaFold model. Search for a UniProt accession in Target & samples.');
       return;
     }
     const progress=status(box),out=add(box,'div');
@@ -246,9 +257,11 @@ const LabAnalysis=(()=>{
       try{
         const r=await fetch('/api/structures/pae/'+ctx.acc,{signal:AbortSignal.timeout(32000)});
         if(!r.ok)throw Error('No matching PAE file available (HTTP '+r.status+').');
-        const matrix=math.matrix(await r.json(),ctx.rows);
+        const matrix=math.matrix(await r.json(),ctx.pdb?null:ctx.rows);
         if(!box.isConnected)return;
         progress.textContent=ctx.acc+' · '+matrix.length+' × '+matrix.length+' residue pairs · AlphaFold DB';
+        out.replaceChildren();
+        if(ctx.pdb)hint(out,'Axes use AlphaFold sequence positions for this accession. The experimental chain remains in the 3D viewer.');
         retry.hidden=true;heatmap(out,ctx,matrix);
       }catch(e){progress.textContent=e.message;retry.disabled=false}
     }
@@ -287,8 +300,9 @@ const LabAnalysis=(()=>{
       g.strokeStyle='#cc5a27';g.lineWidth=2;g.beginPath();g.moveTo(x,20);g.lineTo(x,620);g.moveTo(60,y);g.lineTo(660,y);g.stroke();
       readout.textContent='Aligned on '+(i+1)+' → error at '+(j+1)+' = '+matrix[i][j]+' Å · reverse = '+matrix[j][i]+' Å';
     }
-    hint(p,'Click a pair or drag a rectangle to highlight both spans. Below 5 Å indicates low predicted error, above 15 Å high uncertainty. These guides do not measure motion.');
-    const focus=()=>ctx.focus([...new Set([ctx.rows[i],ctx.rows[j]])]);
+    hint(p,(ctx.pdb?'Click a pair to read its predicted error. ':'Click a pair or drag a rectangle to highlight both spans. ')+
+      'Below 5 Å indicates low predicted error, above 15 Å high uncertainty.');
+    const focus=()=>{if(!ctx.pdb)ctx.focus([...new Set([ctx.rows[i],ctx.rows[j]])])};
     let start;
     function at(e){
       const [x,y]=point(c,e);
@@ -296,7 +310,7 @@ const LabAnalysis=(()=>{
       draw(Math.floor((y-20)*n/600),Math.floor((x-60)*n/600));
       if(!start)return [i,j];
       const a=Math.min(start[0],i),b=Math.max(start[0],i),d=Math.min(start[1],j),f=Math.max(start[1],j);
-      if(a!==b||d!==f){
+      if(!ctx.pdb&&(a!==b||d!==f)){
         const rect=[60+600*d/n,20+600*a/n,600*(f-d+1)/n,600*(b-a+1)/n];
         g.fillStyle='#fda43440';g.fillRect(...rect);g.strokeRect(...rect);
         readout.textContent='Align on '+(a+1)+'–'+(b+1)+' · evaluate '+(d+1)+'–'+(f+1);
@@ -317,17 +331,13 @@ const LabAnalysis=(()=>{
       e.preventDefault();draw(i+(e.key==='ArrowDown')-(e.key==='ArrowUp'),j+(e.key==='ArrowRight')-(e.key==='ArrowLeft'));
     };
     aligned.onchange=scored.onchange=()=>draw(Math.round(+aligned.value)-1,Math.round(+scored.value)-1);
-    button(form,'Show pair in 3D',focus);download(form,c,'PAE-'+ctx.acc);draw(0,0);
+    if(!ctx.pdb)button(form,'Show pair in 3D',focus);
+    download(form,c,'PAE-'+ctx.acc);draw(0,0);
   }
-  function experiment(drop){
-    const bar=row(drop);add(bar,'strong','Start from a failed experiment');
-    const input=add(drop,'input');input.type='file';input.accept='.csv,.tsv,.png,.pdb,.ent';input.hidden=true;input.multiple=true;
+  function experiment(drop,ctx,trace){
+    const bar=row(drop);add(bar,'strong','Experiment files');
+    const input=add(drop,'input');input.type='file';input.accept='.csv,.tsv,.txt,.png,.pdb,.ent';input.hidden=true;input.multiple=true;
     button(bar,'Choose file',()=>input.click());
-    const trace=(text,name)=>{
-      const box=document.getElementById('labAnalysis').openTrace();
-      box.showTrace(text,name);box.scrollIntoView({block:'nearest'});
-    };
-    button(bar,'Sample trace',()=>trace('Temperature,Signal\n10,1\n15,2\n20,4\n25,3\n30,7\n35,8\n40,6','Illustrative data · synthetic trace'));
     hint(drop,'Drop a CSV trace, a PNG gel or two PDB files for comparison. Files stay in this browser.');
     const info=status(drop),preview=add(drop,'div');
     function show(img,name){
@@ -354,12 +364,14 @@ const LabAnalysis=(()=>{
             const text=LabReview.coordinates(await file.text(),true);
             return {name:file.name,text,model:LabMath.parse(text)};
           }));
-          drop.preview({...first,second});
+          if(drop.isConnected)ctx.preview({...first,second});
           return;
         }
-        if(/\.(csv|tsv)$/i.test(f.name)){
+        if(/\.(csv|tsv|txt)$/i.test(f.name)){
           if(f.size>5242880)throw Error('CSV limit is 5 MB.');
-          trace(await f.text(),f.name);return;
+          const text=await f.text();
+          if(drop.isConnected)trace(text,f.name);
+          return;
         }
         const h=new DataView(await f.slice(0,24).arrayBuffer());
         if(f.type!=='image/png'||f.size>8388608||h.byteLength<24||h.getUint32(0)!==0x89504e47||h.getUint32(4)!==0x0d0a1a0a||
@@ -425,7 +437,6 @@ const LabAnalysis=(()=>{
       }
       x.onchange=y.onchange=mode.onchange=plot;plot();
     };
-    readFile(box,'Instrument export · up to 5 MB','.csv,.tsv,.txt',5*1024*1024,box.showTrace);
     const out=add(box,'div');
   }
   return {mount};
