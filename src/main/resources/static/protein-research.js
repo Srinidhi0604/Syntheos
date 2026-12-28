@@ -480,6 +480,44 @@ $('projects').onchange=async e=>{
  const id=e.target.value;if(!id||!discard()){e.target.value=project.revision?project.id:'';return}
  try{project=await request(api+'/'+id);stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;await show()}catch(ex){warn(ex.message)}
 };
+const joinDialog=$('joinProjectDialog'),joinForm=$('joinProjectForm'),joinStatus=$('joinProjectStatus');
+let joining;
+$('openJoinProject').onclick=()=>{joinForm.reset();joinStatus.textContent='';joinDialog.showModal()};
+$('cancelJoinProject').onclick=()=>joinDialog.close();
+joinDialog.addEventListener('close',()=>{joining?.abort();joinForm.reset()});
+joinForm.onsubmit=async e=>{
+ e.preventDefault();
+ if(joining||!discard())return;
+ const submit=e.submitter||joinForm.querySelector('[type="submit"]');
+ const attempt=joining=new AbortController();
+ const fields=new FormData(joinForm);
+ submit.disabled=true;
+ joinStatus.textContent='Joining project…';
+ try{
+   const response=await fetch('/api/projects/join',{
+     method:'POST',headers:{'Content-Type':'application/json'},signal:attempt.signal,
+     body:JSON.stringify({projectCode:fields.get('projectCode'),password:fields.get('password')})
+   });
+   const result=await response.json();
+   if(!response.ok)throw Error(result.error||'Could not join the project.');
+   const options={signal:attempt.signal};
+   const [joined,list]=await Promise.all([request(api+'/'+encodeURIComponent(result.projectId),options),request(api,options)]);
+   if(attempt.signal.aborted)return;
+   project=joined;stage=stages[project.workspaceView?.lastStage]?Number(project.workspaceView.lastStage):0;
+   history.replaceState(null,'',locationFor(stage));
+   choices(list);EvidenceDesk.portfolio(list);
+   joinDialog.close();
+   await show();
+ }catch(error){
+   if(!attempt.signal.aborted){
+     if(joinDialog.open)joinStatus.textContent=error.message;
+     else warn(error.message);
+   }
+ }finally{
+   joining=null;submit.disabled=false;
+   joinForm.elements.password.value='';
+ }
+};
 // G9: the dossier is the page a lab keeps, so it carries the Workpad checks and the benchmark run behind
 // the numbers, one line per step with the source that answered it. A service that cannot answer says so,
 // because a silent gap reads as "nothing to report".

@@ -53,3 +53,25 @@ Run `node platform/check.mjs` against the stack with Node 22 or later. Add `--wr
 | G15 | CI covers Java tests, offline regressions, page parity, mock OCR, 100 concurrent saves against each implementation, and valid and malformed receipt persistence. |
 | G16 | Compose stores research records and boards in separate SQLite databases. The single-user process still computes changes in memory. |
 | G17 | The project context now points to the new runtime. Treat older design notes as historical. |
+## Shared project sign-in
+
+Configure the gateway for one existing Protein Lab project. Open the saved project and copy its UUID from the `project` parameter in the URL. Set these variables in the environment that launches Compose, then run the normal startup command again.
+
+| Variable | Value |
+| --- | --- |
+| `SYNTHEOS_PROJECT_ID` | Existing project UUID from the same data volume the gateway uses |
+| `SYNTHEOS_PROJECT_CODE` | Shared code such as `SYN-LAB-001` |
+| `SYNTHEOS_PROJECT_PASSWORD` | Shared password supplied through the deployment's secret environment |
+| `SYNTHEOS_PROJECT_NAME` | Optional display name, defaults to Syntheos Research Lab |
+
+Keep the password out of tracked files and pass it only to the gateway. The project, history, boards, and review routes for the configured UUID require a project grant. Other project UUIDs retain their existing behavior. Serve protected projects through the gateway and keep the Spring core internal.
+
+Each collaborator signs in with their email, then opens Protein Lab and selects **Join Project**. Each new session needs to join again. A fallback cookie or a new session created for the same email carries no project grant.
+
+For future collaboration code, `GET /api/projects/{uuid}/access` returns `userId`, `displayName`, `projectId`, and `hasAccess` for the current verified session. Gateway code can use the same `projectAccess.context(req, id)` check. The gateway's `workspace.sqlite` under `PLATFORM_DATA` stores durable associations in `project_membership` with columns `user_id`, `project_id`, and `authenticated_at`. Membership records show who joined. Current access also requires a grant tied to the active personal session.
+
+## Local email sign-in
+
+The sign-in page accepts a formatted email address and any nonempty password. The password is not verified or stored, and the email does not prove account ownership. This mode is for local use. Use the same email to return to existing workspace data under that email.
+
+Previously created username/password accounts retain their own database and authentication endpoints under `/api/auth/personal/`. Signing in through the email form creates or opens the separate local email identity.

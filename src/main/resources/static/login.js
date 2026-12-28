@@ -126,16 +126,10 @@ function say(form,text,bad){
 const wait=ms=>new Promise(ok=>setTimeout(ok,ms));
 async function send(form){
   const next=new URLSearchParams(location.search).get('next');
-  const options={method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:form.email.value,password:form.password.value,next:next?next+location.hash:''})};
-  for(let tries=0;tries<4;tries++){
-    try{
-      const r=await fetch('/api/auth/enter',{...options,signal:AbortSignal.timeout(5000)});
-      if(r.ok)return(await r.json()).to;
-      if(r.status===400)return null;
-    }catch{}
-    await wait(400);
-  }
-  throw Error('no answer');
+  const r=await fetch(form.action,{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({email:form.email.value,password:form.password.value,next:next?next+location.hash:''}),
+    signal:AbortSignal.timeout(15000)});
+  return r.json();
 }
 /* Right after start-up the main application can lag behind this page. Give it a moment rather than opening an error. */
 async function ready(to){
@@ -153,11 +147,12 @@ for(const [mode,form] of Object.entries(forms)){
   form.addEventListener('input',()=>{if(!busy)say(form,'')});
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;
-    if(!form.email.value.trim())return say(form,'Enter your email address.',form.email);
+    if(!form.email.validity.valid)return say(form,'Enter a valid email address.',form.email);
     if(!form.password.value)return say(form,'Enter a password.',form.password);
     busy=true;say(form,'');label.textContent=mode==='in'?'Signing in…':'Creating your account…';button.setAttribute('aria-disabled','true');
-    let to;try{to=await send(form)}catch{free();return say(form,'Syntheos is not answering. Check that it is running, then try again.')}
-    if(!to){free();return say(form,'Enter an email and a password.',form.email)}
+    let result;try{result=await send(form)}catch{free();return say(form,'Syntheos is not answering. Check that it is running, then try again.')}
+    const {to,message}=result;
+    if(!to){free();return say(form,message||'Sign-in failed. Try again.')}
     form.inert=true;$('.opening').textContent='Opening your workspace…';card.dataset.mode='open';flow();
     await Promise.all([ready(to),wait(reduced.matches?0:750)]);
     location.replace(to);

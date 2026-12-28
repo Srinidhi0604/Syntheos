@@ -16,6 +16,10 @@ services:
       SYNTHEOS_OCR_TIMEOUT_SECONDS: ${SYNTHEOS_OCR_TIMEOUT_SECONDS:-}
       SYNTHEOS_OCR_EXTRA_BODY: ${SYNTHEOS_OCR_EXTRA_BODY:-}
       PROJECT_DATA: /workspace/protein-projects
+      SYNTHEOS_PROJECT_ID: ${SYNTHEOS_PROJECT_ID:-}
+      SYNTHEOS_PROJECT_CODE: ${SYNTHEOS_PROJECT_CODE:-}
+      SYNTHEOS_PROJECT_PASSWORD: ${SYNTHEOS_PROJECT_PASSWORD:-}
+      SYNTHEOS_PROJECT_NAME: ${SYNTHEOS_PROJECT_NAME:-}
     volumes: [boards:/app/data, workspace:/workspace]
     depends_on: [core, worker]
     healthcheck:

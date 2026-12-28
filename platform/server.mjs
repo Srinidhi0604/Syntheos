@@ -1,12 +1,13 @@
 import topology from '../src/main/resources/static/workpad-topology.js';
 import {projectApi,projectExists} from './projects.mjs';
+import {projectAccess} from './project-access.mjs';
 import {ocr as recognize} from './ocr.mjs';
 import {servePage} from './pages.mjs';
 import {crossSite} from './same-site.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync,createReadStream,statSync} from 'node:fs';
-import {extname,resolve} from 'node:path';
+import {extname,resolve,posix} from 'node:path';
 import {pipeline} from 'node:stream';
 
 const core=new URL(process.env.CORE_URL||'http://127.0.0.1:8081');
@@ -19,6 +20,7 @@ db.exec(`PRAGMA journal_mode=WAL;
  PRIMARY KEY(project,revision))`);
 const latest=db.prepare('SELECT * FROM board WHERE project=? ORDER BY revision DESC LIMIT 1');
 const insert=db.prepare('INSERT INTO board VALUES(?,?,?,?)');
+const access=projectAccess(db);
 function json(res,status,value){
   res.writeHead(status,{'content-type':'application/json','cache-control':'no-store'});
   res.end(JSON.stringify(value));
@@ -80,19 +82,46 @@ async function handle(req,res){
     return json(res,app?200:503,{app,benchmarks,boards:db.prepare('SELECT 1 AS ok').get().ok===1,
       ocr:{configured:!!process.env.SYNTHEOS_OCR_URL?.trim(),remaining:6-used,limit:6}});
   }
-  const match=path.match(/^\/api\/boards\/([0-9a-f-]{36})(?:\/(history|\d+))?$/i);
-  // Project ids are matched without case elsewhere, so the same board reached by a differently cased id
-  // must be the same row, not a second history of its own.
-  if(match)return board(req,res,match[1].toLowerCase(),match[2]);
-  let normalized;
-  try{normalized=decodeURIComponent(path).replace(/\/+/g,'/')}catch{return json(res,400,{})}
-  if(/^\/api\/(protein-projects|scientific-review)(?:[;/]|$)/.test(normalized))
-    return projectApi(req,res,normalized,json);
-  if(/^\/api\/workpad\/ocr(?:[;\/]|$)/.test(normalized)&&req.method==='POST'){
+  let decoded;
+  try{decoded=decodeURIComponent(path)}catch{return json(res,400,{})}
+  // Match project routes before proxying. Spring also resolves path segments and matrix parameters.
+  const normalized=posix.normalize(decoded.replaceAll('\\','/').replace(/;[^/]*/g,'')).replace(/(.)\/$/,'$1');
+  if(normalized==='/api/projects/join')return access.join(req,res,json);
+  const status=normalized.match(/^\/api\/projects\/([0-9a-f-]{36})\/access$/i);
+  if(status&&req.method==='GET'){
+    const context=await access.context(req,status[1]);
+    if(!context)return json(res,401,{error:'Sign in to check project access.'});
+    if(!access.protects(status[1])&&!projectExists(status[1]))return json(res,404,{error:'Project unavailable'});
+    return json(res,200,context);
+  }
+  const match=normalized.match(/^\/api\/boards\/([0-9a-f-]{36})(?:\/(history|\d+))?$/i);
+  if(match){
+    const id=match[1].toLowerCase();
+    if(access.protects(id)&&!(await access.context(req,id))?.hasAccess)
+      return json(res,403,{error:'Join this project to access its board.'});
+    return board(req,res,id,match[2]);
+  }
+  if(/^\/api\/(protein-projects|scientific-review)(?:\/|$)/.test(normalized)){
+    const id=normalized.split('/')[3];
+    const joined=access.projectId&&(await access.context(req,access.projectId))?.hasAccess;
+    if(access.protects(id)&&!joined)return json(res,403,{error:'Join this project to access it.'});
+    return projectApi(req,res,normalized,json,id=>!access.protects(id)||joined);
+  }
+  if(access.projectId&&req.method==='POST'&&/^\/api\/agent\/sessions\/[^/]+\/lab$/.test(normalized)){
+    // The core accepts form parameters as well as query parameters. Use only the existing query-only handoff.
+    const ids=new URL(req.url,'http://gateway').searchParams.getAll('project');
+    if(ids.length!==1||!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(ids[0])||
+       Number(req.headers['content-length']||0)!==0||req.headers['transfer-encoding'])
+      return json(res,400,{error:'Supply one project UUID in the query string.'});
+    if(access.protects(ids[0])&&!(await access.context(req,ids[0]))?.hasAccess)
+      return json(res,403,{error:'Join this project before linking a report.'});
+  }
+  const ocrPath=decoded.replace(/\/+/g,'/');
+  if(/^\/api\/workpad\/ocr(?:[;\/]|$)/.test(ocrPath)&&req.method==='POST'){
     ocr=ocr.filter(t=>Date.now()-t<60000);
     if(ocr.length>=6){res.setHeader('Retry-After','60');return json(res,429,{error:'OCR limit reached. Retry in one minute.'})}
     ocr.push(Date.now());
-    if(normalized!=='/api/workpad/ocr')return json(res,404,{});
+    if(ocrPath!=='/api/workpad/ocr')return json(res,404,{});
     if(req.headers['content-type']?.split(';')[0]!=='application/json')return json(res,415,{});
     return recognize(req,res,json);
   }

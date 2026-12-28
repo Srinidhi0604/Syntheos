@@ -1,5 +1,9 @@
 body[data-section="protein-research"] .app-head{height:auto;min-height:var(--head-h);padding-block:12px;flex-wrap:wrap}
 .app-head .actions,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#joinProjectForm{display:grid;gap:12px}
+#joinProjectForm h2,#joinProjectStatus{margin:0}
+#joinProjectForm label{display:grid;gap:4px}
+#joinProjectForm .actions{display:flex;gap:8px;justify-content:flex-end}
 #projects{max-width:min(280px,70vw)}
 #bench{max-width:1320px;margin:auto;padding:22px 32px 64px}
 #bench [hidden]{display:none}

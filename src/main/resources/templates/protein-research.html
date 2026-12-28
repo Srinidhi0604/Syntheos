@@ -18,14 +18,23 @@
 <script src="/lab-picker.js" defer></script>
 <script src="/protein-lab-controls.js" defer></script>
 <script src="/run-review.js" defer></script><script src="/protein-lab-viz.js" defer></script>
-<script src="/protein-research.js?v=5" defer></script>
+<script src="/protein-research.js?v=6" defer></script>
 </head>
 <body th:with="nav='protein-research'" data-section="protein-research">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main">
 <header class="app-head"><h1>Protein Lab</h1><div class="actions">
-<select id="projects" aria-label="Open project"></select><a class="btn" href="/app/proteins">Protein intelligence</a><button class="btn" id="newProject">New project</button>
+<select id="projects" aria-label="Open project"></select><button type="button" class="btn" id="openJoinProject">Join Project</button><a class="btn" href="/app/proteins">Protein intelligence</a><button class="btn" id="newProject">New project</button>
 <button class="primary" id="export">Export summary ↓</button></div></header>
+<dialog id="joinProjectDialog" aria-labelledby="joinProjectTitle">
+<form id="joinProjectForm">
+<h2 id="joinProjectTitle">Join Project</h2>
+<label>Project / Organization Code<input name="projectCode" maxlength="128" required autofocus></label>
+<label>Project Password<input name="password" type="password" maxlength="1024" required></label>
+<p role="status" id="joinProjectStatus"></p>
+<div class="actions"><button type="submit" class="primary">Join Project</button><button type="button" class="btn" id="cancelJoinProject">Cancel</button></div>
+</form>
+</dialog>
 <main id="bench" th:attr="data-api=${benchmarkApi}">
 <div id="notice" role="status"></div>
 <details class="desk" id="portfolio"><summary>Project dashboard</summary></details>
