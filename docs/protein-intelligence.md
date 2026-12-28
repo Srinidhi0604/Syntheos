@@ -11,6 +11,9 @@ Select a residue in 3D or in the sequence. Shift-click a second residue on the s
 - Sequence matches require a protein name or identifier in the document and a matching amino acid at the reported sequence position. Alternative numbering and papers about several proteins can still cause errors.
 - A paper shown as related may mention the protein without documenting the selected region. Manual associations remain researcher links. Inspect the quoted passage and original source before using it.
 - The screen shows up to 200 variant passages and 30 uncertain mentions. The disagreement explorer compares directional words for the same explicit variant and outcome across different DOIs. It can miss contradictions and cannot resolve differences in methods or populations.
+- **Disagreements** reads the server's claim graph (`/api/claims/{accession}`), which indexes every corroborated change passage by protein and residue and records a conflicting pair when two papers report an opposite direction, a magnitude at least twice the other, or an opposite harmful/tolerated reading. Filter by change, stance or conflict kind. Each pair shows both source sentences side by side. Pointing at a sentence shows its residue in the 3D model. When the project has no UniProt accession, or the graph is unavailable, the local language screen is shown instead.
+- **Review diffs** (`/api/claims/{accession}/diffs`) records how the answer for one change and one outcome moved between builds: new, reinforced, weakened or superseded, with the papers that moved it. A build happens on the next read after the saved papers change, on **Rebuild now**, and every ten minutes in the background. Both views refresh in place when a paper is ingested.
+- Clicking a residue lists every indexed sentence that names it (`/api/claims/{accession}/residue/{position}`), together with where that canonical sequence position sits in the open structure. A position the coordinate file does not hold, or whose amino acid disagrees with the canonical sequence, is reported as a stated gap and never guessed.
 - The gaps view checks missing records, source fields, record links and missing or unverified passages. It cannot verify scientific truth. New library data may change these checks without changing the project revision.
 
 ## Record and review
@@ -25,7 +28,7 @@ The dossier is a research record for qualified assessment. It does not establish
 
 ## Regression checks
 
-Run Maven tests and `node tools/check-evidence-desk.cjs`. For the browser workflow verify that a saved range, its sketch, assigned stage and review decisions survive reopening. Check that another user cannot answer an assigned request and that the downloadable record contains the same revision.
+Run Maven tests, `node tools/check-evidence-desk.cjs` and `node tools/check-claim-graph.cjs` (the last checks the browser code against payloads captured from the claim endpoints in `tools/fixtures`). For the browser workflow verify that a saved range, its sketch, assigned stage and review decisions survive reopening. Check that another user cannot answer an assigned request and that the downloadable record contains the same revision.
 
 ## Protein Lab phase analysis
 

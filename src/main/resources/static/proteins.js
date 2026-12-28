@@ -58,7 +58,7 @@ function hideModel(){
   $('mutationOverlay').hidden=true;$('mutationOverlay').replaceChildren();
   state.model=null;state.modelMeta=null;state.selectedModelId=null;state.pae=null;state.paeSource=null;
   state.confGeom=null;state.paeGeom=null;state.overlay=[];state.overlayWarning='';
-  state.residues=[];state.stripItems=[];state.cur=-1;state.sel=-1;
+  state.residues=[];state.stripItems=[];state.cur=-1;state.sel=-1;state.range=null;
   const a=$('pdbBtn');a.setAttribute('aria-disabled','true');a.tabIndex=-1;a.removeAttribute('href');a.removeAttribute('download');
 }
 
@@ -295,7 +295,7 @@ async function draw(mine,{entry,downloadName,retry,metadata}){
     return false;
   }
   if(!result||mine!==state.token)return false;
-  state.text=result.text;state.computedSecondary=!!result.computedSecondary;state.residues=viewer.residues();state.cur=-1;state.sel=-1;
+  state.text=result.text;state.computedSecondary=!!result.computedSecondary;state.residues=viewer.residues();state.cur=-1;state.sel=-1;state.range=null;
   setStage('');$('viewerHost').classList.add('ready');$('tools').hidden=false;
   $('colourCtl').hidden=false;$('styleCtl').hidden=false;
   const stripItems=predicted&&meta&&Array.isArray(meta.residues)&&meta.residues.length
@@ -449,14 +449,45 @@ function select(i,extend=false,end=i){
   }else state.anchor=i;
   strip.querySelectorAll('.in-range').forEach(el=>el.classList.remove('in-range'));
   stripSpan(state.sel)?.classList.remove('sel');
-  if((state.sel===i&&end===i)||!state.stripItems?.[i]||!state.residues.length){state.sel=-1;viewer.highlight(null);ResidueReview.close();return}
+  if((state.sel===i&&end===i)||!state.stripItems?.[i]||!state.residues.length){state.sel=-1;state.range=null;viewer.highlight(null);ResidueReview.close();return}
   state.sel=i;stripSpan(i)?.classList.add('sel');const it=state.stripItems[i];const range=state.stripItems.slice(i,end+1);
+  state.range=range; // what ProteinFocus.clear() puts back after a peek
   if(range.length>1){
     for(let k=i;k<=end;k++)stripSpan(k)?.classList.add('in-range');
     viewer.highlightRange(range);
   }else viewer.highlight(it.resi,it.chain);
   ResidueReview.open(state,it,()=>select(i),range);
 }
+
+/* Text → 3D. A source snippet anywhere on the page asks for one canonical sequence position to be shown.
+   A peek never changes the selection or the annotation form: clear() puts the selected highlight and readout back. */
+let peeking=false;
+window.ProteinFocus={
+  peek(position){
+    if(peeking)this.clear();
+    // The same guard the viewer's own residue clicks use: the mutation overlay owns the highlight while it is open.
+    if(!$('viewerHost').classList.contains('ready')||!$('mutations').hidden||!state.stripItems?.length)return false;
+    // Only a residue this file has mapped to the canonical sequence. On a structure with no mapping a hover does
+    // nothing at all, rather than pointing at whichever residue happens to carry that number.
+    const i=state.stripItems.findIndex(x=>x.sequenceIndex!=null&&Number(x.sequenceIndex)===Number(position));
+    if(i<0)return false;
+    const it=state.stripItems[i];
+    peeking=true;stripSpan(i)?.classList.add('peek'); // no scrollIntoView: a hover must never move the page under the pointer
+    readout(i);viewer.highlight(it.resi,it.chain);
+    return true;
+  },
+  clear(){
+    if(!peeking)return;
+    peeking=false;
+    $('strip').querySelectorAll('.peek').forEach(el=>el.classList.remove('peek'));
+    const range=state.range;
+    if(range?.length>1)viewer.highlightRange(range);
+    else if(range?.length===1)viewer.highlight(range[0].resi,range[0].chain);
+    else viewer.highlight(null);
+    if(state.cur>=0)readout(state.cur);
+    else $('readout').textContent=state.stripItems?.length?'Select a residue. Shift-click a second residue to extend the selection.':'';
+  }
+};
 
 /* ---------- confidence panel ---------- */
 function renderConfidencePanel(){

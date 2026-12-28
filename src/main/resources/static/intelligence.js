@@ -25,6 +25,39 @@ window.Intelligence=(()=>{
       .catch(e=>{cache.delete(id);throw e}));
     return cache.get(id);
   }
+  /** The claim graph and the living review diffs. Both rebuild on the server when the saved papers have moved. */
+  function claims(id,params){
+    const q=new URLSearchParams(Object.entries(params||{}).filter(([,v])=>v!==''&&v!=null));
+    return get('/api/claims/'+encodeURIComponent(id)+(q.toString()?'?'+q:''));
+  }
+  function diffs(id){return get('/api/claims/'+encodeURIComponent(id)+'/diffs')}
+  /** Every indexed sentence for one canonical sequence position, and where it sits in {@code model}. */
+  function residue(id,position,model){
+    const q=model?'?model='+encodeURIComponent(model):'';
+    return get('/api/claims/'+encodeURIComponent(id)+'/residue/'+encodeURIComponent(position)+q);
+  }
+  /** One stream for the whole page: the library's own change events, so a newly ingested paper refreshes views in place. */
+  let stream;const watchers=new Set();
+  function onLibraryChange(fn){
+    watchers.add(fn);
+    if(!stream&&window.EventSource){
+      stream=new EventSource('/api/claims/events');
+      // The browser reconnects an EventSource by itself; a dropped stream must not break the page.
+      stream.addEventListener('changed',e=>{if(e.data!=='ready')for(const w of watchers)try{w()}catch{}});
+    }
+    return ()=>watchers.delete(fn);
+  }
+  /** Text → 3D: pointing at or focusing a source snippet shows its residue in the viewer, without changing the selection. */
+  function linkResidue(el,position){
+    if(!(Number(position)>0))return el;
+    el.dataset.position=position;
+    el.classList.add('residue-linked');
+    el.addEventListener('mouseenter',()=>window.ProteinFocus?.peek(position));
+    el.addEventListener('mouseleave',()=>window.ProteinFocus?.clear());
+    el.addEventListener('focusin',()=>window.ProteinFocus?.peek(position));
+    el.addEventListener('focusout',()=>window.ProteinFocus?.clear());
+    return el;
+  }
   function cite(parent,p){
     const item=add(parent,'article');
     add(item,'strong',p.title||'Untitled source');
@@ -123,5 +156,5 @@ window.Intelligence=(()=>{
       if(window.EvidenceDesk)EvidenceDesk.conflicts(papers,data.pins);
     }catch{papers.textContent='Literature unavailable. Refresh to retry.'}
   }
-  return {add,button,link,disclosure,read,cite,locationFor,open,clear,refresh};
+  return {add,button,link,disclosure,read,cite,locationFor,open,clear,refresh,claims,diffs,residue,onLibraryChange,linkResidue};
 })();

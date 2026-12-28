@@ -65,6 +65,42 @@ public class MutationEvidence {
         return workspace.state().library.stream().map(p->doc(p,"library")).toList();
     }
 
+    /** The library and saved research sessions, the same documents {@link #passages} reads. */
+    public List<Doc> documents(){return savedDocuments();}
+
+    /**
+     * Where one canonical sequence position sits in one structure file, or why it is not there.
+     * {@code mapped} is false for every mismatch — a position past the end of the sequence, a residue the file does not
+     * contain, a file whose numbering was never aligned, or a letter that disagrees with the canonical sequence — and
+     * {@code note} says which. Nothing here throws and nothing is invented, so a caller can show the gap instead of failing.
+     */
+    public record ResidueMap(int position,String chain,String pdbResidue,String letter,boolean mapped,String note){}
+
+    /** Resolves {@code position} against the residues parsed from one structure. See {@link ResidueMap}. */
+    public static ResidueMap mapToStructure(int position,String sequence,List<AlphaFoldService.Residue> residues,AlphaFoldService.Mapping mapping){
+        String expected=sequence!=null&&position>=1&&position<=sequence.length()?String.valueOf(sequence.charAt(position-1)):null;
+        if(sequence!=null&&!sequence.isEmpty()&&expected==null)
+            return new ResidueMap(position,null,null,null,false,
+                "Position "+position+" is past the end of this protein ("+sequence.length()+" amino acids).");
+        if(residues==null||residues.isEmpty())
+            return new ResidueMap(position,null,null,expected,false,
+                "No residues have been parsed for this structure, so sequence positions cannot be located in it.");
+        boolean aligned=mapping!=null&&mapping.offset()!=null;
+        for(AlphaFoldService.Residue r:residues){
+            if(r.sequenceIndex()==null||r.sequenceIndex()!=position)continue;
+            if(expected!=null&&!expected.equalsIgnoreCase(r.aa()))
+                return new ResidueMap(position,r.chain(),r.resi(),expected,false,
+                    "This structure has "+r.aa()+" at sequence position "+position+", not "+expected+". The numbering of the file and of the canonical sequence disagree here.");
+            return new ResidueMap(position,r.chain(),r.resi(),expected,true,
+                aligned?"Mapped by the structure's residue numbering aligned to the canonical sequence (offset "+mapping.offset()+")."
+                       :"Mapped by the structure's own residue numbering; the canonical sequence was not aligned to this file.");
+        }
+        return new ResidueMap(position,null,null,expected,false,
+            "Sequence position "+position+" is not present in the displayed coordinates."
+            +(aligned?"":" The canonical sequence was not aligned to this file, so the numbering may also differ.")
+            +(mapping!=null&&mapping.note()!=null?" "+mapping.note():""));
+    }
+
     private List<Doc> savedDocuments(){
         List<Doc> docs=new ArrayList<>();
         WorkspaceState state=workspace.state();
