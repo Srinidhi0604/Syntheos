@@ -1,4 +1,4 @@
-biopython>=1.83,<2
+biopython>=1.89,<2
 freesasa>=2.2,<3
 fastapi>=0.110,<1
 uvicorn>=0.29,<1
