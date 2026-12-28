@@ -33,9 +33,6 @@
   };
   try{if(localStorage.getItem(KEY)==='collapsed')root.classList.add('side-collapsed')}catch{}
   document.addEventListener('DOMContentLoaded',()=>{
-    const tools=document.getElementById('toolsToggle');
-    if(tools)tools.addEventListener('click',()=>{const g=tools.closest('.side-group');tools.setAttribute('aria-expanded',String(g.classList.toggle('open')));g.scrollIntoView({block:'nearest'})});
-    document.querySelector('.side-sub a.active')?.scrollIntoView({block:'nearest'});
     const toggle=document.getElementById('sideToggle');if(!toggle)return;
     const sync=()=>{const collapsed=root.classList.contains('side-collapsed');toggle.setAttribute('aria-expanded',String(!collapsed));toggle.title=toggle.ariaLabel=collapsed?'Expand sidebar':'Collapse sidebar'};
     toggle.addEventListener('click',()=>{root.classList.toggle('side-collapsed');try{localStorage.setItem(KEY,root.classList.contains('side-collapsed')?'collapsed':'open')}catch{}sync()});
@@ -45,7 +42,7 @@
   /* Command palette: Cmd+K or Ctrl+K, or the Jump to button in the sidebar. Pages, recent research sessions, and two typed actions. */
   document.addEventListener('DOMContentLoaded',()=>{
     const {icon,el}=window.Shell;let box=null,items=[],sel=0,input,list;
-    const pages=()=>[...document.querySelectorAll('.side-nav a,.side-foot a')].map(a=>({label:a.querySelector('.t')?.textContent.trim()||a.title,hint:'Page',href:a.getAttribute('href'),icon:a.querySelector('use')?.getAttribute('href').split('#')[1]||'link'}));
+    const pages=()=>[...document.querySelectorAll('.side-nav a[title],.side-foot a[title]')].map(a=>({label:a.querySelector('.t')?.textContent.trim()||a.title,hint:'Page',href:a.getAttribute('href'),icon:a.querySelector('use')?.getAttribute('href').split('#')[1]||'link'}));
     const recents=()=>[...document.querySelectorAll('#sessionList .session-link')].map(a=>({label:a.textContent.trim(),hint:'Recent',href:a.getAttribute('href'),icon:'agent'}));
     const build=q=>{
       const t=q.trim().toLowerCase(),all=[...pages(),...recents()];
@@ -81,10 +78,8 @@
 })();
 
 document.addEventListener('DOMContentLoaded',()=>{
- const me=document.querySelector('.side-foot .me .t');if(!me)return;
- const {el}=Shell;
- const open=el('button','workspace-status','Local workspace');
- open.type='button';open.title='View account, service status and usage';me.replaceChildren(open);
+ const menu=document.getElementById('profileMenu');if(!menu)return;
+ const {el}=Shell,me=document.querySelector('.side-foot .me'),open=menu.querySelector('.workspace-status');
  function bindSignOut(button,feedback){
    button.type='button';
    button.onclick=async()=>{
@@ -99,17 +94,20 @@ document.addEventListener('DOMContentLoaded',()=>{
      }
    };
  }
- // Sign out sits in the sidebar itself. Without the sign-in layer (platform/auth.mjs) or a session there is nothing to sign out of.
+ // Without the sign-in layer (platform/auth.mjs) or a session there is no name to show and nothing to sign out of.
  Shell.result('/api/auth/status',{cache:'no-store'}).then(({data})=>{
    if(data?.in!==true)return;
-   const row=el('button','side-signout'),label=el('span','t','Sign out'),feedback=el('span','side-signout-error');
-   row.title='Sign out';row.setAttribute('aria-label','Sign out');
+   const name=String(data.user?.displayName||'').trim()||'Account';
+   me.querySelector('.me-name').textContent=name;me.title=name;
+   me.querySelector('.me-avatar').textContent=name.split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase();
+   const row=el('button','side-signout'),feedback=el('span','side-signout-error');
    feedback.setAttribute('role','status');
-   row.append(Shell.icon('logout'),label);
+   row.append(Shell.icon('logout'),el('span',null,'Sign out'));
    bindSignOut(row,feedback);
-   me.closest('.me').before(row,feedback);
+   menu.append(row,feedback);
  });
  open.onclick=async()=>{
+   menu.hidePopover?.();
    const dialog=el('dialog','sample-library'),close=el('button','btn','Close');
    dialog.setAttribute('aria-label','Workspace status');
    close.onclick=()=>dialog.close();
@@ -172,18 +170,14 @@ document.addEventListener('DOMContentLoaded',()=>{
 
 // Navigation is explicit. Opening a project shortcut never changes an existing session.
 document.addEventListener('DOMContentLoaded',()=>{
-  const nav=document.querySelector('.side-nav');
-  if(!nav)return;
-  const panel=document.createElement('details');
-  panel.className='project-shortcuts t';
-  const summary=document.createElement('summary');
-  summary.textContent='Project shortcuts';
+  const host=document.getElementById('projectShortcuts');
+  if(!host)return;
+  const flyout=host.closest('.side-panel');
   const selector=document.createElement('select');
   selector.setAttribute('aria-label','Saved project');
   const links=document.createElement('div');
   links.setAttribute('aria-live','polite');
-  panel.append(summary,selector,links);
-  nav.prepend(panel);
+  host.append(selector,links);
   const params=new URLSearchParams(location.search);
   const key='syntheos.shortcut';
   let version=0;
@@ -222,8 +216,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     try{sessionStorage.setItem(key,selector.value)}catch{}
     show();
   };
-  panel.ontoggle=async()=>{
-    if(!panel.open)return;
+  flyout.addEventListener('toggle',async event=>{
+    if(event.newState!=='open')return;
     const ticket=++version;
     selector.disabled=true;
     links.textContent='Loading projects…';
@@ -244,8 +238,116 @@ document.addEventListener('DOMContentLoaded',()=>{
       selector.disabled=false;
       show();
     }catch{if(ticket===version)links.textContent='Projects unavailable. Reopen to retry.'}
-  };
+  });
 });
+
+// Sidebar sections and the account button open popovers beside the sidebar. The browser handles Esc, outside clicks and one-at-a-time.
+document.addEventListener('DOMContentLoaded',()=>{
+  const side=document.querySelector('.side');
+  if(!side)return;
+  const panels=[...side.querySelectorAll('.side-panel')];
+  for(const button of side.querySelectorAll('button[popovertarget]')){
+    const pop=document.getElementById(button.getAttribute('popovertarget'));
+    const section=pop.classList.contains('side-panel');
+    let hovered=false,keyboard=false;
+    if(pop.querySelector('a.active'))button.classList.add('current');
+    const place=()=>{
+      const box=button.getBoundingClientRect(),edge=side.getBoundingClientRect().right;
+      pop.style.left=(section?edge+8:Math.max(8,box.left))+'px';
+      pop.style.top=Math.max(8,Math.min(section?box.top-8:box.top-pop.offsetHeight-8,innerHeight-pop.offsetHeight-8))+'px';
+    };
+    pop.addEventListener('toggle',event=>{
+      const open=event.newState==='open';
+      button.setAttribute('aria-expanded',String(open));
+      if(!open)return;
+      place();
+      if(keyboard)pop.querySelector('a,select,button')?.focus();
+      keyboard=false;
+    });
+    new ResizeObserver(()=>{if(pop.matches(':popover-open'))place()}).observe(pop);
+    button.addEventListener('click',event=>{
+      keyboard=event.detail===0;
+      if(hovered){event.preventDefault();hovered=false}   // the pointer already opened it
+    });
+    if(!section)continue;
+    button.addEventListener('pointerenter',event=>{
+      if(event.pointerType!=='mouse'||!panels.some(other=>other!==pop&&other.matches(':popover-open')))return;
+      hovered=true;pop.showPopover();
+    });
+    button.addEventListener('pointerleave',()=>{hovered=false});
+    pop.addEventListener('click',event=>{if(event.target.closest('a'))pop.hidePopover()});
+  }
+  addEventListener('resize',()=>side.querySelectorAll('[popover]:popover-open').forEach(pop=>pop.hidePopover()));
+});
+
+/* Recent sessions of every kind, newest first. Agent pages pass their own list (and open their own kind in place). */
+(function(){
+  const PAGES={research:'/app/agent',pharma:'/app/agent',report:'/app/reports',review:'/app/reviews'};
+  const STEP=10;
+  let sessions=[],options={},limit=STEP,drawn='',menu=null,target=null;
+  Shell.recentHref=session=>(PAGES[session.kind||'research']||PAGES.research)+'?session='+encodeURIComponent(session.id);
+  Shell.recentGroup=(created,now=new Date())=>{
+    const day=back=>new Date(now.getFullYear(),now.getMonth(),now.getDate()-back),date=new Date(created);
+    return date>=day(0)?'Today':date>=day(1)?'Yesterday':date>=day(7)?'Previous 7 days':'Older';
+  };
+  function note(text){
+    const list=document.getElementById('sessionList');
+    drawn='';if(list)list.replaceChildren(Shell.el('p','session-note',text));
+  }
+  function actions(){
+    if(menu)return menu;
+    menu=Shell.el('div','side-menu session-menu');menu.popover='auto';
+    const remove=Shell.el('button','danger');remove.type='button';
+    remove.append(Shell.icon('trash'),Shell.el('span',null,'Delete'));
+    remove.onclick=async()=>{
+      const session=target;menu.hidePopover();
+      if(!confirm('Delete \u201c'+(session.question||'this session')+'\u201d? This cannot be undone.'))return;
+      try{await Shell.request('/api/agent/sessions/'+encodeURIComponent(session.id)+'/remove',{method:'POST'})}
+      catch(error){alert('Not deleted. '+error.message);return}
+      sessions=sessions.filter(item=>item.id!==session.id);draw();options.onRemove?.(session);
+    };
+    menu.append(remove);document.querySelector('.side').append(menu);
+    return menu;
+  }
+  function draw(){
+    const list=document.getElementById('sessionList');if(!list)return;
+    const sorted=[...sessions].sort((a,b)=>String(b.created).localeCompare(String(a.created)));
+    const shown=sorted.slice(0,limit);
+    const next=JSON.stringify([options.activeId,sorted.length,shown.map(s=>[s.id,s.question,Shell.recentGroup(s.created)])]);
+    if(next===drawn)return;   // a running session redraws every few seconds; leave focus and scroll alone
+    drawn=next;list.replaceChildren();
+    let group='';
+    for(const session of shown){
+      const name=Shell.recentGroup(session.created);
+      if(name!==group){group=name;list.append(Shell.el('p','side-label',name))}
+      const title=String(session.question||'').replace(/\s+/g,' ').trim()||'Untitled session';
+      const row=Shell.el('div','session-row'),link=Shell.el('a','session-link'),more=Shell.el('button','session-more');
+      link.href=Shell.recentHref(session);link.title=title;link.append(Shell.el('span','name',title));
+      if(options.activeId===session.id){link.classList.add('active');link.setAttribute('aria-current','page')}
+      link.onclick=event=>{if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&options.open?.(session))event.preventDefault()};
+      more.type='button';more.setAttribute('aria-label','Options for '+title);more.title='Options';more.append(Shell.icon('more'));
+      more.onclick=()=>{
+        target=session;const pop=actions(),box=more.getBoundingClientRect();
+        pop.style.left=box.left+'px';pop.style.top=Math.min(box.bottom+4,innerHeight-60)+'px';
+        pop.showPopover();
+      };
+      row.append(link,more);list.append(row);
+    }
+    if(sorted.length>limit){
+      const show=Shell.el('button','session-show','Show more');show.type='button';
+      show.onclick=()=>{limit+=STEP;draw()};
+      list.append(show);
+    }
+  }
+  Shell.recents=(items,settings={})=>{sessions=items;options=settings;draw()};
+  Shell.recentsFailed=()=>note('Recent sessions are unavailable.');
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(!document.getElementById('sessionList'))return;
+    note('Loading\u2026');
+    if(document.getElementById('agentApp'))return;
+    Shell.request('/api/agent/sessions').then(items=>Shell.recents(items)).catch(Shell.recentsFailed);
+  });
+})();
 
 // Read-only tutorial. No writes to the library or session history.
 window.openSampleLibrary=async function(){

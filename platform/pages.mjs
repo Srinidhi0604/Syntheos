@@ -16,9 +16,8 @@ for(const [section,name] of Object.entries({
   if(/\sth:(?!with="nav='[^']+'"|attr="data-api=\$\{benchmarkApi\}"|replace="~\{fragments\/app-sidebar :: sidebar\}")/.test(source))continue;
   const marker='<aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>';
   if(!sidebar||!source.includes(marker))continue;
-  const nav=stripChrome(sidebar.replace(/<div class="side-recents"[^]*?<\/div><\/div>/,''))
-    .replace('data-section="'+section+'"','data-section="'+section+'" class="active" aria-current="page"')
-    .replace('id="toolsToggle"','id="toolsToggle" aria-expanded="false"');
+  const nav=stripChrome(sidebar)
+    .replace('data-section="'+section+'"','data-section="'+section+'" class="active" aria-current="page"');
   const page=stripChrome(source.replace('th:attr="data-api=${benchmarkApi}"','data-api="/"').replace(marker,()=>nav));
   if(!/\sth:|\$\{/.test(page))pages.set('/app/'+section,page);
 }
