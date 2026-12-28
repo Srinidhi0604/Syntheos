@@ -4,10 +4,23 @@ let url,params,active=[],base=[],ligands=[],running=false,tail=Promise.resolve()
 const bar=document.createElement('div');
 bar.style.cssText='position:fixed;top:6px;left:6px;right:6px;display:flex;flex-wrap:wrap;gap:4px;z-index:12;pointer-events:none';
 document.body.append(bar);
+const status=document.createElement('output');
+status.setAttribute('role','status');
+status.style.cssText='position:fixed;bottom:6px;left:6px;right:6px;z-index:12;pointer-events:none;font:12px system-ui;color:#14594a';
+document.body.append(status);
+function report(message){
+  status.textContent=message;
+  status.style.background=message?'#fffffff0':'transparent';
+}
 function control(tag,label,fn){
   const el=document.createElement(tag);el.title=label;el.setAttribute('aria-label',label);
+  el.disabled=true;
   el.style.cssText='pointer-events:auto;font:12px system-ui;border:1px solid #c7ded7;border-radius:7px;padding:5px;background:#fffffff0;color:#14594a;max-width:120px';
-  if(tag==='button'){el.textContent=label;el.onclick=fn}else el.onchange=()=>fn(el.value);
+  const invoke=async()=>{
+    try{await fn(el.value)}
+    catch(error){console.warn('Molstar '+label,error);report(label+' could not finish. Try again.')}
+  };
+  if(tag==='button'){el.type='button';el.textContent=label;el.onclick=invoke}else el.onchange=invoke;
   bar.append(el);return el;
 }
 function menu(label,values,fn){
@@ -19,13 +32,33 @@ const styles={cartoon:'cartoon',surface:'molecular-surface',sticks:'ball-and-sti
 const themes={chain:'chain-id','secondary structure':'secondary-structure',confidence:'plddt-confidence',rainbow:'sequence-id',factor:'uncertainty'};
 const style=menu('Representation',{cartoon:'Cartoon',surface:'Surface',sticks:'Ball-and-stick'},s=>api.style(s));
 const colour=menu('Color by',{chain:'Chain','secondary structure':'Secondary structure',factor:'B-factor',confidence:'pLDDT',rainbow:'Rainbow'},c=>api.colour(c));
-const ligand=control('button','Ligands',()=>api.mark(ligands));
-control('button','Spin',()=>api.spin(!running));
-control('button','Reset',()=>api.reset());
-control('button','HD PNG',async()=>{
-  const shot=v.plugin.helpers.viewportScreenshot;
-  shot.behaviors.values.next({...shot.values,resolution:{name:'custom',params:{width:2400,height:1800}}});
-  await shot.download('Syntheos.png');
+const ligand=control('button','Ligands',()=>focusLigands());
+const ligandChoice=control('select','Deposited ligand',key=>focusLigands(key));
+ligandChoice.hidden=true;
+function focusLigands(key){
+  ligandChoice.value=key??'all';
+  const items=key&&key!=='all'?[ligands[Number(key)]]:ligands;
+  report(items.length===1?ligandLabel(items[0]):items.length+' deposited non-water residues');
+  return api.mark(items);
+}
+const spin=control('button','Spin',()=>api.spin(!running));
+spin.setAttribute('aria-pressed','false');
+control('button','Reset',()=>{report('');return api.reset()});
+const snapshot=control('button','HD PNG',async()=>{
+  snapshot.disabled=true;
+  report('Preparing 2400 × 1800 PNG…');
+  try{
+    // Yield to the frame so the toolbar can show progress before the renderer starts.
+    await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+    await queue(async()=>{
+      const shot=v.plugin.helpers.viewportScreenshot;
+      const previous=shot.values;
+      shot.behaviors.values.next({...previous,resolution:{name:'custom',params:{width:2400,height:1800}}});
+      try{await shot.download('Syntheos.png')}
+      finally{shot.behaviors.values.next(previous)}
+    });
+    report('');
+  }finally{snapshot.disabled=false}
 });
 control('button','Controls',()=>v.canvas.toggleControls());
 const queue=fn=>tail=tail.catch(console.warn).then(fn);
@@ -33,6 +66,7 @@ function query(r){
   const m=/^(-?\d+)(.*)$/.exec(String(r.resi));
   return {auth_asym_id:r.chain,auth_seq_id:Number(m[1]),pdbx_PDB_ins_code:m[2]};
 }
+const ligandLabel=r=>r.resn+' · '+(r.chain?'chain '+r.chain+' · ':'')+r.resi;
 function parse(text){
   const seen=new Set();api.rows=[];ligands=[];
   for(const s of text.split(/\r?\n/)){
@@ -42,7 +76,9 @@ function parse(text){
     if(!/^-?\d+[A-Za-z]?$/.test(resi)||seen.has(k)||['HOH','WAT','DOD'].includes(resn))continue;
     seen.add(k);(het?ligands:api.rows).push({chain,resi,resn,b:Number(s.slice(60,66))});
   }
-  ligand.disabled=!ligands.length;
+  ligandChoice.replaceChildren(new Option('All ligands','all'));
+  ligands.forEach((r,i)=>ligandChoice.add(new Option(ligandLabel(r),String(i))));
+  ligandChoice.hidden=ligands.length<2;
 }
 async function shade(){
   const components=v.plugin.managers.structure.hierarchy.current.structures.flatMap(s=>s.components);
@@ -70,6 +106,8 @@ let shift=false;
 document.addEventListener('pointerdown',e=>shift=e.shiftKey,true);
 const api=window.mol={mol:true,rows:[],plugin:v,
   load(text,entry,look){return queue(async()=>{
+    for(const control of bar.children)control.disabled=true;
+    report('');
     if(url)URL.revokeObjectURL(url);
     active=[];base=[];parse(text);
     url=URL.createObjectURL(new Blob([text],{type:'text/plain'}));
@@ -88,12 +126,15 @@ const api=window.mol={mol:true,rows:[],plugin:v,
         occlusion:{name:'on',params:{...canvas.props.postprocessing.occlusion.params,samples:16,radius:5,bias:.8,blurKernelSize:15,resolutionScale:1,color:0x000000,transparentThreshold:.4,multiScale:{name:'off',params:{}}}}}});
     }else if(!await v.visual.update(params,true))throw Error('Molstar load failed');
     await shade();
+    for(const control of bar.children)control.disabled=false;
+    ligand.disabled=!ligands.length;
   })},
   colour(c){colour.value=themes[c]?c:'chain';base=[];return queue(async()=>{await shade();await mark(active,false)})},
   style(s){style.value=styles[s]?s:'cartoon';return queue(async()=>{
     params.visualStyle={polymer:styles[style.value]};await v.visual.update(params,true);await shade();await mark(active,true);
+    await v.visual.toggleSpin(running,false);
   })},
-  spin(on){running=on;if(initialized)return v.visual.toggleSpin(on,false)},
+  spin(on){running=on;spin.setAttribute('aria-pressed',String(on));if(initialized)return v.visual.toggleSpin(on,false)},
   reset(){active=[];return queue(async()=>{await mark([],false);await v.visual.reset({camera:true})})},
   mark(items){
     active=items.flatMap(group=>Array.isArray(group.residues)?
