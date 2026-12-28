@@ -6,9 +6,7 @@ export function agentPages(source,sidebar){
   for(const [feature,section] of Object.entries({research:'agent',report:'reports',review:'reviews'})){
     const [title,placeholder,heading,blurb,...examples]=copy[feature].map(escape);
     const saved=['report','review'].includes(feature);
-    const nav=sidebar.replace(' th:if="${recents}"','')
-      .replace('data-section="'+section+'"','data-section="'+section+'" class="active" aria-current="page"')
-      .replace('id="toolsToggle"','id="toolsToggle" aria-expanded="false"');
+    const nav=sidebar.replace('data-section="'+section+'"','data-section="'+section+'" class="active" aria-current="page"');
     const page=source.replace(' xmlns:th="http://www.thymeleaf.org"','')
       .replace(/<body th:with="[^"]+" th:attr="[^"]+">/,'<body data-section="'+section+'">')
       .replace(/<aside th:replace="[^"]+"><\/aside>/,()=>nav)
