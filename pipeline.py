@@ -604,6 +604,9 @@ def _behavioral_candidate(card, physics_by_mutation):
     ddg = card.get("estimated_ddG_kcal_mol")
     if ddg is None:
         ddg = phys.get("estimated_ddG_kcal_mol")
+    if ddg is None:
+        # An unmeasured ddG is not zero (see benchmarks.py): the strain figure built from it would be invented.
+        raise ValueError(f"{card['mutation']} has no ddG estimate")
     return {
         "mutation": card["mutation"],
         "chain": card.get("chain"),
@@ -611,7 +614,7 @@ def _behavioral_candidate(card, physics_by_mutation):
         "wt_res3": card.get("wt_res3"),
         "mut_res3": card.get("mut_res3"),
         "ca_coord": phys.get("ca_coord"),
-        "estimated_ddG_kcal_mol": 0.0 if ddg is None else ddg,
+        "estimated_ddG_kcal_mol": ddg,
         "metrics": {
             "active_site_dist_A": active_site,
             "rsa": diagnostics.get("rsa"),
@@ -642,7 +645,11 @@ def _run_behavioral_pipeline(ctx, passing, scorecards, limit=5):
 
     physics_by_mutation = {r["mutation"]: r for r in passing if r.get("mutation")}
     for card in scorecards[:limit]:
-        candidate = _behavioral_candidate(card, physics_by_mutation)
+        try:
+            candidate = _behavioral_candidate(card, physics_by_mutation)
+        except ValueError as exc:
+            behavioral["candidates"].append({"mutation": card.get("mutation"), "status": "ANALYSIS_FAILED", "reason": str(exc)})
+            continue
         try:
             behavioral["candidates"].append(runner.run_candidate_pipeline(ctx, candidate))
         except Exception as exc:
@@ -704,6 +711,7 @@ def run_gate(pdb_id, chain_id, variants, catalytic_sites):
         except Exception as exc:
             entry["error"] = f"{type(exc).__name__}: {exc}"
             continue
+        _reject_unmeasured_interface(gate, contacts)
         entry["status"] = gate["status"]
         entry["reasons"] = gate["reasons"]
         entry["gate"] = {**gate["metrics"], "interface_contacts": contacts}
