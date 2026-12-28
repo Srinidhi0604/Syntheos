@@ -3,15 +3,18 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const board=new URLSearchParams(location.hash.slice(1)||location.search);
+const sharedId=new URLSearchParams(location.search).get('shared'),isShared=sharedId!==null;
 const scope=board.get('project')||board.get('site')||'';
 const KEY='syntheos.workpad.v1'+(scope?'::'+scope:''),BG='#ffffff',PAD=24,ERASER_SCALE=4;
 const canvas=$('pad'),wrap=$('canvasWrap'),ctx=canvas.getContext('2d');
-let studio;
+let studio,shared;
+const editable=()=>!isShared||!!shared?.editable();
 const st={topology:WorkpadTopology.empty(),tool:'pen',color:'#111827',width:4,items:[],undo:[],redo:[],drawing:null,editor:null,shapes:null,found:null,sequence:null};
 
 /* ---------- persistence ---------- */
 function save(){
   showSources();
+  if(isShared)return;
   try{localStorage.setItem(KEY,JSON.stringify({topology:st.topology,items:st.items,text:$('recText').value,verified:st.verified}))}
   catch{$('padNote').textContent='Browser storage is full. Download this board before leaving.'}
 }
@@ -37,7 +40,8 @@ function render(){
   if(st.drawing)drawItem(ctx,st.drawing);
   $('padEmpty').hidden=st.items.length>0||st.topology.nodes.length>0||!!st.drawing;
   if(!st.drawing)studio?.render();
-  $('undoBtn').disabled=!st.undo.length;$('redoBtn').disabled=!st.redo.length;
+  $('undoBtn').disabled=isShared?!shared?.hasHistory('undo'):!st.undo.length;
+  $('redoBtn').disabled=isShared?!shared?.hasHistory('redo'):!st.redo.length;
 }
 function resize(){
   const r=wrap.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1,8192/Math.max(r.width,r.height),Math.sqrt(16000000/(r.width*r.height)));
@@ -51,9 +55,15 @@ new ResizeObserver(resize).observe(wrap);window.addEventListener('resize',resize
 /* ---------- history ---------- */
 const state=()=>({items:st.items,topology:st.topology});
 const hasBoard=()=>st.items.length||st.topology.nodes.length||st.topology.claim||st.topology.evidence||st.topology.target;
-function commit(next,topology=st.topology){if(!WorkpadTopology.valid(topology)){note("padNote","Invalid links or diagram too large.",true);return}st.verified=false;st.undo.push(state());if(st.undo.length>200)st.undo.shift();st.redo=[];st.items=next;st.topology=topology;save();render();scheduleShapes()}
-function undo(){if(!st.undo.length)return;st.verified=false;st.redo.push(state());Object.assign(st,st.undo.pop());save();render();scheduleShapes()}
-function redo(){if(!st.redo.length)return;st.verified=false;st.undo.push(state());Object.assign(st,st.redo.pop());save();render();scheduleShapes()}
+function commit(next,topology=st.topology){
+  if(!editable())return;
+  if(!WorkpadTopology.valid(topology)){note('padNote','Invalid links or diagram too large.',true);return}
+  if(isShared)return shared.commit(state(),{items:next,topology});
+  st.verified=false;st.undo.push(state());if(st.undo.length>200)st.undo.shift();st.redo=[];
+  st.items=next;st.topology=topology;save();render();scheduleShapes();return true;
+}
+function undo(){if(isShared)return shared?.move('undo');if(!st.undo.length)return;st.verified=false;st.redo.push(state());Object.assign(st,st.undo.pop());save();render();scheduleShapes()}
+function redo(){if(isShared)return shared?.move('redo');if(!st.redo.length)return;st.verified=false;st.undo.push(state());Object.assign(st,st.redo.pop());save();render();scheduleShapes()}
 
 /* ---------- tools ---------- */
 function setTool(t){
@@ -72,6 +82,7 @@ canvas.addEventListener('pointerdown',e=>{
   const [px,py]=pos(e);
   const ref=st.items.find(it=>it.href&&px>=it.x&&py>=it.y&&py<it.y+21&&px<it.x+it.text.length*9);
   if(ref&&safeRef(ref.href)&&st.tool==='pen'){window.open(ref.href,'_blank','noopener');return}
+  if(!editable()||isShared&&st.tool==='select')return;
   if(st.tool==='text'){e.preventDefault();openEditor(...pos(e));return}
   closeEditor(true);
   canvas.setPointerCapture(e.pointerId);
@@ -79,7 +90,13 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
   if(!st.drawing||!canvas.hasPointerCapture(e.pointerId))return;
-  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const x of evs)st.drawing.points.push(pos(x));render();
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  for(const x of evs){
+    const points=st.drawing.points;
+    if(isShared&&points.length>=20000)points[points.length-1]=pos(x);
+    else points.push(pos(x));
+  }
+  render();
 });
 function endStroke(e){if(!st.drawing)return;const s=st.drawing;st.drawing=null;if(canvas.hasPointerCapture?.(e.pointerId))canvas.releasePointerCapture(e.pointerId);if(!studio.beautify(s))commit([...st.items,s])}
 canvas.addEventListener('pointerup',endStroke);canvas.addEventListener('pointercancel',endStroke);
@@ -88,6 +105,7 @@ canvas.addEventListener('pointerup',endStroke);canvas.addEventListener('pointerc
 function openEditor(x,y){
   closeEditor(true);
   const inp=document.createElement('input');inp.type='text';inp.className='wp-label-input';inp.setAttribute('aria-label','Label text, press Enter to place');
+  if(isShared)inp.maxLength=1500;
   inp.style.left=x+'px';inp.style.top=y+'px';inp.style.color=st.color;wrap.append(inp);
   st.editor={inp,x,y,color:st.color};setTimeout(()=>inp.focus(),0);
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();closeEditor(true)}else if(e.key==='Escape'){e.preventDefault();closeEditor(false)}});
@@ -107,7 +125,7 @@ $('undoBtn').addEventListener('click',undo);$('redoBtn').addEventListener('click
 let clearArmed=null;
 $('clearBtn').addEventListener('click',()=>{
   const b=$('clearBtn');
-  if(!hasBoard())return;
+  if(!editable()||!hasBoard())return;
   if(!clearArmed){b.textContent='Confirm clear';b.classList.add('danger');clearArmed=setTimeout(()=>{clearArmed=null;b.textContent='Clear';b.classList.remove('danger')},3000);return}
   clearTimeout(clearArmed);clearArmed=null;b.textContent='Clear';b.classList.remove('danger');commit([],WorkpadTopology.empty());note('padNote','Cleared. Undo (Ctrl+Z) brings it back.');
 });
@@ -143,7 +161,7 @@ function snapshot(c,r,scale){
 }
 // Send a bounded, static snapshot only to the originating residue review.
 const reviewParams=new URLSearchParams(location.hash.slice(1));
-if(reviewParams.has('review')&&window.BroadcastChannel){
+if(!isShared&&reviewParams.has('review')&&window.BroadcastChannel){
   const channel=new BroadcastChannel('review-'+reviewParams.get('review'));
   const send=document.createElement('button');
   send.type='button';send.className='primary';
@@ -230,8 +248,9 @@ function runShapes(){
     const {x,y,w,h}=shape.bbox,box=document.createElement('span');
     const label=learned(shape);box.textContent=label?'Personal · '+label:KIND_LABEL[shape.kind]||shape.kind;
     Object.assign(box.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});
-    const fix=document.createElement('button');fix.textContent=box.textContent;
-    fix.onclick=()=>studio.correct(shape);box.replaceChildren(fix);overlay.append(box);
+    const fix=document.createElement('button'),item=st.items[shape.index];fix.textContent=box.textContent;
+    fix.onclick=()=>{if(editable()&&st.items[shape.index]===item)studio.correct(shape)};
+    box.replaceChildren(fix);overlay.append(box);
   }
   return st.shapes;
 }
@@ -542,7 +561,7 @@ function showSources(){
   for(const it of st.items.filter(x=>safeRef(x.href))){
     const a=document.createElement('a');a.textContent=it.text;a.href=it.href;a.target='_blank';a.rel='noopener';refs.append(a);
     const remove=document.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove '+it.text);
-    remove.onclick=()=>commit(st.items.filter(i=>i!==it));refs.append(remove);
+    remove.disabled=!editable();remove.onclick=()=>commit(st.items.filter(i=>i!==it));refs.append(remove);
   }
   $('confirmText').textContent=st.verified?'Transcript confirmed':'Confirm transcript';
 }
@@ -560,7 +579,7 @@ $('pinSource').onclick=()=>{
 };
 $('confirmText').onclick=()=>{
   if(!$('recText').value.trim()){$('ocrNote').textContent='Review or type text first.';return}
-  st.verified=true;save();$('ocrNote').textContent='Saved as reviewed text on this browser.';
+  st.verified=true;save();$('ocrNote').textContent=isShared?'Transcript confirmed for this tab.':'Saved as reviewed text on this browser.';
 };
 let baseRevision=0,versionToken=0;
 const projectMenu=$('boardProject'),versions=$('boardVersion'),syncStatus=$('boardStatus');
@@ -577,6 +596,7 @@ function showProject(message){
   if(projectMenu.value)syncStatus.append(link('/app/protein-research?project='+projectMenu.value,'Open project'));
 }
 function applyBoard(b){
+  if(isShared)return false;
   if((hasBoard()||$('recText').value)&&!confirm('Replace this browser draft with the selected board?'))return false;
   activeRead?.abort();receipt=null;
   st.items=b.items;st.topology=WorkpadTopology.valid(b.topology)?b.topology:WorkpadTopology.empty();st.verified=b.verified;st.undo=[];st.redo=[];st.found=null;st.sequence=null;
@@ -648,12 +668,53 @@ $('exampleBoard').onclick=()=>{
     {type:'stroke',points:[[110,116],[250,116],[240,108],[250,116],[240,124]],color:'#14625c',width:3,tool:'pen'}];
   if(applyBoard({items,text:'Illustrative review board',verified:false}))showProject('Example loaded in your browser.');
 };
+if(!isShared)load();
+studio=WorkpadStudio.create({st,commit,setTool,save,bbox,editable,isShared});
+setTool('select');resize();render();runShapes();renderStructure();
+const selectSharedOrg=WorkpadShared.picker(sharedId);
+if(isShared){
+  const status=$('sharedStatus'),notice=$('sharedNotice');
+  $('boardSync').hidden=true;$('sharedLocal').hidden=false;status.hidden=false;
+  $('boardName').textContent='Shared board';
+  shared=WorkpadShared.create({
+    id:sharedId,topology:WorkpadTopology,wrap,
+    onState(next){
+      const newInk=!WorkpadShared.same(st.items,next.items),newGraph=!WorkpadShared.same(st.topology,next.topology);
+      if(newInk||newGraph){
+        if(newInk)st.items=next.items;
+        if(newGraph)st.topology=next.topology;
+        st.verified=false;save();scheduleShapes();
+      }
+      render();
+    },
+    onStatus(value,activeBoard){
+      status.textContent=value;status.dataset.state=value.toLowerCase();
+      if(activeBoard){$('boardName').textContent=activeBoard.title;selectSharedOrg(activeBoard.orgId)}
+      const locked=value!=='Connected';
+      for(const node of [$('palette'),$('inspectorBody'),$('starterMotifs'),document.querySelector('.wp-tools'),document.querySelector('.ts-search')])
+        node.inert=locked;
+      for(const id of ['claim','target','evidence'])$(id).readOnly=locked;
+      for(const id of ['pinValue','pinSource'])$(id).disabled=locked;
+      if(locked){
+        closeEditor(false);st.drawing=null;studio.cancelDrag();
+        if(value==='Read-only'){
+          $('boardName').textContent='Shared board';
+          activeRead?.abort();receipt=null;$('recText').value='';
+          $('steps').replaceChildren();$('chips').replaceChildren();
+        }
+      }
+      showSources();render();
+    },
+    onError(message){notice.hidden=false;notice.textContent=message}
+  });
+  shared.connect();
+  return;
+}
 send(projectApi).then(list=>{
   for(const p of list)projectMenu.add(new Option(p.title,p.id));
   if(list.some(p=>p.id===board.get('project')))projectMenu.value=board.get('project');
   return historyList();
 }).catch(failBoard);
-load();studio=WorkpadStudio.create({st,commit,setTool,save,bbox});setTool('select');resize();render();runShapes();renderStructure();
 $('boardName').textContent=(board.get('site')||board.get('title')||'Personal board')+' · Saved in this browser';
 if(board.get('site')){
   const q=new URLSearchParams({id:board.get('protein')});

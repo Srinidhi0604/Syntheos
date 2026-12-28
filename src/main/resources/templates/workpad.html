@@ -1,12 +1,13 @@
 <!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Workpad · EvidenceLab</title>
 <script src="/theme.js"></script><link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" href="/workpad.css?v=1"><script src="/shell.js"></script><script src="/workpad-shapes.js?v=1" defer></script><script src="/run-review.js" defer></script><link rel="stylesheet" href="/workpad-studio.css">
 <script src="/protein-lab-math.js" defer></script><script src="/secondary-structure.js" defer></script><script src="/structure-viewer.js" defer></script>
-<script src="/workpad-topology.js" defer></script><script src="/workpad-studio.js" defer></script><script src="/workpad-logic.js" defer></script><script src="/workpad.js?v=6" defer></script></head>
+<script src="/workpad-topology.js" defer></script><script src="/workpad-studio.js?v=2" defer></script><script src="/workpad-logic.js" defer></script><script src="/workpad-shared.js" defer></script><script src="/workpad.js?v=7" defer></script></head>
 <body th:with="nav='workpad'" data-section="workpad">
 <aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
 <div class="app-main wp-app">
 <header class="app-head"><h1>Workpad <span>Topology Studio</span></h1>
 <div class="actions">
+<span class="wp-share-status" id="sharedStatus" role="status" hidden></span>
 <button class="btn" id="downloadBtn">Export PNG</button>
 <button class="btn primary" id="exportSvg"><svg class="i"><use href="/icons.svg#download"/></svg>Export Clean SVG</button>
 </div></header>
@@ -54,13 +55,30 @@
 <div id="diagramScroll" data-theme="light"><div class="wp-canvas-wrap"  id="canvasWrap">
 <canvas id="pad" aria-label="Drawing canvas. Sketch proteins and hypotheses with mouse, pen or touch." role="img"></canvas>
 <svg id="topology" aria-label="Editable topology diagram"></svg>
+<div id="sharedCursors" aria-hidden="true"></div>
 <div class="wp-placeholder" id="padEmpty"><strong>Start a topology</strong>
 <span>Import a structure above or choose a schematic to edit</span>
 <div id="starterMotifs"></div></div>
 </div></div>
+<p class="hint" id="sharedNotice" role="status" hidden></p>
 <p class="hint" id="padNote" role="status"></p>
 </section>
 <aside class="wp-side" aria-label="Analysis">
+<section class="ts-panel wp-share" aria-labelledby="sharedHeading">
+<div class="ts-row"><h2 id="sharedHeading">Shared boards</h2><a href="/admin">Team &amp; usage</a></div>
+<a id="sharedSignIn" hidden>Sign in</a>
+<div id="sharedPickers" hidden>
+<label>Organization <select id="sharedOrg"></select></label>
+<div class="ts-row"><select id="sharedList" aria-label="Shared board"></select><a class="btn" id="sharedOpen">Open</a></div>
+<form id="sharedCreate" class="ts-row" hidden>
+<input id="sharedTitle" aria-label="New shared board title" placeholder="New board title" maxlength="160" required>
+<button type="submit" class="btn">Create</button>
+</form>
+</div>
+<p class="hint" id="sharedListStatus" role="status"></p>
+<div id="sharedPresence" hidden><strong>Online</strong><ul id="sharedOnline"></ul></div>
+<a href="/app/workpad" id="sharedLocal" hidden>Open local Workpad</a>
+</section>
 <section class="ts-panel">
 <div class="ts-row"><h2>Linked 3D preview</h2><button id="resetPreview" class="wp-tool" disabled>Reset</button></div>
 <div id="modelPreview" hidden></div>

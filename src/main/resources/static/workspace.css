@@ -92,6 +92,9 @@ article pre{white-space:pre-wrap;font:13px/1.6 var(--font);color:var(--ink-2)}
 .row-actions{display:flex;gap:8px}
 .panel{padding:20px;margin-top:16px}
 .member{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}
+#team-selected h2{margin-top:18px}
+#team-selected code,#team-selected .member{overflow-wrap:anywhere}
+#team-selected .member{gap:12px}
 .extract-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r-card)}
 .extract-wrap table{min-width:780px;font-size:13px}
 .extract-wrap th{font-weight:500}

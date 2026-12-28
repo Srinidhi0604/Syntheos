@@ -1,9 +1,7 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {projectExists} from './projects.mjs';
+import {readSession} from './session.mjs';
 
-// The auth layer registers a server-side session reader. Browser headers never supply this context.
-export const sessionReaders=new WeakMap();
-const verifiedSession=async req=>sessionReaders.get(req)?.().catch(()=>null);
 const digest=value=>createHash('sha256').update(value).digest();
 const minute=60_000;
 
@@ -46,7 +44,7 @@ export function projectAccess(db,env=process.env){
 
   // A durable membership is an audit record. Access always requires a grant for the current session.
   async function context(req,id){
-    const identity=await verifiedSession(req);
+    const identity=await readSession(req);
     if(!identity?.user?.id||!identity.session?.id)return null;
     const {user,session}=identity;
     const normalized=id.toLowerCase();
@@ -59,7 +57,7 @@ export function projectAccess(db,env=process.env){
   async function join(req,res,json){
     const refuse=(status,error)=>{req.resume();return json(res,status,{error})};
     if(req.method!=='POST'){res.setHeader('Allow','POST');return refuse(405,'Use POST to join a project.')}
-    const identity=await verifiedSession(req);
+    const identity=await readSession(req);
     const expires=Date.parse(identity?.session?.expiresAt);
     if(!identity?.user?.id||!identity.session?.id||!Number.isFinite(expires)||expires<=Date.now())
       return refuse(401,'Sign out and sign in to a personal account before joining.');

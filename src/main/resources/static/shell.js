@@ -102,8 +102,28 @@ document.addEventListener('DOMContentLoaded',()=>{
      return response.json();
    }
    read('/api/auth/status').then(({in:active,user})=>{
-     account.textContent=user?.displayName?'Signed in as '+user.displayName:
-       active?'Signed in without a workspace account':'Signed out';
+     if(!active){
+       const link=el('a',null,'Sign in');
+       link.href='/login?next='+encodeURIComponent(location.pathname+location.search+location.hash);
+       account.replaceChildren('Signed out · ',link);
+       return;
+     }
+     const signOut=el('button','btn','Sign out');
+     signOut.type='button';
+     const feedback=el('span');
+     feedback.setAttribute('role','status');
+     signOut.onclick=async()=>{
+       signOut.disabled=true;feedback.textContent='';
+       try{
+         const response=await fetch('/api/auth/exit',{method:'POST',signal:AbortSignal.timeout(5000)});
+         if(!response.ok)throw Error();
+         location.assign('/login');
+       }catch{
+         feedback.textContent=' Sign-out failed. Try again.';
+         signOut.disabled=false;
+       }
+     };
+     account.replaceChildren('Signed in as '+user.displayName+' ',signOut,feedback);
    }).catch(()=>account.textContent='Account status unavailable.');
    read('/healthz').then(({app,benchmarks,boards,ocr})=>{
      if(typeof app!=='boolean')throw Error();

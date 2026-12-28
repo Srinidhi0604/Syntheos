@@ -149,6 +149,7 @@ for(const [mode,form] of Object.entries(forms)){
     e.preventDefault();if(busy)return;
     if(!form.email.validity.valid)return say(form,'Enter a valid email address.',form.email);
     if(!form.password.value)return say(form,'Enter a password.',form.password);
+    if(mode==='up'&&form.password.value.length<12)return say(form,'Use a password of at least 12 characters.',form.password);
     busy=true;say(form,'');label.textContent=mode==='in'?'Signing in…':'Creating your account…';button.setAttribute('aria-disabled','true');
     let result;try{result=await send(form)}catch{free();return say(form,'Syntheos is not answering. Check that it is running, then try again.')}
     const {to,message}=result;
