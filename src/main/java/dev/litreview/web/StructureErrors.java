@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.util.Map;
 
 /** The one place that turns the structure service's failures into HTTP statuses, always with a {"message": ...} body. */
-@RestControllerAdvice(assignableTypes={StructureController.class,MutationController.class,ProteinStructureController.class})
+@RestControllerAdvice(assignableTypes={StructureController.class,MutationController.class,ProteinStructureController.class,ClaimController.class})
 public class StructureErrors {
     /** Thrown by an endpoint when what was asked for does not exist: 404. */
     public static class NotFound extends RuntimeException{public NotFound(String message){super(message);}}
@@ -22,6 +22,8 @@ public class StructureErrors {
     @ExceptionHandler(AlphaFoldService.ProviderException.class) ResponseEntity<?> alphaFoldProvider(AlphaFoldService.ProviderException e){return coded(e.status(),e.code(),e.getMessage());}
     @ExceptionHandler(MutationProposer.AiUnavailable.class) ResponseEntity<?> noAi(MutationProposer.AiUnavailable e){return reply(503,e.getMessage());}
     @ExceptionHandler(MutationService.NoScores.class) ResponseEntity<?> noScores(MutationService.NoScores e){return reply(404,e.getMessage());}
+    @ExceptionHandler(dev.litreview.service.ClaimGraphService.Unknown.class) ResponseEntity<?> unknownProtein(dev.litreview.service.ClaimGraphService.Unknown e){return reply(404,e.getMessage());}
+    @ExceptionHandler(FoldService.NoKey.class) ResponseEntity<?> noKey(FoldService.NoKey e){return reply(503,e.getMessage());}
     @ExceptionHandler(FoldService.Busy.class) ResponseEntity<?> busy(FoldService.Busy e){return reply(429,e.getMessage());}
     @ExceptionHandler(ProteinSources.Unavailable.class) ResponseEntity<?> unavailable(){return reply(503,"The structure service did not answer. Try again in a moment.");}
 

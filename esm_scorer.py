@@ -7,11 +7,13 @@ plausible as the wild type; negative means it does not.
 
 Why this module exists: validated against 669 experimentally measured variants
 (see validation/RESULTS.md), the hand-written benchmarks 4-8 correlate with
-measured ddG at Spearman +0.01, which is chance. This score reaches +0.25 on
-its own, and +0.33 when combined with the geometry features. It is reported
+measured ddG at chance, while this score carries real signal on its own and more when combined with the geometry
+features. The figures are in validation/out/scoreboard.json, not restated here. It is reported
 alongside the scorecard; it is NOT folded into the composite, because the
 composite's weights were never fit to data and adding a term to them would
-not fix that.
+not fix that. The ranking model that
+replaces the composite (models/stability-linear.json, fit by validation/fit_model.py)
+does use it, as one of ten fitted features.
 
 Everything here is optional. `torch` and `fair-esm` are not in
 requirements.txt, so `score_mutation` returns None when they are absent and

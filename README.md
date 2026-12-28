@@ -40,7 +40,7 @@ Design docs: [3D structure pane implementation guide](docs/icn3d-structure-pane.
 | HTML parsing | jsoup 1.18.3 |
 | Front end | Thymeleaf templates, plain CSS and JavaScript (no bundler) |
 | Storage | JSON files under `data/`, no database |
-| Stability benchmarks | Python 3.10+, Biopython, FreeSASA, FastAPI, uvicorn (separate process, port 8000) |
+| Stability benchmarks | Python 3.12, Biopython, FreeSASA, FastAPI, uvicorn, and torch with fair-esm for ESM-2 scoring (separate process, port 8000) |
 
 External services: OpenAlex, Crossref, doi.org, Europe PMC, selected publisher sites and, optionally, an LLM provider.
 
@@ -159,6 +159,23 @@ Open [Topology Studio](http://localhost:8080/app/workpad) to import a public str
 
 Run `node --test tools/check-workpad-topology.cjs` for the diagram tests.
 
+### Shared Workpad boards
+
+1. Open [Sign in](http://localhost:8080/login). Create an account with your email and a password of 12–128 characters, then use those credentials to sign in. The workspace menu in the sidebar signs you out.
+2. In **Team & usage**, enter a name and password under **Organizations** to create one. The creator is its owner. To invite someone, have them create an account, then enter that email in **Add member**. Alternatively, give them the organization ID and password so they can sign in and select **Join organization**.
+3. Under **Shared Workpad boards**, create a board or open one from the selected organization. You can also create and open shared boards from Workpad. Send the board link to teammates who belong to the organization.
+4. Open the same board in two signed-in browsers to see live diagram and ink edits, collaborators' cursors, and connection status. Shared boards survive reloads and restarts. Open Workpad without a shared board for your browser-local draft.
+
+For a seeded local demo, put these example settings in a local Compose `.env` file (or set them in the shell that launches Compose), then run `docker compose up -d --build --wait`. The gateway seeds the owner and organization when the organization ID is first configured.
+
+```dotenv
+SYNTHEOS_DEMO_OWNER_EMAIL=demo-owner@example.com
+SYNTHEOS_DEMO_OWNER_PASSWORD=demo-owner-workpad-2026
+SYNTHEOS_DEMO_ORG_PASSWORD=demo-org-workpad-2026
+```
+
+Sign in as `demo-owner@example.com` with `demo-owner-workpad-2026`. The seeded organization is **Syntheos Demo Lab**. Its ID is `79a003a5-54d6-4c16-9000-25ddac7a1c8f` and its join password is `demo-org-workpad-2026`. Set your own passwords for ongoing use. You can set `SYNTHEOS_DEMO_ORG_ID` and `SYNTHEOS_DEMO_ORG_NAME` before seeding to choose a different ID and name.
+
 ### The goal
 
 **Make the loop unlimited.** A researcher should be able to propose any structure, have Syntheos check whether it already exists in AlphaFold DB or the PDB, and then carry that same structure forward into every test that decides whether the hypothesis is any good: what the proposed changes do, what they buy, how thermal stability moves, whether the active site survives.
@@ -170,7 +187,7 @@ That is the target. This table is what the target needs against what the code do
 | Propose a structure by drawing it | **Built** | Editable blocks with explicit N-to-C links, imported ranges and an optional ink reader |
 | Does it already exist in AlphaFold DB or the PDB? | **Built** | Live UniProt entry, AlphaFold mean pLDDT, PDB cross-references and the title, method and resolution of a named PDB entry |
 | Compare the proposed fold with the solved one | **Partly built** | Counts the `HELIX` and `SHEET` records in the real structure file and sets them against your drawn counts. There is no alignment and no per-residue correspondence |
-| Fold the proposed sequence de novo | **Unavailable upstream** | The public ESMFold endpoint this app folds with was retired; see [the fold step](#why-the-fold-step-is-unavailable) |
+| Fold the proposed sequence de novo | **Needs a Biohub key** | Folds with ESMFold2 through the Biohub API when `BIOHUB_API_KEY` is set; see [the fold step](#why-the-fold-step-needs-a-key) |
 | Effect of a proposed change | **Built, human proteins only** | AlphaMissense verdict, class and local AlphaFold confidence through `MutationService`. This is disease risk, not benefit and not stability |
 | Thermal stability (ΔTm proxy), ΔΔG proxy, salt bridges, aggregation | **Exists, not wired in** | The Python [stability benchmark suite](#stability-benchmarks) computes all of these. The Workpad links to it; it does not call it for you |
 | Active-site safety of a change | **Exists, not wired in** | Same suite: the 3D geometry gate (active-site clearance above 6.0 Å, steric clash check, disulfide protection) |
@@ -219,7 +236,7 @@ The legacy ink reader assigns its own confidence. Its reading order — left to 
 | **Sketch against the solved structure** | done / unavailable | Counts `HELIX` and `SHEET` records in the real structure file of the PDB id or accession you named, and says whether your sketch is simpler, richer or the same size. Secondary structure is never inferred from coordinates; for an AlphaFold model, which carries no such records, the step says so and points you at DSSP |
 | **Known structure** (one per id, up to 5) | done / unavailable | Live UniProt: name, gene, organism, length, AlphaFold mean pLDDT, PDB cross-references. For a PDB id: title, method, resolution |
 | **Variant effect (AlphaMissense)** | done / unavailable | `MutationService.check`: verdict, reasons and caveats. Needs both an accession and a variant such as `L99A`. Up to 5 × 5 |
-| **Predicted fold (ESMFold)** | unavailable | See [below](#why-the-fold-step-is-unavailable). It reports the real reason and no confidence number |
+| **Predicted fold (ESMFold2)** | done with a key, otherwise unavailable | See [below](#why-the-fold-step-needs-a-key). Without a key it says so and reports no confidence number |
 | **Benchmark the design** | manual | Link to `/app/benchmarks`. Labelled "next step, not a result" |
 | **Plan the wet-lab work** | manual | Links to all five Protein Lab stages. Same label |
 | **Test the hypothesis** | manual | Opens the research agent in Deep mode with your hypothesis as the question |
@@ -238,11 +255,11 @@ Worked example, checked against primary sources: ubiquitin's 76-residue sequence
 | 20 or more IUPAC letters across lines, FASTA header allowed | Sequence |
 | A sentence with "hypothesis", `if … then`, "because", "stabilise", "increases", `→` | Hypothesis, offered to the research agent |
 
-### Why the fold step is unavailable
+### Why the fold step needs a key
 
-`FoldService` folds a pasted sequence through `https://api.esmatlas.com/foldSequence/v1/pdb/`. **That endpoint is retired and now answers HTTP 410.** It was replaced by ESMFold2, which needs a [Biohub](https://docs.biohub.ai/api/protein/models/fold) API key and answers with JSON that carries coordinates and a `plddt` array of undocumented scale instead of a PDB file.
+`FoldService` folds a pasted sequence with ESMFold2 through the Biohub API (`POST https://biohub.ai/api/v1/fold`, model `esmfold2.1-fast`, `include_pdb: true`). It needs a [Biohub](https://docs.biohub.ai/api/protein/models/fold) API key in `BIOHUB_API_KEY` (put it in a gitignored `.env`; compose passes it to `core`). The older public endpoint (`api.esmatlas.com`) was retired and answers HTTP 410.
 
-It was left unported on purpose. Writing a PDB from raw `N×37×3` coordinates means guessing atom ordering, and showing a confidence from an undocumented scale means printing a number nobody can check. The Workpad's fold step therefore reports the outage and no number, and the checklist runs it after the steps that do answer, beside the "next step, not a result" cards, rather than in the middle of the live results. This breakage predates the Workpad and affects `/app/proteins` sequence folding too.
+With no key the Workpad's fold step says so and reports no number, and `POST /api/structures/fold` answers 503 with the same reason. Nothing is sent anywhere without a key. The confidence is the mean of the B-factor column, which ESMFold2 documents as 0-100. The checklist still runs the fold after the steps that answer.
 
 ### OCR
 
@@ -311,16 +328,21 @@ The benchmark code is Python and runs as a separate process. The Spring Boot app
 | `pipeline.py` | Structure fetch, 3D physics gate, AI proposal rounds, run assembly |
 | `run_benchmark_suite.py` | The five-protein suite, writes `benchmark_summary_report.json` |
 | `main.py` | FastAPI service: `POST` and `GET /api/v1/design` |
-| `esm_scorer.py` | Optional ESM-2 zero-shot score (`esm_llr`); returns `None` unless `torch` and `fair-esm` are installed |
-| `validation/` | Agreement with experimental ΔΔG on the S669 benchmark; see [validation/RESULTS.md](validation/RESULTS.md) |
+| `esm_scorer.py` | ESM-2 35M zero-shot score (`esm_llr`), one of the ten features of the ranking model; returns `None` if `torch` or `fair-esm` cannot be imported |
+| `models/stability-linear.json` | The ranking model: ten weights, its held-out accuracy and its typical error in kcal/mol, all written by `validation/fit_model.py` |
+| `validation/` | Agreement with experimental ΔΔG on the S669 benchmark. `measure_all.py` regenerates every measurement into `validation/out/`; see [validation/RESULTS.md](validation/RESULTS.md) |
 
 ### How well do the scores work?
 
-Measured on 669 experimentally characterised variants, benchmarks 4–8 rank candidates at chance: Spearman +0.012 for the ΔΔG proxy and −0.058 for the composite score, against +0.255 to +0.463 for the 20 published tools shipped with that dataset. ESM-2 zero-shot reaches +0.251 and the geometry features combined with ESM-2 reach +0.330 cross-validated.
+Measured on 669 experimentally characterised variants, benchmarks 4–8 rank candidates at chance, as does the composite score. Candidates are therefore ranked by a ten-feature linear model (nine geometry features plus ESM-2) in `models/stability-linear.json`, trained on a different assay with every S669 homolog removed and tested on all 669 variants. Against the 19 published tools shipped with that dataset it is distinguishable from none of them but one.
+
+The predicted ΔΔG is shown as `value ± typical error` in kcal/mol. That error is only a little smaller than the error of always guessing the average, so use the value to order candidates, not to predict a number. The model is trained on proteolysis-based stability and checked against calorimetric data, so this is cross-assay transfer.
+
+No accuracy figure is typed into the app or this file. `python validation/measure_all.py validation/data` rewrites everything in `validation/out/` and [validation/RESULTS.md](validation/RESULTS.md), and the **Accuracy** tab on `/app/benchmarks` draws it: all 19 tools, a paired comparison, calibration, ablation and per-protein results, sortable and linkable (`?view=accuracy&sort=auc&coverage=full`). `python validation/fit_model.py` refits the shipped weights from the same data, and a test fails if the file and the measurements disagree.
 
 The 3D geometry gate is the sound part: distances, clash counts and disulfide detection are measured from coordinates. The composite score on top of it should not be presented as a stability ranking. Method, full table and reproduction steps: [validation/README.md](validation/README.md).
 | `requirements.txt` | Python dependencies, as the version ranges they are written against |
-| `requirements.lock` | The exact versions those ranges resolved to on Python 3.11. The worker image installs this, so two builds of one commit get the same code |
+| `requirements.lock` | The exact versions those ranges resolved to on Python 3.12. The worker image installs this, so two builds of one commit get the same code |
 
 Benchmark definitions, formulas and limits: [BENCHMARKS.md](BENCHMARKS.md).
 
@@ -332,7 +354,7 @@ Install the dependencies, set the key, then start the service from the project r
 python -m pip install -r requirements.txt
 ```
 
-`requirements.txt` is the readable list of ranges. For the exact versions CI and the worker image use, install `requirements.lock` instead. To regenerate it after changing a range, resolve on Python 3.11 in a clean virtual environment: `python3.11 -m venv v && v/bin/pip install -r requirements.txt && v/bin/pip freeze > requirements.lock`, then put the two comment lines back at its top. `google-genai` is installed for `SYNTHEOS_AI_PROVIDER=gemini`; `torch` and `fair-esm` are left out on purpose, because `esm_scorer.py` returns no score without them rather than failing.
+`requirements.txt` is the readable list of ranges. For the exact versions CI and the worker image use, install `requirements.lock` instead. To regenerate it after changing a range, resolve on Python 3.12 in a clean virtual environment: `python3.12 -m venv v && v/bin/pip install -r requirements.txt && v/bin/pip freeze > requirements.lock`, then put the header back at its top: the comment lines and the `--extra-index-url https://download.pytorch.org/whl/cpu` line. Resolve it inside `python:3.12-slim` with `build-essential` installed (as `platform/worker.Dockerfile` does), not on macOS, or the torch wheels and their dependencies will differ. `google-genai` is installed for `SYNTHEOS_AI_PROVIDER=gemini`. `torch` and `fair-esm` are included, because the ranking model needs the ESM-2 score; the lock takes torch from the CPU wheel index so no CUDA build is pulled. The first score downloads the ESM-2 35M checkpoint (about 150 MB), which the worker image does at build time. Without them a candidate gets no predicted ΔΔG and is ordered after the rest by the composite, and the run says so.
 
 ```bash
 # macOS / Linux
@@ -372,6 +394,7 @@ The report is rewritten after each protein, so a stopped run keeps what it finis
 | `POST /api/v1/design` | Body `{"pdb_id", "chain_id", "goal", "protected_sites", "rounds", "use_judge"}`. Runs the pipeline, stores it under `data/design-runs/` and returns `run_id`, verdicts, the eight benchmarks, the behavioral pipeline and viewer highlights |
 | `GET /api/v1/design/{run_id}` | One saved run: protein, AI settings, all eight benchmarks, scorecards, ranked verdicts, the behavioral pipeline, structure highlights and latency |
 | `GET /api/v1/design` | List of saved `run_id`s |
+| `POST /api/v1/gate` | Body `{"pdb_id", "chain_id", "variants", "protected_sites"}`, up to 10 variants like `L99A`. Runs the 3D geometry gate and returns the measured features for each, with no model, no API key and no composite score. A variant that cannot be checked says why and does not stop the others |
 
 Example:
 
@@ -485,7 +508,7 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/BibService`, `HttpClients` | BibTeX handling, shared HTTP client |
 | `service/ProteinSources`, `service/WebProteinSources` | Where protein facts come from: search, entry details, PDB facts and model files. The interface is the seam; the web adapter talks to UniProt, AlphaFold DB and RCSB, and tests use an in-memory adapter |
 | `service/StructureService` | Resolves a name, PDB ID or UniProt accession to a structure, with a file cache |
-| `service/FoldService` | Folds a pasted sequence with ESMFold (one at a time, confidence rescaled to 0-100) |
+| `service/FoldService` | Folds a pasted sequence with ESMFold2 via Biohub (one at a time, needs `BIOHUB_API_KEY`, confidence 0-100) |
 | `service/VariantNotation` | Reads how people write an amino-acid change (`R175H`, `p.R175H`, `Arg175His`), typed or found in paper text |
 | `service/MutationService` | The fixed rules: AlphaMissense score, class, how many substitutions at the position are harmful, and AlphaFold's local confidence give a verdict (Passed, Flagged, Rejected) with written reasons |
 | `service/MutationEvidence` | Finds changes of one protein in the library and saved sessions, and sets each paper's reading (keyword rules) against the prediction. A pin needs a word-for-word quote, a paper that names the protein, and the right amino acid at that position |
@@ -660,7 +683,7 @@ Compose imports workspace.json once and saves subsequent changes in workspace.js
 | `GET /api/mutations/{accession}/evidence[?search=R175H]` | What papers in the library and saved sessions say about changes of this protein, as pins with quotes. `search` also runs a live literature search for that change first (slow) |
 | `POST /api/mutations/{accession}/propose` | Body `{"goal": "..."}`. The AI proposes, fixed rules judge, up to two rounds. 503 with a message when no model is configured |
 | `POST /search/history/remove`, `POST /search/history/clear` | Forget one past paper search or all of them |
-| `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 400 standard amino acids, FASTA header allowed). Sends the sequence to the ESM Atlas (ESMFold) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
+| `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 768 standard amino acids, FASTA header allowed). Sends the sequence to Biohub (ESMFold2) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. 503 when no `BIOHUB_API_KEY` is set. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `POST /api/workpad/ocr` | Reads handwriting off a Workpad drawing. Body `{"image":"data:image/png;base64,…","mode":"text\|figure"}`, at most 8 MB. 200 with `configured:false` and the reason when no OCR server is set, 200 with the text on success, 400 for a bad image, 502 when the OCR server fails. See [Workpad](#workpad) |
 | `POST /api/workpad/structure` | Analyzes a structure drawn on the Workpad. Body `{"sequence","topology","elements","proteins","variants","hypothesis"}`, all optional. Always 200 with a step list; each step reports `done`, `unavailable` or `manual` with its own evidence. See [Workpad](#workpad) |
@@ -733,7 +756,7 @@ Two further checks need a running app holding the 101-paper corpus: `tools/valid
 
 ## Security and privacy
 
-- **No authentication, authorization or CSRF protection.** The member list at `/admin` is only a roster.
+- **Local gateway sign-in and organization permissions.** The gateway verifies email and password, uses an HTTP-only SameSite session cookie, checks origins for writes and WebSocket connections, and restricts shared boards to their organization's members. Email registration is local and does not verify control of the mailbox. The standalone Spring compatibility service relies on the trusted local network.
 - **The server listens on this machine only** (`server.address=127.0.0.1` in `application.properties`). Keep it that way: the port trusts the `X-Syntheos-User` header that the gateway sets, so anyone who can reach it directly can read and edit anyone's notes and runs. Compose overrides the address for the container network, where only the gateway can reach it.
 
 - With a hosted provider, questions and paper excerpts, including uploaded PDFs, are sent to that provider.
@@ -762,7 +785,7 @@ Scope limits:
 - AI output needs human review.
 - **Mutation check:** AlphaMissense predicts disease risk, not stability or improved function, and exists for human proteins only. Local AlphaFold confidence below 50 is reported as a limit. Paper readings come from keyword rules, so a sentence can be misread; the quote is always shown. Changes in papers are matched to the protein by name and by the amino acid at the position, so a different numbering (an isoform, a mature protein) can leave a mention unmatched.
 - **Paper searches** are remembered from 12 December 2026 onward (100 at most). Earlier ones were never saved, only counted.
-- **Sequence folding is unavailable.** The public ESMFold endpoint `FoldService` calls (`api.esmatlas.com`) has been retired and answers HTTP 410. Its replacement needs a Biohub API key and returns coordinates rather than a PDB file, so it was not ported: see [why the fold step is unavailable](#why-the-fold-step-is-unavailable). This affects both the Workpad's fold step and folding a pasted sequence on `/app/proteins`.
+- **Sequence folding needs a key.** `FoldService` calls ESMFold2 on Biohub and needs `BIOHUB_API_KEY`; without one both the Workpad's fold step and folding a pasted sequence on `/app/proteins` report that and fold nothing. See [why the fold step needs a key](#why-the-fold-step-needs-a-key).
 - **Workpad:** OCR needs a separate GPU server and its handwriting accuracy is unproven here; the stroke reader works one stroke at a time, so a multi-stroke helix counts several times and a cylinder reads as a domain; the topology string is reading order, not connectivity; and the sketch-versus-structure step compares counts of `HELIX` and `SHEET` records, which is not a fold comparison. Thermal stability, active-site and aggregation numbers come from the Python benchmark service, which the Workpad links to rather than calling. Full list under [Workpad limits](#limits).
 
 ## Troubleshooting
@@ -786,7 +809,7 @@ Scope limits:
 | Workpad OCR returns 400 | The drawing was not a `data:image/png` or `data:image/jpeg` base64 URI, was empty, or was over 8 MB |
 | The OCR sidecar answers 503 | No CUDA device. DeepSeek-OCR needs an NVIDIA GPU |
 | Workpad reads your helix as a domain | It was drawn as a closed cylinder or rectangle. Draw it as a coil, or label it with the text tool |
-| Workpad fold step says the endpoint is retired | Upstream outage, not a configuration problem: see [why the fold step is unavailable](#why-the-fold-step-is-unavailable) |
+| Workpad fold step says no Biohub key is set | Put `BIOHUB_API_KEY=...` in `.env` and restart: see [why the fold step needs a key](#why-the-fold-step-needs-a-key) |
 | "Sketch against the solved structure" is unavailable | Either you named no PDB id or accession, or the file is an AlphaFold model, which carries no `HELIX`/`SHEET` records |
 
 ## Related documents

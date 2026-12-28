@@ -79,6 +79,7 @@ window.ResidueReview=(()=>{
   fields.doi.oninput=()=>passage('');
   function paper(box,p){
     const item=add(box,'article','');
+    if(p.position)Intelligence.linkResidue(item,p.position); // hovering the sentence shows its residue in 3D
     add(item,'strong',p.title||'Untitled paper');
     add(item,'small',[p.variant||p.written,p.year,p.source,p.field,p.why].filter(Boolean).join(' · '));
     if(p.quote)add(item,'blockquote',p.quote);
@@ -88,6 +89,26 @@ window.ResidueReview=(()=>{
         fields.kind.value='Paper';fields.doi.value=p.doi;passage(p.quote);show(2);fields.note.focus();
       });
     }
+  }
+  /** 3D → text: every sentence the server has indexed for this canonical sequence position, and where that position
+      sits in the open structure. A position the file does not hold is shown as a stated gap, never as a failure. */
+  async function indexed(box,c){
+    if(!c.accession||!(c.seqPosition>0))return;
+    const host=add(box,'div','');
+    add(host,'p','Reading the residue index…');
+    let data;
+    try{data=await Intelligence.residue(c.accession,c.seqPosition,c.modelId)}
+    catch{if(active===c){host.replaceChildren();add(host,'p','The residue index is unavailable.')}return}
+    if(active!==c)return;
+    host.replaceChildren();
+    const total=data.claims.length+data.mentions.length;
+    const group=Intelligence.disclosure(host,'Indexed sentences for position '+c.seqPosition+' ('+total+')',total>0);
+    const m=data.mapping;
+    add(group,'small',(m.mapped?'Structure residue '+(m.chain?m.chain+' ':'')+m.pdbResidue:'Not located in this structure')+' · '+m.note);
+    if(!total)add(group,'p','No saved paper refers to this position by name.');
+    for(const claim of data.claims)paper(group,{...claim,
+      why:[claim.direction&&claim.direction+' '+claim.endpoint,claim.magnitude,claim.stance&&'reads as '+claim.stance].filter(Boolean).join(' · ')});
+    for(const mention of data.mentions)paper(group,{...mention,variant:mention.written,why:'Residue named without a replacement'});
   }
   async function papers(c){
     const box=$('papers');box.replaceChildren();
@@ -117,6 +138,7 @@ window.ResidueReview=(()=>{
         const list=add(box,'details','');add(list,'summary','Uncertain mentions ('+uncertain.length+')');
         uncertain.forEach(p=>paper(list,p));
       }
+      indexed(box,c);
     }catch(e){
       if(active===c){box.replaceChildren();add(box,'p',e.message);action(box,'Retry',()=>papers(c))}
     }
@@ -293,10 +315,14 @@ window.ResidueReview=(()=>{
     }
     const scores=range.filter(x=>s.predicted&&x.b!=null).map(x=>Number(x.b));
     const confidence=scores.length?(range.length>1?'Mean pLDDT ':'pLDDT ')+(scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1):'';
-    const c=active={key,protein,model,chain,letter,residue,confidence,source:s.source,positions,end,accession:s.accession};
+    const c=active={key,protein,model,chain,letter,residue,confidence,source:s.source,positions,end,accession:s.accession,
+      // Only a position this model has mapped to the canonical sequence. An experimental file with unmapped
+      // numbering leaves this 0, and the residue index is simply not offered rather than offered wrongly.
+      seqPosition:it.sequenceIndex!=null?Number(it.sequenceIndex):0,
+      modelId:s.source==='af'?(s.selectedModelId||s.accession):''};
     $('searchTools').hidden=true;$('inspect').hidden=false;$('inspect').parentNode.scrollTop=0;
     $('dismissReview').onclick=dismiss;
-    $('modelRef').textContent=({af:'Predicted',pdb:'PDB',fold:'ESMFold'})[s.source]+' / '+(model||'Temporary model');
+    $('modelRef').textContent=({af:'Predicted',pdb:'PDB',fold:'ESMFold2'})[s.source]+' / '+(model||'Temporary model');
     $('siteName').textContent=letter+residue+(end?'–'+range.at(-1).letter+end:'')+' · Chain '+(chain||'—');
     $('siteMetric').textContent=confidence||'Structure numbering';
     const d=drafts.get(key)||{};

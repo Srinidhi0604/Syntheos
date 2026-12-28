@@ -1,5 +1,5 @@
 {
-  "source": "validation/RESULTS.md",
+  "source": "validation/RESULTS.md and validation/out",
   "measured": [
     "2026-12-22",
     "2026-12-25"
@@ -7,199 +7,11 @@
   "notes": {
     "verdict": "The scorecard does not predict stability. Benchmark 4 lands at chance and the composite is marginally below it, so ranking candidates by composite score is no better than shuffling them. The mechanism is visible in the output: the ddG proxy returns exactly 0.0 for 539 of 669 variants, because its three rules fire only on narrow conjunctions of burial, hydrophobicity and volume change. In 81% of cases it has no opinion and the composite falls back to its base of 60.",
     "gate": "Benchmark 1 is circular. The \"100% active-site safety rate\" measures agreement with the geometry gate that defines safety, so it cannot fail. The gate itself is sound - distances, clash counts and disulfide detection are measured from coordinates - but its pass rate is not evidence about stability.",
-    "more_data": "More data does not help this model. The linear model is flat from about 1,000 variants; boosting plateaus near 30,000. De-duplication changes the result by under 0.035, so leakage was not what produced the earlier numbers. Training on 468k variants lifts S669 rho from +0.346 (S669-only cluster-CV) to +0.391, a gain well inside the intervals, and it stays about 0.07 below MAESTRO. With these ten features the limit is the features, not the number of measurements: a run at 3M variants would land on the same plateau. Closing the gap needs new inputs, not more rows."
+    "more_data": "More data does not help this model. The linear model is flat from about 1,000 variants; boosting plateaus near 30,000. De-duplication changes the result by under 0.035, so leakage was not what produced the earlier numbers. Training on 468k variants lifts S669 rho from +0.346 (S669-only cluster-CV) to +0.391, a gain well inside the intervals, and it stays about 0.07 below MAESTRO. With these ten features the limit is the features, not the number of measurements: a run at 3M variants would land on the same plateau. Closing the gap needs new inputs, not more rows.",
+    "strata": "The model ranks destabilizing variants and buried or shrinking sites and has no skill, or negative skill, on stabilizing variants and on mutations that add volume. Controls beside it: a random predictor scores +0.06 [-0.01, +0.13]; the same model refit on shuffled labels scores -0.13 [-0.30, +0.06]. Both sit near zero, though the shuffled one is not centred on it, so differences under about 0.15 here mean little. Family and source-organism strata are unavailable: S669 has no organism field, and family needs the Swiss-Prot frame (below).",
+    "power": "Variants within a protein are not independent. Resampling whole clusters widens the S669 intervals to roughly +/-0.10 to +/-0.15 (MAESTRO +0.463 [+0.32, +0.59]; geometry+ESM linear, cluster-grouped CV, +0.352 [+0.18, +0.53]). Paired cluster bootstrap, geometry+ESM linear minus MAESTRO: -0.111, SE 0.048, z -2.3. So 669 variants could tell these two apart; they cannot rank adjacent rows (e.g. MAESTRO vs ACDC-NN, 0.01 apart). Variants needed to resolve a 0.02 difference at 80% power with that SE: about 30,000 (scales as 1/SE^2; a rough extrapolation, not a measurement at that size)."
   },
   "tables": {
-    "s669": {
-      "header": [
-        "Predictor",
-        "rho",
-        "AUC"
-      ],
-      "rows": [
-        {
-          "cells": [
-            "MAESTRO",
-            "+0.463",
-            "0.685"
-          ],
-          "ours": false,
-          "rho": 0.463,
-          "auc": 0.685
-        },
-        {
-          "cells": [
-            "ACDC-NN",
-            "+0.454",
-            "0.711"
-          ],
-          "ours": false,
-          "rho": 0.454,
-          "auc": 0.711
-        },
-        {
-          "cells": [
-            "INPS-Seq",
-            "+0.440",
-            "0.716"
-          ],
-          "ours": false,
-          "rho": 0.44,
-          "auc": 0.716
-        },
-        {
-          "cells": [
-            "ACDC-NN-Seq",
-            "+0.431",
-            "0.707"
-          ],
-          "ours": false,
-          "rho": 0.431,
-          "auc": 0.707
-        },
-        {
-          "cells": [
-            "DUET",
-            "+0.416",
-            "0.665"
-          ],
-          "ours": false,
-          "rho": 0.416,
-          "auc": 0.665
-        },
-        {
-          "cells": [
-            "SDM",
-            "+0.392",
-            "0.669"
-          ],
-          "ours": false,
-          "rho": 0.392,
-          "auc": 0.669
-        },
-        {
-          "cells": [
-            "Dynamut",
-            "+0.374",
-            "0.672"
-          ],
-          "ours": false,
-          "rho": 0.374,
-          "auc": 0.672
-        },
-        {
-          "cells": [
-            "ThermoNet",
-            "+0.373",
-            "0.678"
-          ],
-          "ours": false,
-          "rho": 0.373,
-          "auc": 0.678
-        },
-        {
-          "cells": [
-            "mCSM",
-            "+0.363",
-            "0.641"
-          ],
-          "ours": false,
-          "rho": 0.363,
-          "auc": 0.641
-        },
-        {
-          "cells": [
-            "I-Mutant3.0-Seq",
-            "+0.346",
-            "0.657"
-          ],
-          "ours": false,
-          "rho": 0.346,
-          "auc": 0.657
-        },
-        {
-          "cells": [
-            "Syntheos geometry + ESM-2, gradient boosted (CV)",
-            "+0.330",
-            "0.638"
-          ],
-          "ours": true,
-          "rho": 0.33,
-          "auc": 0.638
-        },
-        {
-          "cells": [
-            "Syntheos geometry + ESM-2, linear (CV)",
-            "+0.312",
-            "0.628"
-          ],
-          "ours": true,
-          "rho": 0.312,
-          "auc": 0.628
-        },
-        {
-          "cells": [
-            "Syntheos geometry features refit, linear (CV)",
-            "+0.280",
-            "0.613"
-          ],
-          "ours": true,
-          "rho": 0.28,
-          "auc": 0.613
-        },
-        {
-          "cells": [
-            "MuPro",
-            "+0.255",
-            "0.606"
-          ],
-          "ours": false,
-          "rho": 0.255,
-          "auc": 0.606
-        },
-        {
-          "cells": [
-            "ESM-2 650M zero-shot",
-            "+0.251",
-            "0.592"
-          ],
-          "ours": true,
-          "rho": 0.251,
-          "auc": 0.592
-        },
-        {
-          "cells": [
-            "ESM-2 35M zero-shot",
-            "+0.237",
-            "0.631"
-          ],
-          "ours": true,
-          "rho": 0.237,
-          "auc": 0.631
-        },
-        {
-          "cells": [
-            "Syntheos ddG proxy (benchmark 4)",
-            "+0.012",
-            "0.485"
-          ],
-          "ours": true,
-          "rho": 0.012,
-          "auc": 0.485
-        },
-        {
-          "cells": [
-            "Syntheos composite score",
-            "-0.058",
-            "0.439"
-          ],
-          "ours": true,
-          "rho": -0.058,
-          "auc": 0.439
-        }
-      ],
-      "title": "S669, 669 experimentally measured variants"
-    },
     "ssym": {
       "header": [
         "Score",
@@ -398,6 +210,1122 @@
         }
       ],
       "title": "Trained on the other tiers, tested on S669"
+    },
+    "folds": {
+      "header": [
+        "Model (grouped 5-fold CV)",
+        "rho, PDB-ID folds",
+        "rho, cluster folds"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "Linear, Syntheos features",
+            "+0.280",
+            "+0.293"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "Linear, ESM-2 35M alone",
+            "+0.230",
+            "+0.256"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "Linear, Syntheos + ESM-2 35M",
+            "+0.320",
+            "+0.346 (95% CI +0.18 to +0.52)"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "GBM, geometry only",
+            "+0.257",
+            "+0.334"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "GBM, ESM-2 only",
+            "+0.168",
+            "+0.181"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "GBM, geometry + ESM-2",
+            "+0.308",
+            "+0.340"
+          ],
+          "ours": false
+        },
+        {
+          "cells": [
+            "Random forest, geometry + ESM-2",
+            "+0.292",
+            "+0.323"
+          ],
+          "ours": false
+        }
+      ],
+      "title": "Fold grouping: PDB ID vs sequence cluster"
+    },
+    "strata": {
+      "header": [
+        "Stratum",
+        "n",
+        "rho"
+      ],
+      "rows": [
+        {
+          "cells": [
+            "all",
+            "669",
+            "+0.35 [+0.19, +0.53] (MAESTRO +0.46)"
+          ],
+          "ours": false,
+          "n": 669,
+          "rho": 0.35,
+          "ci": [
+            0.19,
+            0.53
+          ],
+          "reference": 0.46
+        },
+        {
+          "cells": [
+            "buried (rsa < 0.2)",
+            "325",
+            "+0.37 (MAESTRO +0.55)"
+          ],
+          "ours": false,
+          "n": 325,
+          "rho": 0.37,
+          "ci": null,
+          "reference": 0.55
+        },
+        {
+          "cells": [
+            "exposed (rsa >= 0.5)",
+            "123",
+            "+0.11 [-0.14, +0.39] (MAESTRO +0.30)"
+          ],
+          "ours": false,
+          "n": 123,
+          "rho": 0.11,
+          "ci": [
+            -0.14,
+            0.39
+          ],
+          "reference": 0.3
+        },
+        {
+          "cells": [
+            "volume shrinks > 30 A^3",
+            "267",
+            "+0.40 (MAESTRO +0.61)"
+          ],
+          "ours": false,
+          "n": 267,
+          "rho": 0.4,
+          "ci": null,
+          "reference": 0.61
+        },
+        {
+          "cells": [
+            "volume grows > 30 A^3",
+            "83",
+            "-0.24 [-0.47, +0.11] (MAESTRO +0.39)"
+          ],
+          "ours": false,
+          "n": 83,
+          "rho": -0.24,
+          "ci": [
+            -0.47,
+            0.11
+          ],
+          "reference": 0.39
+        },
+        {
+          "cells": [
+            "strand",
+            "229",
+            "+0.52 (MAESTRO +0.55)"
+          ],
+          "ours": false,
+          "n": 229,
+          "rho": 0.52,
+          "ci": null,
+          "reference": 0.55
+        },
+        {
+          "cells": [
+            "destabilizing (499)",
+            "499",
+            "+0.37"
+          ],
+          "ours": false,
+          "n": 499,
+          "rho": 0.37,
+          "ci": null,
+          "reference": null
+        },
+        {
+          "cells": [
+            "stabilizing (168)",
+            "168",
+            "-0.12 [-0.29, +0.11]"
+          ],
+          "ours": false,
+          "n": 168,
+          "rho": -0.12,
+          "ci": [
+            -0.29,
+            0.11
+          ],
+          "reference": null
+        },
+        {
+          "cells": [
+            "length >= 300",
+            "64",
+            "+0.07 [-0.45, +0.51]"
+          ],
+          "ours": false,
+          "n": 64,
+          "rho": 0.07,
+          "ci": [
+            -0.45,
+            0.51
+          ],
+          "reference": null
+        }
+      ],
+      "title": "Where it works and where it fails, by stratum"
     }
+  },
+  "curve": [
+    {
+      "k": 1,
+      "rho": 0.17
+    },
+    {
+      "k": 2,
+      "rho": 0.19
+    },
+    {
+      "k": 4,
+      "rho": 0.15
+    },
+    {
+      "k": 8,
+      "rho": 0.2
+    },
+    {
+      "k": 16,
+      "rho": 0.26
+    },
+    {
+      "k": 32,
+      "rho": 0.3
+    },
+    {
+      "k": 60,
+      "rho": 0.33
+    }
+  ],
+  "scoreboard": {
+    "n_boot": 500,
+    "n_variants": 669,
+    "published": {
+      "complete": 11,
+      "total": 19
+    },
+    "rows": [
+      {
+        "auc": 0.685403,
+        "complete": true,
+        "hi": 0.564571,
+        "kind": "published",
+        "lo": 0.296193,
+        "n": 669,
+        "name": "MAESTRO",
+        "note": "",
+        "rho": 0.46339,
+        "role": ""
+      },
+      {
+        "auc": 0.711292,
+        "complete": true,
+        "hi": 0.58473,
+        "kind": "published",
+        "lo": 0.242492,
+        "n": 669,
+        "name": "ACDC-NN",
+        "note": "",
+        "rho": 0.453967,
+        "role": ""
+      },
+      {
+        "auc": 0.716401,
+        "complete": true,
+        "hi": 0.573903,
+        "kind": "published",
+        "lo": 0.255189,
+        "n": 669,
+        "name": "INPS-Seq",
+        "note": "",
+        "rho": 0.440428,
+        "role": ""
+      },
+      {
+        "auc": 0.678524,
+        "complete": false,
+        "hi": 0.585665,
+        "kind": "published",
+        "lo": 0.23018,
+        "n": 667,
+        "name": "INPS3D",
+        "note": "",
+        "rho": 0.439009,
+        "role": ""
+      },
+      {
+        "auc": 0.706664,
+        "complete": true,
+        "hi": 0.566871,
+        "kind": "published",
+        "lo": 0.219928,
+        "n": 669,
+        "name": "ACDC-NN-Seq",
+        "note": "",
+        "rho": 0.431468,
+        "role": ""
+      },
+      {
+        "auc": 0.707003,
+        "complete": false,
+        "hi": 0.570556,
+        "kind": "published",
+        "lo": 0.206944,
+        "n": 667,
+        "name": "DDGun3D",
+        "note": "",
+        "rho": 0.427086,
+        "role": ""
+      },
+      {
+        "auc": 0.717542,
+        "complete": false,
+        "hi": 0.567667,
+        "kind": "published",
+        "lo": 0.218037,
+        "n": 642,
+        "name": "DDGun",
+        "note": "",
+        "rho": 0.426605,
+        "role": ""
+      },
+      {
+        "auc": 0.638453,
+        "complete": false,
+        "hi": 0.594666,
+        "kind": "published",
+        "lo": 0.207129,
+        "n": 666,
+        "name": "PremPS",
+        "note": "",
+        "rho": 0.416498,
+        "role": ""
+      },
+      {
+        "auc": 0.665372,
+        "complete": true,
+        "hi": 0.556995,
+        "kind": "published",
+        "lo": 0.227022,
+        "n": 669,
+        "name": "DUET",
+        "note": "",
+        "rho": 0.415963,
+        "role": ""
+      },
+      {
+        "auc": 0.67297,
+        "complete": false,
+        "hi": 0.561643,
+        "kind": "published",
+        "lo": 0.212726,
+        "n": 666,
+        "name": "PopMusic",
+        "note": "",
+        "rho": 0.414931,
+        "role": ""
+      },
+      {
+        "auc": 0.669007,
+        "complete": true,
+        "hi": 0.506798,
+        "kind": "published",
+        "lo": 0.230432,
+        "n": 669,
+        "name": "SDM",
+        "note": "",
+        "rho": 0.39204,
+        "role": ""
+      },
+      {
+        "auc": 0.656544,
+        "complete": true,
+        "hi": 0.553344,
+        "kind": "syntheos",
+        "lo": 0.195861,
+        "n": 669,
+        "name": "Syntheos geometry + ESM-2, linear (trained off-S669)",
+        "note": "fit on de-duplicated Tsuboyama, never saw S669: the like-for-like row",
+        "rho": 0.391368,
+        "role": "cold"
+      },
+      {
+        "auc": 0.672037,
+        "complete": true,
+        "hi": 0.482873,
+        "kind": "published",
+        "lo": 0.205517,
+        "n": 669,
+        "name": "Dynamut",
+        "note": "",
+        "rho": 0.373733,
+        "role": ""
+      },
+      {
+        "auc": 0.678257,
+        "complete": true,
+        "hi": 0.504976,
+        "kind": "published",
+        "lo": 0.184646,
+        "n": 669,
+        "name": "ThermoNet",
+        "note": "",
+        "rho": 0.373265,
+        "role": ""
+      },
+      {
+        "auc": 0.640796,
+        "complete": true,
+        "hi": 0.502211,
+        "kind": "published",
+        "lo": 0.169461,
+        "n": 669,
+        "name": "mCSM",
+        "note": "",
+        "rho": 0.362844,
+        "role": ""
+      },
+      {
+        "auc": 0.626581,
+        "complete": false,
+        "hi": 0.489062,
+        "kind": "published",
+        "lo": 0.173264,
+        "n": 667,
+        "name": "I-Mutant3.0",
+        "note": "",
+        "rho": 0.353971,
+        "role": ""
+      },
+      {
+        "auc": 0.626581,
+        "complete": false,
+        "hi": 0.489062,
+        "kind": "published",
+        "lo": 0.173264,
+        "n": 667,
+        "name": "SAAFEC-Seq",
+        "note": "",
+        "rho": 0.353971,
+        "role": ""
+      },
+      {
+        "auc": 0.637695,
+        "complete": true,
+        "hi": 0.509418,
+        "kind": "syntheos",
+        "lo": 0.153402,
+        "n": 669,
+        "name": "Syntheos geometry + ESM-2, linear (cross-validated)",
+        "note": "fit on S669 folds",
+        "rho": 0.352276,
+        "role": "cv"
+      },
+      {
+        "auc": 0.65674,
+        "complete": true,
+        "hi": 0.488257,
+        "kind": "published",
+        "lo": 0.141974,
+        "n": 669,
+        "name": "I-Mutant3.0-Seq",
+        "note": "",
+        "rho": 0.346233,
+        "role": ""
+      },
+      {
+        "auc": 0.592553,
+        "complete": true,
+        "hi": 0.441366,
+        "kind": "syntheos",
+        "lo": 0.085832,
+        "n": 669,
+        "name": "Syntheos geometry only, linear (cross-validated)",
+        "note": "fit on S669 folds",
+        "rho": 0.292831,
+        "role": "geometry_cv"
+      },
+      {
+        "auc": 0.620133,
+        "complete": false,
+        "hi": 0.436219,
+        "kind": "published",
+        "lo": 0.118906,
+        "n": 667,
+        "name": "FoldX",
+        "note": "",
+        "rho": 0.28266,
+        "role": ""
+      },
+      {
+        "auc": 0.605925,
+        "complete": true,
+        "hi": 0.398406,
+        "kind": "published",
+        "lo": 0.049463,
+        "n": 669,
+        "name": "MuPro",
+        "note": "",
+        "rho": 0.255455,
+        "role": ""
+      },
+      {
+        "auc": 0.624228,
+        "complete": true,
+        "hi": 0.368576,
+        "kind": "syntheos",
+        "lo": 0.101073,
+        "n": 669,
+        "name": "ESM-2 35M zero-shot",
+        "note": "language-model log-likelihood ratio, no structure, no stability data; as scored by the app (esm_scorer.py)",
+        "rho": 0.22882,
+        "role": "esm"
+      },
+      {
+        "auc": 0.48538,
+        "complete": true,
+        "hi": 0.146441,
+        "kind": "syntheos",
+        "lo": -0.107571,
+        "n": 669,
+        "name": "Syntheos ddG proxy",
+        "note": "one of the composite's rules; returns 0 for most variants",
+        "rho": 0.01232,
+        "role": "proxy"
+      },
+      {
+        "auc": 0.439068,
+        "complete": true,
+        "hi": 0.056211,
+        "kind": "syntheos",
+        "lo": -0.132256,
+        "n": 669,
+        "name": "Syntheos composite score",
+        "note": "hand-weighted, never fit to data; the score the fitted model replaced",
+        "rho": -0.05752,
+        "role": "composite"
+      }
+    ],
+    "title": "S669, 669 experimentally measured variants"
+  },
+  "paired": {
+    "gap_is": "Syntheos minus the tool",
+    "n_boot": 1000,
+    "seed": 0,
+    "tally": {
+      "indistinguishable": 18,
+      "syntheos_better": 1,
+      "syntheos_worse": 0
+    },
+    "tools": [
+      {
+        "gap": 0.135912,
+        "hi": 0.288171,
+        "lo": 0.037279,
+        "n": 669,
+        "tool": "MuPro",
+        "verdict": "syntheos_better"
+      },
+      {
+        "gap": 0.108481,
+        "hi": 0.298009,
+        "lo": -0.080036,
+        "n": 667,
+        "tool": "FoldX",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": 0.045135,
+        "hi": 0.193094,
+        "lo": -0.071031,
+        "n": 669,
+        "tool": "I-Mutant3.0-Seq",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": 0.03717,
+        "hi": 0.143065,
+        "lo": -0.054964,
+        "n": 667,
+        "tool": "I-Mutant3.0",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": 0.03717,
+        "hi": 0.143065,
+        "lo": -0.054964,
+        "n": 667,
+        "tool": "SAAFEC-Seq",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": 0.028524,
+        "hi": 0.113239,
+        "lo": -0.041278,
+        "n": 669,
+        "tool": "mCSM",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": 0.018102,
+        "hi": 0.135743,
+        "lo": -0.076752,
+        "n": 669,
+        "tool": "ThermoNet",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": 0.017635,
+        "hi": 0.170831,
+        "lo": -0.116793,
+        "n": 669,
+        "tool": "Dynamut",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.000672,
+        "hi": 0.109815,
+        "lo": -0.109687,
+        "n": 669,
+        "tool": "SDM",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.024596,
+        "hi": 0.058035,
+        "lo": -0.08946,
+        "n": 669,
+        "tool": "DUET",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.02505,
+        "hi": 0.05542,
+        "lo": -0.095237,
+        "n": 666,
+        "tool": "PremPS",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.025562,
+        "hi": 0.069408,
+        "lo": -0.092398,
+        "n": 666,
+        "tool": "PopMusic",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.035945,
+        "hi": 0.105463,
+        "lo": -0.123246,
+        "n": 667,
+        "tool": "DDGun3D",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.040101,
+        "hi": 0.087308,
+        "lo": -0.129022,
+        "n": 669,
+        "tool": "ACDC-NN-Seq",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.041961,
+        "hi": 0.103308,
+        "lo": -0.139535,
+        "n": 642,
+        "tool": "DDGun",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.047868,
+        "hi": 0.038999,
+        "lo": -0.107624,
+        "n": 667,
+        "tool": "INPS3D",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.04906,
+        "hi": 0.059562,
+        "lo": -0.129021,
+        "n": 669,
+        "tool": "INPS-Seq",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.0626,
+        "hi": 0.061381,
+        "lo": -0.141874,
+        "n": 669,
+        "tool": "ACDC-NN",
+        "verdict": "indistinguishable"
+      },
+      {
+        "gap": -0.072023,
+        "hi": 0.043462,
+        "lo": -0.168158,
+        "n": 669,
+        "tool": "MAESTRO",
+        "verdict": "indistinguishable"
+      }
+    ],
+    "versus": "Syntheos geometry + ESM-2, linear (trained off-S669)"
+  },
+  "cold": {
+    "cold": {
+      "auc": 0.656544,
+      "hi": 0.564057,
+      "lo": 0.214201,
+      "rho": 0.391368
+    },
+    "features": [
+      "ddG_kcal_mol",
+      "predicted_dTm_C",
+      "salt_bridge_delta",
+      "solubility_score",
+      "blosum62_score",
+      "ss_compatible",
+      "rsa",
+      "neighbor_count",
+      "delta_vol_A3",
+      "esm_llr"
+    ],
+    "n_boot": 1000,
+    "s669_cv": {
+      "auc": 0.637689,
+      "hi": 0.527217,
+      "lo": 0.175883,
+      "note": "five folds, whole sequence clusters held out, fit on S669 only",
+      "rho": 0.352273
+    },
+    "seed": 0,
+    "tested_on": {
+      "clusters": 74,
+      "set": "S669",
+      "variants": 669
+    },
+    "trained_on": {
+      "all_proteins": 764,
+      "proteins": 515,
+      "removed_proteins": 249,
+      "set": "Tsuboyama mega-scale, de-duplicated against S669",
+      "variants": 467759
+    }
+  },
+  "calibration": {
+    "cold": {
+      "always_the_average_heldout": {
+        "mae": 1.241708,
+        "rmse": 1.641499
+      },
+      "as_is": {
+        "mae": 1.149278,
+        "rmse": 1.570289
+      },
+      "deciles": [
+        {
+          "decile": 1,
+          "measured": -2.036716,
+          "n": 67,
+          "predicted": -1.532388,
+          "recalibrated": -2.061421
+        },
+        {
+          "decile": 2,
+          "measured": -1.80294,
+          "n": 67,
+          "predicted": -1.115098,
+          "recalibrated": -1.56846
+        },
+        {
+          "decile": 3,
+          "measured": -1.430224,
+          "n": 67,
+          "predicted": -0.948634,
+          "recalibrated": -1.371809
+        },
+        {
+          "decile": 4,
+          "measured": -1.170955,
+          "n": 67,
+          "predicted": -0.779094,
+          "recalibrated": -1.171525
+        },
+        {
+          "decile": 5,
+          "measured": -0.729091,
+          "n": 66,
+          "predicted": -0.627877,
+          "recalibrated": -0.992886
+        },
+        {
+          "decile": 6,
+          "measured": -0.846433,
+          "n": 67,
+          "predicted": -0.492732,
+          "recalibrated": -0.833233
+        },
+        {
+          "decile": 7,
+          "measured": -0.683179,
+          "n": 67,
+          "predicted": -0.35975,
+          "recalibrated": -0.676136
+        },
+        {
+          "decile": 8,
+          "measured": -0.453164,
+          "n": 67,
+          "predicted": -0.229265,
+          "recalibrated": -0.521989
+        },
+        {
+          "decile": 9,
+          "measured": -0.246851,
+          "n": 67,
+          "predicted": -0.104876,
+          "recalibrated": -0.375044
+        },
+        {
+          "decile": 10,
+          "measured": -0.213821,
+          "n": 67,
+          "predicted": 0.174668,
+          "recalibrated": -0.044807
+        }
+      ],
+      "intercept": -0.251149,
+      "recalibrated_heldout": {
+        "mae": 1.127375,
+        "rmse": 1.550704
+      },
+      "rho": 0.391368,
+      "sd_measured": 1.634784,
+      "sd_predicted": 0.496908,
+      "slope": 1.181341,
+      "stretched_to_measured_spread": {
+        "mae": 1.353205,
+        "rmse": 1.850877,
+        "sd": 1.634784
+      }
+    },
+    "cross_validated": {
+      "always_the_average_heldout": {
+        "mae": 1.241708,
+        "rmse": 1.641499
+      },
+      "as_is": {
+        "mae": 1.166606,
+        "rmse": 1.578179
+      },
+      "deciles": [
+        {
+          "decile": 1,
+          "measured": -1.884149,
+          "n": 67,
+          "predicted": -2.255361,
+          "recalibrated": -1.855798
+        },
+        {
+          "decile": 2,
+          "measured": -1.783119,
+          "n": 67,
+          "predicted": -1.682076,
+          "recalibrated": -1.461588
+        },
+        {
+          "decile": 3,
+          "measured": -1.633328,
+          "n": 67,
+          "predicted": -1.412399,
+          "recalibrated": -1.27615
+        },
+        {
+          "decile": 4,
+          "measured": -0.853836,
+          "n": 67,
+          "predicted": -1.136747,
+          "recalibrated": -1.086603
+        },
+        {
+          "decile": 5,
+          "measured": -0.961485,
+          "n": 66,
+          "predicted": -0.964475,
+          "recalibrated": -0.968143
+        },
+        {
+          "decile": 6,
+          "measured": -0.560657,
+          "n": 67,
+          "predicted": -0.813422,
+          "recalibrated": -0.864274
+        },
+        {
+          "decile": 7,
+          "measured": -0.611791,
+          "n": 67,
+          "predicted": -0.687893,
+          "recalibrated": -0.777956
+        },
+        {
+          "decile": 8,
+          "measured": -0.525299,
+          "n": 67,
+          "predicted": -0.541691,
+          "recalibrated": -0.677423
+        },
+        {
+          "decile": 9,
+          "measured": -0.331552,
+          "n": 67,
+          "predicted": -0.293563,
+          "recalibrated": -0.506802
+        },
+        {
+          "decile": 10,
+          "measured": -0.471627,
+          "n": 67,
+          "predicted": 0.236656,
+          "recalibrated": -0.142206
+        }
+      ],
+      "intercept": -0.304938,
+      "recalibrated_heldout": {
+        "mae": 1.183533,
+        "rmse": 1.593364
+      },
+      "rho": 0.331778,
+      "sd_measured": 1.634784,
+      "sd_predicted": 0.69625,
+      "slope": 0.687633,
+      "stretched_to_measured_spread": {
+        "mae": 1.439797,
+        "rmse": 1.944142,
+        "sd": 1.634784
+      }
+    },
+    "n": 669,
+    "note": "recalibrated_heldout fits the slope and intercept on four folds of whole sequence clusters and applies them to the fifth; the app shows this error, not the in-sample one"
+  },
+  "ablation": {
+    "features": [
+      {
+        "change": -0.087299,
+        "feature": "delta_vol_A3",
+        "hi": -0.000915,
+        "lo": -0.155722,
+        "resolved": true,
+        "rho_without": 0.244478
+      },
+      {
+        "change": -0.062471,
+        "feature": "esm_llr",
+        "hi": -0.004079,
+        "lo": -0.154908,
+        "resolved": true,
+        "rho_without": 0.269307
+      },
+      {
+        "change": -0.021554,
+        "feature": "solubility_score",
+        "hi": 0.007783,
+        "lo": -0.061712,
+        "resolved": false,
+        "rho_without": 0.310224
+      },
+      {
+        "change": -0.002629,
+        "feature": "blosum62_score",
+        "hi": 0.024737,
+        "lo": -0.029047,
+        "resolved": false,
+        "rho_without": 0.329149
+      },
+      {
+        "change": 0.003333,
+        "feature": "predicted_dTm_C",
+        "hi": 0.009888,
+        "lo": -0.001171,
+        "resolved": false,
+        "rho_without": 0.33511
+      },
+      {
+        "change": 0.004215,
+        "feature": "ddG_kcal_mol",
+        "hi": 0.025276,
+        "lo": -0.009316,
+        "resolved": false,
+        "rho_without": 0.335992
+      },
+      {
+        "change": 0.0051,
+        "feature": "ss_compatible",
+        "hi": 0.010225,
+        "lo": -0.000169,
+        "resolved": false,
+        "rho_without": 0.336878
+      },
+      {
+        "change": 0.005273,
+        "feature": "salt_bridge_delta",
+        "hi": 0.018141,
+        "lo": -0.00737,
+        "resolved": false,
+        "rho_without": 0.33705
+      },
+      {
+        "change": 0.00598,
+        "feature": "rsa",
+        "hi": 0.044135,
+        "lo": -0.022086,
+        "resolved": false,
+        "rho_without": 0.337757
+      },
+      {
+        "change": 0.019779,
+        "feature": "neighbor_count",
+        "hi": 0.039752,
+        "lo": -0.004102,
+        "resolved": false,
+        "rho_without": 0.351557
+      }
+    ],
+    "full": 0.331778,
+    "n": 669,
+    "note": "This measures what the current ten features add to each other on S669; not evidence about features not in the model. Resolved means the interval on the change excludes zero."
+  },
+  "per_protein": {
+    "chains": [
+      {
+        "n": 12,
+        "protein": "3c2iA",
+        "rho": -0.125874
+      },
+      {
+        "n": 51,
+        "protein": "2jieA",
+        "rho": 0.023258
+      },
+      {
+        "n": 27,
+        "protein": "1g3pA",
+        "rho": 0.075443
+      },
+      {
+        "n": 20,
+        "protein": "1o6xA",
+        "rho": 0.161776
+      },
+      {
+        "n": 13,
+        "protein": "1a7vA",
+        "rho": 0.247935
+      },
+      {
+        "n": 31,
+        "protein": "3dv0I",
+        "rho": 0.453894
+      },
+      {
+        "n": 29,
+        "protein": "2wqgA",
+        "rho": 0.476582
+      },
+      {
+        "n": 17,
+        "protein": "2pr5A",
+        "rho": 0.552148
+      },
+      {
+        "n": 17,
+        "protein": "1n88A",
+        "rho": 0.552487
+      },
+      {
+        "n": 68,
+        "protein": "2ptlA",
+        "rho": 0.572511
+      },
+      {
+        "n": 11,
+        "protein": "1fxaA",
+        "rho": 0.645455
+      },
+      {
+        "n": 50,
+        "protein": "1divA",
+        "rho": 0.697193
+      },
+      {
+        "n": 49,
+        "protein": "1guaB",
+        "rho": 0.731633
+      },
+      {
+        "n": 46,
+        "protein": "2hbbA",
+        "rho": 0.746762
+      },
+      {
+        "n": 13,
+        "protein": "1ft8A",
+        "rho": 0.906593
+      }
+    ],
+    "chains_shown": 15,
+    "chains_total": 94,
+    "median_rho": 0.552148,
+    "min_variants": 10,
+    "note": "only chains with at least 10 variants are scored; the rest are too small for a correlation to mean anything",
+    "positive": 14,
+    "variants_shown": 454,
+    "variants_total": 669
   }
 }

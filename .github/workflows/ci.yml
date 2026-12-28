@@ -9,8 +9,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
@@ -19,9 +19,9 @@ jobs:
         run: ./mvnw -B test
       - name: Package
         run: ./mvnw -B -DskipTests package
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
       # Nothing used to install or import the benchmark service, so a syntax error in it passed CI.
       - name: Python service imports
         run: |
@@ -41,22 +41,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
-      - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs
+      - run: node tools/check-lab-explorer.cjs && node tools/check-evidence-desk.cjs && node tools/check-claim-graph.cjs
       - run: npm ci --prefix platform --omit=dev --omit=peer
       - name: Node dependency audit
         run: npm audit --prefix platform --omit=dev --omit=peer --audit-level=high
       - run: docker compose up --build -d --wait --wait-timeout 180
       - name: Gateway and workspace tests
         run: >-
-          node --test platform/ocr.test.mjs platform/auth.test.mjs platform/projects.test.mjs tools/check-protein-lab.cjs
+          node --test platform/ocr.test.mjs platform/auth.test.mjs platform/projects.test.mjs platform/shared-boards.test.mjs tools/check-protein-lab.cjs
           tools/check-benchmark-explorer.cjs tools/check-run-review.cjs
           tools/check-workpad-topology.cjs tools/check-secondary-structure.cjs
           tools/check-web-contracts.cjs tools/check-theme.cjs
-          tools/check-benchmarks.cjs tools/check-workpad.cjs tools/check-proteins.cjs tools/check-chance-line.cjs
+          tools/check-benchmarks.cjs tools/check-workpad.cjs tools/check-proteins.cjs tools/check-chance-line.cjs tools/check-chance-line-render.cjs tools/check-dossier.cjs
       - run: python3 tools/check-page-parity.py
       # Run inside the worker: pipeline.py needs numpy, and /app puts it on sys.path.
       - run: docker compose cp tools/check-site-gate.py worker:/app/check-site-gate.py && docker compose exec -T worker python /app/check-site-gate.py

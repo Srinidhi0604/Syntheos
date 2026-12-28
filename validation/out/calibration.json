@@ -1,0 +1,196 @@
+{
+ "cold": {
+  "always_the_average_heldout": {
+   "mae": 1.241708,
+   "rmse": 1.641499
+  },
+  "as_is": {
+   "mae": 1.149278,
+   "rmse": 1.570289
+  },
+  "deciles": [
+   {
+    "decile": 1,
+    "measured": -2.036716,
+    "n": 67,
+    "predicted": -1.532388,
+    "recalibrated": -2.061421
+   },
+   {
+    "decile": 2,
+    "measured": -1.80294,
+    "n": 67,
+    "predicted": -1.115098,
+    "recalibrated": -1.56846
+   },
+   {
+    "decile": 3,
+    "measured": -1.430224,
+    "n": 67,
+    "predicted": -0.948634,
+    "recalibrated": -1.371809
+   },
+   {
+    "decile": 4,
+    "measured": -1.170955,
+    "n": 67,
+    "predicted": -0.779094,
+    "recalibrated": -1.171525
+   },
+   {
+    "decile": 5,
+    "measured": -0.729091,
+    "n": 66,
+    "predicted": -0.627877,
+    "recalibrated": -0.992886
+   },
+   {
+    "decile": 6,
+    "measured": -0.846433,
+    "n": 67,
+    "predicted": -0.492732,
+    "recalibrated": -0.833233
+   },
+   {
+    "decile": 7,
+    "measured": -0.683179,
+    "n": 67,
+    "predicted": -0.35975,
+    "recalibrated": -0.676136
+   },
+   {
+    "decile": 8,
+    "measured": -0.453164,
+    "n": 67,
+    "predicted": -0.229265,
+    "recalibrated": -0.521989
+   },
+   {
+    "decile": 9,
+    "measured": -0.246851,
+    "n": 67,
+    "predicted": -0.104876,
+    "recalibrated": -0.375044
+   },
+   {
+    "decile": 10,
+    "measured": -0.213821,
+    "n": 67,
+    "predicted": 0.174668,
+    "recalibrated": -0.044807
+   }
+  ],
+  "intercept": -0.251149,
+  "recalibrated_heldout": {
+   "mae": 1.127375,
+   "rmse": 1.550704
+  },
+  "rho": 0.391368,
+  "sd_measured": 1.634784,
+  "sd_predicted": 0.496908,
+  "slope": 1.181341,
+  "stretched_to_measured_spread": {
+   "mae": 1.353205,
+   "rmse": 1.850877,
+   "sd": 1.634784
+  }
+ },
+ "cross_validated": {
+  "always_the_average_heldout": {
+   "mae": 1.241708,
+   "rmse": 1.641499
+  },
+  "as_is": {
+   "mae": 1.166606,
+   "rmse": 1.578179
+  },
+  "deciles": [
+   {
+    "decile": 1,
+    "measured": -1.884149,
+    "n": 67,
+    "predicted": -2.255361,
+    "recalibrated": -1.855798
+   },
+   {
+    "decile": 2,
+    "measured": -1.783119,
+    "n": 67,
+    "predicted": -1.682076,
+    "recalibrated": -1.461588
+   },
+   {
+    "decile": 3,
+    "measured": -1.633328,
+    "n": 67,
+    "predicted": -1.412399,
+    "recalibrated": -1.27615
+   },
+   {
+    "decile": 4,
+    "measured": -0.853836,
+    "n": 67,
+    "predicted": -1.136747,
+    "recalibrated": -1.086603
+   },
+   {
+    "decile": 5,
+    "measured": -0.961485,
+    "n": 66,
+    "predicted": -0.964475,
+    "recalibrated": -0.968143
+   },
+   {
+    "decile": 6,
+    "measured": -0.560657,
+    "n": 67,
+    "predicted": -0.813422,
+    "recalibrated": -0.864274
+   },
+   {
+    "decile": 7,
+    "measured": -0.611791,
+    "n": 67,
+    "predicted": -0.687893,
+    "recalibrated": -0.777956
+   },
+   {
+    "decile": 8,
+    "measured": -0.525299,
+    "n": 67,
+    "predicted": -0.541691,
+    "recalibrated": -0.677423
+   },
+   {
+    "decile": 9,
+    "measured": -0.331552,
+    "n": 67,
+    "predicted": -0.293563,
+    "recalibrated": -0.506802
+   },
+   {
+    "decile": 10,
+    "measured": -0.471627,
+    "n": 67,
+    "predicted": 0.236656,
+    "recalibrated": -0.142206
+   }
+  ],
+  "intercept": -0.304938,
+  "recalibrated_heldout": {
+   "mae": 1.183533,
+   "rmse": 1.593364
+  },
+  "rho": 0.331778,
+  "sd_measured": 1.634784,
+  "sd_predicted": 0.69625,
+  "slope": 0.687633,
+  "stretched_to_measured_spread": {
+   "mae": 1.439797,
+   "rmse": 1.944142,
+   "sd": 1.634784
+  }
+ },
+ "n": 669,
+ "note": "recalibrated_heldout fits the slope and intercept on four folds of whole sequence clusters and applies them to the fifth; the app shows this error, not the in-sample one"
+}

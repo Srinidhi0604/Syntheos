@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from pipeline import run_design
+from pipeline import run_design, run_gate
 from request_ids import CHAIN_ID_PATTERN, PDB_ID_PATTERN
 
 RUNS_DIR = os.path.join("data", "design-runs")
@@ -107,6 +107,17 @@ class DesignRequest(BaseModel):
     uniprot_sequence: str | None = Field(default=None, pattern=r"^[A-Z]+$", max_length=100000)
     rounds: int = Field(3, ge=1, le=10)
     use_judge: bool = True
+
+
+class GateRequest(BaseModel):
+    """Variants the caller already chose, checked against one chain. The ids are held to the same shapes as DesignRequest, and the
+    list is capped, so a request cannot become an unbounded number of structure evaluations."""
+    pdb_id: str = Field(pattern=PDB_ID_PATTERN)
+    chain_id: str = Field("A", pattern=CHAIN_ID_PATTERN)
+    variants: list[Annotated[str, Field(min_length=3, max_length=10)]] = Field(min_length=1, max_length=10)
+    protected_sites: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=200)
+
+
 def _run_path(run_id):
     # The same job for a run id that DesignRequest does for a pdb_id: nothing from a request reaches a path unchecked.
     if not run_id or any(sep in run_id for sep in ("..", "/", "\\")):
@@ -173,6 +184,17 @@ def create_design(request: DesignRequest):
         "aggregate_metrics": run.get("aggregate_metrics"),
         "reported_failure_count": len(run.get("reported_failures", [])),
     }
+
+
+@app.post("/api/v1/gate")
+def check_gate(request: GateRequest):
+    """Deterministic: no model, no API key. A bad chain or id is the caller's 422; an unreachable structure source is a 502."""
+    try:
+        return run_gate(request.pdb_id, request.chain_id, request.variants, request.protected_sites)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 def recorded_rounds(run):

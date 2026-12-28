@@ -1,7 +1,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
-const {signed,verdict,bar,zero,noiseBand,NOISE}=require('../src/main/resources/static/chance-line-logic.js');
+const {signed,verdict,strataVerdict,bar,span,at,zero,noiseBand,NOISE}=require('../src/main/resources/static/chance-line-logic.js');
 
 test('a rho is printed with its sign and three places, and a missing one as a dash',()=>{
   assert.equal(signed(0.463),'+0.463');
@@ -40,5 +40,24 @@ test('the page types in no measurement: a decimal or a count of three digits wou
     .replace(/\\u[0-9a-f]{4}/gi,'').replace(/\/\*[^]*?\*\//g,'');
   const typed=/\d+\.\d+|\d{3,}/;
   assert.ok(!typed.test(bare(readFileSync(root+'static/chance-line.js','utf8'))),'chance-line.js types in a measurement');
-  assert.ok(!typed.test(readFileSync(root+'templates/chance-line.html','utf8').replace(/<[^>]*>/g,'')),'chance-line.html types in a measurement');
+  const page=readFileSync(root+'templates/benchmark-workspace.html','utf8');
+  assert.ok(page.includes('id="accuracyRoot"')&&page.includes('/chance-line.js'),'the benchmarks page no longer mounts the Measured accuracy tab');
+});
+
+test('a stratum works or fails only when its interval clears zero; an interval across zero is no measurable skill',()=>{
+  assert.equal(strataVerdict(0.11,[-0.14,0.39]),'chance');   // exposed sites: positive estimate, interval spans zero
+  assert.equal(strataVerdict(-0.24,[-0.47,0.11]),'chance');  // volume grows: negative estimate, interval spans zero
+  assert.equal(strataVerdict(0.4,[0.2,0.6]),'skill');
+  assert.equal(strataVerdict(-0.4,[-0.6,-0.2]),'worse');
+  assert.equal(strataVerdict(0.37,null),'skill');            // no interval: falls back to the noise band
+  assert.equal(strataVerdict(0.03,null),'chance');
+  assert.equal(strataVerdict(NaN,null),'unknown');
+});
+
+test('an interval whisker and a reference tick are clipped to the axis, and a missing one has no width',()=>{
+  const s=span(-9,9);
+  assert.ok(s.left>=0&&s.left+s.width<=100+1e-9);
+  assert.deepEqual(span(null,0.1),{left:zero(),width:0});
+  assert.ok(at(9)<=100&&at(-9)>=0);
+  assert.ok(Math.abs(at(0)-zero())<1e-9);
 });

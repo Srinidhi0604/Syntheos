@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 if(!process.argv.includes('--write'))throw Error('Disposable test instance required');
 const base=process.env.SYNTHEOS_BASE||'http://127.0.0.1:18082';
 const id=crypto.randomUUID(),project='/api/protein-projects/'+id,room='/api/scientific-review/'+id;
-// The gateway's sign-in layer gates /api, so take a demo session first. The core on its own port has no such layer and sends no cookie.
-const entry=await fetch(base+'/api/auth/enter',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({email:'project-check@demo.local',password:'check'})});
+// Use a fresh test account on the gateway; standalone core sends no session cookie.
+const entry=await fetch(base+'/api/auth/email/register',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({email:`project-check-${id}@demo.local`,password:crypto.randomUUID()})});
 await entry.body?.cancel();
 const session=entry.headers.getSetCookie().map(c=>c.split(';')[0]);
 async function call(path,status=200,data,cookie='',method=data?'POST':'GET'){

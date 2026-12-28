@@ -2,6 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const t=require('../src/main/resources/static/workpad-topology.js');
+const shared=require('../src/main/resources/static/workpad-shared.js');
 const {parse}=require('../src/main/resources/static/protein-lab-math.js');
 const uid=()=>crypto.randomUUID();
 function data(id){
@@ -72,4 +73,33 @@ test('Spatial projection preserves IDs, bonds and links and separates imported s
   const graph=ns=>ns.map(n=>[n.id,n.next,n.ref,n.anchors]);
   assert.deepEqual(graph(result),graph(nodes));
   assert.ok(t.layout(result,model,chain,false).filter(n=>n.ref).every(n=>n.angle===0));
+});
+
+test('shared topology selects the newest compatible links without losing blocks',()=>{
+  const blocks=['a','b','c'].map(id=>({kind:'block',id,value:{id,kind:'helix',label:id,x:100,y:100}}));
+  const link=(from,to)=>({kind:'link',id:from+':next',value:{from,to}});
+  const objects=shared.apply(new Map(),[...blocks,link('a','b'),link('b','c'),link('c','a')]);
+  let graph=shared.project(objects,t).topology;
+  assert.ok(t.valid(graph));
+  assert.deepEqual(graph.nodes.map(n=>n.next),[undefined,'c','a']);
+  shared.apply(objects,[{...link('c','a'),value:null}]);
+  graph=shared.project(objects,t).topology;
+  assert.ok(t.valid(graph));
+  assert.deepEqual(graph.nodes.map(n=>n.next),['b','c',undefined]);
+});
+
+test('shared undo leaves a collaborator edit and restores ink in drawing order',()=>{
+  const label=(id,order)=>({id,order,type:'label',text:id,color:'#111827',size:18,x:0,y:0});
+  const a=label('a',1),b=label('b',2),c=label('c',3);
+  const before={items:[a,b],topology:t.empty()};
+  const after={items:[{...b,text:'Edited'}],topology:t.empty()};
+  const edited=shared.diff(before,after);
+  const ops=changes=>changes.map(c=>c.redo);
+  assert.equal(edited.length,2);
+  const objects=shared.apply(new Map(),ops(shared.diff({items:[],topology:t.empty()},after)));
+  shared.apply(objects,ops(shared.diff(after,{...after,items:[{...b,text:'Collaborator edit'},c]})));
+  const changes=shared.matching(edited,'undo',objects);
+  assert.deepEqual(changes.map(c=>c.undo.id),['a']);
+  shared.apply(objects,changes.map(c=>c.undo));
+  assert.deepEqual(shared.project(objects,t).items.map(i=>[i.id,i.text]),[['a','a'],['b','Collaborator edit'],['c','c']]);
 });
