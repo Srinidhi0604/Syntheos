@@ -1,3 +1,7 @@
+import json
+import os
+import threading
+
 import numpy as np
 import freesasa
 from Bio.Align import substitution_matrices
@@ -52,7 +56,7 @@ def charge_of(res3):
     return 0
 
 
-# Weights for composite_score_100. A metric at 0.0 is computed and reported but does NOT affect ranking.
+# Weights for composite_score_100. A metric at 0.0 is computed and reported but does NOT affect the composite (the ranking uses fitted_prediction below).
 # Ranges the engine can produce: ddG about -3..+3 kcal/mol, blosum62 -4..+11, predicted_dTm_C -1.5..+3.3,
 # salt_bridge_delta -1/0/+1, solubility_score 0..100 (usually 100, lower only when a hydrophobic residue is exposed).
 # COMPOSITE_BASE is set so a neutral candidate (ddG 0, blosum62 0, dTm 0, no salt-bridge change, solubility 100,
@@ -90,6 +94,75 @@ def composite_score(metrics):
         if metrics.get(name) is False:
             value -= penalty
     return int(min(100, max(0, value)))
+
+
+# The ranking model: linear on the nine geometry features plus ESM-2, fit on S669 by validation/fit_model.py.
+# It replaces composite_score as the ranking key because the composite measures at chance (Spearman -0.058 on
+# S669) and this measures about +0.33 grouped-cross-validated. The file carries its own cross-validated numbers.
+STABILITY_MODEL_PATH = os.environ.get(
+    "SYNTHEOS_STABILITY_MODEL",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "models", "stability-linear.json"),
+)
+_MODEL_LOCK = threading.Lock()
+_MODEL = {"tried": False, "model": None, "error": None}
+
+
+def stability_model():
+    """The fitted weights, loaded once; None (with the reason in _MODEL["error"]) when the file is missing or malformed."""
+    if _MODEL["tried"]:
+        return _MODEL["model"]
+    with _MODEL_LOCK:
+        if _MODEL["tried"]:
+            return _MODEL["model"]
+        _MODEL["tried"] = True
+        try:
+            m = json.load(open(STABILITY_MODEL_PATH))
+            n = len(m["feature_names"])
+            for key in ("mu", "sd", "beta"):
+                if len(m[key]) != n:
+                    raise ValueError(f"{key} has {len(m[key])} values for {n} features")
+            float(m["intercept"])
+            m["cv_spearman_cluster_folds"], m["cv_ci95_cluster_folds"], m["dataset"]
+            _MODEL["model"] = m
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            _MODEL["error"] = f"stability model unavailable ({type(exc).__name__}: {exc})"
+    return _MODEL["model"]
+
+
+def fitted_prediction(metrics, diagnostics):
+    """Predicted ddG on the S669 convention (negative = destabilizing, higher = more stabilizing), or None.
+
+    None, never a guess, when the model file is missing or when ESM-2 gave no score: the model was fit with that
+    feature present, so filling it with zero would be an invented number."""
+    model = stability_model()
+    if model is None or metrics.get("esm_llr") is None:
+        return None
+    row = {
+        "ddG_kcal_mol": metrics["ddG_kcal_mol"], "predicted_dTm_C": metrics["predicted_dTm_C"],
+        "salt_bridge_delta": metrics["salt_bridge_delta"], "solubility_score": metrics["solubility_score"],
+        "blosum62_score": metrics["blosum62_score"],
+        "ss_compatible": 1.0 if metrics["secondary_structure_compatible"] else 0.0,
+        "rsa": diagnostics["rsa"] or 0.0, "neighbor_count": diagnostics["neighbor_count"],
+        "delta_vol_A3": diagnostics["delta_vol_A3"], "esm_llr": metrics["esm_llr"],
+    }
+    x = np.array([float(row[name]) for name in model["feature_names"]])
+    z = (x - np.array(model["mu"])) / np.array(model["sd"])
+    return round(float(z @ np.array(model["beta"]) + model["intercept"]), 2)
+
+
+def prediction_model_info():
+    """What a reader needs to judge a predicted ddG: how it was made and how well it did out of sample."""
+    m = stability_model()
+    if m is None:
+        return None
+    return {
+        "name": "linear geometry + ESM-2",
+        "dataset": m["dataset"],
+        "cv_spearman": m["cv_spearman_cluster_folds"],
+        "cv_ci95": m["cv_ci95_cluster_folds"],
+        "n_variants": m["n_variants"],
+        "convention": "negative = destabilizing; higher = more stabilizing",
+    }
 
 
 class StabilityBenchmarkEngine:
@@ -317,6 +390,18 @@ class StabilityBenchmarkEngine:
             "active_site_clearance_A": None if active_site_dist_A is None else round(float(active_site_dist_A), 1),
             "esm_llr": self.benchmark_esm(chain_id, res_num, wt_res3, mut_res3),
         }
+        diagnostics = {
+            "rsa": None if rsa is None else round(rsa, 2),
+            "neighbor_count": neighbors,
+            "delta_vol_A3": round(dv, 1),
+            "secondary_structure": evolution["secondary_structure"],
+            "conservative_swap": evolution["conservative_swap"],
+            "caution_flag": evolution["caution_flag"],
+            "beta_sheet_reward": evolution["beta_sheet_reward"],
+            "phi_deg": evolution["phi_deg"],
+            "psi_deg": evolution["psi_deg"],
+        }
+        predicted = fitted_prediction(metrics, diagnostics)
         return {
             "mutation": f"{wt_res3}{res_num}->{mut_res3}",
             "chain": chain_id,
@@ -324,16 +409,9 @@ class StabilityBenchmarkEngine:
             "wt_res3": wt_res3,
             "mut_res3": mut_res3,
             "metrics": metrics,
+            # Kept for saved runs and the Chance Line, which shows it is at chance. The ranking uses predicted_ddg_kcal_mol.
             "composite_score_100": composite_score(metrics),
-            "diagnostics": {
-                "rsa": None if rsa is None else round(rsa, 2),
-                "neighbor_count": neighbors,
-                "delta_vol_A3": round(dv, 1),
-                "secondary_structure": evolution["secondary_structure"],
-                "conservative_swap": evolution["conservative_swap"],
-                "caution_flag": evolution["caution_flag"],
-                "beta_sheet_reward": evolution["beta_sheet_reward"],
-                "phi_deg": evolution["phi_deg"],
-                "psi_deg": evolution["psi_deg"],
-            },
+            "predicted_ddg_kcal_mol": predicted,
+            "prediction_model": None if predicted is None else prediction_model_info(),
+            "diagnostics": diagnostics,
         }

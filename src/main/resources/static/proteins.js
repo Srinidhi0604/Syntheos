@@ -346,7 +346,7 @@ function fact(dl,k,v){if(v===''||v==null)return;dl.append(el('dt',null,k));const
 function renderFacts(){
   const root=$('facts');root.className='facts';root.replaceChildren();
   const d=state.details||{},dl=el('dl'),meta=state.modelMeta;
-  let kindText=state.kind==='fold'?'Predicted by ESMFold (not AlphaFold DB)':state.source==='af'||(state.kind==='uniprot'&&state.predicted)?'AlphaFold DB — predicted':state.source==='pdb'||state.kind==='pdb'?'RCSB PDB — experimental':'No structure';
+  let kindText=state.kind==='fold'?'Predicted by ESMFold2 (not AlphaFold DB)':state.source==='af'||(state.kind==='uniprot'&&state.predicted)?'AlphaFold DB — predicted':state.source==='pdb'||state.kind==='pdb'?'RCSB PDB — experimental':'No structure';
   const kind=el('span','kind'+(state.predicted?' predicted':''),kindText);
   root.append(kind);
   if(state.overlay.length)root.append(el('span','kind overlay','Wild-type reference with mutation overlay'));
@@ -375,8 +375,8 @@ function renderFacts(){
     }
     fact(dl,'Lab structures',(d.pdbIds||[]).length?`${d.pdbIds.length} in the Protein Data Bank`:'none');
   }else if(state.kind==='fold'){
-    fact(dl,'Length',`${d.fold.length} amino acids`);fact(dl,'Confidence',`${d.fold.meanConfidence.toFixed(1)} on average`);fact(dl,'Model','ESMFold v1 (Meta)');
-    fact(dl,'Fold source','ESM Atlas / ESMFold');
+    fact(dl,'Length',`${d.fold.length} amino acids`);fact(dl,'Confidence',`${d.fold.meanConfidence.toFixed(1)} on average`);fact(dl,'Model','ESMFold2 (Biohub)');
+    fact(dl,'Fold source','Biohub / ESMFold2');
   }
   if(state.source==='pdb'||state.kind==='pdb'){
     const p=state.kind==='pdb'?d.pdbInfo:state.pdbInfoCache;
@@ -432,7 +432,7 @@ function readout(i){
   const val=AF.valueOf(it);
   const conf=state.predicted&&val!=null&&val>0?` · pLDDT ${Number(val).toFixed(1)} (${bandOf(val).label.toLowerCase()})`:'';
   const position=it.sequenceIndex!=null?`sequence position ${it.sequenceIndex} (PDB residue ${it.resi})`:`residue ${it.resi}`;
-  const src=state.source==='af'?'AlphaFold DB predicted model':state.source==='fold'?'ESMFold predicted model':state.source==='pdb'?'RCSB PDB experimental structure':'';
+  const src=state.source==='af'?'AlphaFold DB predicted model':state.source==='fold'?'ESMFold2 predicted model':state.source==='pdb'?'RCSB PDB experimental structure':'';
   const marker=state.overlay.find(m=>matchesMarker(it,m));
   $('readout').textContent=`Residue ${position}${it.chain?' · chain '+it.chain:''} · ${it.letter}${conf}${src?' · '+src:''}${marker?` · ${marker.code} proposed marker (not structurally validated)`:''}`;
 }

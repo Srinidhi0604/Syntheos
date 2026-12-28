@@ -590,6 +590,30 @@ def run_gate(pdb_id, chain_id, variants, catalytic_sites):
     }
 
 
+def rank_scorecards(scorecards):
+    """Sorts in place, best first, and says what it sorted by.
+
+    The key is the fitted geometry + ESM-2 model's predicted ddG (higher = more stabilizing): it measures about
+    +0.33 against experiment, where the composite measures at chance (validation/RESULTS.md). A candidate with no
+    prediction (ESM-2 not installed, or the weights file missing) goes after every predicted one, ordered by the
+    composite among themselves, and the returned note says the composite was used so no one reads it as the model."""
+    predicted = [c for c in scorecards if c.get("predicted_ddg_kcal_mol") is not None]
+    if predicted:
+        scorecards.sort(key=lambda c: (c.get("predicted_ddg_kcal_mol") is not None,
+                                       c.get("predicted_ddg_kcal_mol") if c.get("predicted_ddg_kcal_mol") is not None else 0.0,
+                                       c["composite_score_100"]), reverse=True)
+    else:
+        scorecards.sort(key=lambda c: c["composite_score_100"], reverse=True)
+    if len(predicted) == len(scorecards) and predicted:
+        return {"basis": "fitted_model", "model": predicted[0].get("prediction_model"),
+                "note": "Ranked by the fitted geometry + ESM-2 model's predicted ddG, best (most stabilizing) first."}
+    if predicted:
+        return {"basis": "mixed", "model": predicted[0].get("prediction_model"),
+                "note": "Some candidates have no ESM-2 score and are ranked after the rest by the hand-weighted composite, which measures at chance."}
+    return {"basis": "composite_fallback", "model": None,
+            "note": "No fitted-model prediction was available (ESM-2 not installed or weights missing), so candidates are ordered by the hand-weighted composite, which measures at chance (Spearman -0.058 on S669). Treat the order as unranked."}
+
+
 def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True):
     started = time.perf_counter()
     ctx = InputProcessor.fetch_and_prepare(pdb_id, chain_id, goal, catalytic_sites)
@@ -709,7 +733,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
         card["functional_site_assessment"] = candidate.get("functional_site_assessment")
         scorecards.append(card)
 
-    scorecards.sort(key=lambda c: c["composite_score_100"], reverse=True)
+    ranking_basis = rank_scorecards(scorecards)
 
     verdicts = {"status": "unavailable", "reason": ai_error or "no passing candidates"}
     if use_judge and scorecards:
@@ -785,6 +809,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
             "rank": index,
             "mutation": card["mutation"],
             "composite_score_100": card["composite_score_100"],
+            "predicted_ddg_kcal_mol": card.get("predicted_ddg_kcal_mol"),
             "metrics": card["metrics"],
         }
         for index, card in enumerate(scorecards, start=1)
@@ -822,6 +847,7 @@ def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates
         "executive_recommendation": verdicts.get("executive_recommendation", ""),
         "judge": {k: v for k, v in verdicts.items() if k not in ("ranked_verdicts", "executive_recommendation", "ranked_candidates")},
         "scorecards": scorecards,
+        "ranking": ranking_basis,
         "ranked_candidates": ranked_candidates,
         "viewer": build_viewer_payload(ctx, evaluated, ranked_candidates),
         "evaluated": evaluated,

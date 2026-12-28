@@ -1,0 +1,67 @@
+{
+  "kind": "linear, standardised least squares, tiny ridge",
+  "target": "experimental ddG (S669 convention: negative = destabilizing; a higher prediction is more stabilizing)",
+  "feature_names": [
+    "ddG_kcal_mol",
+    "predicted_dTm_C",
+    "salt_bridge_delta",
+    "solubility_score",
+    "blosum62_score",
+    "ss_compatible",
+    "rsa",
+    "neighbor_count",
+    "delta_vol_A3",
+    "esm_llr"
+  ],
+  "mu": [
+    0.11001494768310903,
+    0.03134529147982063,
+    -0.08221225710014948,
+    75.82660687593423,
+    -0.5381165919282511,
+    0.9461883408071748,
+    0.25451420029895383,
+    10.980568011958146,
+    -24.731390134529164,
+    -4.647645739910314
+  ],
+  "sd": [
+    0.8126640571181455,
+    0.32344970993109856,
+    0.2905546622377939,
+    37.039022899311675,
+    1.544689551341519,
+    0.22564566144231657,
+    0.22558201460676475,
+    5.983628309739112,
+    48.30088216531812,
+    2.12471300622101
+  ],
+  "beta": [
+    0.10344019029832986,
+    -0.005005179470856741,
+    0.04087405586843189,
+    -0.220337349383823,
+    0.11880557940814222,
+    -0.01945671620634203,
+    0.1579253356059805,
+    -0.06673424461829017,
+    0.4048684120859687,
+    0.334419405494719
+  ],
+  "intercept": -0.9616846038863975,
+  "dataset": "S669 (Pancotti et al. 2022)",
+  "n_variants": 669,
+  "n_proteins": 94,
+  "n_dropped_no_esm": 0,
+  "cv_spearman_pdb_folds": 0.329,
+  "cv_spearman_cluster_folds": 0.352,
+  "cv_ci95_cluster_folds": [
+    0.184,
+    0.526
+  ],
+  "in_sample_spearman": 0.426,
+  "esm_model": "esm2_t12_35M_UR50D",
+  "fitted_utc": "2026-12-28T09:23:52Z",
+  "caveat": "Fitted on all of S669. A variant that is itself in S669 scores optimistically; the cross-validated figures are the out-of-sample estimate."
+}

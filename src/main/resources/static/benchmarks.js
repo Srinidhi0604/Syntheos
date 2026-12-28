@@ -460,12 +460,14 @@ function renderTable(run){
   const body=$('candBody');body.replaceChildren();
   const cards=run.scorecards||[];
   $('candEmpty').hidden=cards.length>0;
+  if(run.ranking&&run.ranking.note)$('rankingNote').textContent=run.ranking.note+' Composite is a reported number and ranks at Spearman \u22120.058 on S669, no better than chance.';
   cards.forEach((card,index)=>{
     const m=card.metrics||{};
     const row=el('tr',index===0?'top':null);
     const cells=[
       [String(index+1),''],
       [card.mutation,'mut'],
+      [fmt(card.predicted_ddg_kcal_mol,'num'),card.predicted_ddg_kcal_mol==null?'':(card.predicted_ddg_kcal_mol>=0?'good':'bad')],
       [fmt(m.composite_score_100!==undefined?m.composite_score_100:card.composite_score_100,'n'),''],
       [fmt(m.ddG_kcal_mol,'num'),m.ddG_kcal_mol<=0?'good':'bad'],
       [fmt(m.predicted_dTm_C,'num'),m.predicted_dTm_C>0?'good':(m.predicted_dTm_C<0?'bad':'')],

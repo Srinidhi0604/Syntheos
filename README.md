@@ -170,7 +170,7 @@ That is the target. This table is what the target needs against what the code do
 | Propose a structure by drawing it | **Built** | Editable blocks with explicit N-to-C links, imported ranges and an optional ink reader |
 | Does it already exist in AlphaFold DB or the PDB? | **Built** | Live UniProt entry, AlphaFold mean pLDDT, PDB cross-references and the title, method and resolution of a named PDB entry |
 | Compare the proposed fold with the solved one | **Partly built** | Counts the `HELIX` and `SHEET` records in the real structure file and sets them against your drawn counts. There is no alignment and no per-residue correspondence |
-| Fold the proposed sequence de novo | **Unavailable upstream** | The public ESMFold endpoint this app folds with was retired; see [the fold step](#why-the-fold-step-is-unavailable) |
+| Fold the proposed sequence de novo | **Needs a Biohub key** | Folds with ESMFold2 through the Biohub API when `BIOHUB_API_KEY` is set; see [the fold step](#why-the-fold-step-needs-a-key) |
 | Effect of a proposed change | **Built, human proteins only** | AlphaMissense verdict, class and local AlphaFold confidence through `MutationService`. This is disease risk, not benefit and not stability |
 | Thermal stability (ΔTm proxy), ΔΔG proxy, salt bridges, aggregation | **Exists, not wired in** | The Python [stability benchmark suite](#stability-benchmarks) computes all of these. The Workpad links to it; it does not call it for you |
 | Active-site safety of a change | **Exists, not wired in** | Same suite: the 3D geometry gate (active-site clearance above 6.0 Å, steric clash check, disulfide protection) |
@@ -219,7 +219,7 @@ The legacy ink reader assigns its own confidence. Its reading order — left to 
 | **Sketch against the solved structure** | done / unavailable | Counts `HELIX` and `SHEET` records in the real structure file of the PDB id or accession you named, and says whether your sketch is simpler, richer or the same size. Secondary structure is never inferred from coordinates; for an AlphaFold model, which carries no such records, the step says so and points you at DSSP |
 | **Known structure** (one per id, up to 5) | done / unavailable | Live UniProt: name, gene, organism, length, AlphaFold mean pLDDT, PDB cross-references. For a PDB id: title, method, resolution |
 | **Variant effect (AlphaMissense)** | done / unavailable | `MutationService.check`: verdict, reasons and caveats. Needs both an accession and a variant such as `L99A`. Up to 5 × 5 |
-| **Predicted fold (ESMFold)** | unavailable | See [below](#why-the-fold-step-is-unavailable). It reports the real reason and no confidence number |
+| **Predicted fold (ESMFold2)** | done with a key, otherwise unavailable | See [below](#why-the-fold-step-needs-a-key). Without a key it says so and reports no confidence number |
 | **Benchmark the design** | manual | Link to `/app/benchmarks`. Labelled "next step, not a result" |
 | **Plan the wet-lab work** | manual | Links to all five Protein Lab stages. Same label |
 | **Test the hypothesis** | manual | Opens the research agent in Deep mode with your hypothesis as the question |
@@ -238,11 +238,11 @@ Worked example, checked against primary sources: ubiquitin's 76-residue sequence
 | 20 or more IUPAC letters across lines, FASTA header allowed | Sequence |
 | A sentence with "hypothesis", `if … then`, "because", "stabilise", "increases", `→` | Hypothesis, offered to the research agent |
 
-### Why the fold step is unavailable
+### Why the fold step needs a key
 
-`FoldService` folds a pasted sequence through `https://api.esmatlas.com/foldSequence/v1/pdb/`. **That endpoint is retired and now answers HTTP 410.** It was replaced by ESMFold2, which needs a [Biohub](https://docs.biohub.ai/api/protein/models/fold) API key and answers with JSON that carries coordinates and a `plddt` array of undocumented scale instead of a PDB file.
+`FoldService` folds a pasted sequence with ESMFold2 through the Biohub API (`POST https://biohub.ai/api/v1/fold`, model `esmfold2.1-fast`, `include_pdb: true`). It needs a [Biohub](https://docs.biohub.ai/api/protein/models/fold) API key in `BIOHUB_API_KEY` (put it in a gitignored `.env`; compose passes it to `core`). The older public endpoint (`api.esmatlas.com`) was retired and answers HTTP 410.
 
-It was left unported on purpose. Writing a PDB from raw `N×37×3` coordinates means guessing atom ordering, and showing a confidence from an undocumented scale means printing a number nobody can check. The Workpad's fold step therefore reports the outage and no number, and the checklist runs it after the steps that do answer, beside the "next step, not a result" cards, rather than in the middle of the live results. This breakage predates the Workpad and affects `/app/proteins` sequence folding too.
+With no key the Workpad's fold step says so and reports no number, and `POST /api/structures/fold` answers 503 with the same reason. Nothing is sent anywhere without a key. The confidence is the mean of the B-factor column, which ESMFold2 documents as 0-100. The checklist still runs the fold after the steps that answer.
 
 ### OCR
 
@@ -485,7 +485,7 @@ All paths are under `src/main/java/dev/litreview/`.
 | `service/BibService`, `HttpClients` | BibTeX handling, shared HTTP client |
 | `service/ProteinSources`, `service/WebProteinSources` | Where protein facts come from: search, entry details, PDB facts and model files. The interface is the seam; the web adapter talks to UniProt, AlphaFold DB and RCSB, and tests use an in-memory adapter |
 | `service/StructureService` | Resolves a name, PDB ID or UniProt accession to a structure, with a file cache |
-| `service/FoldService` | Folds a pasted sequence with ESMFold (one at a time, confidence rescaled to 0-100) |
+| `service/FoldService` | Folds a pasted sequence with ESMFold2 via Biohub (one at a time, needs `BIOHUB_API_KEY`, confidence 0-100) |
 | `service/VariantNotation` | Reads how people write an amino-acid change (`R175H`, `p.R175H`, `Arg175His`), typed or found in paper text |
 | `service/MutationService` | The fixed rules: AlphaMissense score, class, how many substitutions at the position are harmful, and AlphaFold's local confidence give a verdict (Passed, Flagged, Rejected) with written reasons |
 | `service/MutationEvidence` | Finds changes of one protein in the library and saved sessions, and sets each paper's reading (keyword rules) against the prediction. A pin needs a word-for-word quote, a paper that names the protein, and the right amino acid at that position |
@@ -660,7 +660,7 @@ Compose imports workspace.json once and saves subsequent changes in workspace.js
 | `GET /api/mutations/{accession}/evidence[?search=R175H]` | What papers in the library and saved sessions say about changes of this protein, as pins with quotes. `search` also runs a live literature search for that change first (slow) |
 | `POST /api/mutations/{accession}/propose` | Body `{"goal": "..."}`. The AI proposes, fixed rules judge, up to two rounds. 503 with a message when no model is configured |
 | `POST /search/history/remove`, `POST /search/history/clear` | Forget one past paper search or all of them |
-| `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 400 standard amino acids, FASTA header allowed). Sends the sequence to the ESM Atlas (ESMFold) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
+| `POST /api/structures/fold` | Body `{"sequence": "..."}` (10 to 768 standard amino acids, FASTA header allowed). Sends the sequence to Biohub (ESMFold2) and returns `{pdb, length, meanConfidence}` with confidence on a 0-100 scale. 503 when no `BIOHUB_API_KEY` is set. One fold at a time (429 when busy), 90 s limit. Nothing is stored here |
 | `GET /api/structures/resolve?q=` | Protein name, PDB ID or UniProt accession to a structure: 200, 404 (none available), 400 (bad input) or 503 (lookup timed out) |
 | `POST /api/workpad/ocr` | Reads handwriting off a Workpad drawing. Body `{"image":"data:image/png;base64,…","mode":"text\|figure"}`, at most 8 MB. 200 with `configured:false` and the reason when no OCR server is set, 200 with the text on success, 400 for a bad image, 502 when the OCR server fails. See [Workpad](#workpad) |
 | `POST /api/workpad/structure` | Analyzes a structure drawn on the Workpad. Body `{"sequence","topology","elements","proteins","variants","hypothesis"}`, all optional. Always 200 with a step list; each step reports `done`, `unavailable` or `manual` with its own evidence. See [Workpad](#workpad) |
@@ -762,7 +762,7 @@ Scope limits:
 - AI output needs human review.
 - **Mutation check:** AlphaMissense predicts disease risk, not stability or improved function, and exists for human proteins only. Local AlphaFold confidence below 50 is reported as a limit. Paper readings come from keyword rules, so a sentence can be misread; the quote is always shown. Changes in papers are matched to the protein by name and by the amino acid at the position, so a different numbering (an isoform, a mature protein) can leave a mention unmatched.
 - **Paper searches** are remembered from 12 December 2026 onward (100 at most). Earlier ones were never saved, only counted.
-- **Sequence folding is unavailable.** The public ESMFold endpoint `FoldService` calls (`api.esmatlas.com`) has been retired and answers HTTP 410. Its replacement needs a Biohub API key and returns coordinates rather than a PDB file, so it was not ported: see [why the fold step is unavailable](#why-the-fold-step-is-unavailable). This affects both the Workpad's fold step and folding a pasted sequence on `/app/proteins`.
+- **Sequence folding needs a key.** `FoldService` calls ESMFold2 on Biohub and needs `BIOHUB_API_KEY`; without one both the Workpad's fold step and folding a pasted sequence on `/app/proteins` report that and fold nothing. See [why the fold step needs a key](#why-the-fold-step-needs-a-key).
 - **Workpad:** OCR needs a separate GPU server and its handwriting accuracy is unproven here; the stroke reader works one stroke at a time, so a multi-stroke helix counts several times and a cylinder reads as a domain; the topology string is reading order, not connectivity; and the sketch-versus-structure step compares counts of `HELIX` and `SHEET` records, which is not a fold comparison. Thermal stability, active-site and aggregation numbers come from the Python benchmark service, which the Workpad links to rather than calling. Full list under [Workpad limits](#limits).
 
 ## Troubleshooting
@@ -786,7 +786,7 @@ Scope limits:
 | Workpad OCR returns 400 | The drawing was not a `data:image/png` or `data:image/jpeg` base64 URI, was empty, or was over 8 MB |
 | The OCR sidecar answers 503 | No CUDA device. DeepSeek-OCR needs an NVIDIA GPU |
 | Workpad reads your helix as a domain | It was drawn as a closed cylinder or rectangle. Draw it as a coil, or label it with the text tool |
-| Workpad fold step says the endpoint is retired | Upstream outage, not a configuration problem: see [why the fold step is unavailable](#why-the-fold-step-is-unavailable) |
+| Workpad fold step says no Biohub key is set | Put `BIOHUB_API_KEY=...` in `.env` and restart: see [why the fold step needs a key](#why-the-fold-step-needs-a-key) |
 | "Sketch against the solved structure" is unavailable | Either you named no PDB id or accession, or the file is an AlphaFold model, which carries no `HELIX`/`SHEET` records |
 
 ## Related documents

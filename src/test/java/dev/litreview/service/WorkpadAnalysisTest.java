@@ -27,7 +27,7 @@ class WorkpadAnalysisTest {
     }
     @Test void reportsTheRealMeanPlddtFromTheFoldService(){
         String pdb="ATOM      1  CA  MET A   1      11.000  11.000  11.000  1.00  0.90           C\nATOM      2  CA  LYS A   2      12.000  12.000  12.000  1.00  0.70           C\n";
-        var folds=new FoldService((url,body)->pdb);
+        var folds=new FoldService((url,body)->"{\"pdb\":"+new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(pdb)+"}");
         var steps=folds==null?null:new WorkpadAnalysis(folds,null,null).analyze(new WorkpadAnalysis.Proposal(SEQ,null,null,null,null,null));
         var s=step(steps,"fold");
         assertEquals(WorkpadAnalysis.DONE,s.status());
@@ -40,7 +40,7 @@ class WorkpadAnalysisTest {
         assertEquals(WorkpadAnalysis.UNAVAILABLE,s.status());
         assertTrue(s.detail().startsWith("No prediction, and no confidence to report:"),s.detail());
         assertFalse(s.detail().matches(".*\\d+\\.\\d+.*"),"no confidence may be invented: "+s.detail());
-        assertTrue(s.evidence().contains("ESMFold2")&&s.evidence().contains("HTTP 410"),s.evidence());// the real reason, not a deployment gap
+        assertTrue(s.evidence().contains("ESMFold2")&&s.evidence().contains("BIOHUB_API_KEY"),s.evidence());
         assertEquals("https://docs.biohub.ai/api/protein/models/fold",s.links().get(0).href());
     }
     @Test void echoesTheDrawnTopologyAsTheResearchersOwn(){

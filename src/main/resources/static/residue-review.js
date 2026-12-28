@@ -296,7 +296,7 @@ window.ResidueReview=(()=>{
     const c=active={key,protein,model,chain,letter,residue,confidence,source:s.source,positions,end,accession:s.accession};
     $('searchTools').hidden=true;$('inspect').hidden=false;$('inspect').parentNode.scrollTop=0;
     $('dismissReview').onclick=dismiss;
-    $('modelRef').textContent=({af:'Predicted',pdb:'PDB',fold:'ESMFold'})[s.source]+' / '+(model||'Temporary model');
+    $('modelRef').textContent=({af:'Predicted',pdb:'PDB',fold:'ESMFold2'})[s.source]+' / '+(model||'Temporary model');
     $('siteName').textContent=letter+residue+(end?'–'+range.at(-1).letter+end:'')+' · Chain '+(chain||'—');
     $('siteMetric').textContent=confidence||'Structure numbering';
     const d=drafts.get(key)||{};

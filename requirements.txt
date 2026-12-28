@@ -6,3 +6,5 @@ requests>=2.31,<3
 numpy>=1.26,<3
 anthropic>=1,<2
 google-genai>=1,<2
+torch>=2.2,<3  # CPU wheels; ESM-2 scoring (esm_scorer.py)
+fair-esm>=2.0,<3

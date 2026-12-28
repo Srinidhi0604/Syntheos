@@ -129,10 +129,10 @@ public class StructureCheck {
         var clean = FoldService.class.getDeclaredMethod("cleanSequence", String.class);
         clean.setAccessible(true);
         require("GIVEQCCTSICSLYQLENYCN".equals(clean.invoke(null, ">sp|P01308 insulin\ngiveqcctsi\n  CSLYQLENYCN 21\n")), "Sequence cleaning drops FASTA header, spaces and digits and uppercases");
-        for (String bad : new String[] {"", "ACDEF", "ACDEFGHIKX", "A".repeat(401), "ACDEFGHIKL\u00e9", null}) {
+        for (String bad : new String[] {"", "ACDEF", "ACDEFGHIKX", "A".repeat(769), "ACDEFGHIKL\u00e9", null}) {
             try { clean.invoke(null, bad); require(false, "Bad sequence rejected: " + bad); } catch (java.lang.reflect.InvocationTargetException e) { require(e.getCause() instanceof IllegalArgumentException, "Sequence rule is an IllegalArgumentException"); }
         }
-        require("A".repeat(400).equals(clean.invoke(null, "A".repeat(400))) && "ACDEFGHIKL".equals(clean.invoke(null, "ACDEFGHIKL")), "Sequence limits are 10 to 400");
+        require("A".repeat(768).equals(clean.invoke(null, "A".repeat(768))) && "ACDEFGHIKL".equals(clean.invoke(null, "ACDEFGHIKL")), "Sequence limits are 10 to 768 (the Biohub fold limit)");
 
         String esm = "HEADER\nATOM      1  N   GLY A   1      -6.128   3.072   2.553  1.00  0.81           N  \nATOM      2  CA  GLY A   1      -6.126   1.665   2.923  1.00  0.82           C  \nATOM      3  CA  ILE A   2      -3.000   1.000   2.000  1.00  0.90           C  \nEND\n";
         var scale = FoldService.class.getDeclaredMethod("scaleConfidence", String.class, int.class);
@@ -142,13 +142,16 @@ public class StructureCheck {
         String af100 = esm.replace(" 0.81 ", "81.00 ").replace(" 0.82 ", "82.00 ").replace(" 0.90 ", "90.00 ");
         require(((FoldService.Fold) scale.invoke(null, af100, 2)).meanConfidence() == 86.0, "Values already on a 0-100 scale are left alone");
 
-        var folder = new FoldService((url, body) -> url.contains("esmatlas") && body.equals("GIVEQCCTSICSLYQLENYCN") ? esm : null);
+        String envelope = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(java.util.Map.of("model", "esmfold2.1-fast", "pdb", esm));
+        var folder = new FoldService((url, body) -> url.equals("https://biohub.ai/api/v1/fold") && body.contains("\"sequence\":\"GIVEQCCTSICSLYQLENYCN\"") && body.contains("\"include_pdb\":true") ? envelope : null);
         require(folder.fold("giveqcctsicslyqlenycn").meanConfidence() == 86.0, "Fold sends the cleaned sequence and returns the rescaled structure");
         try { new FoldService((url, body) -> null).fold("GIVEQCCTSICSLYQLENYCN"); require(false, "An empty answer is not a structure"); } catch (ProteinSources.Unavailable expected) { }
+        try { new FoldService((url, body) -> "{\"pdb\":null}").fold("GIVEQCCTSICSLYQLENYCN"); require(false, "An answer with no pdb is not a structure"); } catch (ProteinSources.Unavailable expected) { }
+        try { new FoldService((url, body) -> envelope, "  ").fold("GIVEQCCTSICSLYQLENYCN"); require(false, "No key means no fold, and nothing is sent"); } catch (FoldService.NoKey expected) { }
         try { new FoldService((url, body) -> { throw new IllegalStateException("down"); }).fold("GIVEQCCTSICSLYQLENYCN"); require(false, "A failing service is Unavailable"); } catch (ProteinSources.Unavailable expected) { }
         var busy = new java.util.concurrent.atomic.AtomicBoolean();
         var gate = new java.util.concurrent.CountDownLatch(1);
-        var one = new FoldService((url, body) -> { busy.set(true); try { gate.await(); } catch (InterruptedException e) { } return esm; });
+        var one = new FoldService((url, body) -> { busy.set(true); try { gate.await(); } catch (InterruptedException e) { } return envelope; });
         var first = java.util.concurrent.CompletableFuture.supplyAsync(() -> one.fold("GIVEQCCTSICSLYQLENYCN"));
         while (!busy.get()) Thread.sleep(10);
         try { one.fold("GIVEQCCTSICSLYQLENYCN"); require(false, "Only one fold at a time"); } catch (FoldService.Busy expected) { }
