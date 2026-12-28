@@ -1,6 +1,7 @@
 import json
 import os
 import random
+import re
 import tempfile
 import time
 import uuid
@@ -524,6 +525,69 @@ def _run_behavioral_pipeline(ctx, passing, scorecards, limit=5):
                 "reason": str(exc),
             })
     return behavioral
+
+
+MAX_GATE_VARIANTS = 10
+
+
+def run_gate(pdb_id, chain_id, variants, catalytic_sites):
+    """The geometry gate and the measured features for variants the caller already chose: no model, no API key, no invented mutations.
+
+    It returns measurements, never a verdict about stability and never `composite_score_100`: validation/RESULTS.md measured that composite
+    at Spearman -0.058 against ddG, inside the noise band around chance. The proxy scores (ddG, dTm, salt bridge, solubility) are left out
+    for the same reason, so what comes back is distances, burial, packing, volume change and the ESM log-likelihood ratio when it is installed.
+    A variant that cannot be checked says why in `error` and does not stop the others.
+    """
+    from Bio.Data.IUPACData import protein_letters_1to3, protein_letters_3to1
+
+    started = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    ctx = InputProcessor.fetch_and_prepare(pdb_id, chain_id, "", catalytic_sites)
+    physics = LocalPhysicsEngine(ctx["pdb_file"])
+    engine = StabilityBenchmarkEngine(ctx["pdb_file"])
+    chain = physics.model[ctx["chain_id"]]
+    results = []
+    for written in variants[:MAX_GATE_VARIANTS]:
+        entry = {"variant": written, "status": "ERROR", "reasons": [], "gate": None, "measured": None, "error": None}
+        results.append(entry)
+        parts = re.fullmatch(r"([A-Za-z])(\d{1,5})([A-Za-z])", written.strip())
+        if not parts:
+            entry["error"] = "Write the change as one letter, a number and one letter, for example L99A."
+            continue
+        wild, number, mutant = parts.group(1).upper(), int(parts.group(2)), parts.group(3).upper()
+        if wild not in protein_letters_1to3 or mutant not in protein_letters_1to3:
+            entry["error"] = "Both letters must be standard amino acids."
+            continue
+        entry["variant"] = f"{wild}{number}{mutant}"
+        if number not in chain:
+            entry["error"] = f"Residue {number} is not observed in chain {ctx['chain_id']} of {ctx['pdb_id']}."
+            continue
+        found = protein_letters_3to1.get(chain[number].get_resname().title())
+        if found != wild:
+            # A numbering mismatch would check the wrong residue, so it is refused instead of evaluated.
+            entry["error"] = f"Chain {ctx['chain_id']} has {found or chain[number].get_resname()} at {number} in {ctx['pdb_id']}, not {wild}."
+            continue
+        mut3 = protein_letters_1to3[mutant].upper()
+        try:
+            contacts = engine.interface_contacts(ctx["chain_id"], number)
+        except Exception:
+            contacts = None
+        try:
+            gate = physics.evaluate(ctx["chain_id"], number, mut3, ctx["catalytic_sites"], contacts)
+            card = engine.score(ctx["chain_id"], number, mut3, gate["metrics"].get("active_site_dist_A"))
+        except Exception as exc:
+            entry["error"] = f"{type(exc).__name__}: {exc}"
+            continue
+        entry["status"] = gate["status"]
+        entry["reasons"] = gate["reasons"]
+        entry["gate"] = {**gate["metrics"], "interface_contacts": contacts}
+        diagnostics = card["diagnostics"]
+        entry["measured"] = {"rsa": diagnostics["rsa"], "neighbor_count": diagnostics["neighbor_count"],
+                             "delta_vol_A3": diagnostics["delta_vol_A3"], "esm_llr": card["metrics"]["esm_llr"]}
+    return {
+        "pdb_id": ctx["pdb_id"], "chain_id": ctx["chain_id"], "protected_sites": ctx["catalytic_sites"],
+        "sites_absent": ctx["sites_absent"], "clearance_A": ACTIVE_SITE_CLEARANCE_A,
+        "source": {"url": RCSB_URL.format(pdb_id=ctx["pdb_id"]), "retrieved": started}, "results": results,
+    }
 
 
 def run_design(pdb_id, chain_id, goal, catalytic_sites, rounds=3, min_candidates=4, use_judge=True):

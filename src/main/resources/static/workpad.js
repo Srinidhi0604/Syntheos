@@ -380,6 +380,51 @@ async function runFullAnalysis(){
 }
 $('runFullBtn').addEventListener('click',()=>{runFullAnalysis().catch(()=>$('steps').replaceChildren(el('p','error','The full analysis could not be completed.')))});
 
+/* ---------- hypothesis dossier: one click, four steps, one saved page (side-car of the full analysis; it shares nothing but the draft) ---------- */
+async function buildDossier(){
+  const host=$('dossierOut'),btn=$('runDossierBtn'),text=$('recText').value,found=st.found&&st.found.ids.length?st.found:detect(text);
+  const counts=(st.shapes&&st.shapes.counts)||{};
+  const body={
+    topology:(st.shapes&&(st.shapes.topologyPlain||st.shapes.topology))||'',
+    elements:{helix:counts.helix||0,strand:counts.strand||0,loop:counts.loop||0,domain:counts.domain||0},
+    proteins:found.ids.map(i=>i.key),variants:found.variants.map(v=>v.short),hypothesis:st.topology.claim,
+    sequence:st.sequence||findSequence(text)||'',
+    // A site pin labelled with a residue number (for example Glu35) is a protected site for the gate; without one the gate cannot test the active site.
+    protectedSites:[...new Set(st.topology.nodes.filter(n=>n.kind==='pin').flatMap(n=>[...String(n.label||'').matchAll(/\d{1,5}/g)].map(m=>+m[0])))]
+  };
+  const NAMES=['Hypothesis captured','Geometry gate','Measured benchmarks','Literature check'];
+  btn.disabled=true;
+  const status=el('p','empty loading','Step 1 of 4: '+NAMES[0]+'\u2026'),list=el('ol','wp-step-list');
+  host.replaceChildren(status,list);
+  let count=0,saved=null;
+  try{
+    const response=await fetch('/api/dossier',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!response.ok)throw Error();
+    const reader=response.body.pipeThrough(new TextDecoderStream()).getReader();
+    let pending='';
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      const lines=(pending+value).split('\n');pending=lines.pop();
+      for(const line of lines){
+        if(!line.trim())continue;
+        const msg=JSON.parse(line);
+        if(msg.dossier!==undefined){saved=msg;continue}
+        const card=el('li','wp-step status-'+msg.status);
+        card.append(el('strong',null,++count+'. '+msg.title+' \u00b7 '+(msg.status==='done'?'answered':'not available')),el('p',null,msg.evidenceLine));
+        if(msg.source)card.append(el('p','meta','Source: '+msg.source.label));
+        list.append(card);
+        status.textContent=count<4?'Step '+(count+1)+' of 4: '+NAMES[count]+'\u2026':'Saving the dossier\u2026';
+      }
+    }
+  }catch{status.textContent='The dossier run was interrupted after '+count+' of 4 steps.'}
+  finally{
+    btn.disabled=false;status.classList.remove('loading');
+    if(saved&&saved.dossier){status.textContent=count+' of 4 steps finished and saved.';host.append(link('/app/dossier?id='+encodeURIComponent(saved.dossier),'Open the saved dossier','btn primary'))}
+    else if(saved)status.textContent=saved.error||'The dossier could not be saved.';
+  }
+}
+$('runDossierBtn').addEventListener('click',()=>{buildDossier().catch(()=>$('dossierOut').replaceChildren(el('p','error','The dossier could not be built.')))});
+
 /* ---------- small DOM helpers ---------- */
 const el=Shell.el;
 function link(href,text,cls,ext){const a=el('a',cls||'btn',text);a.href=href;if(ext){a.target='_blank';a.rel='noopener'}return a}

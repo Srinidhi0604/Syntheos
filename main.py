@@ -8,7 +8,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from pipeline import run_design
+from pipeline import run_design, run_gate
 from request_ids import CHAIN_ID_PATTERN, PDB_ID_PATTERN
 
 RUNS_DIR = os.path.join("data", "design-runs")
@@ -35,6 +35,15 @@ class DesignRequest(BaseModel):
     protected_sites: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=200)
     rounds: int = Field(3, ge=1, le=10)
     use_judge: bool = True
+
+
+class GateRequest(BaseModel):
+    """Variants the caller already chose, checked against one chain. The ids are held to the same shapes as DesignRequest, and the
+    list is capped, so a request cannot become an unbounded number of structure evaluations."""
+    pdb_id: str = Field(pattern=PDB_ID_PATTERN)
+    chain_id: str = Field("A", pattern=CHAIN_ID_PATTERN)
+    variants: list[Annotated[str, Field(min_length=3, max_length=10)]] = Field(min_length=1, max_length=10)
+    protected_sites: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list, max_length=200)
 
 
 def _run_path(run_id):
@@ -100,6 +109,17 @@ def create_design(request: DesignRequest):
         "candidate_analyses": run.get("candidate_analyses", []),
         "aggregate_metrics": run.get("aggregate_metrics"),
     }
+
+
+@app.post("/api/v1/gate")
+def check_gate(request: GateRequest):
+    """Deterministic: no model, no API key. A bad chain or id is the caller's 422; an unreachable structure source is a 502."""
+    try:
+        return run_gate(request.pdb_id, request.chain_id, request.variants, request.protected_sites)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
 
 
 def recorded_rounds(run):

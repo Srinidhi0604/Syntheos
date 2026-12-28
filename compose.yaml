@@ -29,6 +29,7 @@ services:
     environment:
       SYNTHEOS_WORKSPACE_DB: "true"
       SYNTHEOS_BENCHMARK_API: /
+      SYNTHEOS_WORKER_URL: http://worker:8000
       SYNTHEOS_PROVIDER: ${SYNTHEOS_PROVIDER:-agnes}
       AGNES_API_KEY: ${AGNES_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

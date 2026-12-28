@@ -1,0 +1,16 @@
+<!doctype html><html lang="en" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hypothesis Dossier · Syntheos</title>
+<script src="/theme.js"></script><link rel="stylesheet" href="/app.css?v=3"><link rel="stylesheet" href="/dossier.css?v=1"><script src="/shell.js"></script><script src="/dossier-logic.js" defer></script><script src="/dossier.js" defer></script></head>
+<body th:with="nav='dossier'" data-section="dossier">
+<aside th:replace="~{fragments/app-sidebar :: sidebar}"></aside>
+<div class="app-main dos-app">
+<header class="app-head"><h1>Hypothesis Dossier</h1>
+<div class="actions"><button type="button" class="btn" id="dosPrint" hidden>Print or save as PDF</button><a class="btn" id="dosJson" hidden download>Download JSON</a></div></header>
+<main class="dos-main">
+<div class="dos-width">
+<p class="dos-lede">One line of evidence per step, each with the source it came from. There is no combined score and no rank: the lines are meant to be read side by side.</p>
+<p class="hint" id="dosNote" role="status">Loading…</p>
+<div id="dosOut"></div>
+</div>
+</main>
+</div>
+</body></html>

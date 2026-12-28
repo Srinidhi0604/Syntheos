@@ -1,0 +1,34 @@
+/* Hypothesis Dossier. Plain CSS so the page prints cleanly: @media print drops the chrome and keeps every line and source. */
+.dos-app{--dos-edge:light-dark(#dae7e0,var(--line));--dos-ok:light-dark(#086457,var(--accent))}
+.dos-main{padding:20px 26px 64px}
+.dos-width{max-width:900px;margin:auto}
+.dos-app :is(h2,h3,p,ol){margin:0}
+.dos-lede{font-size:16px;line-height:1.6;max-width:68ch;margin-bottom:6px}
+.dos-app .hint{font-size:13px;color:var(--muted);line-height:1.55}
+.dos-meta{margin:12px 0 4px;font-size:13px;color:var(--muted)}
+.dos-steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:dos}
+.dos-step{border:1px solid var(--dos-edge);border-left:4px solid var(--muted);border-radius:14px;background:var(--surface);padding:16px 18px;counter-increment:dos;break-inside:avoid}
+.dos-step.done{border-left-color:var(--dos-ok)}
+.dos-step.pending{opacity:.55}
+.dos-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.dos-head h2{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.dos-head h2::before{content:counter(dos) ". ";color:var(--muted);font-weight:500}
+.dos-chip{font-size:11px;font-weight:500;padding:1px 8px;border-radius:6px;background:var(--raised);color:var(--ink-2)}
+.dos-step.done .dos-chip{background:var(--ok-soft);color:var(--ok)}
+.dos-time{margin-left:auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dos-line{margin-top:8px;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.dos-src{margin-top:8px;font-size:13px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.dos-src b{font-weight:500;color:var(--ink-2)}
+.dos-src a{color:var(--accent)}
+.dos-quote{margin:8px 0 0;padding:0 0 0 10px;border-left:2px solid var(--dos-edge);font-size:13px;line-height:1.5;color:var(--ink-2)}
+.dos-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.dos-list a{display:block;padding:12px 14px;border:1px solid var(--dos-edge);border-radius:12px;background:var(--surface);color:var(--ink);text-decoration:none}
+.dos-list a:hover{border-color:var(--accent)}
+.dos-list small{display:block;color:var(--muted);margin-top:2px}
+@media print{
+  .side,.app-head .actions,#dosNote{display:none!important}
+  .app-main{margin:0!important;padding:0!important}
+  .dos-main{padding:0}
+  .dos-step{border:1px solid #999;border-left-width:4px;background:#fff;color:#000}
+  .dos-src a::after{content:" (" attr(href) ")";font-size:11px}
+}
