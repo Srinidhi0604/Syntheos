@@ -136,3 +136,23 @@ test('the behavioral cards name the model that answered each stage',()=>{
   assert.ok(/answered_by/.test(read('src/main/resources/static/benchmarks.js')),'the page shows answered_by');
   assert.ok(/answered_by/.test(read('compute_benchmark_pipeline.py')),'the service records it');
 });
+
+test('every architecture workflow has a tab, and its connectors start at an earlier card',()=>{
+  // architecture.js reads depth in page order: a missing or later parent stops every diagram from drawing.
+  const page=read('src/main/resources/templates/architecture.html');
+  const tabs=[...page.matchAll(/role="tab" id="t-([^"]+)" aria-controls="f-\1"/g)].map(m=>m[1]);
+  const panes=page.split(/<div class="arch-pane(?=[ "])/).slice(1);
+  assert.deepEqual(panes.map(p=>p.match(/id="f-([^"]+)"/)[1]),tabs);
+  for(const pane of panes){
+    const seen=new Set();
+    for(const [,kind,id,rest] of pane.matchAll(/<li class="arch-card (\w+)" id="([^"]+)"([^\n]*)/g)){
+      const parents=(rest.match(/data-from="([^"]+)"/)?.[1]||'').split(' ').filter(Boolean);
+      assert.equal(parents.length===0,seen.size===0,id+': only the first card has no parent');
+      for(const p of [...parents,rest.match(/data-back="([^"]+)"/)?.[1]].filter(Boolean))assert.ok(seen.has(p),id+' points at '+p);
+      assert.equal(kind==='agnes',rest.includes('<em>Agnes</em>'),id+': the Agnes badge and colour go together');
+      assert.match(rest,/<p>[^<]+<\/p>/,id+' has a one-line description');
+      seen.add(id);
+    }
+    assert.ok(seen.size>4);
+  }
+});
