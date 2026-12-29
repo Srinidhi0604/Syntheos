@@ -33,7 +33,9 @@ services:
       timeout: 5s
       retries: 6
   core:
-    build: .
+    build:
+      context: .
+      target: core
     command: ["java","-XX:MaxRAMPercentage=65.0","-jar","app.jar","--server.address=0.0.0.0","--server.port=8081"]
     environment:
       SYNTHEOS_WORKSPACE_DB: "true"

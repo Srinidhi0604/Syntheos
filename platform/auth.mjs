@@ -12,10 +12,13 @@ export const FORM_WRITE=/^\/(?:agent\/(?:ask|remove)|library\/(?:add|remove)|rep
 const OPEN=/^\/api\/(?:auth|shared)(?:\/|$)/;
 const IDENTITY=/^\/(?:api\/(?:notes|agent)|app|workspace|agent|reports|reviews)(?:\/|$)/;
 const page=readFileSync(new URL('../src/main/resources/templates/login.html',import.meta.url),'utf8');
-const token='syntheos.personal.session_token',usernameDomain='@accounts.syntheos.local';
+const hostedURL=process.env.RENDER_EXTERNAL_URL;
+const secure=hostedURL?.startsWith('https://')||false;
+const cookiePrefix=(secure?'__Secure-':'')+'syntheos.personal.';
+const token=cookiePrefix+'session_token',usernameDomain='@accounts.syntheos.local';
 const retiredCookies=['syntheos.demo','syntheos.session_token','syntheos.session_data'];
-const cookies=[token,'syntheos.personal.session_data','syntheos.personal.dont_remember'];
-const clear=names=>names.map(name=>name+'=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax');
+const cookies=[token,cookiePrefix+'session_data',cookiePrefix+'dont_remember'];
+const clear=names=>names.map(name=>name+'=; Path=/; Max-Age=0; HttpOnly; SameSite=Lax'+(secure?'; Secure':''));
 
 async function setup(){
   const {betterAuth}=await import('better-auth');
@@ -28,11 +31,11 @@ async function setup(){
   const database=new DatabaseSync(resolve(dir,'personal-auth.sqlite'));
   database.exec('PRAGMA journal_mode=WAL;PRAGMA busy_timeout=2000');
   const auth=betterAuth({
-    database,secret,baseURL:'http://localhost:8080',
+    database,secret,baseURL:hostedURL||'http://localhost:8080',
     emailAndPassword:{enabled:true,minPasswordLength:12,maxPasswordLength:128},
     session:{expiresIn:60*60*24*7},
     rateLimit:{enabled:false},telemetry:{enabled:false},
-    advanced:{cookiePrefix:'syntheos.personal',useSecureCookies:false}
+    advanced:{cookiePrefix:'syntheos.personal',useSecureCookies:secure}
   });
   await (await getMigrations(auth.options)).runMigrations();
   const user=database.prepare('SELECT id,email,name FROM user WHERE email=?');
@@ -190,7 +193,8 @@ async function route(req,res,path,url){
     return true;
   }
   // Workpad opens unsigned for browser-local drawing. Its shared-board APIs verify the session.
-  if(!APP.test(path)||path==='/app/workpad'||await readSession(req))return false;
+  const hostedWorkspace=hostedURL&&/^\/(?:library|agent|comparison\.csv|references\.bib)(?:\/|$)/.test(path);
+  if((!APP.test(path)&&!hostedWorkspace)||path==='/app/workpad'||await readSession(req))return false;
   send(res,303,{location:'/login?next='+encodeURIComponent(req.url.length<=4000?req.url:HOME)});
   return true;
 }

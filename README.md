@@ -728,9 +728,11 @@ curl -F "question=Does federated learning preserve accuracy on medical data?" -F
 
 `/library/add`, `/library/remove`, `/app/add-papers` (also `/ingest`, `/imports`), `/save`, `/reports/create`, `/reviews/create`, `/reviews/screen`, `/routines/create`, `/routines/toggle`, `/routines/run`, `/agent/ask`, `/agent/remove`, `/admin/members/add`, `/admin/members/remove`, `/imports/retry`, `/imports/publishers`, `/imports/extract`, `/imports/reparse`, `/imports/resolve`
 
-### Public showcase on Render
+### Hosting on Render
 
-The repository root Dockerfile uses the Render-provided `PORT` and binds to `0.0.0.0` when `RENDER_EXTERNAL_URL` is set. Use a Docker Web Service from `main` with the repository root as its build context, the root `Dockerfile`, and the default Docker command. Use `/` for the health check. The public service presents marketing pages and bundled assets. Run the interactive research workspace locally with Compose for the live demo.
+Use a Docker Web Service from `main` with the repository root as its build context, the root `Dockerfile`, and the default Docker command. Set the health check path to `/healthz`. The gateway listens on Render's assigned port and handles public sign-in. The Java app listens inside the same container. To enable live benchmark runs, set `WORKER_URL` and `SYNTHEOS_WORKER_URL` to a reachable benchmark worker. Configure server-side provider keys for AI features as needed.
+
+On an instance with an ephemeral filesystem, accounts and saved records can be reset by a redeploy. Use the local Compose workspace for the live demo and for any data you need to retain.
 
 ## Build and test
 
