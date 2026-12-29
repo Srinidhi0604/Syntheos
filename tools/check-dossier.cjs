@@ -44,13 +44,18 @@ test('a saved review renders before its Markdown link is attached',async()=>{
     }
   });
   const nodes={},getElementById=id=>nodes[id]??=el('div');
-  const report={objections:[],dropped_count:1,papers_screened:2,papers_used:0,subclaims:[],queries_run:[],coverage_notes:[],stages:{}};
+  const report={objections:[{subclaim_id:'2',objection:'Limited evidence.',quote:'A passage.',doi:'10.1234/test'}],
+    dropped_count:1,papers_screened:2,papers_used:1,subclaims:['1. First claim','2. Second claim'],queries_run:[],coverage_notes:[],stages:{}};
   const dossier={id:'sample',context:{},evidence:[{step:'reviewer2',title:'Reviewer 2',status:'done',report}]};
   await require('node:vm').runInNewContext(read('src/main/resources/static/dossier.js'),{
     DossierLogic:require('../src/main/resources/static/dossier-logic.js'),Shell:{el},document:{getElementById},
     location:{search:'?id=sample'},URLSearchParams,fetch:async()=>({ok:true,json:async()=>dossier})
   });
   assert.equal(nodes.dosNote.textContent,'');
+  const parts=nodes.dosOut.children.find(n=>n.tag==='ol').children[0].children;
+  const claims=parts.find(n=>n.cls==='dos-claims').children;
+  assert.match(claims[1].children.at(-1).textContent,/No verified objection/);
+  assert.equal(claims[2].children.at(-1).href,'#'+parts.find(n=>n.cls==='dos-margin').id);
   assert.equal(nodes.dosOut.querySelector('.dos-review .dos-head').children.at(-1).href,'/api/dossier/sample/reviewer2.md');
 });
 

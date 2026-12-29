@@ -86,9 +86,18 @@ class DossierReviewerTest {
             var report=service.review(input).report();
             assertEquals(10,report.queries_run().size());
             assertTrue(report.queries_run().stream().allMatch(q->q.startsWith("lysozyme ")));
-            assertEquals(1,report.papers_used());
+            assertEquals(0,report.papers_used(),"The cue did not mention either requested position");
         }
         assertTrue(service.review(dyad("R175 affects TP53.",List.of())).report().queries_run().get(0).startsWith("TP53 "));
+    }
+
+    @Test void siteEvidenceAcceptsEquivalentResidueNotationButRejectsOtherPositions(){
+        var input=dyad("Arg2 affects TP53.",List.of("TP53"));
+        assertEquals(1,reviewer(null,paper(QUOTE)).review(input).report().papers_used());
+        for(String other:List.of("R20H","K2H","R3H")){
+            var report=reviewer(null,paper(QUOTE.replace("R2H",other))).review(input).report();
+            assertTrue(report.objections().isEmpty(),other);
+        }
     }
 
     @Test void rejectsInventedQuoteEvenWithCorrectDoi()throws Exception{
@@ -103,7 +112,10 @@ class DossierReviewerTest {
                 case 1->Map.of("keep",List.of(DOI));
                 default->Map.of("objections",List.of(Map.of("doi",DOI,"subclaim_id","1","stance","contradicts",
                     "objection","Activity did not increase.","quote",invented,"why_it_matters","The first claim depends on this change.",
-                    "severity","high","resolving_experiment","Repeat with matched controls.")));
+                    "severity","high","resolving_experiment","Repeat with matched controls."),
+                    Map.of("doi",DOI,"subclaim_id","1","stance","weakens","quote",QUOTE,
+                        "objection","The R3H result was different.","why_it_matters","This is a different substitution.",
+                        "severity","low","resolving_experiment","Compare the records.")));
             };
             byte[] bytes=mapper.writeValueAsBytes(Map.of("choices",List.of(Map.of("message",Map.of("content",mapper.writeValueAsString(reply))))));
             exchange.getResponseHeaders().add("Content-Type","application/json");
@@ -117,6 +129,7 @@ class DossierReviewerTest {
             assertTrue(calls.get()>=3);
             assertEquals(HypothesisDossier.DONE,evidence.status());
             assertEquals(1,evidence.report().dropped_count());
+            assertTrue(evidence.report().coverage_notes().stream().anyMatch(n->n.contains("substitution absent")));
             assertTrue(evidence.report().objections().isEmpty());
             assertFalse(mapper.writeValueAsString(evidence).contains(invented));
         }finally{server.stop(0);}
@@ -170,8 +183,9 @@ class DossierReviewerTest {
         server.createContext("/v1/chat/completions",exchange->{
             String request=new String(exchange.getRequestBody().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
             String stage=mapper.readTree(request).path("response_format").path("json_schema").path("name").asText();
+            String model=mapper.readTree(request).path("model").asText();
             Object reply=switch(stage){
-                case "reviewer_screen"->Map.of("keep",List.of(DOI));
+                case "reviewer_screen"->model.equals("agnes-3.0-pro")?Map.of("wrong_field",List.of()):Map.of("keep",List.of(DOI));
                 case "reviewer_extract"->Map.of("objections",List.of());
                 default->Map.of("claims",List.of("TP53 R2H raises activity","TP53 R2H keeps stability"),"protein","TP53");
             };
@@ -186,9 +200,47 @@ class DossierReviewerTest {
         try{
             var agnes=new AiProvider.Config("Agnes","http://127.0.0.1:"+server.getAddress().getPort()+"/v1","","agnes-2.5-flash",List.of(),"");
             var report=reviewer(agnes,paper(QUOTE)).review(CONTEXT).report();
-            assertTrue(calls.get()>=2,"the empty answer was not retried");
+            assertEquals(5,calls.get(),"one retry for an empty answer and Flash recovery for invalid screening");
+            assertTrue(report.stages().get("Decompose").contains("agnes-3.0-pro"));
+            assertTrue(report.stages().get("Screen").contains("agnes-3.0-flash"));
+            assertTrue(report.stages().get("Extract").contains("agnes-3.0-pro"));
             assertFalse(report.fallback(),report.coverage_notes().toString());
             assertEquals(List.of("1. TP53 R2H raises activity","2. TP53 R2H keeps stability"),report.subclaims());
+        }finally{server.stop(0);}
+    }
+
+    @Test void malformedScreenDoesNotDisableModelExtractionOrLoseLateEvidence()throws Exception{
+        var server=HttpServer.create(new InetSocketAddress("127.0.0.1",0),0);
+        var mapper=new ObjectMapper();
+        var calls=new AtomicInteger();
+        var excerpt=new java.util.concurrent.atomic.AtomicReference<String>("");
+        server.createContext("/v1/chat/completions",exchange->{
+            var request=mapper.readTree(exchange.getRequestBody());
+            int call=calls.incrementAndGet();
+            if(call==3)excerpt.set(request.path("messages").path(1).path("content").asText());
+            Object reply=switch(call){
+                case 1->Map.of("claims",List.of("Activity increases","Stability is retained"),"protein","TP53");
+                case 2->Map.of("unexpected","no list");
+                default->Map.of("objections",List.of(Map.of("doi",DOI,"subclaim_id","1","stance","weakens",
+                    "objection","No increase was observed.","quote",QUOTE,"why_it_matters","The reported increase was absent.",
+                    "severity","medium","resolving_experiment","Compare matched controls.")));
+            };
+            byte[] bytes=mapper.writeValueAsBytes(Map.of("choices",List.of(Map.of("message",Map.of("content",mapper.writeValueAsString(reply))))));
+            exchange.getResponseHeaders().add("Content-Type","application/json");
+            exchange.sendResponseHeaders(200,bytes.length);
+            try(var out=exchange.getResponseBody()){out.write(bytes);}
+        });
+        server.start();
+        try{
+            var config=new AiProvider.Config("Local model","http://127.0.0.1:"+server.getAddress().getPort()+"/v1","","fake",List.of(),"");
+            var p=paper("");
+            p.setFullText("Unrelated background. ".repeat(1500)+QUOTE);
+            var report=reviewer(config,p).review(CONTEXT).report();
+            assertEquals(3,calls.get());
+            assertTrue(excerpt.get().contains(QUOTE));
+            assertTrue(report.fallback());
+            assertEquals("No increase was observed.",report.objections().get(0).objection());
+            assertTrue(report.stages().get("Extract").startsWith("1 paper"));
         }finally{server.stop(0);}
     }
 

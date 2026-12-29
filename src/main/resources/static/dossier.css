@@ -36,6 +36,11 @@
 .dos-actions{margin-top:12px}
 .dos-proteins{margin-top:12px}
 .dos-proteins .hint{margin-top:6px}
+.dos-claims{margin:16px 0;font-size:14px}
+.dos-claims h3{font-size:15px;color:var(--dos-ok)}
+.dos-claims p{margin-top:8px}
+.dos-claims a{color:var(--dos-ok)}
+.dos-margin{scroll-margin-top:80px}
 .dos-actions button{margin-left:auto}
 .dos-app details,#reviewOptions{border-top:1px solid var(--dos-edge);padding-top:12px;margin-top:14px;font-size:14px;line-height:1.65}
 .dos-app summary,.dos-app label:has(input[type=checkbox]){cursor:pointer}
