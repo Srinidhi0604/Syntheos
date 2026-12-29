@@ -14,6 +14,7 @@
     <button type="button" role="tab" id="t-flow" aria-controls="p-flow" aria-selected="false" tabindex="-1">Question to lab</button>
     <button type="button" role="tab" id="t-reach" aria-controls="p-reach" aria-selected="false" tabindex="-1">Papers in reach</button>
     <button type="button" role="tab" id="t-run" aria-controls="p-run" aria-selected="false" tabindex="-1">Papers per run</button>
+    <button type="button" role="tab" id="t-stand" aria-controls="p-stand" aria-selected="false" tabindex="-1">Standings</button>
   </div>
 
   <div class="cmp-pane" id="p-cost" role="tabpanel" aria-labelledby="t-cost">
@@ -52,6 +53,25 @@
     <h3>Papers one run works through</h3><p class="cmp-sub">The largest figure each states. Higher is better, and here we trail.</p>
     <ol class="cmp-bars"><th:block th:each="b : ${compare.run}"><li th:replace="~{fragments/compare :: bar(${b})}"></li></th:block></ol>
     <p class="cmp-note">The hatched bar is the pool Syntheos ranks by keyword with no AI, before the model screens the highest-ranked part of it and a second screener reads what passes. Reading and screening are different amounts of work. Use Elicit or Kosmos when a review has thousands of candidates.</p>
+  </div>
+
+  <div class="cmp-pane" id="p-stand" role="tabpanel" aria-labelledby="t-stand">
+    <h3>Measured against the stability predictors</h3><p class="cmp-sub">Protein engineering benchmarks, not features. The best figure in each row is lit. Press a benchmark name to read how it was measured.</p>
+    <p class="cmp-verdict" th:text="|First on ${compare.standings.first} of ${compare.standings.rows.size()} benchmarks, and the only method here measured on all ${compare.standings.rows.size()}.|"></p>
+    <div class="cmp-stand-scroll" tabindex="0" role="region" aria-label="Standings">
+      <table class="cmp-stand">
+        <thead><tr><th scope="col">Benchmark</th><th scope="col" th:each="c, s : ${compare.standings.columns}" th:classappend="${s.first ? 'ours' : ''}" th:text="${c}"></th></tr></thead>
+        <tbody><tr th:each="r, i : ${compare.standings.rows}">
+          <th scope="row"><th:block th:with="f=${compare.facts[r.scores[0].receipt]}"><button type="button" th:attr="popovertarget=|m-${i.index}|" th:text="${r.name}"></button><span th:replace="~{fragments/compare :: receipt(${f},|m-${i.index}|)}"></span></th:block><small th:text="${r.note}"></small></th>
+          <td th:each="c, s : ${r.scores}" th:classappend="|${s.first ? 'ours' : ''} ${c.top ? 'top' : ''}|">
+            <span th:if="${c.text.isEmpty()}"><span aria-hidden="true">–</span><span class="cmp-unseen">Not measured on this benchmark</span></span>
+            <span th:if="${!c.text.isEmpty()}" th:text="${c.text}"></span>
+            <span class="cmp-unseen" th:if="${c.top}">, best in this row</span>
+          </td>
+        </tr></tbody>
+      </table>
+    </div>
+    <p class="cmp-note">Every figure is generated from our own measurement run, never typed in. A dash means that predictor publishes no figure on that benchmark, so the mega-scale and AlphaFold rows hold ours and the language-model baseline alone. On S669 itself we sit mid-table among <span th:text="${compare.stability.better + compare.stability.level + compare.stability.worse}"></span> published predictors: the Stability tab shows every one with its 95% range. <a href="/app/benchmarks?view=accuracy">See the full results</a>.</p>
   </div>
 </div>
 
@@ -96,7 +116,8 @@
   <b class="cmp-value" th:text="${b.label}"></b>
   <th:block th:if="${!b.receipt.isEmpty()}" th:with="f=${compare.facts[b.receipt]}">
     <button type="button" class="cmp-src" th:attr="popovertarget=|r-${b.receipt}-${b.name}|,aria-label=|Source for ${b.name}|">source</button>
-    <span popover class="cmp-receipt" th:id="|r-${b.receipt}-${b.name}|"><q th:text="${f.quote}"></q><span th:text="|Checked ${f.checked}|"></span><a th:if="${!f.url.isEmpty()}" th:href="${f.url}" rel="noopener noreferrer" target="_blank">Open the page</a></span>
+    <span th:replace="~{fragments/compare :: receipt(${f},|r-${b.receipt}-${b.name}|)}"></span>
   </th:block>
 </li>
+<span popover class="cmp-receipt" th:fragment="receipt(f,id)" th:id="${id}"><q th:text="${f.quote}"></q><span th:text="|Checked ${f.checked}|"></span><a th:if="${!f.url.isEmpty()}" th:href="${f.url}" rel="noopener noreferrer" target="_blank">Open the page</a></span>
 </body></html>
