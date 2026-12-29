@@ -1,0 +1,71 @@
+{
+  "id" : "f868e571-8f18-4b70-9228-2cb8c4dfd1ce",
+  "created" : "2026-12-28T08:14:22.062040Z",
+  "context" : {
+    "hypothesis" : null,
+    "sequence" : null,
+    "topology" : null,
+    "elements" : {
+      "helix" : 0,
+      "strand" : 0,
+      "loop" : 1,
+      "domain" : 0
+    },
+    "proteins" : [ "P00698", "1LYZ" ],
+    "variants" : [ "E35A", "L75A", "Q1A" ],
+    "chain" : "A",
+    "protectedSites" : [ ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: proteins P00698, 1LYZ; variants E35A, L75A, Q1A.",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:14:21.909031Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "done",
+    "evidenceLine" : "E35A: PASSED; L75A: PASSED; Q1A: not checked (Chain A has K at 1 in 1LYZ, not Q.). No protected sites were named, so distance to an active site was not tested.",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-28T08:14:21Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:14:22.049009Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "done",
+    "evidenceLine" : "E35A: relative solvent exposure 0.15, 9 atoms within 4.5 Å, volume change -49.80 Å³; L75A: relative solvent exposure 0.45, 7 atoms within 4.5 Å, volume change -78.10 Å³. Measured from the coordinates; none of these is a stability prediction. The ESM log-likelihood ratio is not installed here, so it is absent.",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-28T08:14:21Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ {
+      "label" : "Why no stability score is shown",
+      "href" : "/app/chance-line"
+    } ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:14:22.049242Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 180 papers in your library and saved sessions that name P00698. E35A: no paper mentions it; L75A: no paper mentions it; Q1A: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:14:22.061958Z"
+  } ]
+}

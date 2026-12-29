@@ -1,0 +1,69 @@
+{
+  "id" : "f88e750a-9a93-49a5-acb3-9cce66b3b2b5",
+  "created" : "2026-12-28T12:53:03.164576Z",
+  "context" : {
+    "hypothesis" : "Replacing Arg128 with Glu raises the melting temperature of hen egg-white lysozyme because it adds a surface salt bridge away from the Glu35/Asp52 catalytic pair",
+    "sequence" : null,
+    "topology" : "helix-strand-helix",
+    "elements" : {
+      "helix" : 4,
+      "strand" : 5
+    },
+    "proteins" : [ "1LYZ", "P00698" ],
+    "variants" : [ "R128E", "I124V" ],
+    "chain" : "A",
+    "protectedSites" : [ 35, 52 ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Replacing Arg128 with Glu raises the melting temperature of hen egg-white lysozyme because it adds a surface salt bridge away from the Glu35/Asp52 catalytic pair”; proteins 1LYZ, P00698; variants R128E, I124V; protected sites 35, 52 (from your site pins); topology \"helix-strand-helix\".",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:01.779814Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "done",
+    "evidenceLine" : "R128E: PASSED, 21.11 Å from the nearest protected site; I124V: PASSED, 14.44 Å from the nearest protected site.",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-28T12:53:01Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:01.981228Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "done",
+    "evidenceLine" : "R128E: relative solvent exposure 0.85, 3 atoms within 4.5 Å, volume change -35.00 Å³, ESM log-likelihood ratio -5.45; I124V: relative solvent exposure 0.19, 5 atoms within 4.5 Å, volume change -26.70 Å³, ESM log-likelihood ratio -3.24. Measured from the coordinates; none of these is a stability prediction.",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-28T12:53:01Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ {
+      "label" : "Why no stability score is shown",
+      "href" : "/app/chance-line"
+    } ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:01.981344Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 198 papers in your library and saved sessions that name P00698. R128E: no paper mentions it; I124V: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:03.164398Z"
+  } ]
+}

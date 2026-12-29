@@ -1,0 +1,2057 @@
+{
+  "run_id": "b91e9aa928e441b395c6f96c64ba32b9",
+  "analysis_schema_version": "2.0",
+  "policy_version": "reference-gate-1",
+  "structure_context": {
+    "source": "RCSB_PDB",
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "coordinate_unit": "angstrom",
+    "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+    "model_number": 0,
+    "assembly": "asymmetric_unit",
+    "assembly_verified": false,
+    "limitations": [
+      "Chain contacts in the asymmetric unit are not verified biological interfaces."
+    ]
+  },
+  "functional_sites": {
+    "schema_version": "1.0",
+    "structure": {
+      "pdb_id": "1LYZ",
+      "chain_id": "A",
+      "source": "RCSB_PDB",
+      "model_number": 0
+    },
+    "sites": [
+      {
+        "residue_number": 35,
+        "chain_id": "A",
+        "insertion_code": "",
+        "resname": "",
+        "source": "user",
+        "evidence_level": "USER_DEFINED",
+        "annotation_type": "protected",
+        "reference": "researcher-supplied protected site",
+        "url": null,
+        "retrieved_at": null
+      },
+      {
+        "residue_number": 52,
+        "chain_id": "A",
+        "insertion_code": "",
+        "resname": "",
+        "source": "user",
+        "evidence_level": "USER_DEFINED",
+        "annotation_type": "protected",
+        "reference": "researcher-supplied protected site",
+        "url": null,
+        "retrieved_at": null
+      }
+    ],
+    "ligands": [],
+    "pockets": [],
+    "status": "COMPLETE",
+    "warnings": [
+      "NO_LIGAND_IN_STRUCTURE"
+    ],
+    "methods": {
+      "geometry": "heavy_atom_min_distance",
+      "distance_unit": "angstrom"
+    }
+  },
+  "candidate_analyses": [
+    {
+      "candidate_id": "{\"author_residue_number\":114,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"GLY\",\"wild_type\":\"ARG\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 114,
+        "insertion_code": "",
+        "wild_type": "ARG",
+        "mutant": "GLY"
+      },
+      "functional_decision": "NO_FLAG",
+      "functional_findings": [
+        {
+          "type": "NO_DETECTED_FUNCTIONAL_RISK",
+          "reason": "no identified risk within available evidence",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "NO_FLAG"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "NO_FLAG",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "ok",
+          "value": 6.54,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.46,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":21,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"SER\",\"wild_type\":\"ARG\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 21,
+        "insertion_code": "",
+        "wild_type": "ARG",
+        "mutant": "SER"
+      },
+      "functional_decision": "NO_FLAG",
+      "functional_findings": [
+        {
+          "type": "NO_DETECTED_FUNCTIONAL_RISK",
+          "reason": "no identified risk within available evidence",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "NO_FLAG"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "NO_FLAG",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "ok",
+          "value": 16.29,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.55,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":59,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"LEU\",\"wild_type\":\"ASN\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 59,
+        "insertion_code": "",
+        "wild_type": "ASN",
+        "mutant": "LEU"
+      },
+      "functional_decision": "REVIEW",
+      "functional_findings": [
+        {
+          "type": "NEAR_FUNCTIONAL_SITE",
+          "reason": "within 3.0 A of protected residue 52 (source=user)",
+          "evidence_level": "USER_DEFINED",
+          "decision": "REVIEW",
+          "distance_A": 2.998199558408515
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Active-site breach: 3.00 \u00c5 from catalytic site (limit > 6.0 \u00c5)"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "ok",
+          "value": 3.0,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.18,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":89,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ALA\",\"wild_type\":\"THR\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 89,
+        "insertion_code": "",
+        "wild_type": "THR",
+        "mutant": "ALA"
+      },
+      "functional_decision": "NO_FLAG",
+      "functional_findings": [
+        {
+          "type": "NO_DETECTED_FUNCTIONAL_RISK",
+          "reason": "no identified risk within available evidence",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "NO_FLAG"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "NO_FLAG",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "ok",
+          "value": 15.06,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.29,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":126,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ALA\",\"wild_type\":\"GLY\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 126,
+        "insertion_code": "",
+        "wild_type": "GLY",
+        "mutant": "ALA"
+      },
+      "functional_decision": "NO_FLAG",
+      "functional_findings": [
+        {
+          "type": "NO_DETECTED_FUNCTIONAL_RISK",
+          "reason": "no identified risk within available evidence",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "NO_FLAG"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "NO_FLAG",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "ok",
+          "value": 19.63,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.71,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    }
+  ],
+  "aggregate_metrics": {
+    "proposals": 5,
+    "unique_candidates": 5,
+    "evaluated_candidates": 5,
+    "eligible_candidates": 4,
+    "functional_decisions": {
+      "BLOCK": 0,
+      "REVIEW": 1,
+      "NO_FLAG": 4,
+      "UNKNOWN": 0
+    }
+  },
+  "provider_status": {
+    "mutant_modeling": "not_configured",
+    "stability_prediction": "not_configured"
+  },
+  "provenance": {
+    "reference_sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e"
+  },
+  "warnings": [
+    "NO_LIGAND_IN_STRUCTURE"
+  ],
+  "reported_failures": [],
+  "protein": {
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "goal": "Increase thermostability without losing catalytic activity",
+    "catalytic_sites": [
+      35,
+      52
+    ],
+    "site_protection": "Protected sites 35, 52 were enforced at 6.0 \u00c5 in chain A.",
+    "total_residues": 129
+  },
+  "ai": {
+    "provider": "openai_compatible",
+    "model": "agnes-3.0-flash",
+    "rounds_run": 1,
+    "error": null
+  },
+  "benchmarks": {
+    "benchmark_1_active_site_safety_rate": {
+      "round_1_raw_llm_pct": 80.0,
+      "total_proposed": 5
+    },
+    "benchmark_2_qc_pass_rate": {
+      "round_1_pct": 80.0,
+      "round_2_plus_pct": null,
+      "rounds_with_proposals": [
+        1
+      ]
+    },
+    "benchmark_3_end_to_end_latency_s": {
+      "seconds": 34.08,
+      "target_seconds": 30,
+      "rounds_run": 1
+    },
+    "benchmark_4_ddG_proxy": {
+      "stabilizing_count": 4,
+      "destabilizing_count": 0,
+      "mean_kcal_mol": 0.0,
+      "best_kcal_mol": 0.0
+    },
+    "benchmark_5_delta_tm_C": {
+      "mean": 0.45,
+      "best": 1.8,
+      "rigidification_count": 1
+    },
+    "benchmark_6_salt_bridge_network": {
+      "gains": 0,
+      "losses": 0,
+      "net_delta": 0
+    },
+    "benchmark_7_surface_solubility": {
+      "mean_score": 22.5,
+      "below_60_count": 3,
+      "min_score": 0
+    },
+    "benchmark_8_evolution_and_structure": {
+      "conservative_count": 2,
+      "caution_count": 1,
+      "secondary_structure_incompatible_count": 0,
+      "mean_blosum62": -0.75
+    }
+  },
+  "functional_site_analysis": {
+    "schema_version": "1.0",
+    "structure": {
+      "pdb_id": "1LYZ",
+      "chain_id": "A",
+      "source": "RCSB_PDB",
+      "model_number": 0
+    },
+    "sites": [
+      {
+        "residue_number": 35,
+        "chain_id": "A",
+        "insertion_code": "",
+        "resname": "",
+        "source": "user",
+        "evidence_level": "USER_DEFINED",
+        "annotation_type": "protected",
+        "reference": "researcher-supplied protected site",
+        "url": null,
+        "retrieved_at": null
+      },
+      {
+        "residue_number": 52,
+        "chain_id": "A",
+        "insertion_code": "",
+        "resname": "",
+        "source": "user",
+        "evidence_level": "USER_DEFINED",
+        "annotation_type": "protected",
+        "reference": "researcher-supplied protected site",
+        "url": null,
+        "retrieved_at": null
+      }
+    ],
+    "ligands": [],
+    "pockets": [],
+    "status": "COMPLETE",
+    "warnings": [
+      "NO_LIGAND_IN_STRUCTURE"
+    ],
+    "methods": {
+      "geometry": "heavy_atom_min_distance",
+      "distance_unit": "angstrom"
+    }
+  },
+  "behavioral_pipeline": {
+    "error": null,
+    "candidates": [
+      {
+        "mutation": "GLY126->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [],
+            "positive": [
+              {
+                "residue": "ARG125",
+                "dist_A": 3.72
+              },
+              {
+                "residue": "ARG128",
+                "dist_A": 6.81
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "ILE124",
+                "dist_A": 6.24
+              },
+              {
+                "residue": "TRP123",
+                "dist_A": 8.52
+              },
+              {
+                "residue": "LEU129",
+                "dist_A": 9.16
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "CYS127",
+                "dist_A": 3.85
+              },
+              {
+                "residue": "CYS6",
+                "dist_A": 7.18
+              },
+              {
+                "residue": "ALA122",
+                "dist_A": 8.49
+              }
+            ],
+            "counts": {
+              "negative": 0,
+              "positive": 2,
+              "hydrophobic": 3,
+              "polar_neutral": 3
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.72,
+          "site_wt_bfactor_A2": 6.75,
+          "predicted_strain_delta_A2": 2.85,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 0.0
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "GLY126->ALA",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "The mutation does not meet any rejection criteria: blosum62_score is 0 (not <= -3), allosteric_centrality_percentile is 0.0 (not > 85), and there is no high surface aggregation risk. The site has high relative surface accessibility (rsa 0.71) and involves a change from a small, flexible residue to a bulkier one, warranting deeper analysis.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65.0,
+          "mechanistic_focus": "Assess the impact of increased side-chain volume (delta_vol_A3 = 28.5) on local steric packing and backbone flexibility at a highly accessible site. Evaluate whether the gain in entropic penalty from restricting the glycine backbone is offset by improved van der Waals interactions with neighboring residues (ARG125, CYS127, ILE124) under thermal load.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "GLY126->ALA",
+          "final_disposition": "PROCEED",
+          "behavioral_confidence_100": 74,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "At 65 C, the mutation is predicted to be globally near-neutral (ddG 0.0 kcal/mol) with a small positive thermal-shift signal (+1.8 C), but the local site experiences increased steric demand (delta_vol 28.5 A3) and predicted strain (2.85 A2). Replacing flexible Gly with Ala restricts backbone conformational entropy while allowing closer van der Waals contacts with ARG125 (3.72 A), CYS127 (3.85 A), and ILE124 (6.24 A). The net behavior is expected to be local rigidification/packing compensation rather than cooperative unfolding; adjacent strain propagation is false, so any thermal vulnerability should remain confined to the 10 A neighborhood.",
+            "ph_and_ionic_sensitivity": "Low direct pH/ionic sensitivity: no charge is introduced or removed, salt_bridge_delta is 0, and no negative residues are within 10 A. However, the local environment contains two positive Arg residues and two Cys residues (CYS127 3.85 A, CYS6 7.18 A), so protonation changes or high ionic strength could modestly alter electrostatic shielding and local packing. Solubility_score 22 and high RSA 0.71 suggest the site is surface-exposed but not strongly aggregation-prone; Ala addition may slightly increase local hydrophobic character without creating a major solubility penalty.",
+            "allosteric_and_catalytic_impact": "Negligible expected catalytic or allosteric impact: active_site_dist is 19.63 A, allosteric_centrality_percentile is 0.0, and adjacent_strain_propagation is false. The mutation is compatible with secondary structure and does not alter salt bridges. Any functional effect would likely be indirect and limited to local loop/backbone dynamics rather than active-site geometry or long-range communication."
+          },
+          "key_risk_caveat": "The main risk is local steric/backbone-entropy strain at 65 C: Gly126 is highly accessible (RSA 0.71) and Ala introduces 28.5 A3 volume with predicted strain 2.85 A2, even though global ddG is 0.0. If the native site is a flexible loop or if CYS127/ARG125 side-chain rotamers cannot accommodate Ala, local rigidity or transient clashes could reduce thermal robustness despite the small predicted dTm gain.",
+          "synthesized_summary": "GLY126->ALA is a surface-exposed, near-neutral stability mutation that trades glycine backbone flexibility for alanine side-chain packing. Under THERMAL_LOAD_65C, it is expected to show local rigidification with minimal global unfolding, low pH/ionic sensitivity, and negligible allosteric/catalytic impact, but local strain around ARG125/CYS127/ILE124 warrants MD or thermal-shift validation.",
+          "answered_by": "agnes-3.0-pro"
+        }
+      },
+      {
+        "mutation": "ARG21->SER",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP18",
+                "dist_A": 8.74
+              }
+            ],
+            "positive": [
+              {
+                "residue": "LYS96",
+                "dist_A": 8.72
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TYR20",
+                "dist_A": 3.82
+              },
+              {
+                "residue": "TYR23",
+                "dist_A": 5.85
+              },
+              {
+                "residue": "VAL99",
+                "dist_A": 7.51
+              },
+              {
+                "residue": "LEU17",
+                "dist_A": 8.63
+              },
+              {
+                "residue": "MET105",
+                "dist_A": 9.65
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "GLY22",
+                "dist_A": 3.84
+              },
+              {
+                "residue": "ASN19",
+                "dist_A": 5.86
+              },
+              {
+                "residue": "SER100",
+                "dist_A": 6.91
+              },
+              {
+                "residue": "GLY104",
+                "dist_A": 8.11
+              },
+              {
+                "residue": "SER24",
+                "dist_A": 8.75
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 1,
+              "hydrophobic": 5,
+              "polar_neutral": 5
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.71,
+          "site_wt_bfactor_A2": 6.55,
+          "predicted_strain_delta_A2": -8.44,
+          "adjacent_strain_propagation": true,
+          "allosteric_centrality_percentile": 11.6
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "ARG21->SER",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Blosum62 score (-1) is not severely penalizing, allosteric centrality (11.6 percentile) indicates the site is not a critical dynamic hinge, and solubility risk is not triggered (site has low RSA and mixed local environment, not an exposed hydrophobic mutation). Therefore, the mutation proceeds to deep behavioral stress analysis.",
+          "stress_scenario": "ACIDIC_PH_SHIFT_4_5",
+          "target_stress_temp_C": 37,
+          "mechanistic_focus": "Evaluate the impact of replacing the surface-exposed Arginine (ARG) at position 21 with Serine (SER) on local charge distribution and ion-pairing integrity at acidic pH 4.5, specifically monitoring potential disruptions to interactions with nearby LYS96 and ASP18 and the maintenance of catalytic activity stability.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "ARG21->SER",
+          "final_disposition": "PROCEED_TO_BEHAVIORAL_ANALYSIS",
+          "behavioral_confidence_100": 74,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "At 37 C, the mutation is predicted to be globally neutral for stability: estimated ddG is 0.0 kcal/mol, predicted dTm is 0.0 C, secondary structure compatibility is true, and local B-factors are low (site 6.55 A2, neighborhood mean 6.71 A2). The dominant thermal behavior is therefore not cooperative unfolding but local packing adjustment: the -84.4 A3 volume loss creates a cavity, and the predicted strain delta of -8.44 A2 with adjacent strain propagation indicates that nearby residues such as TYR20, GLY22, ASN19, and SER24 may experience local reorganization or increased flexibility.",
+            "ph_and_ionic_sensitivity": "At acidic pH 4.5, ASP18 is expected to be partially protonated and LYS96 remains positively charged. Replacing ARG21 with neutral SER removes a surface positive charge, but because ASP18 and LYS96 are approximately 8.7 A away, no direct salt bridge is lost, consistent with salt_bridge_delta 0. The pH effect is therefore mainly a change in long-range electrostatic balance and local surface charge distribution rather than disruption of a defined ion pair. Increased ionic strength or further protonation of acidic residues would screen this effect, making the pH sensitivity moderate and localized.",
+            "allosteric_and_catalytic_impact": "The site is 16.29 A from the active site and has low allosteric centrality (11.6 percentile), indicating it is not a critical dynamic hinge or direct catalytic element. SER21 can form local hydrogen bonds with nearby polar residues, partially compensating for the loss of ARG21 interactions, but the cavity and strain propagation could subtly perturb local packing around TYR20, TYR23, GLY22, and SER24. Direct catalytic disruption is unlikely; any functional impact would more plausibly arise from altered local electrostatics, surface flexibility, or peripheral substrate/product steering."
+          },
+          "key_risk_caveat": "The principal risk is local packing strain and cavity formation from the -84.4 A3 volume loss, which may increase local flexibility or subtly alter surface electrostatics at acidic pH despite neutral global stability metrics. Because the site is not directly coupled to the active site, the risk is localized rather than catastrophic, but experimental pH/thermal probing would be needed to confirm functional neutrality.",
+          "synthesized_summary": "ARG21->SER is predicted to be globally stable at 37 C but locally perturbing: loss of the arginine positive charge and side-chain volume creates a small cavity and strain near TYR20/GLY22/ASN19/SER24, while ASP18 and LYS96 are too distant for direct salt-bridge loss. At pH 4.5, protonation and ionic screening further reduce electrostatic consequences, and low allosteric centrality plus a 16.29 A active-site distance make direct catalytic disruption unlikely.",
+          "answered_by": "agnes-3.0-pro"
+        }
+      },
+      {
+        "mutation": "THR89->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP87",
+                "dist_A": 5.6
+              }
+            ],
+            "positive": [
+              {
+                "residue": "HIS15",
+                "dist_A": 7.41
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "ILE88",
+                "dist_A": 3.71
+              },
+              {
+                "residue": "VAL92",
+                "dist_A": 5.46
+              },
+              {
+                "residue": "LEU83",
+                "dist_A": 8.44
+              },
+              {
+                "residue": "MET12",
+                "dist_A": 9.13
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "ALA90",
+                "dist_A": 3.72
+              },
+              {
+                "residue": "SER91",
+                "dist_A": 5.53
+              },
+              {
+                "residue": "ASN93",
+                "dist_A": 5.75
+              },
+              {
+                "residue": "CYS94",
+                "dist_A": 8.18
+              },
+              {
+                "residue": "ALA82",
+                "dist_A": 9.03
+              },
+              {
+                "residue": "SER86",
+                "dist_A": 9.08
+              },
+              {
+                "residue": "SER85",
+                "dist_A": 9.11
+              },
+              {
+                "residue": "ALA95",
+                "dist_A": 9.6
+              },
+              {
+                "residue": "ALA11",
+                "dist_A": 9.76
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 1,
+              "hydrophobic": 4,
+              "polar_neutral": 9
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.76,
+          "site_wt_bfactor_A2": 6.71,
+          "predicted_strain_delta_A2": -2.75,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 31.0
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "THR89->ALA",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "No severe evolutionary penalty (BLOSUM62=0), no critical dynamic hinge (centrality=31%), and no high surface aggregation risk. The mutation is buried (RSA=0.29) within the hydrophobic core, making it a strong candidate for thermostability enhancement via core packing.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Evaluate the impact of replacing the polar Thr side chain with hydrophobic Ala on the local core packing density (delta_vol=-27.5 A3) and verify that the removal of the hydroxyl group does not disrupt the local hydrogen-bond network or introduce unfavorable strain in the 10A radius.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "THR89->ALA",
+          "final_disposition": "PROCEED_TO_BEHAVIORAL_ANALYSIS",
+          "behavioral_confidence_100": 74,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "At 65C, the mutation is predicted to be globally neutral for stability (ddG=0.0 kcal/mol, dTm=0.0C). THR89 is partially buried (RSA=0.29) in a 10A microenvironment containing 4 hydrophobic neighbors (ILE88 at 3.71A, VAL92 at 5.46A, LEU83 at 8.44A, MET12 at 9.13A), 9 polar-neutral neighbors, and one each of negative (ASP87 at 5.6A) and positive (HIS15 at 7.41A) residues. Replacing Thr with Ala removes the hydroxyl and reduces side-chain volume by 27.5A3, creating a local packing void. However, the negative predicted strain delta (-2.75A2), low site B-factor (6.71A2 vs local mean 6.76A2), secondary-structure compatibility, and absence of adjacent strain propagation indicate that the backbone can locally relax without transmitting destabilization. Thermal unfolding is therefore expected to remain WT-like, with the main residual risk being subtle local flexibility or water penetration into the cavity if the Thr hydroxyl was engaged in a buried hydrogen-bond network.",
+            "ph_and_ionic_sensitivity": "The local electrostatic landscape includes ASP87 and HIS15 within 10A, but salt_bridge_delta=0 and the mutation does not alter charged side chains. The Thr->Ala substitution lowers local polarity and removes one hydrogen-bond donor/acceptor, which may slightly reduce pH-dependent local solvation changes. Because the site is only partially exposed and no direct salt bridge is created or destroyed, pH and ionic-strength sensitivity should be modest. Solubility score=63 and no high surface aggregation risk further indicate that ionic or pH perturbations are unlikely to cause global solubility or aggregation changes.",
+            "allosteric_and_catalytic_impact": "The residue is 15.06A from the active site, has low allosteric centrality (31st percentile), and shows no adjacent strain propagation. The mutation is therefore predicted to have minimal direct catalytic impact and limited allosteric communication effect. The local core packing change is expected to be accommodated within the immediate 10A neighborhood, although loss of a buried Thr hydroxyl could subtly alter local dynamics if it participates in hydrogen bonding with nearby Ser/Asn/Ser residues or backbone groups."
+          },
+          "key_risk_caveat": "The principal uncertainty is whether the THR89 hydroxyl makes a buried hydrogen bond (for example with SER91, ASN93, SER86, SER85, or backbone carbonyl/amide groups). Its removal, combined with the -27.5A3 volume reduction, could create a local cavity that increases flexibility or permits water penetration at 65C even though global ddG and dTm predictions are neutral.",
+          "synthesized_summary": "THR89->ALA is a partially buried, core-adjacent substitution with neutral predicted stability, no severe evolutionary penalty, no salt-bridge disruption, and low allosteric centrality. Mechanistically, it replaces a polar Thr hydroxyl with hydrophobic Ala, reducing local volume and potentially creating a small packing void, but local strain relaxation and lack of propagation support WT-like thermal unfolding at 65C. pH/ionic effects are expected to be minor, and catalytic or allosteric impact should be limited; validate local hydrogen-bond occupancy and cavity hydration before asserting thermostability enhancement.",
+          "answered_by": "agnes-3.0-pro"
+        }
+      },
+      {
+        "mutation": "ARG114->GLY",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "GLU35",
+                "dist_A": 9.87
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG112",
+                "dist_A": 5.93
+              },
+              {
+                "residue": "LYS116",
+                "dist_A": 6.27
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP111",
+                "dist_A": 5.33
+              },
+              {
+                "residue": "PHE34",
+                "dist_A": 7.73
+              },
+              {
+                "residue": "VAL109",
+                "dist_A": 8.93
+              },
+              {
+                "residue": "VAL120",
+                "dist_A": 9.98
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "CYS115",
+                "dist_A": 3.98
+              },
+              {
+                "residue": "ASN113",
+                "dist_A": 4.04
+              },
+              {
+                "residue": "ALA110",
+                "dist_A": 5.82
+              },
+              {
+                "residue": "THR118",
+                "dist_A": 7.83
+              },
+              {
+                "residue": "GLY117",
+                "dist_A": 8.33
+              },
+              {
+                "residue": "ALA31",
+                "dist_A": 8.41
+              },
+              {
+                "residue": "CYS30",
+                "dist_A": 8.47
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 2,
+              "hydrophobic": 4,
+              "polar_neutral": 7
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.72,
+          "site_wt_bfactor_A2": 6.55,
+          "predicted_strain_delta_A2": -11.33,
+          "adjacent_strain_propagation": true,
+          "allosteric_centrality_percentile": 22.5
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "ARG114->GLY",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Evolutionary penalty is moderate (blosum62_score: -2), site is not a critical dynamic hinge (allosteric_centrality_percentile: 22.5), and surface aggregation risk is low (solubility_score: 5 on a mutation from charged to polar hydrophobic, with moderate RSA 0.46). The site is a solvent-exposed residue near the surface, making it a candidate for thermal stress analysis.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Assess the impact of removing the bulky ARG side chain and introducing GLY on local backbone flexibility and hydrophobic packing at 65C. Monitor for increased entropic destabilization and potential local unfolding that could indirectly affect catalytic integrity.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "ARG114->GLY",
+          "final_disposition": "PROCEED_TO_THERMAL_BEHAVIORAL_ANALYSIS",
+          "behavioral_confidence_100": 76,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "At 65C, the ARG114->GLY substitution is predicted to be globally thermally neutral (ddG=0.0 kcal/mol, dTm=0.0 C) but locally destabilizing through increased backbone entropy. Removal of the bulky charged arginine side chain creates a -113.3 A3 volume loss at a solvent-exposed site (RSA=0.46), while the predicted strain delta of -11.33 A2 and adjacent strain propagation indicate local conformational rearrangement. The introduced glycine expands phi/psi accessibility, increasing loop/backbone mobility near hydrophobic packing residues TRP111, PHE34, VAL109, and VAL120. The dominant thermal risk is not global unfolding but transient local micro-unfolding or enhanced flexibility that could perturb the active-site region located 6.54 A away.",
+            "ph_and_ionic_sensitivity": "The mutation removes one local positive charge but does not appear to disrupt a direct salt bridge (salt_bridge_delta=0). Nearby electrostatics remain dominated by ARG112 and LYS116, with a distal GLU35 at 9.87 A. pH changes are therefore unlikely to cause a sharp local electrostatic switch at residue 114, but ionic strength variations may modulate the residual positive cluster and local backbone dynamics. Solubility score 5 and moderate surface exposure suggest low aggregation risk, although charged-to-glycine substitution can slightly reduce local hydrophilicity and increase transient hydrophobic exposure under thermal stress.",
+            "allosteric_and_catalytic_impact": "Allosteric centrality is low at the 22.5th percentile, indicating that ARG114 is not a critical dynamic hinge. However, the site is close to the active site (6.54 A) and embedded in a dense local environment with five neighbors within the immediate shell, including polar CYS115 and ASN113 and hydrophobic TRP111. The mutation is secondary-structure compatible and evolutionarily moderate (BLOSUM62=-2), so direct catalytic disruption is unlikely at baseline. Under 65C thermal load, increased local flexibility and strain propagation could indirectly alter active-site geometry, catalytic residue positioning, or substrate-binding dynamics without producing a measurable global stability change."
+          },
+          "key_risk_caveat": "Static stability metrics predict no global destabilization, but they may underestimate local thermal flexibility, transient micro-unfolding, and indirect catalytic perturbation caused by glycine-induced backbone entropy and strain propagation near the active site.",
+          "synthesized_summary": "ARG114->GLY is a surface-exposed, evolutionarily moderate mutation with neutral predicted global stability and low allosteric centrality. Its main mechanistic risk under THERMAL_LOAD_65C is local backbone flexibility and hydrophobic packing perturbation, potentially causing transient micro-unfolding or dynamic changes that indirectly affect catalytic integrity despite the absence of global destabilization.",
+          "answered_by": "agnes-3.0-pro"
+        }
+      }
+    ],
+    "elapsed_s": 77.36
+  },
+  "ranked_verdicts": [
+    {
+      "rank": 1,
+      "mutation": "GLY126->ALA",
+      "tier": "GOLD_CANDIDATE",
+      "composite_confidence": 50,
+      "biophysical_summary": "Gly->Ala at an exposed coil site (rsa 0.71, secondary_structure C) adds only +28.5 A3 with no cavity and reduces unfolded-state backbone entropy, a classic thermostability mechanism; the 19.6 A active-site clearance makes catalytic loss unlikely, though no conservation data is available to corroborate the site's tolerance.",
+      "tradeoff_note": "Its ESM-2 llr (-3.672) is the most negative of the set, so unlike ARG21->SER (llr -1.397) it is sequence-disfavoured, and the stability gain rests on mechanism rather than any predicted ddG."
+    },
+    {
+      "rank": 2,
+      "mutation": "ARG21->SER",
+      "tier": "SILVER_CANDIDATE",
+      "composite_confidence": 45,
+      "biophysical_summary": "The least negative ESM-2 llr (-1.397) suggests the local context tolerates Ser, and removing a partially buried Arg (rsa 0.55) could relieve a desolvation penalty; however, the -84.4 A3 volume loss at neighbor_count 9 creates a substantial packing cavity that likely offsets any gain.",
+      "tradeoff_note": "Better sequence-likelihood than GLY126->ALA but far worse packing, so it is a hedge against the entropy argument rather than a clear stabiliser."
+    },
+    {
+      "rank": 3,
+      "mutation": "THR89->ALA",
+      "tier": "BRIDGE_CANDIDATE",
+      "composite_confidence": 38,
+      "biophysical_summary": "Buried Thr (rsa 0.29) -> Ala removes a hydroxyl H-bond donor/acceptor and leaves a -27.5 A3 cavity at a 6-neighbor site with ESM-2 llr -3.016; the net stability effect is likely mildly negative, while the 15.1 A clearance keeps catalytic risk low.",
+      "tradeoff_note": "Smaller cavity than ARG21->SER but loses a polar contact and carries a much worse ESM score, making it a fallback only."
+    },
+    {
+      "rank": 4,
+      "mutation": "ARG114->GLY",
+      "tier": "REJECT",
+      "composite_confidence": 30,
+      "biophysical_summary": "A -113.3 A3 cavity at only 6.5 A from the catalytic site combines the largest packing defect with the closest active-site proximity, and ESM-2 llr -3.021; it is the most likely to destabilise the fold and to perturb catalysis.",
+      "tradeoff_note": "Rejected outright: none of the measured inputs support a stability gain here, and the activity risk is the highest in the set."
+    }
+  ],
+  "executive_recommendation": "Prioritise GLY126->ALA first as the only candidate with a plausible net stabilising mechanism (no cavity, Gly->Ala entropy reduction, 19.6 A from the active site), and validate by DSC/CD before considering ARG21->SER.",
+  "judge": {
+    "model": "agnes-3.0-pro",
+    "status": "ok"
+  },
+  "scorecards": [
+    {
+      "mutation": "GLY126->ALA",
+      "chain": "A",
+      "res_num": 126,
+      "wt_res3": "GLY",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 1.8,
+        "salt_bridge_delta": 0,
+        "solubility_score": 22,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 19.6,
+        "esm_llr": -3.672
+      },
+      "composite_score_100": 65,
+      "predicted_ddg_kcal_mol": 0.09,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.71,
+        "neighbor_count": 6,
+        "delta_vol_A3": 28.5,
+        "secondary_structure": "C",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": 105.1,
+        "psi_deg": -13.8
+      },
+      "ai_rationale": "Replace GLY with ALA to restrict backbone conformational flexibility in a flexible hinge region, increasing enthalpic stability through better side-chain packing without affecting catalytic residues 35 or 52.",
+      "estimated_ddG_kcal_mol": 0.0,
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 19.628918299125655,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 35,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ARG21->SER",
+      "chain": "A",
+      "res_num": 21,
+      "wt_res3": "ARG",
+      "mut_res3": "SER",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 0,
+        "blosum62_score": -1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 16.3,
+        "esm_llr": -1.397
+      },
+      "composite_score_100": 56,
+      "predicted_ddg_kcal_mol": -0.17,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.55,
+        "neighbor_count": 9,
+        "delta_vol_A3": -84.4,
+        "secondary_structure": "C",
+        "conservative_swap": false,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": 47.7,
+        "psi_deg": 37.9
+      },
+      "ai_rationale": "Mutate ARG to SER to replace a potential non-productive inter-chain salt bridge or solvent-exposed charge with a smaller polar group, improving core packing and local stability.",
+      "estimated_ddG_kcal_mol": 0.0,
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 16.2934871089024,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 35,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "THR89->ALA",
+      "chain": "A",
+      "res_num": 89,
+      "wt_res3": "THR",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 63,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 15.1,
+        "esm_llr": -3.016
+      },
+      "composite_score_100": 66,
+      "predicted_ddg_kcal_mol": -0.44,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.29,
+        "neighbor_count": 6,
+        "delta_vol_A3": -27.5,
+        "secondary_structure": "C",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -47.3,
+        "psi_deg": -73.6
+      },
+      "ai_rationale": "Mutate THR to ALA to remove a side-chain that disrupts optimal alpha-helix dipole moments or creates steric interference in the hydrophobic core, thereby improving helix stability.",
+      "estimated_ddG_kcal_mol": 0.0,
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 15.057567247762782,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 52,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ARG114->GLY",
+      "chain": "A",
+      "res_num": 114,
+      "wt_res3": "ARG",
+      "mut_res3": "GLY",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 5,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 6.5,
+        "esm_llr": -3.021
+      },
+      "composite_score_100": 52,
+      "predicted_ddg_kcal_mol": -0.61,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": -113.3,
+        "secondary_structure": "C",
+        "conservative_swap": false,
+        "caution_flag": true,
+        "beta_sheet_reward": false,
+        "phi_deg": -100.7,
+        "psi_deg": -3.0
+      },
+      "ai_rationale": "Replace bulky ARG with small GLY at a flexible loop interface to relieve local steric clashes and enhance backbone entropy/thermodynamic stability without affecting the active site.",
+      "estimated_ddG_kcal_mol": 0.0,
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 6.541320338061477,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 35,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    }
+  ],
+  "ranking": {
+    "basis": "fitted_model",
+    "model": {
+      "name": "linear geometry + ESM-2",
+      "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+      "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+      "weights_id": "8607332ee14e",
+      "holdout_spearman": 0.391,
+      "holdout_ci95": [
+        0.214,
+        0.564
+      ],
+      "typical_error_kcal": 1.13,
+      "mean_guess_error_kcal": 1.24,
+      "composite_spearman": -0.058,
+      "n_variants": 467759,
+      "convention": "negative = destabilizing; higher = more stabilizing"
+    },
+    "note": "Ranked by the fitted geometry + ESM-2 model's predicted ddG, best (most stabilizing) first. Tested on S669 without having seen it, the model ranks variants at Spearman +0.39 (95% interval +0.21 to +0.56). A predicted value is typically 1.13 kcal/mol from the measured one, where always guessing the average is off by 1.24: use it to order candidates, not to predict a value. The hand-weighted composite is reported but ranks at chance (Spearman -0.06)."
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "mutation": "GLY126->ALA",
+      "composite_score_100": 65,
+      "predicted_ddg_kcal_mol": 0.09,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 1.8,
+        "salt_bridge_delta": 0,
+        "solubility_score": 22,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 19.6,
+        "esm_llr": -3.672
+      }
+    },
+    {
+      "rank": 2,
+      "mutation": "ARG21->SER",
+      "composite_score_100": 56,
+      "predicted_ddg_kcal_mol": -0.17,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 0,
+        "blosum62_score": -1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 16.3,
+        "esm_llr": -1.397
+      }
+    },
+    {
+      "rank": 3,
+      "mutation": "THR89->ALA",
+      "composite_score_100": 66,
+      "predicted_ddg_kcal_mol": -0.44,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 63,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 15.1,
+        "esm_llr": -3.016
+      }
+    },
+    {
+      "rank": 4,
+      "mutation": "ARG114->GLY",
+      "composite_score_100": 52,
+      "predicted_ddg_kcal_mol": -0.61,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 5,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 6.5,
+        "esm_llr": -3.021
+      }
+    }
+  ],
+  "viewer": {
+    "pdb_id": "1LYZ",
+    "pdb_url": "https://files.rcsb.org/download/1LYZ.pdb",
+    "viewer_highlights": [
+      {
+        "res_num": 35,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      },
+      {
+        "res_num": 52,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      },
+      {
+        "res_num": 114,
+        "mutation": "ARG114->GLY",
+        "coord": [
+          2.77,
+          33.35,
+          13.45
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 21,
+        "mutation": "ARG21->SER",
+        "coord": [
+          -12.19,
+          26.7,
+          24.76
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 59,
+        "mutation": "ASN59->LEU",
+        "coord": [
+          6.72,
+          19.25,
+          25.9
+        ],
+        "color": "#EF4444",
+        "status": "REJECTED"
+      },
+      {
+        "res_num": 89,
+        "mutation": "THR89->ALA",
+        "coord": [
+          -5.93,
+          11.01,
+          19.96
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 126,
+        "mutation": "GLY126->ALA",
+        "coord": [
+          -11.6,
+          24.59,
+          0.69
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      }
+    ],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "mutation": "GLY126->ALA",
+        "composite_score_100": 65,
+        "predicted_ddg_kcal_mol": 0.09,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 1.8,
+          "salt_bridge_delta": 0,
+          "solubility_score": 22,
+          "blosum62_score": 0,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 19.6,
+          "esm_llr": -3.672
+        }
+      },
+      {
+        "rank": 2,
+        "mutation": "ARG21->SER",
+        "composite_score_100": 56,
+        "predicted_ddg_kcal_mol": -0.17,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 0,
+          "blosum62_score": -1,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 16.3,
+          "esm_llr": -1.397
+        }
+      },
+      {
+        "rank": 3,
+        "mutation": "THR89->ALA",
+        "composite_score_100": 66,
+        "predicted_ddg_kcal_mol": -0.44,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 63,
+          "blosum62_score": 0,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 15.1,
+          "esm_llr": -3.016
+        }
+      },
+      {
+        "rank": 4,
+        "mutation": "ARG114->GLY",
+        "composite_score_100": 52,
+        "predicted_ddg_kcal_mol": -0.61,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 5,
+          "blosum62_score": -2,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 6.5,
+          "esm_llr": -3.021
+        }
+      }
+    ]
+  },
+  "evaluated": [
+    {
+      "mutation": "ARG114->GLY",
+      "wt_res3": "ARG",
+      "res_num": 114,
+      "mut_res3": "GLY",
+      "chain": "A",
+      "ca_coord": [
+        2.77,
+        33.35,
+        13.45
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 6.54,
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": -113.3
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 1,
+      "proposal_index": 1,
+      "ai_rationale": "Replace bulky ARG with small GLY at a flexible loop interface to relieve local steric clashes and enhance backbone entropy/thermodynamic stability without affecting the active site.",
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 6.541320338061477,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 35,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ARG21->SER",
+      "wt_res3": "ARG",
+      "res_num": 21,
+      "mut_res3": "SER",
+      "chain": "A",
+      "ca_coord": [
+        -12.19,
+        26.7,
+        24.76
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 16.29,
+        "rsa": 0.55,
+        "neighbor_count": 9,
+        "delta_vol_A3": -84.4
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 1,
+      "proposal_index": 2,
+      "ai_rationale": "Mutate ARG to SER to replace a potential non-productive inter-chain salt bridge or solvent-exposed charge with a smaller polar group, improving core packing and local stability.",
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 16.2934871089024,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 35,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ASN59->LEU",
+      "wt_res3": "ASN",
+      "res_num": 59,
+      "mut_res3": "LEU",
+      "chain": "A",
+      "ca_coord": [
+        6.72,
+        19.25,
+        25.9
+      ],
+      "status": "REJECTED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 3.0,
+        "rsa": 0.18,
+        "neighbor_count": 8,
+        "delta_vol_A3": 52.6
+      },
+      "reasons": [
+        "Active-site breach: 3.00 \u00c5 from catalytic site (limit > 6.0 \u00c5)"
+      ],
+      "interface_contacts": 0,
+      "round": 1,
+      "proposal_index": 3,
+      "ai_rationale": "Introduce a bulky hydrophobic LEU in a surface-exposed or solvent-accessible loop to stabilize secondary structure elements via hydrophobic interactions and reduce solvent entropy penalties.",
+      "functional_site_assessment": {
+        "decision": "REVIEW",
+        "findings": [
+          {
+            "type": "NEAR_FUNCTIONAL_SITE",
+            "reason": "within 3.0 A of protected residue 52 (source=user)",
+            "evidence_level": "USER_DEFINED",
+            "decision": "REVIEW",
+            "distance_A": 2.998199558408515
+          }
+        ],
+        "nearest_functional_site_distance_A": 2.998199558408515,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 52,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "THR89->ALA",
+      "wt_res3": "THR",
+      "res_num": 89,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        -5.93,
+        11.01,
+        19.96
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 15.06,
+        "rsa": 0.29,
+        "neighbor_count": 6,
+        "delta_vol_A3": -27.5
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 1,
+      "proposal_index": 4,
+      "ai_rationale": "Mutate THR to ALA to remove a side-chain that disrupts optimal alpha-helix dipole moments or creates steric interference in the hydrophobic core, thereby improving helix stability.",
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 15.057567247762782,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 52,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "GLY126->ALA",
+      "wt_res3": "GLY",
+      "res_num": 126,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        -11.6,
+        24.59,
+        0.69
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 19.63,
+        "rsa": 0.71,
+        "neighbor_count": 6,
+        "delta_vol_A3": 28.5
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 1,
+      "proposal_index": 5,
+      "ai_rationale": "Replace GLY with ALA to restrict backbone conformational flexibility in a flexible hinge region, increasing enthalpic stability through better side-chain packing without affecting catalytic residues 35 or 52.",
+      "functional_site_assessment": {
+        "decision": "NO_FLAG",
+        "findings": [
+          {
+            "type": "NO_DETECTED_FUNCTIONAL_RISK",
+            "reason": "no identified risk within available evidence",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "NO_FLAG"
+          }
+        ],
+        "nearest_functional_site_distance_A": 19.628918299125655,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": {
+          "chain_id": "A",
+          "residue_number": 35,
+          "insertion_code": "",
+          "source": "user",
+          "evidence_level": "USER_DEFINED"
+        },
+        "nearest_ligand": null
+      }
+    }
+  ],
+  "latency_s": 34.08,
+  "generated_at": "2026-12-29T08:11:31"
+}

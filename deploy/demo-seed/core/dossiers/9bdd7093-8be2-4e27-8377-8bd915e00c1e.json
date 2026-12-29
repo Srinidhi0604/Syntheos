@@ -1,0 +1,69 @@
+{
+  "id" : "9bdd7093-8be2-4e27-8377-8bd915e00c1e",
+  "created" : "2026-12-28T12:53:04.383568Z",
+  "context" : {
+    "hypothesis" : "Trp126Tyr stabilises T4 lysozyme because it keeps core packing while reducing cavity strain, without blocking the active-site cleft",
+    "sequence" : null,
+    "topology" : "helix-helix-strand",
+    "elements" : {
+      "helix" : 10,
+      "strand" : 3
+    },
+    "proteins" : [ "2LZM", "P00720" ],
+    "variants" : [ "W126Y", "L99A" ],
+    "chain" : "A",
+    "protectedSites" : [ 11, 20, 26 ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Trp126Tyr stabilises T4 lysozyme because it keeps core packing while reducing cavity strain, without blocking the active-site cleft”; proteins 2LZM, P00720; variants W126Y, L99A; protected sites 11, 20, 26 (from your site pins); topology \"helix-helix-strand\".",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:03.183721Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "done",
+    "evidenceLine" : "W126Y: PASSED, 21.72 Å from the nearest protected site; L99A: PASSED, 10.96 Å from the nearest protected site.",
+    "source" : {
+      "label" : "RCSB PDB file 2LZM, retrieved 2026-12-28T12:53:03Z",
+      "href" : "https://files.rcsb.org/download/2LZM.pdb"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:03.589564Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "done",
+    "evidenceLine" : "W126Y: relative solvent exposure 0.17, 10 atoms within 4.5 Å, volume change -34.20 Å³, ESM log-likelihood ratio -1.59; L99A: relative solvent exposure 0.00, 8 atoms within 4.5 Å, volume change -78.10 Å³, ESM log-likelihood ratio -3.74. Measured from the coordinates; none of these is a stability prediction.",
+    "source" : {
+      "label" : "RCSB PDB file 2LZM, retrieved 2026-12-28T12:53:03Z",
+      "href" : "https://files.rcsb.org/download/2LZM.pdb"
+    },
+    "more" : [ {
+      "label" : "Why no stability score is shown",
+      "href" : "/app/chance-line"
+    } ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:03.589668Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 198 papers in your library and saved sessions that name P00720. W126Y: no paper mentions it; L99A: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:53:04.383431Z"
+  } ]
+}

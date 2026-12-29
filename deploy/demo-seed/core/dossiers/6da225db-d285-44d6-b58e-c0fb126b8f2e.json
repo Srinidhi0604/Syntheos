@@ -1,0 +1,60 @@
+{
+  "id" : "6da225db-d285-44d6-b58e-c0fb126b8f2e",
+  "created" : "2026-12-28T12:50:16.344707Z",
+  "context" : {
+    "hypothesis" : "Trp126Tyr stabilises T4 lysozyme because it keeps core packing while reducing cavity strain, without blocking the active-site cleft",
+    "sequence" : null,
+    "topology" : "helix-helix-strand",
+    "elements" : {
+      "helix" : 10,
+      "strand" : 3
+    },
+    "proteins" : [ "2LZM", "P00720" ],
+    "variants" : [ "W126Y", "L99A" ],
+    "chain" : "A",
+    "protectedSites" : [ 11, 20, 26 ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Trp126Tyr stabilises T4 lysozyme because it keeps core packing while reducing cavity strain, without blocking the active-site cleft”; proteins 2LZM, P00720; variants W126Y, L99A; protected sites 11, 20, 26 (from your site pins); topology \"helix-helix-strand\".",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:15.416726Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "unavailable",
+    "evidenceLine" : "This step failed and the others went on: Type definition error: [simple type, class com.fasterxml.jackson.databind.JsonNode].",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:15.545822Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "unavailable",
+    "evidenceLine" : "Needs the geometry gate's answer, which was not available (see the gate line).",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:15.545876Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 192 papers in your library and saved sessions that name P00720. W126Y: no paper mentions it; L99A: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:16.344600Z"
+  } ]
+}

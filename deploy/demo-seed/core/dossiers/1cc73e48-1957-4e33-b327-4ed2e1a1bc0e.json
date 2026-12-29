@@ -1,0 +1,66 @@
+{
+  "id" : "1cc73e48-1957-4e33-b327-4ed2e1a1bc0e",
+  "created" : "2026-12-28T08:13:10.821592Z",
+  "context" : {
+    "hypothesis" : "E35 is essential for lysozyme activity",
+    "sequence" : null,
+    "topology" : null,
+    "elements" : { },
+    "proteins" : [ "1LYZ", "P00698" ],
+    "variants" : [ "E35A", "L75A", "Q1A" ],
+    "chain" : "A",
+    "protectedSites" : [ 35, 52 ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “E35 is essential for lysozyme activity”; proteins 1LYZ, P00698; variants E35A, L75A, Q1A.",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:13:08.493409Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "done",
+    "evidenceLine" : "E35A: REJECTED — Active-site breach: 0.00 Å from catalytic site (limit > 6.0 Å); L75A: PASSED, 13.61 Å from the nearest protected site; Q1A: not checked (Chain A has K at 1 in 1LYZ, not Q.).",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-28T08:13:08Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:13:08.697132Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "done",
+    "evidenceLine" : "E35A: relative solvent exposure 0.15, 9 atoms within 4.5 Å, volume change -49.80 Å³; L75A: relative solvent exposure 0.45, 7 atoms within 4.5 Å, volume change -78.10 Å³. Measured from the coordinates; none of these is a stability prediction. The ESM log-likelihood ratio is not installed here, so it is absent.",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-28T08:13:08Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ {
+      "label" : "Why no stability score is shown",
+      "href" : "/app/chance-line"
+    } ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:13:08.697486Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 180 papers in your library and saved sessions that name P00698. E35A: no paper mentions it; L75A: no paper mentions it; Q1A: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T08:13:10.821121Z"
+  } ]
+}

@@ -1,0 +1,30 @@
+# Hosted demo: the stock stack plus seeded data and a fresh demo login.
+#   tools/demo-up.sh                 # local check on http://127.0.0.1:${SYNTHEOS_PORT}
+#   DOMAIN=demo.example.org tools/demo-up.sh tls   # public HTTPS through Caddy
+# Data lives in deploy/demo-data (bind mounts), so a redeploy keeps accounts and saved records.
+services:
+  gateway:
+    environment:
+      SYNTHEOS_ALLOWED_HOSTS: ${DOMAIN:-}
+    volumes:
+      - ./deploy/demo-data/gateway:/app/data
+      - ./deploy/demo-data/core:/workspace
+  core:
+    environment:
+      SYNTHEOS_ALLOWED_HOSTS: ${DOMAIN:-}
+    volumes:
+      - ./deploy/demo-data/core:/app/data
+  worker:
+    volumes:
+      - ./deploy/demo-data/runs:/app/data
+  caddy:
+    image: caddy:2
+    profiles: [tls]
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:-}" }
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [gateway]
+volumes:
+  caddy_data:

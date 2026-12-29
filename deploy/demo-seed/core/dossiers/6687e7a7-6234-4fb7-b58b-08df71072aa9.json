@@ -1,0 +1,60 @@
+{
+  "id" : "6687e7a7-6234-4fb7-b58b-08df71072aa9",
+  "created" : "2026-12-28T12:50:15.368779Z",
+  "context" : {
+    "hypothesis" : "Replacing Arg128 with Glu raises the melting temperature of hen egg-white lysozyme because it adds a surface salt bridge away from the Glu35/Asp52 catalytic pair",
+    "sequence" : "KVFGRCELAAAMKRHGLDNYRGYSLGNWVCAAKFESNFNTQATNRNTDGSTDYGILQINSRWWCNDGRTPGSRNLCNIPCSALLSSDITASVNCAKKIVSDGNGMNAWVAWRNRCKGTDVQAWIRGCRL",
+    "topology" : "helix-strand-helix",
+    "elements" : {
+      "helix" : 4,
+      "strand" : 5
+    },
+    "proteins" : [ "1LYZ", "P00698" ],
+    "variants" : [ "R128E", "I124V" ],
+    "chain" : "A",
+    "protectedSites" : [ 35, 52 ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Replacing Arg128 with Glu raises the melting temperature of hen egg-white lysozyme because it adds a surface salt bridge away from the Glu35/Asp52 catalytic pair”; a sequence of 129 letters (not validated here); proteins 1LYZ, P00698; variants R128E, I124V; protected sites 35, 52 (from your site pins); topology \"helix-strand-helix\".",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:13.626661Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "unavailable",
+    "evidenceLine" : "This step failed and the others went on: Type definition error: [simple type, class com.fasterxml.jackson.databind.JsonNode].",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:13.789209Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "unavailable",
+    "evidenceLine" : "Needs the geometry gate's answer, which was not available (see the gate line).",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:13.789327Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 192 papers in your library and saved sessions that name P00698. R128E: no paper mentions it; I124V: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:15.368625Z"
+  } ]
+}

@@ -1,0 +1,69 @@
+{
+  "id" : "6f98f628-4ced-4c56-b441-f877d92b1ffa",
+  "created" : "2026-12-28T12:51:47.788818Z",
+  "context" : {
+    "hypothesis" : "Val5Ile stabilises ubiquitin against thermal unfolding because it fills core volume while leaving the K11 and K48 linkage surfaces untouched",
+    "sequence" : null,
+    "topology" : "strand-helix-strand",
+    "elements" : {
+      "helix" : 1,
+      "strand" : 5
+    },
+    "proteins" : [ "1UBQ", "P0CG48" ],
+    "variants" : [ "V5I", "I23V" ],
+    "chain" : "A",
+    "protectedSites" : [ 11, 48 ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Val5Ile stabilises ubiquitin against thermal unfolding because it fills core volume while leaving the K11 and K48 linkage surfaces untouched”; proteins 1UBQ, P0CG48; variants V5I, I23V; protected sites 11, 48 (from your site pins); topology \"strand-helix-strand\".",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:51:42.712958Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "done",
+    "evidenceLine" : "V5I: REJECTED — Active-site breach: 4.04 Å from catalytic site (limit > 6.0 Å); I23V: PASSED, 8.80 Å from the nearest protected site.",
+    "source" : {
+      "label" : "RCSB PDB file 1UBQ, retrieved 2026-12-28T12:51:42Z",
+      "href" : "https://files.rcsb.org/download/1UBQ.pdb"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:51:42.943431Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "done",
+    "evidenceLine" : "V5I: relative solvent exposure 0.00, 5 atoms within 4.5 Å, volume change 26.70 Å³, ESM log-likelihood ratio -3.61; I23V: relative solvent exposure 0.00, 11 atoms within 4.5 Å, volume change -26.70 Å³, ESM log-likelihood ratio -3.10. Measured from the coordinates; none of these is a stability prediction.",
+    "source" : {
+      "label" : "RCSB PDB file 1UBQ, retrieved 2026-12-28T12:51:42Z",
+      "href" : "https://files.rcsb.org/download/1UBQ.pdb"
+    },
+    "more" : [ {
+      "label" : "Why no stability score is shown",
+      "href" : "/app/chance-line"
+    } ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:51:42.943702Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 192 papers in your library and saved sessions that name P0CG48. V5I: no paper mentions it; I23V: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:51:47.788641Z"
+  } ]
+}

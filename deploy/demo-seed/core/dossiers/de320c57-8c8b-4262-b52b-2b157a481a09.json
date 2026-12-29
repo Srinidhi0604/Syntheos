@@ -1,0 +1,93 @@
+{
+  "id" : "de320c57-8c8b-4262-b52b-2b157a481a09",
+  "created" : "2026-12-29T02:47:28.387257Z",
+  "context" : {
+    "hypothesis" : "Conservative point mutations that fill core volume or add surface salt bridges raise the thermal stability of lysozyme and ubiquitin without disrupting their active or recognition sites.",
+    "sequence" : null,
+    "topology" : null,
+    "elements" : { },
+    "proteins" : [ "1LYZ", "P0CG47" ],
+    "variants" : [ ],
+    "chain" : "A",
+    "protectedSites" : [ ],
+    "reviewer2" : true,
+    "deep" : false,
+    "doi" : null,
+    "scope" : null
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Conservative point mutations that fill core volume or add surface salt bridges raise the thermal stability of lysozyme and ubiquitin without disrupting their active or recognition sites.”; proteins 1LYZ, P0CG47.",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:47:09.221534Z",
+    "report" : null
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "unavailable",
+    "evidenceLine" : "Name at least one variant such as L99A: the gate checks changes, and none was sent.",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:47:09.223095Z",
+    "report" : null
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "unavailable",
+    "evidenceLine" : "Needs the geometry gate's answer, which was not available (see the gate line).",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:47:09.223186Z",
+    "report" : null
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 204 papers in your library and saved sessions that name P0CG47. 1 mention of an amino-acid change of this protein.",
+    "source" : {
+      "label" : "1-assay-A",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ "“The UBB K11R substitution increased activity in our assay.” — K11R, " ],
+    "finished" : "2026-12-29T02:47:12.043540Z",
+    "report" : null
+  }, {
+    "step" : "reviewer2",
+    "title" : "Reviewer 2",
+    "status" : "done",
+    "evidenceLine" : "No paper passed screening for a detailed review. This does not establish agreement with the hypothesis.",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:47:28.386241Z",
+    "report" : {
+      "objections" : [ ],
+      "dropped_count" : 0,
+      "queries_run" : [ "UBB conservative point contradictory evidence", "UBB conservative point negative null results", "UBB conservative point failed replication", "UBB conservative point organism assay conditions", "UBB conservative point stability activity trade-off epistasis", "UBB conservative point alternative explanations confounding" ],
+      "papers_screened" : 478,
+      "papers_used" : 0,
+      "coverage_notes" : [ "OpenAlex semantic search unavailable", "Semantic Scholar unavailable", "PubMed unavailable" ],
+      "subclaims" : [ "1. Conservative point mutations that fill core volume raise the thermal stability of lysozyme and ubiquitin.", "2. Conservative point mutations that add surface salt bridges raise the thermal stability of lysozyme and ubiquitin.", "3. Conservative point mutations that fill core volume do not disrupt the active or recognition sites of lysozyme and ubiquitin.", "4. Conservative point mutations that add surface salt bridges do not disrupt the active or recognition sites of lysozyme and ubiquitin." ],
+      "stages" : {
+        "Decompose" : "4 subclaims",
+        "Attack plan" : "6 targeted searches",
+        "Retrieve" : "478 distinct DOIs, 202 from saved sources",
+        "Screen" : "0 of 3 mentioning UBB, selected by keyword and model checks",
+        "Extract" : "0 papers reviewed by the model, 0 checked for cue words only",
+        "Verify" : "0 verified, 0 dropped",
+        "Rank and write" : "No paper passed screening for a detailed review. This does not establish agreement with the hypothesis."
+      },
+      "fallback" : false
+    }
+  } ]
+}

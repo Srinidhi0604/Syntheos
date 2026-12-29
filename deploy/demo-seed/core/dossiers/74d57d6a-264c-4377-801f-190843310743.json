@@ -1,0 +1,102 @@
+{
+  "id" : "74d57d6a-264c-4377-801f-190843310743",
+  "created" : "2026-12-29T02:48:24.259937Z",
+  "context" : {
+    "hypothesis" : "Replacing Arg128 with Glu in hen lysozyme (1LYZ) and Val5 with Ile in ubiquitin (P0CG47) raises thermal stability without blocking the catalytic pair at Glu35 and Asp52 or the ubiquitin recognition patch.",
+    "sequence" : null,
+    "topology" : null,
+    "elements" : { },
+    "proteins" : [ "1LYZ", "P0CG47" ],
+    "variants" : [ "R128E", "V5I" ],
+    "chain" : "A",
+    "protectedSites" : [ 35, 52 ],
+    "reviewer2" : true,
+    "deep" : false,
+    "doi" : null,
+    "scope" : null
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Replacing Arg128 with Glu in hen lysozyme (1LYZ) and Val5 with Ile in ubiquitin (P0CG47) raises thermal stability without blocking the catalytic pair at Glu35 and Asp52 or the ubiquitin recognition pa…”; proteins 1LYZ, P0CG47; variants R128E, V5I; protected sites 35, 52 (from your site pins).",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:48:06.064480Z",
+    "report" : null
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "done",
+    "evidenceLine" : "R128E: PASSED, 21.11 Å from the nearest protected site; V5I: not checked (Chain A has R at 5 in 1LYZ, not V.).",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-29T02:48:06Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:48:06.213217Z",
+    "report" : null
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "done",
+    "evidenceLine" : "R128E: relative solvent exposure 0.85, 3 atoms within 4.5 Å, volume change -35.00 Å³, ESM log-likelihood ratio -5.45. Measured from the coordinates; none of these is a stability prediction.",
+    "source" : {
+      "label" : "RCSB PDB file 1LYZ, retrieved 2026-12-29T02:48:06Z",
+      "href" : "https://files.rcsb.org/download/1LYZ.pdb"
+    },
+    "more" : [ {
+      "label" : "Why no stability score is shown",
+      "href" : "/app/chance-line"
+    } ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:48:06.213373Z",
+    "report" : null
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 204 papers in your library and saved sessions that name P0CG47. R128E: no paper mentions it; V5I: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:48:06.226333Z",
+    "report" : null
+  }, {
+    "step" : "reviewer2",
+    "title" : "Reviewer 2",
+    "status" : "done",
+    "evidenceLine" : "No retrieved source mentions UBB with the required context. This does not establish agreement with the hypothesis.",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-29T02:48:24.259782Z",
+    "report" : {
+      "objections" : [ ],
+      "dropped_count" : 0,
+      "queries_run" : [ "UBB R128E V5I arg128 residue 128 contradictory evidence", "UBB R128E V5I val5 negative null results", "UBB R128E V5I glu35 failed replication", "UBB R128E V5I asp52 organism assay conditions", "UBB R128E V5I replacing arg128 stability activity trade-off epistasis", "UBB R128E V5I replacing val5 alternative explanations confounding" ],
+      "papers_screened" : 340,
+      "papers_used" : 0,
+      "coverage_notes" : [ "Variants with a mismatched reference residue or position were excluded.", "OpenAlex semantic search unavailable", "Semantic Scholar unavailable", "Crossref unavailable" ],
+      "subclaims" : [ "1. Replacing Arg128 with Glu in hen lysozyme (1LYZ) raises thermal stability", "2. Replacing Val5 with Ile in ubiquitin (P0CG47) raises thermal stability", "3. Replacing Arg128 with Glu in hen lysozyme (1LYZ) does not block the catalytic pair at Glu35 and Asp52", "4. Replacing Val5 with Ile in ubiquitin (P0CG47) does not block the ubiquitin recognition patch" ],
+      "stages" : {
+        "Decompose" : "4 subclaims",
+        "Attack plan" : "6 targeted searches",
+        "Retrieve" : "340 distinct DOIs, 202 from saved sources",
+        "Screen" : "No retrieved source mentions UBB",
+        "Extract" : "0 papers reviewed by the model, 0 checked for cue words only",
+        "Verify" : "0 verified, 0 dropped",
+        "Rank and write" : "No retrieved source mentions UBB with the required context. This does not establish agreement with the hypothesis."
+      },
+      "fallback" : false
+    }
+  } ]
+}

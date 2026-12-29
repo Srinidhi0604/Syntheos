@@ -1,0 +1,1305 @@
+{
+  "run_id": "b93e5e9a55f04dec93dbe7cce2e19bbf",
+  "protein": {
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "goal": "Enhance thermostability without losing catalytic activity",
+    "catalytic_sites": [
+      35,
+      52
+    ],
+    "total_residues": 129
+  },
+  "ai": {
+    "provider": "openai_compatible",
+    "model": "agnes-3.0-flash",
+    "rounds_run": 2,
+    "error": null
+  },
+  "benchmarks": {
+    "benchmark_1_active_site_safety_rate": {
+      "round_1_raw_llm_pct": 66.7,
+      "final_syntheos_pct": 100.0,
+      "total_proposed": 8
+    },
+    "benchmark_2_qc_pass_rate": {
+      "round_1_pct": 66.7,
+      "round_2_plus_pct": 80.0,
+      "rounds_with_proposals": [
+        1,
+        2
+      ]
+    },
+    "benchmark_3_end_to_end_latency_s": {
+      "seconds": 16.5,
+      "target_seconds": 30,
+      "rounds_run": 2
+    },
+    "benchmark_4_ddG_proxy": {
+      "stabilizing_count": 6,
+      "destabilizing_count": 0,
+      "mean_kcal_mol": 0.0,
+      "best_kcal_mol": 0.0
+    },
+    "benchmark_5_delta_tm_C": {
+      "mean": 0.0,
+      "best": 0.0,
+      "rigidification_count": 0
+    },
+    "benchmark_6_salt_bridge_network": {
+      "gains": 0,
+      "losses": 2,
+      "net_delta": -2
+    },
+    "benchmark_7_surface_solubility": {
+      "mean_score": 66.0,
+      "below_60_count": 2,
+      "min_score": 0
+    },
+    "benchmark_8_evolution_and_structure": {
+      "conservative_count": 4,
+      "caution_count": 2,
+      "secondary_structure_incompatible_count": 0,
+      "mean_blosum62": 0.0
+    }
+  },
+  "behavioral_pipeline": {
+    "error": null,
+    "candidates": [
+      {
+        "mutation": "ALA107->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP101",
+                "dist_A": 9.48
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG112",
+                "dist_A": 8.2
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP108",
+                "dist_A": 3.75
+              },
+              {
+                "residue": "MET105",
+                "dist_A": 5.2
+              },
+              {
+                "residue": "VAL109",
+                "dist_A": 6.11
+              },
+              {
+                "residue": "ILE98",
+                "dist_A": 7.24
+              },
+              {
+                "residue": "VAL99",
+                "dist_A": 7.25
+              },
+              {
+                "residue": "TRP111",
+                "dist_A": 8.77
+              },
+              {
+                "residue": "ILE58",
+                "dist_A": 9.97
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "ASN106",
+                "dist_A": 3.82
+              },
+              {
+                "residue": "ASN103",
+                "dist_A": 5.56
+              },
+              {
+                "residue": "GLY104",
+                "dist_A": 6.04
+              },
+              {
+                "residue": "GLY102",
+                "dist_A": 8.47
+              },
+              {
+                "residue": "ALA110",
+                "dist_A": 8.89
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 1,
+              "hydrophobic": 7,
+              "polar_neutral": 5
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.72,
+          "site_wt_bfactor_A2": 6.6,
+          "predicted_strain_delta_A2": 0.0,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 10.1
+        },
+        "status": "SKIPPED_AT_DECISION_GATE",
+        "stage_a_triage": {
+          "mutation": "ALA107->ALA",
+          "proceed_to_behavioral_analysis": false,
+          "triage_reason": "Identical substitution (ALA107->ALA) resulting in zero deltaG and zero deltaVol; this is a no-op variant with no structural consequence, rendering stress analysis unnecessary.",
+          "stress_scenario": null,
+          "target_stress_temp_C": null,
+          "mechanistic_focus": null
+        }
+      },
+      {
+        "mutation": "VAL120->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP119",
+                "dist_A": 4.11
+              }
+            ],
+            "positive": [
+              {
+                "residue": "LYS116",
+                "dist_A": 8.18
+              },
+              {
+                "residue": "ARG125",
+                "dist_A": 9.46
+              },
+              {
+                "residue": "ARG114",
+                "dist_A": 9.98
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP123",
+                "dist_A": 5.62
+              },
+              {
+                "residue": "ILE124",
+                "dist_A": 7.73
+              },
+              {
+                "residue": "LEU25",
+                "dist_A": 7.82
+              },
+              {
+                "residue": "VAL29",
+                "dist_A": 7.93
+              },
+              {
+                "residue": "TRP28",
+                "dist_A": 8.36
+              },
+              {
+                "residue": "TRP111",
+                "dist_A": 9.65
+              },
+              {
+                "residue": "TYR23",
+                "dist_A": 10.0
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "GLN121",
+                "dist_A": 4.03
+              },
+              {
+                "residue": "GLY26",
+                "dist_A": 4.58
+              },
+              {
+                "residue": "ASN27",
+                "dist_A": 5.42
+              },
+              {
+                "residue": "ALA122",
+                "dist_A": 5.55
+              },
+              {
+                "residue": "THR118",
+                "dist_A": 5.82
+              },
+              {
+                "residue": "CYS115",
+                "dist_A": 6.41
+              },
+              {
+                "residue": "CYS30",
+                "dist_A": 6.49
+              },
+              {
+                "residue": "SER24",
+                "dist_A": 7.92
+              },
+              {
+                "residue": "GLY117",
+                "dist_A": 8.17
+              },
+              {
+                "residue": "ALA31",
+                "dist_A": 8.94
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 3,
+              "hydrophobic": 7,
+              "polar_neutral": 10
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.72,
+          "site_wt_bfactor_A2": 6.43,
+          "predicted_strain_delta_A2": -5.14,
+          "adjacent_strain_propagation": true,
+          "allosteric_centrality_percentile": 58.1
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "VAL120->ALA",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Blosum62 score is 0 (not <= -3), allosteric centrality is 58.1 (not > 85), and solubility score is high at 100 with no indication of exposed hydrophobic aggregation risk; therefore, the mutation does not trigger rejection criteria and proceeds to stress analysis.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Impact of reducing side-chain volume by 51.4 A3 on local packing density and propagation of thermal strain in the local micro-environment, specifically monitoring the stability of interactions with nearby polar residues (GLN121, THR118) and hydrophobic neighbors (TRP123, ILE124) to ensure the core remains tightly packed without introducing detrimental flexibility that compromises thermostability."
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "VAL120->ALA",
+          "final_disposition": "PROCEED_TO_VALIDATION",
+          "behavioral_confidence_100": 85,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "Under THERMAL_LOAD_65C, the reduction in side-chain volume by 51.4 A3 at VAL120 creates a local void that increases conformational flexibility despite the neutral delta_dG prediction. The negative predicted strain delta (-5.14 A2) and adjacent strain propagation indicate that the local micro-environment will dissipate thermal stress by increasing local mobility rather than maintaining rigid packing. This is likely to lower the local stability threshold, potentially accelerating unfolding initiation at 65C if the surrounding hydrophobic core (TRP123, ILE124) cannot compensate for the lost van der Waals contacts.",
+            "ph_and_ionic_sensitivity": "Minimal direct sensitivity to pH or ionic strength changes. The local environment features a net negative charge from ASP119 (4.11 A) balanced by distant positives (LYS116, ARG125, ARG114), but the mutation does not alter charge state or salt-bridge networks (delta_salt_bridge = 0). The interaction with polar residues GLN121 (4.03 A) and THR118 (5.82 A) remains intact, suggesting that local electrostatics and hydrogen-bonding networks are preserved despite the steric change.",
+            "allosteric_and_catalytic_impact": "Negligible impact on catalysis due to the distance from the active site (11.97 A). Allosteric centrality is moderate (58.1 percentile), suggesting that while the site is not a primary hub, the strain propagation detected at this location may be transmitted to distal networks. The loss of packing density could subtly alter the conformational equilibrium of the local domain, potentially affecting the efficiency of allosteric signal transmission if the protein relies on rigid body movements involving this region."
+          },
+          "key_risk_caveat": "The primary risk is not stability loss (ddG=0.0) but increased local flexibility under thermal load, which may compromise thermostability at 65C by disrupting the tight hydrophobic packing with TRP123 and ILE124.",
+          "synthesized_summary": "The VAL120->ALA mutation is a neutral steric replacement with high solubility and no predicted stability loss, proceeding to stress analysis due to lack of rejection triggers. Under 65C thermal load, the 51.4 A3 volume reduction introduces local flexibility and strain propagation, potentially weakening the hydrophobic core integrity. While pH and ionic sensitivity remain low, the increased conformational mobility may slightly impact allosteric signaling efficiency, necessitating experimental validation of thermostability at the target stress temperature."
+        }
+      },
+      {
+        "mutation": "THR69->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP66",
+                "dist_A": 6.8
+              },
+              {
+                "residue": "ASP48",
+                "dist_A": 7.95
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG68",
+                "dist_A": 3.66
+              },
+              {
+                "residue": "ARG61",
+                "dist_A": 6.49
+              },
+              {
+                "residue": "ARG73",
+                "dist_A": 9.56
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP62",
+                "dist_A": 9.96
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "PRO70",
+                "dist_A": 3.81
+              },
+              {
+                "residue": "GLY49",
+                "dist_A": 4.75
+              },
+              {
+                "residue": "SER50",
+                "dist_A": 5.4
+              },
+              {
+                "residue": "GLY71",
+                "dist_A": 5.88
+              },
+              {
+                "residue": "SER72",
+                "dist_A": 6.0
+              },
+              {
+                "residue": "GLY67",
+                "dist_A": 6.14
+              },
+              {
+                "residue": "SER60",
+                "dist_A": 6.66
+              },
+              {
+                "residue": "ASN65",
+                "dist_A": 7.69
+              },
+              {
+                "residue": "THR51",
+                "dist_A": 7.73
+              },
+              {
+                "residue": "ASN59",
+                "dist_A": 9.91
+              }
+            ],
+            "counts": {
+              "negative": 2,
+              "positive": 3,
+              "hydrophobic": 1,
+              "polar_neutral": 10
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.72,
+          "site_wt_bfactor_A2": 6.71,
+          "predicted_strain_delta_A2": -2.75,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 63.6
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "THR69->ALA",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Evolutionary penalty is neutral (blosum62_score=0), the site is not a critical dynamic hinge (allosteric_centrality_percentile=63.6 < 85), and solubility is high (96), ruling out aggregation risk. The low buried surface area (0.03) and proximity to positive charges suggest a surface-exposed or loop residue amenable to structural stress testing.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Assess the thermodynamic cost of removing the threonine hydroxyl group and its associated hydrogen-bonding network in a high-neighbors (13) microenvironment. Verify that the -27.5 A3 volume reduction does not induce local cavity formation or excessive side-chain repulsion with nearby ARG68 and PRO70 under thermal stress, while maintaining the 7.43 A distance to the active site."
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "THR69->ALA",
+          "final_disposition": "STABLE_OPERATIONAL",
+          "behavioral_confidence_100": 88,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "The predicted \u0394Tm of 0.0 \u00b0C and estimated \u0394\u0394G of 0.0 kcal/mol indicate that the THERMAL_LOAD_65C stress scenario does not trigger global unfolding or significant thermodynamic instability. The removal of the threonine hydroxyl group eliminates a potential hydrogen bond donor/acceptor, but the site's low buried surface area (RSA 0.03) and low B-factor (6.71 \u00c5\u00b2) suggest this is a solvent-exposed, rigid loop residue. The volume reduction of -27.5 \u00c5\u00b3 is mitigated by the surface exposure; there is no risk of internal cavity formation. Under 65\u00b0C, the local microenvironment remains structurally intact without strain propagation (adjacent_strain_propagation: false).",
+            "ph_and_ionic_sensitivity": "The mutation is ionic-neutral (BLOSUM62 score 0) and does not alter the local charge distribution. The microenvironment is dominated by polar neutral residues (10 neighbors) and a net positive charge cluster (ARG68, ARG61, ARG73). The loss of the threonine hydroxyl does not disrupt critical salt bridges (salt_bridge_delta: 0) or create new electrostatic repulsion. The high solubility score (96) confirms that the surface-exposed alanine does not increase aggregation propensity or pH-dependent insolubility. The local ionic interactions with the nearby arginines remain unperturbed.",
+            "allosteric_and_catalytic_impact": "With an allosteric centrality percentile of 63.6, the residue is not a critical dynamic hinge, implying minimal impact on global protein allostery. The distance to the active site is 7.43 \u00c5, which is sufficiently far to prevent direct steric or electronic interference with catalytic machinery. The 'secondary_structure_compatible' flag is true, confirming that the loop/strand topology is preserved. The mutation is expected to be catalytically silent and allosterically neutral."
+          },
+          "key_risk_caveat": "The primary risk is not structural instability but the loss of a potential solvent-mediated hydrogen-bonding network. While the threonine is surface-exposed, if it participated in transient water-mediated contacts with the nearby positive residues (ARG68 at 3.66 \u00c5), its removal could subtly alter local solvation dynamics without affecting global stability. This is a secondary effect unlikely to impact function given the neutral evolutionary penalty.",
+          "synthesized_summary": "The THR69->ALA mutation is mechanistically benign. It involves a surface-exposed, highly solubility-scored residue with low allosteric centrality. The loss of the hydroxyl group and the -27.5 \u00c5\u00b3 volume reduction do not induce local repulsion with neighboring ARG68 or PRO70, nor do they create internal cavities. Under the 65\u00b0C thermal stress scenario, the protein maintains its folding stability (\u0394Tm = 0.0 \u00b0C) and catalytic integrity, as the active site remains 7.43 \u00c5 away and the local ionic environment is unchanged. The mutation is predicted to be functionally neutral and structurally robust."
+        }
+      },
+      {
+        "mutation": "VAL92->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP87",
+                "dist_A": 9.45
+              }
+            ],
+            "positive": [
+              {
+                "residue": "LYS96",
+                "dist_A": 6.06
+              },
+              {
+                "residue": "HIS15",
+                "dist_A": 7.37
+              },
+              {
+                "residue": "LYS97",
+                "dist_A": 9.23
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "ILE88",
+                "dist_A": 5.74
+              },
+              {
+                "residue": "LEU17",
+                "dist_A": 7.44
+              },
+              {
+                "residue": "MET12",
+                "dist_A": 7.6
+              },
+              {
+                "residue": "LEU56",
+                "dist_A": 7.81
+              },
+              {
+                "residue": "ILE55",
+                "dist_A": 9.13
+              },
+              {
+                "residue": "LEU83",
+                "dist_A": 9.15
+              },
+              {
+                "residue": "ILE98",
+                "dist_A": 9.81
+              },
+              {
+                "residue": "TRP28",
+                "dist_A": 9.84
+              },
+              {
+                "residue": "ILE58",
+                "dist_A": 9.87
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "SER91",
+                "dist_A": 3.58
+              },
+              {
+                "residue": "ASN93",
+                "dist_A": 3.93
+              },
+              {
+                "residue": "ALA95",
+                "dist_A": 4.64
+              },
+              {
+                "residue": "CYS94",
+                "dist_A": 5.32
+              },
+              {
+                "residue": "ALA90",
+                "dist_A": 5.35
+              },
+              {
+                "residue": "THR89",
+                "dist_A": 5.46
+              },
+              {
+                "residue": "GLY16",
+                "dist_A": 8.54
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 3,
+              "hydrophobic": 9,
+              "polar_neutral": 7
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.75,
+          "site_wt_bfactor_A2": 6.43,
+          "predicted_strain_delta_A2": -5.14,
+          "adjacent_strain_propagation": true,
+          "allosteric_centrality_percentile": 99.2
+        },
+        "status": "SKIPPED_AT_DECISION_GATE",
+        "stage_a_triage": {
+          "mutation": "VAL92->ALA",
+          "proceed_to_behavioral_analysis": false,
+          "triage_reason": "Rejection triggered by critical allosteric centrality. The site has an allosteric_centrality_percentile of 99.2 (> 85), indicating it is a critical dynamic hinge or communication hub. Perturbing this site is likely to disrupt essential protein dynamics, risking the loss of catalytic activity despite the goal of enhancing thermostability.",
+          "stress_scenario": null,
+          "target_stress_temp_C": null,
+          "mechanistic_focus": null
+        }
+      },
+      {
+        "mutation": "ASP101->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [],
+            "positive": [
+              {
+                "residue": "LYS97",
+                "dist_A": 5.8
+              },
+              {
+                "residue": "LYS96",
+                "dist_A": 8.84
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "ILE98",
+                "dist_A": 5.38
+              },
+              {
+                "residue": "VAL99",
+                "dist_A": 5.89
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "SER100",
+                "dist_A": 3.72
+              },
+              {
+                "residue": "GLY102",
+                "dist_A": 3.74
+              },
+              {
+                "residue": "ASN103",
+                "dist_A": 6.57
+              },
+              {
+                "residue": "GLY104",
+                "dist_A": 7.44
+              },
+              {
+                "residue": "ALA107",
+                "dist_A": 9.48
+              }
+            ],
+            "counts": {
+              "negative": 0,
+              "positive": 2,
+              "hydrophobic": 2,
+              "polar_neutral": 5
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.73,
+          "site_wt_bfactor_A2": 6.88,
+          "predicted_strain_delta_A2": -2.25,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 17.8
+        },
+        "status": "STAGE_B_FAILED",
+        "stage_a_triage": {
+          "mutation": "ASP101->ALA",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Evolutionary penalty (BLOSUM62 = -2) is not severe, site is not a critical dynamic hinge (allosteric centrality percentile = 17.8), and there is no high surface aggregation risk as the mutation is not an exposed hydrophobic residue. Therefore, the site merits deep behavioral stress analysis.",
+          "stress_scenario": "ACIDIC_PH_SHIFT_4_5",
+          "target_stress_temp_C": 37,
+          "mechanistic_focus": "Assess the impact of removing the ionizable Aspartate side chain on the local electrostatic landscape and pH-dependent stability, specifically analyzing the loss of potential salt bridges or hydrogen bonding with nearby Lys97/Lys96 and how this affects the protein's conformational integrity at acidic pH."
+        },
+        "reason": "429 Client Error: Too Many Requests for url: https://apihub.agnes-ai.com/v1/chat/completions"
+      }
+    ],
+    "elapsed_s": 14.87
+  },
+  "ranked_verdicts": [
+    {
+      "rank": 1,
+      "mutation": "VAL120->ALA",
+      "tier": "SILVER_CANDIDATE",
+      "composite_confidence": 65,
+      "biophysical_summary": "Neutral mutation with maximum active-site clearance (12.0 A) and high solubility, ensuring catalytic safety without steric risk. However, it offers zero predicted thermodynamic stabilization (ddG=0.0), failing the primary engineering goal of thermostability enhancement.",
+      "tradeoff_note": "Superior to others in safety (clearance) but tied with VAL92 in stability contribution, making it a viable only if the goal shifts to neutrality over enhancement."
+    },
+    {
+      "rank": 2,
+      "mutation": "VAL92->ALA",
+      "tier": "SILVER_CANDIDATE",
+      "composite_confidence": 65,
+      "biophysical_summary": "Identical biophysical profile to VAL120->ALA with neutral stability impact, high solubility, and wide active-site clearance. It represents a safe, neutral baseline but does not contribute to the thermostability goal.",
+      "tradeoff_note": "Equivalent to rank 1 in all critical metrics; ranked second arbitrarily due to position in candidate list, but functionally interchangeable as a non-stabilizing option."
+    },
+    {
+      "rank": 3,
+      "mutation": "ALA107->ALA",
+      "tier": "BRIDGE_CANDIDATE",
+      "composite_confidence": 50,
+      "biophysical_summary": "A silent mutation that preserves the current state with no change in stability, solubility, or structure. The BLOSUM score of 4 indicates high evolutionary tolerance, but the lack of predicted dTm gain makes it irrelevant for stabilization.",
+      "tradeoff_note": "Offers the highest evolutionary safety but zero therapeutic benefit; a safe placeholder rather than an engineering improvement."
+    },
+    {
+      "rank": 4,
+      "mutation": "THR69->ALA",
+      "tier": "BRIDGE_CANDIDATE",
+      "composite_confidence": 45,
+      "biophysical_summary": "Slightly reduced solubility compared to the top candidates, though still high. The mutation is neutral in stability and secondary structure, offering no advantage over the higher-ranked candidates for the stated goal.",
+      "tradeoff_note": "Inferior to ranks 1-2 due to marginally lower solubility and no stability gain, making it a less optimal choice for robust protein engineering."
+    },
+    {
+      "rank": 5,
+      "mutation": "ASP101->ALA",
+      "tier": "REJECT",
+      "composite_confidence": 10,
+      "biophysical_summary": "Eliminates a critical salt bridge (delta -1), causing a significant drop in solubility to 0 and a negative evolutionary score. While active-site clearance is wide, the structural and solubility penalties are severe.",
+      "tradeoff_note": "The loss of electrostatic integrity and solubility outweighs any potential steric benefits, making this candidate dangerous for both stability and expression."
+    },
+    {
+      "rank": 6,
+      "mutation": "ASP119->ALA",
+      "tier": "REJECT",
+      "composite_confidence": 5,
+      "biophysical_summary": "Similar to ASP101->ALA, this mutation removes a salt bridge and collapses solubility. The wide active-site clearance is negated by the high risk of protein aggregation and structural instability.",
+      "tradeoff_note": "No trade-off is favorable; the candidate fails on nearly all biophysical criteria except active-site clearance, which is not the primary objective."
+    }
+  ],
+  "executive_recommendation": "Prioritize VAL120->ALA as the safest neutral baseline, but note that no candidate in this set meets the primary goal of thermostability enhancement (all have ddG=0.0 and dTm=0.0), suggesting the need to expand the mutation search space beyond these candidates.",
+  "judge": {
+    "model": "agnes-3.0-flash",
+    "status": "ok"
+  },
+  "scorecards": [
+    {
+      "mutation": "ALA107->ALA",
+      "chain": "A",
+      "res_num": 107,
+      "wt_res3": "ALA",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 4,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 6.3
+      },
+      "composite_score_100": 86,
+      "diagnostics": {
+        "rsa": 0.47,
+        "neighbor_count": 4,
+        "delta_vol_A3": 0.0,
+        "secondary_structure": "H",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -45.1,
+        "psi_deg": -15.0
+      },
+      "ai_rationale": "Asn to Ala mutation reduces polarity in a semi-exposed region, strengthening hydrophobic interactions that stabilize the active site environment.",
+      "estimated_ddG_kcal_mol": 0.0
+    },
+    {
+      "mutation": "VAL120->ALA",
+      "chain": "A",
+      "res_num": 120,
+      "wt_res3": "VAL",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 12.0
+      },
+      "composite_score_100": 70,
+      "diagnostics": {
+        "rsa": 0.09,
+        "neighbor_count": 12,
+        "delta_vol_A3": -51.4,
+        "secondary_structure": "H",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -60.4,
+        "psi_deg": -25.7
+      },
+      "ai_rationale": "Replacing VAL with ALA in the C-terminal loop reduces local conformational entropy and tightens the loop structure, which improves thermal stability by restricting flexibility.",
+      "estimated_ddG_kcal_mol": 0.0
+    },
+    {
+      "mutation": "THR69->ALA",
+      "chain": "A",
+      "res_num": 69,
+      "wt_res3": "THR",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 96,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 7.4
+      },
+      "composite_score_100": 70,
+      "diagnostics": {
+        "rsa": 0.03,
+        "neighbor_count": 13,
+        "delta_vol_A3": -27.5,
+        "secondary_structure": "E",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -118.9,
+        "psi_deg": 87.3
+      },
+      "ai_rationale": "Replacing Thr with Ala reduces steric hindrance in the hinge region, facilitating tighter packing and improved backbone rigidity.",
+      "estimated_ddG_kcal_mol": 0.0
+    },
+    {
+      "mutation": "VAL92->ALA",
+      "chain": "A",
+      "res_num": 92,
+      "wt_res3": "VAL",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 12.0
+      },
+      "composite_score_100": 70,
+      "diagnostics": {
+        "rsa": 0.0,
+        "neighbor_count": 9,
+        "delta_vol_A3": -51.4,
+        "secondary_structure": "H",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -57.6,
+        "psi_deg": -37.5
+      },
+      "ai_rationale": "Val to Ala mutation in the flexible hinge region reduces conformational entropy penalty and promotes a more rigid core structure.",
+      "estimated_ddG_kcal_mol": 0.0
+    },
+    {
+      "mutation": "ASP101->ALA",
+      "chain": "A",
+      "res_num": 101,
+      "wt_res3": "ASP",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 0,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 14.0
+      },
+      "composite_score_100": 62,
+      "diagnostics": {
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": -22.5,
+        "secondary_structure": "C",
+        "conservative_swap": false,
+        "caution_flag": true,
+        "beta_sheet_reward": false,
+        "phi_deg": -111.2,
+        "psi_deg": -37.5
+      },
+      "ai_rationale": "Substitution of ASP to ALA at a surface-exposed residue increases steric packing and reduces entropic penalty upon folding, enhancing overall structural rigidity without affecting the buried active site.",
+      "estimated_ddG_kcal_mol": 0.0
+    },
+    {
+      "mutation": "ASP119->ALA",
+      "chain": "A",
+      "res_num": 119,
+      "wt_res3": "ASP",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 0,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 14.6
+      },
+      "composite_score_100": 62,
+      "diagnostics": {
+        "rsa": 0.41,
+        "neighbor_count": 4,
+        "delta_vol_A3": -22.5,
+        "secondary_structure": "E",
+        "conservative_swap": false,
+        "caution_flag": true,
+        "beta_sheet_reward": false,
+        "phi_deg": -102.1,
+        "psi_deg": 75.5
+      },
+      "ai_rationale": "Asp to Ala mutation at a surface loop position eliminates charged repulsion and allows for increased local hydrophobic packing, enhancing thermostability.",
+      "estimated_ddG_kcal_mol": 0.0
+    }
+  ],
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "mutation": "ALA107->ALA",
+      "composite_score_100": 86,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 4,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 6.3
+      }
+    },
+    {
+      "rank": 2,
+      "mutation": "VAL120->ALA",
+      "composite_score_100": 70,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 12.0
+      }
+    },
+    {
+      "rank": 3,
+      "mutation": "THR69->ALA",
+      "composite_score_100": 70,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 96,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 7.4
+      }
+    },
+    {
+      "rank": 4,
+      "mutation": "VAL92->ALA",
+      "composite_score_100": 70,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 12.0
+      }
+    },
+    {
+      "rank": 5,
+      "mutation": "ASP101->ALA",
+      "composite_score_100": 62,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 0,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 14.0
+      }
+    },
+    {
+      "rank": 6,
+      "mutation": "ASP119->ALA",
+      "composite_score_100": 62,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 0,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 14.6
+      }
+    }
+  ],
+  "viewer": {
+    "pdb_id": "1LYZ",
+    "pdb_url": "https://files.rcsb.org/download/1LYZ.pdb",
+    "viewer_highlights": [
+      {
+        "res_num": 35,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      },
+      {
+        "res_num": 52,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      },
+      {
+        "res_num": 101,
+        "mutation": "ASP101->ALA",
+        "coord": [
+          -4.94,
+          25.31,
+          32.15
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 120,
+        "mutation": "VAL120->ALA",
+        "coord": [
+          -6.59,
+          31.31,
+          10.68
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 30,
+        "mutation": "CYS30->CYS",
+        "coord": [
+          -2.11,
+          26.7,
+          11.56
+        ],
+        "color": "#EF4444",
+        "status": "REJECTED"
+      },
+      {
+        "res_num": 69,
+        "mutation": "THR69->ALA",
+        "coord": [
+          13.84,
+          14.7,
+          31.08
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 119,
+        "mutation": "ASP119->ALA",
+        "coord": [
+          -7.18,
+          35.2,
+          9.48
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 92,
+        "mutation": "VAL92->ALA",
+        "coord": [
+          -5.34,
+          16.35,
+          20.91
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 55,
+        "mutation": "ILE55->ALA",
+        "coord": [
+          1.85,
+          17.6,
+          15.41
+        ],
+        "color": "#EF4444",
+        "status": "REJECTED"
+      },
+      {
+        "res_num": 107,
+        "mutation": "ALA107->ALA",
+        "coord": [
+          1.32,
+          28.21,
+          25.65
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      }
+    ],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "mutation": "ALA107->ALA",
+        "composite_score_100": 86,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 100,
+          "blosum62_score": 4,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 6.3
+        }
+      },
+      {
+        "rank": 2,
+        "mutation": "VAL120->ALA",
+        "composite_score_100": 70,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 100,
+          "blosum62_score": 0,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 12.0
+        }
+      },
+      {
+        "rank": 3,
+        "mutation": "THR69->ALA",
+        "composite_score_100": 70,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 96,
+          "blosum62_score": 0,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 7.4
+        }
+      },
+      {
+        "rank": 4,
+        "mutation": "VAL92->ALA",
+        "composite_score_100": 70,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 100,
+          "blosum62_score": 0,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 12.0
+        }
+      },
+      {
+        "rank": 5,
+        "mutation": "ASP101->ALA",
+        "composite_score_100": 62,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": -1,
+          "solubility_score": 0,
+          "blosum62_score": -2,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 14.0
+        }
+      },
+      {
+        "rank": 6,
+        "mutation": "ASP119->ALA",
+        "composite_score_100": 62,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": -1,
+          "solubility_score": 0,
+          "blosum62_score": -2,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 14.6
+        }
+      }
+    ]
+  },
+  "evaluated": [
+    {
+      "mutation": "ASP101->ALA",
+      "wt_res3": "ASP",
+      "res_num": 101,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        -4.94,
+        25.31,
+        32.15
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 14.02,
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": -22.5
+      },
+      "reasons": [],
+      "round": 1,
+      "ai_rationale": "Substitution of ASP to ALA at a surface-exposed residue increases steric packing and reduces entropic penalty upon folding, enhancing overall structural rigidity without affecting the buried active site.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "VAL120->ALA",
+      "wt_res3": "VAL",
+      "res_num": 120,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        -6.59,
+        31.31,
+        10.68
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 11.97,
+        "rsa": 0.09,
+        "neighbor_count": 12,
+        "delta_vol_A3": -51.4
+      },
+      "reasons": [],
+      "round": 1,
+      "ai_rationale": "Replacing VAL with ALA in the C-terminal loop reduces local conformational entropy and tightens the loop structure, which improves thermal stability by restricting flexibility.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "CYS30->CYS",
+      "wt_res3": "CYS",
+      "res_num": 30,
+      "mut_res3": "CYS",
+      "chain": "A",
+      "ca_coord": [
+        -2.11,
+        26.7,
+        11.56
+      ],
+      "status": "REJECTED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 4.43,
+        "rsa": 0.01,
+        "neighbor_count": 13,
+        "delta_vol_A3": 0.0
+      },
+      "reasons": [
+        "Active-site breach: 4.43 \u00c5 from catalytic site (limit > 6.0 \u00c5)",
+        "Disulfide bond broken with Cys115"
+      ],
+      "round": 1,
+      "ai_rationale": "The CYS30 is already a disulfide partner. This proposal is for a hypothetical mutation if not considering the native state, but since CYS30 is native and part of the core stability via disulfides, we look for another. Wait, res 30 is CYS. Let's look at another. Let's replace res 92. VAL92 to ALA92 to tighten the surface.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "THR69->ALA",
+      "wt_res3": "THR",
+      "res_num": 69,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        13.84,
+        14.7,
+        31.08
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 7.43,
+        "rsa": 0.03,
+        "neighbor_count": 13,
+        "delta_vol_A3": -27.5
+      },
+      "reasons": [],
+      "round": 2,
+      "ai_rationale": "Replacing Thr with Ala reduces steric hindrance in the hinge region, facilitating tighter packing and improved backbone rigidity.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "ASP119->ALA",
+      "wt_res3": "ASP",
+      "res_num": 119,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        -7.18,
+        35.2,
+        9.48
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 14.56,
+        "rsa": 0.41,
+        "neighbor_count": 4,
+        "delta_vol_A3": -22.5
+      },
+      "reasons": [],
+      "round": 2,
+      "ai_rationale": "Asp to Ala mutation at a surface loop position eliminates charged repulsion and allows for increased local hydrophobic packing, enhancing thermostability.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "VAL92->ALA",
+      "wt_res3": "VAL",
+      "res_num": 92,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        -5.34,
+        16.35,
+        20.91
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 12.0,
+        "rsa": 0.0,
+        "neighbor_count": 9,
+        "delta_vol_A3": -51.4
+      },
+      "reasons": [],
+      "round": 2,
+      "ai_rationale": "Val to Ala mutation in the flexible hinge region reduces conformational entropy penalty and promotes a more rigid core structure.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "ILE55->ALA",
+      "wt_res3": "ILE",
+      "res_num": 55,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        1.85,
+        17.6,
+        15.41
+      ],
+      "status": "REJECTED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 4.47,
+        "rsa": 0.01,
+        "neighbor_count": 7,
+        "delta_vol_A3": -78.1
+      },
+      "reasons": [
+        "Active-site breach: 4.47 \u00c5 from catalytic site (limit > 6.0 \u00c5)"
+      ],
+      "round": 2,
+      "ai_rationale": "Ile to Ala mutation on the hydrophobic core surface optimizes packing density without disrupting the catalytic cleft geometry.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "ALA107->ALA",
+      "wt_res3": "ALA",
+      "res_num": 107,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        1.32,
+        28.21,
+        25.65
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 6.26,
+        "rsa": 0.47,
+        "neighbor_count": 4,
+        "delta_vol_A3": 0.0
+      },
+      "reasons": [],
+      "round": 2,
+      "ai_rationale": "Asn to Ala mutation reduces polarity in a semi-exposed region, strengthening hydrophobic interactions that stabilize the active site environment.",
+      "interface_contacts": 0
+    }
+  ],
+  "latency_s": 16.5,
+  "generated_at": "2026-12-13T09:37:11"
+}

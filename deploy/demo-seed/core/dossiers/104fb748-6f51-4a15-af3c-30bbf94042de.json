@@ -1,0 +1,60 @@
+{
+  "id" : "104fb748-6f51-4a15-af3c-30bbf94042de",
+  "created" : "2026-12-28T12:50:22.117417Z",
+  "context" : {
+    "hypothesis" : "Val5Ile stabilises ubiquitin against thermal unfolding because it fills core volume while leaving the K11 and K48 linkage surfaces untouched",
+    "sequence" : "MQIFVKTLTGKTITLEVEPSDTIENVKAKIQDKEGIPPDQQRLIFAGKQLEDGRTLSDYNIQKESTLHLVLRLRGG",
+    "topology" : "strand-helix-strand",
+    "elements" : {
+      "helix" : 1,
+      "strand" : 5
+    },
+    "proteins" : [ "1UBQ", "P0CG48" ],
+    "variants" : [ "V5I", "I23V" ],
+    "chain" : "A",
+    "protectedSites" : [ 11, 48 ]
+  },
+  "evidence" : [ {
+    "step" : "workpad",
+    "title" : "Hypothesis captured",
+    "status" : "done",
+    "evidenceLine" : "Read from your Workpad, not predicted: hypothesis “Val5Ile stabilises ubiquitin against thermal unfolding because it fills core volume while leaving the K11 and K48 linkage surfaces untouched”; a sequence of 76 letters (not validated here); proteins 1UBQ, P0CG48; variants V5I, I23V; protected sites 11, 48 (from your site pins); topology \"strand-helix-strand\".",
+    "source" : {
+      "label" : "Workpad draft, as sent with this run",
+      "href" : "/app/workpad"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:16.381441Z"
+  }, {
+    "step" : "gate",
+    "title" : "Geometry gate",
+    "status" : "unavailable",
+    "evidenceLine" : "This step failed and the others went on: Type definition error: [simple type, class com.fasterxml.jackson.databind.JsonNode].",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:16.474275Z"
+  }, {
+    "step" : "benchmarks",
+    "title" : "Measured benchmarks",
+    "status" : "unavailable",
+    "evidenceLine" : "Needs the geometry gate's answer, which was not available (see the gate line).",
+    "source" : null,
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:16.474333Z"
+  }, {
+    "step" : "literature",
+    "title" : "Literature check",
+    "status" : "done",
+    "evidenceLine" : "Read 192 papers in your library and saved sessions that name P0CG48. V5I: no paper mentions it; I23V: no paper mentions it.",
+    "source" : {
+      "label" : "Your library and saved research sessions",
+      "href" : "/app/library"
+    },
+    "more" : [ ],
+    "quotes" : [ ],
+    "finished" : "2026-12-28T12:50:22.117357Z"
+  } ]
+}

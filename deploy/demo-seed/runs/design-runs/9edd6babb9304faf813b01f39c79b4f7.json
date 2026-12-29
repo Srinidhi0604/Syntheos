@@ -1,0 +1,174 @@
+{
+  "run_id": "9edd6babb9304faf813b01f39c79b4f7",
+  "analysis_schema_version": "2.0",
+  "policy_version": "reference-gate-1",
+  "structure_context": {
+    "source": "RCSB_PDB",
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "coordinate_unit": "angstrom",
+    "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+    "model_number": 0,
+    "assembly": "asymmetric_unit",
+    "assembly_verified": false,
+    "limitations": [
+      "Chain contacts in the asymmetric unit are not verified biological interfaces."
+    ]
+  },
+  "functional_sites": {
+    "schema_version": "1.0",
+    "structure": {
+      "pdb_id": "1LYZ",
+      "chain_id": "A",
+      "source": "RCSB_PDB",
+      "model_number": 0
+    },
+    "sites": [],
+    "ligands": [],
+    "pockets": [],
+    "status": "COMPLETE",
+    "warnings": [
+      "NO_LIGAND_IN_STRUCTURE",
+      "NO_ANNOTATED_FUNCTIONAL_SITES"
+    ],
+    "methods": {
+      "geometry": "heavy_atom_min_distance",
+      "distance_unit": "angstrom"
+    }
+  },
+  "candidate_analyses": [],
+  "aggregate_metrics": {
+    "proposals": 0,
+    "unique_candidates": 0,
+    "evaluated_candidates": 0,
+    "eligible_candidates": 0,
+    "functional_decisions": {
+      "BLOCK": 0,
+      "REVIEW": 0,
+      "NO_FLAG": 0,
+      "UNKNOWN": 0
+    }
+  },
+  "provider_status": {
+    "mutant_modeling": "not_configured",
+    "stability_prediction": "not_configured"
+  },
+  "provenance": {
+    "reference_sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e"
+  },
+  "warnings": [
+    "NO_LIGAND_IN_STRUCTURE",
+    "NO_ANNOTATED_FUNCTIONAL_SITES"
+  ],
+  "reported_failures": [],
+  "protein": {
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "goal": "Improve thermal stability without touching the catalytic site",
+    "catalytic_sites": [],
+    "site_protection": "No protected sites were supplied, so the 6.0 \u00c5 active-site check protected nothing in this run. The clash, disulfide, burial and interface checks still ran.",
+    "total_residues": 129
+  },
+  "ai": {
+    "provider": null,
+    "model": null,
+    "rounds_run": 0,
+    "error": "No API key configured for provider openai_compatible"
+  },
+  "benchmarks": {
+    "benchmark_1_active_site_safety_rate": {
+      "round_1_raw_llm_pct": null,
+      "total_proposed": 0
+    },
+    "benchmark_2_qc_pass_rate": {
+      "round_1_pct": null,
+      "round_2_plus_pct": null,
+      "rounds_with_proposals": []
+    },
+    "benchmark_3_end_to_end_latency_s": {
+      "seconds": 0.13,
+      "target_seconds": 30,
+      "rounds_run": 0
+    },
+    "benchmark_4_ddG_proxy": {
+      "stabilizing_count": 0,
+      "destabilizing_count": 0,
+      "mean_kcal_mol": null,
+      "best_kcal_mol": null
+    },
+    "benchmark_5_delta_tm_C": {
+      "mean": null,
+      "best": null,
+      "rigidification_count": 0
+    },
+    "benchmark_6_salt_bridge_network": {
+      "gains": 0,
+      "losses": 0,
+      "net_delta": 0
+    },
+    "benchmark_7_surface_solubility": {
+      "mean_score": null,
+      "below_60_count": 0,
+      "min_score": null
+    },
+    "benchmark_8_evolution_and_structure": {
+      "conservative_count": 0,
+      "caution_count": 0,
+      "secondary_structure_incompatible_count": 0,
+      "mean_blosum62": null
+    }
+  },
+  "functional_site_analysis": {
+    "schema_version": "1.0",
+    "structure": {
+      "pdb_id": "1LYZ",
+      "chain_id": "A",
+      "source": "RCSB_PDB",
+      "model_number": 0
+    },
+    "sites": [],
+    "ligands": [],
+    "pockets": [],
+    "status": "COMPLETE",
+    "warnings": [
+      "NO_LIGAND_IN_STRUCTURE",
+      "NO_ANNOTATED_FUNCTIONAL_SITES"
+    ],
+    "methods": {
+      "geometry": "heavy_atom_min_distance",
+      "distance_unit": "angstrom"
+    }
+  },
+  "behavioral_pipeline": {
+    "error": null,
+    "candidates": [],
+    "elapsed_s": 0.0
+  },
+  "ranked_verdicts": [],
+  "executive_recommendation": "",
+  "judge": {
+    "status": "unavailable",
+    "reason": "No API key configured for provider openai_compatible"
+  },
+  "scorecards": [],
+  "ranking": {
+    "basis": "composite_fallback",
+    "model": null,
+    "note": "No fitted-model prediction was available (ESM-2 not installed or weights missing), so candidates are ordered by the hand-weighted composite, which ranks at chance on S669 (validation/RESULTS.md). Treat the order as unranked."
+  },
+  "ranked_candidates": [],
+  "viewer": {
+    "pdb_id": "1LYZ",
+    "pdb_url": "https://files.rcsb.org/download/1LYZ.pdb",
+    "viewer_highlights": [
+      {
+        "color": "#9CA3AF",
+        "label": "No protected sites supplied: the active-site check protected nothing"
+      }
+    ],
+    "ranked_candidates": []
+  },
+  "evaluated": [],
+  "latency_s": 0.13,
+  "generated_at": "2026-12-28T18:13:15"
+}
