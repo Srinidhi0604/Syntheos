@@ -15,6 +15,7 @@
     <button type="button" role="tab" id="t-reach" aria-controls="p-reach" aria-selected="false" tabindex="-1">Papers in reach</button>
     <button type="button" role="tab" id="t-run" aria-controls="p-run" aria-selected="false" tabindex="-1">Papers per run</button>
     <button type="button" role="tab" id="t-stand" aria-controls="p-stand" aria-selected="false" tabindex="-1">Standings</button>
+    <button type="button" role="tab" id="t-glance" aria-controls="p-glance" aria-selected="false" tabindex="-1">Full chart</button>
   </div>
 
   <div class="cmp-pane" id="p-cost" role="tabpanel" aria-labelledby="t-cost">
@@ -73,6 +74,33 @@
     </div>
     <p class="cmp-note">Every figure is generated from our own measurement run, never typed in. A dash means that predictor publishes no figure on that benchmark, so the mega-scale and AlphaFold rows hold ours and the language-model baseline alone. On S669 itself we sit mid-table among <span th:text="${compare.stability.better + compare.stability.level + compare.stability.worse}"></span> published predictors: the Stability tab shows every one with its 95% range. <a href="/app/benchmarks?view=accuracy">See the full results</a>.</p>
   </div>
+
+  <div class="cmp-pane" id="p-glance" role="tabpanel" aria-labelledby="t-glance">
+    <h3>From question to protein, on one chart</h3>
+    <p class="cmp-sub">Workflow steps are counted from public pages. Protein scores come from our own measurement run on lab data.</p>
+    <div class="cmp-duo">
+      <figure class="cmp-fig">
+        <figcaption><b>Research workflow</b><span>Share of steps covered. Partial counts as half.</span></figcaption>
+        <div th:replace="~{fragments/compare :: plot(${compare.glance.steps},'100%','50%','0%')}"></div>
+        <ul class="cmp-hues"><li th:each="m, s : ${compare.glance.steps[0].marks}" th:attr="data-hue=${s.index}" th:text="${m.tool}"></li></ul>
+      </figure>
+      <figure class="cmp-fig">
+        <figcaption><b>Protein stability</b><span>Agreement with lab measurements. Higher is better.</span></figcaption>
+        <div th:replace="~{fragments/compare :: plot(${compare.glance.science},'1.0','0.5','0')}"></div>
+        <ul class="cmp-hues"><li th:each="c, s : ${compare.standings.columns}" th:attr="data-hue=${s.index}" th:text="${c}"></li></ul>
+      </figure>
+    </div>
+    <div class="cmp-stand-scroll" tabindex="0" role="region" aria-label="Steps covered by each research tool">
+      <table class="cmp-heat">
+        <thead><tr><th scope="col">Research tool</th><th scope="col" th:each="n : ${compare.glance.stepNames}" th:text="${n}"></th></tr></thead>
+        <tbody><tr th:each="r, s : ${compare.glance.grid}" th:classappend="${s.first ? 'ours' : ''}">
+          <th scope="row" th:text="${r.name}"></th>
+          <td th:each="c : ${r.cells}" th:classappend="|is-${c.state}|"><span th:if="${c.state != 'na'}" th:text="${c.word}"></span><span th:if="${c.state == 'na'}"><span aria-hidden="true">–</span><span class="cmp-unseen">Not listed</span></span></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <p class="cmp-note">The two bar charts compare different tools: research assistants in the first, specialist stability predictors in the second. Stabilizing or not is an AUC, where 0.5 is a coin flip; the other three are rank correlations. A missing protein bar means that predictor has no figure on that benchmark. A dash means a tool's public pages do not mention the step, not that it lacks it. See the <a href="/compare#components">component table</a> and the <a href="/app/benchmarks?view=accuracy">full results</a>.</p>
+  </div>
 </div>
 
 <a class="pill cmp-all" href="/compare" th:unless="${full}">See the full comparison<span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg></span></a>
@@ -119,5 +147,13 @@
     <span th:replace="~{fragments/compare :: receipt(${f},|r-${b.receipt}-${b.name}|)}"></span>
   </th:block>
 </li>
+<div class="cmp-plot" th:fragment="plot(groups,top,half,zero)" th:style="|--n:${groups.size()}|">
+  <span class="cmp-axis" aria-hidden="true"><i th:text="${top}"></i><i th:text="${half}"></i><i th:text="${zero}"></i></span>
+  <div class="cmp-group" th:each="g : ${groups}">
+    <ul class="cmp-cols"><li th:each="m : ${g.marks}" th:with="hue=${#strings.isEmpty(g.receipt) ? compare.columns.indexOf(m.tool) : compare.standings.columns.indexOf(m.tool)}" th:attr="data-hue=${hue},title=|${m.tool}: ${m.text}|" th:style="|--h:${m.size}|" th:classappend="${m.tell ? 'tell' : ''}"><span class="cmp-unseen" th:text="|${m.tool}: |"></span><b th:text="${m.text}"></b></li></ul>
+    <p class="cmp-group-name" th:if="${g.receipt.isEmpty()}" th:text="${g.name}"></p>
+    <p class="cmp-group-name" th:unless="${g.receipt.isEmpty()}" th:with="f=${compare.facts[g.receipt]}"><button type="button" th:attr="popovertarget=|g-${g.receipt}|" th:text="${g.name}"></button><span th:replace="~{fragments/compare :: receipt(${f},|g-${g.receipt}|)}"></span></p>
+  </div>
+</div>
 <span popover class="cmp-receipt" th:fragment="receipt(f,id)" th:id="${id}"><q th:text="${f.quote}"></q><span th:text="|Checked ${f.checked}|"></span><a th:if="${!f.url.isEmpty()}" th:href="${f.url}" rel="noopener noreferrer" target="_blank">Open the page</a></span>
 </body></html>

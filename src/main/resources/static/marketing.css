@@ -457,13 +457,40 @@ body.dn{overflow-x:clip}
 .live .cmp-stand tbody tr{animation:cmp-rise .6s calc(var(--i,0) * 50ms) var(--ease) both}
 .cmp-stand tr:nth-child(2){--i:1}.cmp-stand tr:nth-child(3){--i:2}.cmp-stand tr:nth-child(4){--i:3}.cmp-stand tr:nth-child(5){--i:4}.cmp-stand tr:nth-child(6){--i:5}.cmp-stand tr:nth-child(7){--i:6}
 @keyframes cmp-rise{from{opacity:0;transform:translateY(14px)}}
-@media(prefers-reduced-motion:reduce){.cmp-tabs button,.cmp-src{transition:none}}
-@media(max-width:900px){.cmp-rivals,.cmp-protein{grid-template-columns:1fr}}
+/* Full chart: grouped columns for both sides of the product, and the step grid under them. Syntheos is the green one in each. */
+.cmp-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.cmp-fig{margin:0;padding:20px 20px 16px;border-radius:var(--r-card);background:rgba(3,20,18,.5)}
+.cmp-fig figcaption b{display:block;font-size:17px;font-weight:500}.cmp-fig figcaption span{font-size:13px;color:var(--c-dim)}
+.cmp-plot{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:clamp(8px,1.4vw,20px);margin-top:28px;padding-left:40px}
+.cmp-axis{position:absolute;inset:0 0 auto 0;height:220px;font-size:12px;color:var(--c-dim);font-variant-numeric:tabular-nums}
+.cmp-axis i{position:absolute;left:0;right:0;border-top:1px solid var(--c-line);font-style:normal;line-height:1;padding-top:4px}
+.cmp-axis i:nth-child(1){top:0}.cmp-axis i:nth-child(2){top:50%}.cmp-axis i:nth-child(3){top:100%}
+.cmp-cols{position:relative;list-style:none;margin:0;padding:0;height:220px;display:flex;align-items:flex-end;justify-content:center;gap:2px}
+.cmp-cols li{position:relative;flex:0 1 20px;height:max(2px,calc(var(--h) * 100%));border-radius:3px 3px 0 0;background:var(--hue);transform-origin:bottom}
+.cmp-cols b{position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);font-size:12px;font-weight:500;white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none}
+.cmp-cols .tell b,.cmp-cols li:hover b{opacity:1}.cmp-cols:has(li:hover) .tell:not(:hover) b{opacity:0}
+.cmp-cols [data-hue="0"] b{left:auto;right:0;transform:none;color:var(--lime);font-size:13px}.cmp-cols li:only-child b,.cmp-cols li:hover{z-index:1}
+.cmp-group-name{margin-top:12px;text-align:center;font-size:13px;line-height:1.3}
+.cmp-group-name button{padding:4px 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:4px}.cmp-group-name button:hover{text-decoration-style:solid}
+.cmp-group-name .cmp-receipt{text-align:left}
+.cmp-hues{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:18px 0 0;padding:0;font-size:13px;color:var(--c-dim)}
+.cmp-hues li::before{content:'';display:inline-block;width:10px;height:10px;margin-right:7px;border-radius:2px;background:var(--hue)}.cmp-hues [data-hue="0"]{color:#fff;font-weight:500}
+.cmp-panel [data-hue="0"]{--hue:#34d39a}.cmp-panel [data-hue="1"]{--hue:#e9568f}.cmp-panel [data-hue="2"]{--hue:#f0a63c}.cmp-panel [data-hue="3"]{--hue:#3fb6dc}.cmp-panel [data-hue="4"]{--hue:#d8683c}.cmp-panel [data-hue="5"]{--hue:#9fb0b8}.cmp-panel [data-hue="6"]{--hue:#6f95ff}
+.cmp-heat{width:100%;min-width:860px;table-layout:fixed;border-collapse:separate;border-spacing:3px;font-size:14px}
+.cmp-heat th{padding:8px 10px;text-align:left;font-weight:400;color:var(--c-dim)}.cmp-heat thead th{font-size:12px;line-height:1.3;text-align:center;vertical-align:bottom}.cmp-heat thead th:first-child{text-align:left}
+.cmp-heat td{position:relative;height:38px;text-align:center;border-radius:4px;background:rgba(3,20,18,.38);color:var(--c-dim)}
+.cmp-heat .is-yes{background:#34d39a;color:#04211b;font-weight:500}.cmp-heat .is-part{background:#1c7c63;color:#fff}
+.cmp-heat .ours th{color:var(--lime);font-weight:500}
+.live .cmp-cols li{animation:cmp-grow .8s var(--ease) both}@keyframes cmp-grow{from{transform:scaleY(0)}}
+@media(prefers-reduced-motion:reduce){.cmp-tabs button,.cmp-src{transition:none}.live .cmp-cols li{animation:none}}
+@media(max-width:900px){.cmp-rivals,.cmp-protein,.cmp-duo{grid-template-columns:1fr}}
 @media(max-width:700px){
   .cmp-bars li{grid-template-columns:1fr auto 64px;gap:4px 12px}.cmp-name{grid-column:1}.cmp-value{grid-column:2;grid-row:1}.cmp-track{grid-column:1/-1;grid-row:2;margin:0 13px}.cmp-src{grid-column:3;grid-row:1}
   .live .cmp-pick{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--muted)}
   .cmp-pick select{height:44px;border-radius:var(--r-control);border:1px solid var(--line-input);background:var(--surface);color:var(--ink);font:400 16px var(--font);padding:0 10px}
   .live .cmp-table{min-width:0}.live .cmp-table [data-col]:not(.picked){display:none}.live .cmp-table th,.live .cmp-table td{padding:10px 8px}
   .live .cmp-table td{white-space:nowrap}.live .cmp-table tbody th{width:46%;max-width:none}.cmp-table .g{margin-right:6px}
+  .cmp-fig{padding:16px 12px}.cmp-plot{padding-left:34px}.cmp-group-name{font-size:12px}
+  .cmp-heat{min-width:720px}.cmp-heat th:first-child{position:sticky;left:0;z-index:1;width:92px;background:#0c312d}
   .cmp-stand{width:max-content;min-width:0}.cmp-stand th:first-child{position:sticky;left:0;z-index:1;width:124px;min-width:124px;background:#0c312d} /* the benchmark names stay while the tools scroll */
 }

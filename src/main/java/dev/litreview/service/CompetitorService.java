@@ -37,7 +37,11 @@ public class CompetitorService {
     public record Score(String text,boolean top,String receipt){}
     public record Standing(String name,String note,List<Score> scores){}
     public record Standings(List<String> columns,List<Standing> rows,long first){}
-    public record View(Map<String,Fact> facts,String reviewed,String checked,List<Bar> cost,List<Bar> workflow,List<Bar> reach,List<Bar> run,Stability stability,Standings standings,
+    /** One chart of both sides of the product. size is the bar height from 0 to 1; tell marks the bars worth a printed figure. */
+    public record Mark(String tool,double size,String text,boolean tell){}
+    public record Group(String name,String note,String receipt,List<Mark> marks){}
+    public record Glance(List<Group> steps,List<Group> science,List<String> stepNames,List<Row> grid){}
+    public record View(Map<String,Fact> facts,String reviewed,String checked,List<Bar> cost,List<Bar> workflow,List<Bar> reach,List<Bar> run,Stability stability,Standings standings,Glance glance,
                        List<String> columns,List<Row> table,List<Profile> profiles,List<Platform> protein){}
 
     private final ObjectMapper mapper=new ObjectMapper();
@@ -128,7 +132,8 @@ public class CompetitorService {
         List<Platform> protein=new ArrayList<>();
         base.get("protein").forEach(p->protein.add(new Platform(p.get("name").asText(),p.get("url").asText(),p.get("quote").asText(),p.get("text").asText())));
         String checked=saved.values.values().stream().map(s->s.checked).max(String::compareTo).filter(d->d.compareTo(base.get("reviewed").asText())>0).orElse(base.get("reviewed").asText());
-        return new View(facts,day(base.get("reviewed").asText()),day(checked),cost(facts),workflow(columns,table),reach(facts),run(facts),stability(),standings(facts),columns,table,profiles,protein);
+        Standings standings=standings(facts);
+        return new View(facts,day(base.get("reviewed").asText()),day(checked),cost(facts),workflow(columns,table),reach(facts),run(facts),stability(),standings,glance(columns,table,standings),columns,table,profiles,protein);
     }
 
     /** Cost per year for a team of five; the cost attribute lets the slider redo the sum: "seat:monthly[:teamMonthly]" or "flat:yearly". */
@@ -195,6 +200,39 @@ public class CompetitorService {
                 column(scored,r->plain(r.get("n").asDouble())),
                 "Taken from the benchmark release: a predictor that failed on a structure covers fewer than "+n+" variants."));
         return new Standings(columns,rows,rows.stream().filter(r->r.scores().get(0).top()).count());
+    }
+    private static final Map<String,Integer> STEP_GROUPS=new LinkedHashMap<>();
+    static{STEP_GROUPS.put("Find and screen",2);STEP_GROUPS.put("Extract and cite",3);STEP_GROUPS.put("Protein to lab",3);}
+    /** The last tab. It only rearranges the component table and the standings, so it cannot show a figure they do not. */
+    private Glance glance(List<String> columns,List<Row> table,Standings standings){
+        List<Row> steps=new ArrayList<>();
+        for(JsonNode s:base.get("steps"))steps.add(table.stream().filter(r->r.name().equals(s.asText())).findFirst().orElseThrow());
+        List<Group> covered=new ArrayList<>();
+        int from=0;
+        for(var g:STEP_GROUPS.entrySet()){
+            List<Row> part=steps.subList(from,from+=g.getValue());
+            List<Mark> marks=new ArrayList<>();
+            for(int i=0;i<columns.size();i++){
+                double n=0;
+                for(Row r:part)n+=switch(r.cells().get(i).state()){case "yes"->1;case "part"->.5;default->0;};
+                marks.add(new Mark(columns.get(i),n/part.size(),plain(n)+" of "+part.size(),i==0));
+            }
+            covered.add(new Group(g.getKey(),String.join(", ",part.stream().map(Row::name).toList()),"",marks));
+        }
+        if(from!=steps.size())throw new IllegalStateException("every step belongs to one group");
+        List<Group> science=new ArrayList<>();
+        for(Standing s:standings.rows()){
+            if(s.name().equals("Variants covered"))continue;// a count, not a score from 0 to 1
+            List<Mark> marks=new ArrayList<>();
+            for(int i=0;i<s.scores().size();i++){
+                Score c=s.scores().get(i);
+                if(!c.text().isEmpty())marks.add(new Mark(standings.columns().get(i),number(c.text()),c.text().replace("+",""),i==0||c.top()));
+            }
+            science.add(new Group(s.name(),s.note(),s.scores().get(0).receipt(),marks));
+        }
+        List<Row> grid=new ArrayList<>();
+        for(int i=0;i<columns.size();i++){int at=i;grid.add(new Row(columns.get(i),"",steps.stream().map(r->r.cells().get(at)).toList()));}
+        return new Glance(covered,science,steps.stream().map(Row::name).toList(),grid);
     }
     private static Map<String,String> column(Map<String,JsonNode> scored,java.util.function.Function<JsonNode,String> text){
         Map<String,String> out=new HashMap<>();
