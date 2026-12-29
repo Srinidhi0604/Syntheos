@@ -107,6 +107,14 @@ async function shade(){
   const components=v.plugin.managers.structure.hierarchy.current.structures.flatMap(s=>s.components);
   await v.plugin.managers.structure.component.updateRepresentationsTheme(components,{color:themes[colour.value]});
 }
+// Mol* schedules focus/reset on the next render. A subsequent directive must
+// read the final camera, not an intermediate frame of the previous animation.
+async function settled(){
+  const camera=v.plugin.canvas3d.camera,deadline=performance.now()+2200;
+  const frame=()=>new Promise(requestAnimationFrame);
+  await frame();await frame();
+  while(camera.transition.inTransition&&performance.now()<deadline)await frame();
+}
 async function mark(items,zoom){
   if(!items.length){
     await v.visual.clearSelection();
@@ -115,7 +123,7 @@ async function mark(items,zoom){
   }
   const data=items.map(r=>({...query(r),color:r.color??0xf09028,opacity:1}));
   await v.visual.select({data,nonSelectedColor:0x9db8b2,nonSelectedOpacity:dim,keepColors:false,keepRepresentations:true});
-  if(zoom)await v.visual.focus(data);
+  if(zoom){await v.visual.focus(data);await settled()}
 }
 function wire(){
   for(const type of ['click','hover'])v.events[type].subscribe(d=>{
@@ -176,12 +184,14 @@ const api=window.mol={mol:true,rows:[],plugin:v,
   },
   opacity(value){dim=value;return queue(()=>mark(active,false))},
   spin(on){running=on;spin.setAttribute('aria-pressed',String(on));if(initialized)return v.visual.toggleSpin(on,false)},
-  reset(){active=[];return queue(async()=>{await mark([],false);await v.visual.reset({camera:true})})},
+  reset(){active=[];return queue(async()=>{await mark([],false);await v.visual.reset({camera:true});await settled()})},
   zoom(factor){
-    return queue(()=>{
+    return queue(async()=>{
       const canvas=v.plugin.canvas3d,s=canvas.camera.getSnapshot();
       const position=s.position.map((p,i)=>s.target[i]+(p-s.target[i])/factor);
-      canvas.requestCameraReset({snapshot:{...s,position,radius:s.radius/factor},durationMs:180});
+      canvas.camera.setState({position,radius:s.radius/factor},180);
+      canvas.requestDraw(true);
+      await settled();
     });
   },
   mark(items,focus=true){

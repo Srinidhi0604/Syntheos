@@ -119,8 +119,12 @@ const WorkpadStudio=(()=>{
     const button=(txt,fn)=>{const b=el('button','wp-tool',txt);b.type='button';b.onclick=fn;return b};
     const update=(list,items=st.items)=>commit(items,{...graph(),nodes:list});
     const layout=$('projectionMode');
+    let projecting=false;
     layout.onchange=()=>{
-      if(model&&graph().source)update(T.layout(nodes(),model,graph().source.chain,layout.value==='spatial'));
+      if(!model||!graph().source)return;
+      projecting=true;
+      try{update(T.layout(nodes(),model,graph().source.chain,layout.value==='spatial'))}
+      finally{projecting=false}
     };
     const change=patch=>update(nodes().map(n=>n.id===active?{...n,...patch}:n));
     const viewer=StructureViewer.create($('modelPreview'),{rotate:false,browserOnly:true,onResidue(atom){
@@ -473,7 +477,7 @@ const WorkpadStudio=(()=>{
       if(cached!==JSON.stringify(g.source)){
         if(cached!=='')query.value=g.source?.pdb||g.source?.acc||'';
         sync(g.source);
-      }else mark();
+      }else if(!projecting)mark();
     }
     function figure(){
       const width=wrap.clientWidth||parseFloat(wrap.style.minWidth)||670,height=(wrap.clientHeight||parseFloat(wrap.style.minHeight)||405)+28;

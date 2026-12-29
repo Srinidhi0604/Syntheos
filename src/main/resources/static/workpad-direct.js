@@ -135,7 +135,14 @@ function available(){
     add(title.trim()+' · '+option.label,'option '+key);
   }
   if(workpad)for(const b of $('viewModes').children)add(b.textContent,b.dataset.mode);
-  if(context().mol)for(const name of ['Zoom in','Zoom out','Cartoon','Surface','Color by chain','Reset camera'])add(name,name);
+  const c=context();
+  if(c.mol){
+    for(const name of ['Zoom in','Zoom out','Reset camera','Spin','Stop spinning','Cartoon','Surface','Ball and stick','Color by chain','Color by secondary structure','Color by B-factor','Color by rainbow'])add(name,name);
+    if(c.model?.ranges?.some(r=>r.type==='HELIX'))add('First helix','helix 1');
+    if(c.model?.ranges?.some(r=>r.type==='SHEET'))add('First strand','strand 1');
+    if(c.model?.bonds?.length)add('Disulfides','disulfides');
+    if(c.ligands.length)add('Ligands','ligands');
+  }
   for(const [key,{title}] of destinations)add(title,'open '+key);
   return list;
 }
@@ -203,7 +210,7 @@ function metadata(c){
     ligands:c.ligands.slice(0,60).map(r=>[r.resn,r.chain,r.resi])};
 }
 function resolve(value,c){
-  value=value.replace(/^chain ([a-z0-9]) (.+)$/i,'$2 chain $1');
+  value=selection(value).replace(/^chain ([a-z0-9]) (.+)$/i,'$2 chain $1');
   const suffix=value.match(/(?:^| )chain ([a-z0-9])$/i);
   const requested=suffix?.[1]??c.source.chain??'';
   const key=c.chains.has(requested)?requested:requested.toUpperCase();
@@ -270,14 +277,19 @@ const registry={
     const el=panels().get(value.toLowerCase());if(!el)fail('Section unavailable.');
     return ()=>{if(el.tagName==='SUMMARY')el.parentNode.open=true;else el.click();el.scrollIntoView({block:'nearest'})};
   }},
-  zoom:choice(['in','out'],(v,c)=>c.mol.zoom(v==='in'?1.4:1/1.4)),
+  zoom:{syntax:'in|out optionally followed by a multiplier 1.1 to 5',prepare(v,c){
+    const match=/^(in|out)(?: (\d+(?:\.\d+)?)x?)?$/.exec(v);
+    const factor=Number(match?.[2]||1.4);
+    if(!match||factor<1.1||factor>5)fail('Use zoom in or out with a multiplier from 1.1 to 5.');
+    return ()=>c.mol.zoom(match[1]==='in'?factor:1/factor);
+  }},
   opacity:{syntax:'decimal 0 to 1',prepare(v,c){
     if(!/^(?:0?(\.\d+)?|1(?:\.0+)?)$/.test(v)||!v)fail('Opacity must be between 0 and 1.');
     return ()=>c.mol.opacity(+v);
   }},
   focus:{syntax:'chain ID | residues START-END | helix N | strand N | helices | strands | disulfides | ligand [NAME]. Optional suffix chain ID',prepare(v,c){
     const rows=resolve(v,c);
-    if(!rows.length)fail('No matching records in this structure.');
+    if(!rows.length)fail(/^ligand/i.test(v)?'No matching non-water ligand in this structure.':'No matching records in this structure.');
     return async()=>{studio.pickRows(rows);await c.mol.mark(rows)};
   }}
 };
@@ -290,18 +302,59 @@ if(workpad)for(const id of ['claim','evidence','target'])registry[id]={syntax:'e
   if(!v.trim()||v.length>$(id).maxLength||id==='target'&&!/^[a-z0-9]{4,10}$/i.test(v))fail('Invalid '+id);
   return ()=>applyField(id,v);
 }};
+const counts=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
+const ordinals=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth'];
+function selection(text){
+  return text.trim().replace(/^(?:all (?:of )?)?(?:the )?/i,'')
+    .replace(/\b(?:alpha|beta)[ -]+/gi,'')
+    .replace(/\bdisul(?:f|ph)ide(?: bonds?| bridges?)?s?\b/gi,'disulfides')
+    .replace(/\b(?:number|bound) /gi,'').replace(/\b(?:on|in|of) chain /gi,'chain ')
+    .replace(/\b([a-z]+|\d+(?:st|nd|rd|th)) (helix|strand|sheet|disulfides?)\b/gi,(m,n,t)=>{
+      const i=parseInt(n)||ordinals.indexOf(n.toLowerCase());
+      return i>0?t+' '+i:m;
+    })
+    .replace(/\b[a-z]+\b/gi,w=>counts.includes(w.toLowerCase())?counts.indexOf(w.toLowerCase()):w)
+    .replace(/\s+and\s+(?:residue )?(?=\d)/gi,', ')
+    .replace(/\s+(?:until|thru)\s+/gi,' to ');
+}
 function local(text){
   if(text.startsWith('panel ')&&panels().has(text.slice(6)))return ['panel',text.slice(6)];
   if(text.startsWith('option ')&&choices().has(text.slice(7)))return ['choose',text.slice(7)];
   if(text.startsWith('open ')&&destinations.has(text.slice(5)))return ['open',text.slice(5)];
-  const str=text.trim().replace(/[.!]$/,'').replace(/^(?:please |switch to |set (?:the )?representation to |show (?:as )?|use )/i,'');
+  const str=text.trim().replace(/[.!?]+$/,'').replace(/(?:,? please)$/i,'')
+    .replace(/^(?:(?:(?:can|could|would) you|please|switch to|set (?:the )?representation to|show(?: me)?(?: as)?|use|the) )+/i,'')
+    .replace(/^(?:bring|move) (.+?) (?:closer|into view)$/i,'focus $1')
+    .replace(/^(?:display|render|show|view|make|switch|change|set) (?:it|this|that|the (?:protein|structure|model|view))? *(?:as |to |in )?(?:a |the )?(surface|cartoon|sticks)(?: mode| view)?$/i,'$1')
+    .replace(/^(?:it |this |that )?(?:as |in )?(?:a )?(surface|cartoon|sticks)$/i,'$1')
+    .replace(/^highlights? /i,'highlight ')
+    .replace(/\bresiduous (?=\d)/i,'residues ')
+    .replace(/^zoom in (?:on )?(?:the )?(?:protein|structure|model|molecule)$/i,'zoom in')
+    .replace(/^zoom (?:in ?to|in on|onto|on|to|in towards?) (?:the )?/i,'focus ')
+    .replace(/^zoom in (?=(?:residue|chain|helix|strand|sheet|disulfide|\d+-))/i,'focus ')
+    .replace(/^(?:zoom in|move closer|get closer|zoom closer)(?: (?:a bit|more|again))?$/i,'zoom in')
+    .replace(/^(?:pull back|move back|zoom out)(?: (?:a bit|more|again))?$/i,'zoom out')
+    .replace(/^(?:fit (?:to screen|structure|view)|whole protein|entire structure|reset zoom)$/i,'reset')
+    .replace(/^(?:start )?(?:rotate|spin)(?: the)?(?: protein| structure| model| it)?$/i,'spin')
+    .replace(/^stop rotat(?:ion|ing)$/i,'spin off')
+    .replace(/^(?:3 d|three d) hero$/i,'hero').replace(/^(?:2 d|two d) studio$/i,'studio')
+    .replace(/^(linear|spatial|split|cartoon|surface) (?:layout|mode|view|projection|representation)$/i,'$1');
   const s=str.toLowerCase();
   const option=[...choices()].filter(([key,{option}])=>option.label.toLowerCase()===s.replace(/^(?:select|choose|set) /,''));
   if(option.length===1)return ['choose',option[0][0]];
   if(/^scroll (up|down|top|bottom)$/.test(s))return ['scroll',s.split(' ')[1]];
   const fill=str.match(/^(?:search for|find|type|ask) (.+)$/i);
   if(fill&&fields().length===1)return ['fill',fields()[0].id+'='+fill[1]];
-  if(/^zoom (in|out)$/.test(s))return ['zoom',s.split(' ')[1]];
+  const zoom=s.match(/^zoom (in|out)(?: (?:by )?(\d+(?:\.\d+)?|twice|two|three|four|five)(?:\s*(?:x|times))?)?$/);
+  if(zoom){
+    const n=zoom[2],factor=n==='twice'?1.96:counts.includes(n)?counts.indexOf(n):n;
+    return ['zoom',zoom[1]+(n?' '+factor:'')];
+  }
+  const loadId=s.match(/^(?:open|load|import) (?:pdb )?(one|two|three|four|five|six|seven|eight|nine|[1-9])\s*([a-z0-9])\s*([a-z0-9])\s*([a-z0-9])$/);
+  if(workpad&&loadId){
+    const id=(Number(loadId[1])||counts.indexOf(loadId[1]))+loadId.slice(2).join('').toUpperCase();
+    if(context().source.pdb===id)return ['reset','camera'];
+    if(!context().graph.nodes.length)return ['open','workpad '+id];
+  }
   const request=s.replace(/^(?:open|load|go to|check|view|display|show) /,'');
   if(/^(?:load|open|show) /i.test(str)&&Object.keys(identity(request)).length)return ['open','structures '+request];
   if(panels().has(request))return ['panel',request];
@@ -310,13 +363,13 @@ function local(text){
   const alias={superimpose:'superposition',superpose:'superposition',align:'superposition',stability:'benchmarks',benchmark:'benchmarks','protein lab':'lab','research agent':'agent','stability benchmarks':'benchmarks'};
   const key=Object.hasOwn(alias,label)?alias[label]:[...destinations].find(([k,d])=>k===label||d.title.toLowerCase()===label)?.[0];
   if(key)return ['open',[key,...ids].join(' ')];
-  if(/^(highlight|select) /i.test(str))return ['highlight',str.replace(/^\S+ /,'')];
+  if(/^(highlight|select) /i.test(str))return ['highlight',selection(str.replace(/^\S+ /,''))];
   if(/^(?:first|second|third) (helix|strand)$/.test(s))return ['focus',s.split(' ')[1]+' '+(['first','second','third'].indexOf(s.split(' ')[0])+1)];
   let m;
   if((m=str.match(/^(claim|evidence|target)\s*[:=]\s*(.+)$/i)))return [m[1].toLowerCase(),m[2]];
-  if((m=str.match(/^(?:focus(?: on)?|zoom (?:to|in on)|highlight|select|spotlight) (.+)$/i)))return ['focus',m[1]];
-  if(/^(chain |residue|helix|helices|strand|sheet|disulfide|ligand)/i.test(str))return ['focus',str];
-  if((m=s.match(/^(?:color|colour)(?: by)? (.+)$/)))return ['color',({'b-factor':'factor','plddt':'confidence','secondary':'secondary structure'})[m[1]]||m[1]];
+  if((m=str.match(/^(?:focus(?: on)?|zoom (?:to|in on)|highlight|select|spotlight) (.+)$/i)))return ['focus',selection(m[1])];
+  if(/^(chain |residue|helix|helices|strand|sheet|disulfide|ligand)/i.test(selection(str)))return ['focus',selection(str)];
+  if((m=s.match(/^(?:color|colour)(?: by)? (.+)$/)))return ['color',({'b-factor':'factor','b factor':'factor','chains':'chain','plddt':'confidence','secondary':'secondary structure'})[m[1]]||m[1]];
   if((m=s.match(/^(?:dim(?: background)?|opacity|background opacity)(?: to)? ([\d.]+)(%)?$/)))return ['opacity',m[2]?String(+m[1]/100):m[1]];
   if((m=s.match(/^open (?:protein |research |stability )?(lab|agent|structures|benchmarks)$/)))return ['open',m[1]];
   if(/^(stop spin(?:ning)?|spin off)$/.test(s))return ['spin','off'];
@@ -329,6 +382,11 @@ function local(text){
 }
 
 async function plan(instruction,c,signal){
+  if(!/^(claim|target|evidence|type|ask|find|search)\b/i.test(instruction)){
+    instruction=instruction.replace(/\bball[ -]and[ -]sticks?\b/gi,'sticks')
+      .replace(/(\d)\s+and\s+(?:residue )?(?=\d)/gi,'$1, ')
+      .replace(/[,;.]\s*(?=(?:zoom|focus|highlight|spin|reset|stop|colou?r|switch|show|select|rotate)\b)/gi,' then ');
+  }
   const pair=/^(superimpose|superpose|align) /i.test(instruction);
   const parts=pair?instruction.split(/\s+(?:and )?then\s+/i):/^(claim|target|evidence)\s*[:=]/i.test(instruction)?[instruction]:instruction.split(/\s*(?:;|,?\s+and then\s+|,?\s+then\s+|\s+and\s+)\s*/i);
   // Re-evaluate the remaining request on the destination, where its controls exist.
@@ -399,7 +457,14 @@ async function run(instruction){
   if(guideRequest(instruction))return;
   controller=new AbortController();busy(true);
   continuation=null;
-  const {signal}=controller,c=context();
+  const {signal}=controller;
+  const needsViewer=/\b(zoom|highlight|select|focus|spin|rotate|reset|cartoon|sticks|surface|colou?r|helix|strand|residue|chain|ligand|disulfide)\b/i.test(instruction);
+  const initial=context();
+  if(workpad&&needsViewer&&!initial.ready&&(initial.source.pdb||initial.source.acc||new URLSearchParams(location.search).has('pdb'))){
+    tell('Waiting for the 3D viewer...');
+    for(let i=0;i<150&&!signal.aborted&&!context().ready;i++)await delay(100);
+  }
+  const c=context();
   let snap,expected=c.graph;
   function check(){
     signal.throwIfAborted();
@@ -407,6 +472,7 @@ async function run(instruction){
     if(now.model!==c.model||now.graph!==expected||now.ready!==c.ready)fail('Workspace changed. Try again.');
   }
   try{
+    signal.throwIfAborted();
     const {actions,explanation}=await plan(instruction,c,signal);
     check();
     if(Array.isArray(actions)&&!actions.length&&explanation){tell(explanation);field.value='';return}
@@ -436,7 +502,7 @@ async function run(instruction){
     }
     const views=actions.filter(a=>['layout','color','focus','highlight','opacity','style','zoom','spin','projection','reset'].includes(a.type));
     if(views.length)lastView=views.slice(-4);
-    if(actions.at(-1).type!=='open')tell(explanation||summary,5500);
+    if(actions.at(-1).type!=='open')tell(summary,5500);
     if(actions.some(a=>!['open','panel','scroll'].includes(a.type))){
       stack.push({...snap,after:expected});if(stack.length>15)stack.shift();
     }
@@ -485,30 +551,58 @@ document.addEventListener('load',e=>{
 },true);
 if(!Recognition)mic.hidden=true;
 else{
-  voice=new Recognition();voice.continuous=true;voice.interimResults=true;voice.lang='en-US';
+  voice=new Recognition();voice.maxAlternatives=5;voice.continuous=true;voice.interimResults=true;voice.lang='en-US';
   mic.title='Dictate commands (Alt+M). Your browser may send audio to its speech service.';
   mic.onclick=()=>listening?stop():start();
   voice.onaudiostart=()=>{audioActive=true;status()};
   voice.onaudioend=()=>{audioActive=false;status()};
+  // Prefer a recognized viewer command over an ambiguous first transcription.
+  // Never use an alternative to navigate, edit a field or submit a request.
+  function transcript(result){
+    const clean=a=>a.transcript.trim().replace(/[.!?]$/,'').replace(/[,.;]\s*(?=then\b)/gi,' ');
+    const first=clean(result[0]);
+    // Short isolated camera phrases can be decoded as "you mean" / "you out".
+    if(result.isFinal&&context().mol){
+      const camera=first.match(/^(?:please )?(you mean|you out|zooming|zoom inn|zoomed in|zoomed out)( twice| again)?$/i);
+      if(camera)return 'zoom '+(/out$/i.test(camera[1])?'out':'in')+(camera[2]||'');
+    }
+    if(result.isFinal&&result.length>1&&/^(?:highlights?|select|focus(?: on)?|zoom in on)\s*$/i.test(first)){
+      for(const alt of Array.from(result)){
+        const text=clean(alt),action=local(text.replace(/(\d) and (?:residue )?(?=\d)/gi,'$1, '));
+        if(!action||!['focus','highlight'].includes(action[0]))continue;
+        try{if(resolve(action[1],context()).length)return text}catch{/* incomplete spoken range */}
+      }
+    }
+    if(!result.isFinal||result.length<2||local(first)||/\b(?:and|then|no|not|don't|never|cancel|stop|undo)\b/i.test(first))return first;
+    for(const alt of Array.from(result).slice(1)){
+      const text=clean(alt),action=local(text);
+      if(action&&['zoom','style','color','reset','spin'].includes(action[0]))return text;
+    }
+    return first;
+  }
   voice.onresult=e=>{
     if(!listening)return;
     for(let i=e.resultIndex;i<e.results.length;i++){
-      const r=e.results[i],text=r[0].transcript.trim().replace(/[.!?]$/,'').replace(/[,.;]\s*(?=then\b)/gi,' ');
-      field.value=text;
+      const r=e.results[i],text=transcript(r);
+      field.value=[...spoken,text].join(' ');
       if(!r.isFinal)continue;
       if(/^(stop listening|cancel|stop|escape)$/i.test(text))return stop();
-      spoken.push(text);
+      if(text)spoken.push(text);
     }
     clearTimeout(utteranceTimer);
     if(spoken.length)utteranceTimer=setTimeout(()=>{
-      const sentence=spoken.join(' ').replace(/^(?:and )?then\s+/i,'').trim();
+      const sentence=spoken.reduce((a,b)=>{
+        const separate=a&&local(a)&&local(b)&&!/^(?:and |then )/i.test(b);
+        return a+(separate?' then ':' ')+b;
+      },'').trim().replace(/^(?:and )?then\s+/i,'').trim();
       spoken=[];
       if(sentence&&queue.length<6)queue.push(sentence);
       drain();
-    },850);
+    },e.results[e.results.length-1]?.isFinal?380:1400);
   };
   voice.onerror=e=>{
     if(['aborted','no-speech'].includes(e.error))return;
+    clearTimeout(utteranceTimer);spoken=[];queue.length=0;
     listening=false;status();tell(e.error==='network'?'Speech service unavailable. Check your connection or use text.':'Microphone unavailable ('+e.error+'). Check permission or use text.');
   };
   voice.onend=()=>{audioActive=false;status();if(listening&&!leaving)restart=setTimeout(start,350)};
