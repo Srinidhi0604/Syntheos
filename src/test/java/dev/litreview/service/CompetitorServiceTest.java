@@ -54,6 +54,31 @@ class CompetitorServiceTest {
         var page=new String(getClass().getResourceAsStream("/templates/pricing.html").readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);
         assertTrue(page.contains(open(url->"").fact("syntheos_price").quote()));
     }
+    /** The last tab may only restate the component table and the standings: no figure of its own. */
+    @Test void theFullChartRepeatsTheMeasuredFigures(){
+        var v=open(url->"").view();var g=v.glance();
+        assertEquals(8,g.stepNames().size());
+        for(int i=0;i<v.columns().size();i++){
+            int at=i;
+            double steps=0;int from=0;
+            for(var group:g.steps()){int n=group.note().split(", ").length;steps+=group.marks().get(at).size()*n;from+=n;}
+            assertEquals(8,from);
+            String tool=v.columns().get(i);
+            assertEquals(v.workflow().stream().filter(b->b.name().equals(tool)).findFirst().get().value(),steps,1e-9,tool);
+            assertEquals(tool,g.grid().get(i).name());
+        }
+        for(var group:g.science()){
+            var row=v.standings().rows().stream().filter(r->r.name().equals(group.name())).findFirst().get();
+            assertEquals(row.scores().stream().filter(s->!s.text().isEmpty()).count(),group.marks().size(),group.name());
+            for(var m:group.marks()){
+                var score=row.scores().get(v.standings().columns().indexOf(m.tool()));
+                assertEquals(Double.parseDouble(score.text()),m.size(),1e-9);
+                assertTrue(m.size()>0&&m.size()<=1);
+                assertTrue(!score.top()||m.tell(),"a rival that beats us keeps its printed figure");
+            }
+            assertTrue(v.facts().containsKey(group.receipt()));
+        }
+    }
     @Test void theChartsAreCountedFromTheSameData(){
         var v=open(url->"").view();
         assertEquals(v.columns().size(),v.table().get(0).cells().size());
