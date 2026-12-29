@@ -26,7 +26,7 @@ public final class AiProvider {
     private static final RestClient CLIENT=client();
     public static java.util.Map<String,Object> quota() throws AiException{
         return java.util.Map.of("usage",GUARD.usage(),"daily",number("GEMINI_MAX_REQUESTS_PER_DAY",200),
-            "monthly",number("GEMINI_MONTHLY_BUDGET_USD",5.00));
+            "monthly",number("GEMINI_MONTHLY_BUDGET_USD",5.00),"agnes",AgnesBudget.summary());
     }
     static final AiUsageGuard GUARD=new AiUsageGuard(Path.of("data","ai-usage.json"),
             (int)number("GEMINI_MAX_REQUESTS_PER_DAY",200),number("GEMINI_MONTHLY_BUDGET_USD",5.00),
@@ -34,14 +34,32 @@ public final class AiProvider {
     private static final System.Logger LOG=System.getLogger(AiProvider.class.getName());
     /** Agnes ran out of room at limits up to 4,000: answers came back empty or cut off. Same floor as the Claude path. Only tokens actually written are billed. */
     private static final int NOTES_TOKENS=16000;
+    /** 3.0-pro thinks before it answers and allows 256K out, so a thinking run gets twice the room. */
+    private static final int PRO_TOKENS=32000;
     private AiProvider(){}
 
-    /** Agnes for runs from notes: its own key, or the app's Agnes key when there is one. */
-    public static Config notesAgnes(){
-        String key=or(env("SYNTHEOS_NOTES_AGNES_KEY"),env("AGNES_API_KEY"));
-        return new Config("Agnes","https://apihub.agnes-ai.com/v1",key,"agnes-2.5-flash",List.of(),key.isBlank()?"No Agnes key is set, so the agent cannot run on notes. Download still works.":"",true);
+    /** Agnes models by job. Prices and the probe behind these choices: docs/agnes-models.md. 3.0-pro is cheaper and has more output room than 2.5-pro, which stays only as the failover. */
+    static String agnesCheap(){return or(env("SYNTHEOS_AGNES_MODEL"),"agnes-3.0-flash");}
+    static String agnesHeavy(){return or(env("SYNTHEOS_AGNES_HEAVY_MODEL"),"agnes-3.0-pro");}
+    private static List<String> agnesFallbacks(String primary){
+        List<String> out=new ArrayList<>();
+        for(String m:List.of(or(env("SYNTHEOS_AGNES_FALLBACK_MODEL"),"agnes-2.5-pro"),"agnes-3.0-flash"))if(!m.equals(primary)&&!out.contains(m))out.add(m);
+        return out;
     }
-    private static Config agnes(String key,String problem){return new Config("Agnes","https://apihub.agnes-ai.com/v1",key,"agnes-2.5-flash",List.of(),problem);}
+    /** Agnes for the long, reasoning jobs (runs from notes, dossier review, report, verdict). notes=true gives it thinking, room and one more try. Its own key, or the app's Agnes key when there is one. */
+    public static Config heavyAgnes(){
+        String key=or(env("SYNTHEOS_NOTES_AGNES_KEY"),env("AGNES_API_KEY"));
+        return heavyAgnes(key,key.isBlank()?"No Agnes key is set, so the agent cannot run on notes. Download still works.":"");
+    }
+    static Config heavyAgnes(String key,String problem){String m=agnesHeavy();return new Config("Agnes","https://apihub.agnes-ai.com/v1",key,m,agnesFallbacks(m),problem,true);}
+    public static Config notesAgnes(){return heavyAgnes();}
+    /** The heavy-job version of c: an ordinary Agnes config moves to the heavy model with thinking and room; anything else (Gemini, Claude, a fake) is returned unchanged. */
+    public static Config heavyFor(Config c){
+        if(c==null||!c.name().equals("Agnes")||c.notes())return c;
+        String m=agnesHeavy();
+        return new Config(c.name(),c.endpoint(),c.key(),m,agnesFallbacks(m),c.problem(),true);
+    }
+    private static Config agnes(String key,String problem){String m=agnesCheap();return new Config("Agnes","https://apihub.agnes-ai.com/v1",key,m,agnesFallbacks(m),problem);}
 
     /** The active provider, or null when no model is configured. SYNTHEOS_PROVIDER=agnes or claude picks that one; otherwise Gemini, OpenRouter, OpenAI/local endpoint. */
     public static Config resolve(){
@@ -74,17 +92,19 @@ public final class AiProvider {
         String reason="no response";boolean jsonObjectOnly=false;
         // before() is a rate gate (one unit per logical call, whatever the retry policy does); record() is a cost ledger (one per billed response).
         if(c.gemini())GUARD.before();
+        boolean agnes=c.name().equals("Agnes");
+        if(agnes)try{AgnesBudget.ensure(0);}catch(IllegalStateException over){throw new AiException(over.getMessage());}
         for(String model:models){
             for(int attempt=0;attempt<2;attempt++){
                 try{
                     Map<String,Object> body=new LinkedHashMap<>();
-                    body.put("model",model);body.put("temperature",0);body.put("max_tokens",c.notes()?Math.max(maxTokens,NOTES_TOKENS):maxTokens);
+                    body.put("model",model);body.put("temperature",0);body.put("max_tokens",c.notes()?Math.max(maxTokens,model.contains("3.0-pro")?PRO_TOKENS:NOTES_TOKENS):maxTokens);
                     body.put("messages",List.of(Map.of("role","system","content",system),Map.of("role","user","content",user)));
                     if(schema!=null)body.put("response_format",jsonObjectOnly?Map.of("type","json_object"):Map.of("type","json_schema","json_schema",Map.of("name",schemaName,"strict",true,"schema",schema)));
                     if(c.name().equals("OpenRouter"))body.put("reasoning",Map.of("enabled",false));
                     else if(c.gemini())body.put("reasoning_effort","low");// hidden thinking otherwise eats the answer budget
                     else if(c.local())body.put("reasoning_effort","none");
-                    else if(c.name().equals("Agnes")&&model.contains("flash"))body.put("reasoning_effort","none");// 2.5-flash thinks first and can spend the whole answer budget doing it; 2.5-pro rejects the value
+                    else if(c.name().equals("Agnes")&&!c.notes())body.put("chat_template_kwargs",Map.of("enable_thinking",false));// probed 2026-12-29: turns thinking off on 3.0-pro, 3.0-flash and 2.5-pro; reasoning_effort "none" is a 422 on 2.5-pro
                     RestClient.RequestBodySpec request=CLIENT.post().uri(c.endpoint()+"/chat/completions").contentType(MediaType.APPLICATION_JSON);
                     if(!c.key().isBlank())request.header("Authorization","Bearer "+c.key());
                     if(c.name().equals("OpenRouter"))request.header("X-Title","EvidenceLab Research");
@@ -92,6 +112,7 @@ public final class AiProvider {
                     JsonNode root=MAPPER.readTree(request.body(body).retrieve().body(String.class));
                     if(root!=null)ProviderLedger.count(c.name(),root);
                     if(c.gemini()){JsonNode usage=root.path("usage");long in=usage.path("prompt_tokens").asLong(),total=usage.path("total_tokens").asLong();GUARD.record(in,Math.max(0,total-in));}
+                    if(agnes)try{AgnesBudget.chat(model,root.path("usage"));}catch(IllegalStateException unmetered){LOG.log(System.Logger.Level.WARNING,unmetered.getMessage());}// the call is already paid for; a ledger fault must not discard its answer
                     String text=root.path("choices").path(0).path("message").path("content").asText("");
                     if(c.notes()&&(text.isBlank()||schema!=null&&damaged(text))){reason=model+" returned "+(text.isBlank()?"an empty":"a damaged")+" answer";continue;}// worth asking once more
                     if(!text.isBlank())return text;

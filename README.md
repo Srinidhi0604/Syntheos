@@ -337,9 +337,9 @@ Or run the bundled transformers sidecar, `tools/ocr/deepseek_ocr_server.py`. Bot
 | 1–3, system level | Active-site and oligomer interface safety rate (raw round-1 LLM proposals), 3D clash-free and biophysical QC pass rate, end-to-end design latency (target under 30 s per protein) |
 | 4–8, candidate level | ΔΔG proxy (FreeSASA relative solvent accessibility against Tien et al. maxima, plus side-chain volume change), ΔTm proxy (loop rigidification, cavity filling, crowding penalty), salt-bridge gain or loss, surface aggregation and solubility from Kyte-Doolittle, BLOSUM62 and secondary-structure compatibility |
 
-Benchmarks 1–3 run across five proteins: `1LYZ`, `2LZM`, `1BNI`, `1PGA`, `1UBQ`. Benchmarks 4–8 produce a five-metric scorecard per candidate, which is sent to Agnes AI (`agnes-2.5-pro`, failing over to `agnes-3.0-flash`) through `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode. The answer contains ranked verdicts with a tier, a composite confidence, a biophysical summary, a trade-off note and an executive recommendation.
+Benchmarks 1–3 run across five proteins: `1LYZ`, `2LZM`, `1BNI`, `1PGA`, `1UBQ`. Benchmarks 4–8 produce a five-metric scorecard per candidate, which is sent to Agnes AI (`agnes-3.0-pro`, failing over to `agnes-3.0-flash`) through `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode. The answer contains ranked verdicts with a tier, a composite confidence, a biophysical summary, a trade-off note and an executive recommendation.
 
-The top five scored candidates then run through a post-screening behavioral pipeline: exact micro-environment numbers from the PDB coordinates (10 Å neighbour chemistry, ±15-residue B-factor and strain window, contact-graph betweenness percentile), a decision model (`agnes-sys1-1.0`) that approves or rejects the site and assigns a stress scenario, and a reasoning model (`agnes-2.5-pro`) that writes an operating behaviour profile with a final disposition. Both stages fail over to `agnes-3.0-flash`. The result is stored as `behavioral_pipeline` in the run and returned by both API endpoints; without `AGNES_API_KEY` the micro-environment is still extracted and each candidate is marked `SKIPPED_NO_API_KEY`. Details: [Stability benchmarks](BENCHMARKS.md#post-screening-behavioral-pipeline).
+The top five scored candidates then run through a post-screening behavioral pipeline: exact micro-environment numbers from the PDB coordinates (10 Å neighbour chemistry, ±15-residue B-factor and strain window, contact-graph betweenness percentile), a decision model (`agnes-sys1-1.0`) that approves or rejects the site and assigns a stress scenario, and a reasoning model (`agnes-3.0-pro`) that writes an operating behaviour profile with a final disposition. Both stages fail over to `agnes-3.0-flash`. The result is stored as `behavioral_pipeline` in the run and returned by both API endpoints; without `AGNES_API_KEY` the micro-environment is still extracted and each candidate is marked `SKIPPED_NO_API_KEY`. Details: [Stability benchmarks](BENCHMARKS.md#post-screening-behavioral-pipeline).
 
 The benchmark code is Python and runs as a separate process. The Spring Boot app only serves the page and reads its results over HTTP.
 
@@ -455,10 +455,10 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `AGNES_API_KEY` | none | Agnes AI key, shared by the Java app and the Python benchmark service (proposal rounds and the ranking judge). `AGNES_AI_API_KEY` is accepted as a deprecated alias |
 | `SYNTHEOS_AI_PROVIDER` | `openai_compatible` | Benchmark proposal agent: `openai_compatible` (Agnes gateway) or `gemini` |
 | `SYNTHEOS_AI_MODEL` | `agnes-3.0-flash` | Model for the proposal rounds (`gemini-3.1-flash-lite` when the provider is `gemini`) |
-| `AGNES_JUDGE_MODEL` | `agnes-2.5-pro` | Judge primary model |
+| `AGNES_JUDGE_MODEL` | `agnes-3.0-pro` | Judge primary model |
 | `AGNES_JUDGE_FALLBACK_MODEL` | `agnes-3.0-flash` | Judge failover model |
 | `AGNES_DECISION_MODEL` | `agnes-sys1-1.0` | Behavioral pipeline Stage A (site triage) model |
-| `AGNES_BEHAVIORAL_MODEL` | `agnes-2.5-pro` | Behavioral pipeline Stage B (behavioral synthesis) model |
+| `AGNES_BEHAVIORAL_MODEL` | `agnes-3.0-pro` | Behavioral pipeline Stage B (behavioral synthesis) model |
 | `AGNES_PIPELINE_FALLBACK_MODEL` | `agnes-3.0-flash` | Failover model for both behavioral pipeline stages |
 | `AGNES_ENDPOINT_URL` | `https://apihub.agnes-ai.com/v1/chat/completions` | Agnes gateway URL |
 | `SYNTHEOS_BENCHMARK_API` | `http://localhost:8000` | Where the `/app/benchmarks` page looks for the Python service |
@@ -471,6 +471,12 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `SYNTHEOS_OCR_PROMPT`, `SYNTHEOS_OCR_FIGURE_PROMPT` | see [Workpad](#ocr) | Text-mode and figure-mode prompts |
 | `SYNTHEOS_OCR_TIMEOUT_SECONDS` | `120` | OCR read timeout |
 | `SYNTHEOS_OCR_EXTRA_BODY` | none | Extra JSON merged into the OCR request, for vLLM `vllm_xargs` |
+| `SYNTHEOS_AGNES_MODEL` | `agnes-3.0-flash` | Java app, cheap Agnes jobs (screening, extraction). Models, prices and probe results: [docs/agnes-models.md](docs/agnes-models.md) |
+| `SYNTHEOS_AGNES_HEAVY_MODEL` | `agnes-3.0-pro` | Java app, long reasoning jobs (notes runs, dossier review, report, verdict, gaps) |
+| `SYNTHEOS_AGNES_FALLBACK_MODEL` | `agnes-2.5-pro` | Tried when the Agnes model for a job fails |
+| `SYNTHEOS_AGNES_MONTHLY_BUDGET_USD` | `20` | Monthly ceiling on Agnes chat, image and video calls from the Java app, at list price. Spend is kept in `data/agnes-usage.json`. The Python benchmark service is not metered |
+| `SYNTHEOS_AGNES_SCREEN` | none | Set to `1` to screen abstracts with Agnes Sys1 beside another provider (sends abstracts to Agnes) |
+| `SYNTHEOS_NOTES_READER` | none | Set to `agnes` to read note pages with Agnes even when a Gemini notes key is set |
 | `SYNTHEOS_NOTES_GEMINI_KEY` | none | Optional Gemini page reader. Takes priority over Agnes for new OCR requests |
 | `SYNTHEOS_NOTES_AGNES_KEY` | `AGNES_API_KEY` | Agnes key for notes research and handwriting OCR when no Notes Gemini key is set |
 

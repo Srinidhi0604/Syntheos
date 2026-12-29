@@ -87,7 +87,7 @@ It orders the candidates before the judge sees them; the judge is free to rank d
 
 ## Agnes AI judge
 
-The seven-metric scorecards of all passing candidates are sent to `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode: primary model `agnes-2.5-pro`, failing over to `agnes-3.0-flash` (`AGNES_JUDGE_MODEL`, `AGNES_JUDGE_FALLBACK_MODEL`).
+The seven-metric scorecards of all passing candidates are sent to `https://apihub.agnes-ai.com/v1/chat/completions` in JSON mode: primary model `agnes-3.0-pro`, failing over to `agnes-3.0-flash` (`AGNES_JUDGE_MODEL`, `AGNES_JUDGE_FALLBACK_MODEL`).
 
 The answer contains:
 
@@ -106,9 +106,9 @@ A missing `rank` falls back to list order and missing text fields become empty, 
    - contact-graph betweenness percentile (stored as `allosteric_centrality_percentile`): a `Cα` contact graph (8.0 Å, sequence separation > 2), Brandes betweenness centrality, reported as the site's 0–100 percentile. This is a graph rank, not an elastic-network or normal-mode analysis, and the 85 cut-off Stage A rejects on is hand-picked and not validated.
    - Terminal boundaries are safe: residue numbers outside the chain are skipped, so `res_num − 15 < 1` never raises.
 2. **Stage A — decision triage** (`agnes-sys1-1.0`, temperature 0.1, JSON mode). Evaluates the 8 benchmarks, the micro-environment and the input contract, then either rejects the candidate (`proceed_to_behavioral_analysis: false`; severe BLOSUM62 ≤ −3, hinge percentile > 85 or high aggregation risk) or assigns a `stress_scenario` (`THERMAL_LOAD_65C`, `ACIDIC_PH_SHIFT_4_5` or `OXIDATIVE_SOLVENT_STRESS`), a `target_stress_temp_C` and a `mechanistic_focus`.
-3. **Stage B — behavioral synthesis** (`agnes-2.5-pro`, temperature 0.2, JSON mode). Only for approved candidates. Writes the `operating_behavior_profile` (thermal unfolding behaviour, pH/ionic sensitivity, allosteric and catalytic impact), a `final_disposition` (`DEPLOYABLE_GOLD`, `CONDITIONAL_ACCEPT` or `HOLD_FOR_REFINEMENT`), a `behavioral_confidence_100`, a `key_risk_caveat` and a `synthesized_summary`.
+3. **Stage B — behavioral synthesis** (`agnes-3.0-pro`, temperature 0.2, JSON mode). Only for approved candidates. Writes the `operating_behavior_profile` (thermal unfolding behaviour, pH/ionic sensitivity, allosteric and catalytic impact), a `final_disposition` (`DEPLOYABLE_GOLD`, `CONDITIONAL_ACCEPT` or `HOLD_FOR_REFINEMENT`), a `behavioral_confidence_100`, a `key_risk_caveat` and a `synthesized_summary`.
 
-Both stages fall back to `agnes-3.0-flash` on any failure, including a reply that is not valid JSON. Each stage's result carries `answered_by`, the model that actually replied, and the page shows it; the prompts say "You are Agnes 2.5 Pro" whichever model answers, so the text alone does not tell you.
+Both stages fall back to `agnes-3.0-flash` on any failure, including a reply that is not valid JSON. Each stage's result carries `answered_by`, the model that actually replied, and the page shows it; the prompt names no model, so `answered_by` is the only record of which one replied.
 
 Both stages fail over to `agnes-3.0-flash` (`AGNES_PIPELINE_FALLBACK_MODEL`) when their own tier is unavailable, through the same gateway as the judge (`AGNES_ENDPOINT_URL`).
 

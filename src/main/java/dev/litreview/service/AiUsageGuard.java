@@ -24,6 +24,13 @@ public class AiUsageGuard {
     }
     /** Cost ledger: call once per billed response with its token counts (output includes thinking tokens). */
     public synchronized void record(long inputTokens,long outputTokens)throws AiProvider.AiException{Usage u=load();u.spentUsdThisMonth+=inputTokens/1e6*priceIn+outputTokens/1e6*priceOut;save(u);}
+    /** Refuses a priced item (an image, a video, a call) that would take the month past its budget. */
+    public synchronized void ensureRoom(double usd)throws AiProvider.AiException{
+        Usage u=load();
+        if(u.spentUsdThisMonth+usd>monthlyBudget)throw new AiProvider.AiException(String.format("monthly budget reached ($%.2f of $%.2f estimated)",u.spentUsdThisMonth,monthlyBudget));
+    }
+    /** Adds one priced item to the month's spend. */
+    public synchronized void charge(double usd)throws AiProvider.AiException{Usage u=load();u.spentUsdThisMonth+=usd;u.requestsToday++;u.requestsThisMonth++;save(u);}
     public synchronized Usage usage()throws AiProvider.AiException{return load();}
 
     private Usage load()throws AiProvider.AiException{

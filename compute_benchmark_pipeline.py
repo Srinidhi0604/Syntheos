@@ -5,7 +5,7 @@ Runs after LocalPhysicsEngine's 3D geometry gate and StabilityBenchmarkEngine's
 exact local micro-environment first, then two Agnes AI stages run in order:
 
   Stage A - Site Feasibility & Stress Triage   (agnes-sys1-1.0, temp 0.1)
-  Stage B - Mechanistic & Behavioral Synthesis (agnes-2.5-pro,   temp 0.2)
+  Stage B - Mechanistic & Behavioral Synthesis (agnes-3.0-pro,   temp 0.2)
 
 Both stages post to the OpenAI-compatible gateway in JSON mode and fail over to
 agnes-3.0-flash when their own model tier is unavailable.
@@ -22,7 +22,7 @@ from agnes_judge import agnes_api_key
 
 AGNES_ENDPOINT = os.environ.get("AGNES_ENDPOINT_URL", "https://apihub.agnes-ai.com/v1/chat/completions")
 STAGE_A_MODEL = os.environ.get("AGNES_DECISION_MODEL", "agnes-sys1-1.0")
-STAGE_B_MODEL = os.environ.get("AGNES_BEHAVIORAL_MODEL", "agnes-2.5-pro")
+STAGE_B_MODEL = os.environ.get("AGNES_BEHAVIORAL_MODEL", "agnes-3.0-pro")
 FALLBACK_MODEL = os.environ.get("AGNES_PIPELINE_FALLBACK_MODEL", "agnes-3.0-flash")
 
 NEGATIVE_RESIDUES = {"ASP", "GLU"}
@@ -54,7 +54,8 @@ class ComputeBenchmarkPipeline:
         }
         def ask(name):
             payload["model"] = name
-            resp = requests.post(self.url, headers=headers, json=payload, timeout=35)
+            # A reasoning model thinks before it answers: 35 seconds sent most Stage B calls to the failover. Only the decision model is quick.
+            resp = requests.post(self.url, headers=headers, json=payload, timeout=35 if "sys1" in name else 150)
             resp.raise_for_status()
             data = json.loads(resp.json()["choices"][0]["message"]["content"])
             # Recorded, because the prompt tells the model it is the named tier whichever one answers.
@@ -222,9 +223,9 @@ class ComputeBenchmarkPipeline:
         return self._call_agnes(STAGE_A_MODEL, triage_prompt, temperature=0.1)
 
     def stage_b_behavioral_synthesis(self, protein_ctx, candidate, micro_env, triage_res):
-        """Stage B: agnes-2.5-pro turns the numbers into an operating behavior profile."""
+        """Stage B: the reasoning model turns the numbers into an operating behavior profile."""
         synthesis_prompt = (
-            f"You are Agnes 2.5 Pro, a computational biophysicist.\n"
+            f"You are a computational biophysicist.\n"
             f"Synthesize the quantitative benchmark metrics, exact 3D micro-environment descriptors, and Stage A stress scenario "
             f"into a mechanistic operating behavior profile.\n"
             f"Candidate Metrics: {json.dumps(candidate)}\n"

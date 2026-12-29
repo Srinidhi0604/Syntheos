@@ -4,7 +4,7 @@ import os
 import requests
 
 AGNES_ENDPOINT = os.environ.get("AGNES_ENDPOINT_URL", "https://apihub.agnes-ai.com/v1/chat/completions")
-PRIMARY_MODEL = os.environ.get("AGNES_JUDGE_MODEL", "agnes-2.5-pro")
+PRIMARY_MODEL = os.environ.get("AGNES_JUDGE_MODEL", "agnes-3.0-pro")
 FALLBACK_MODEL = os.environ.get("AGNES_JUDGE_FALLBACK_MODEL", "agnes-3.0-flash")
 
 JUDGE_PROMPT = """You are Agnes AI, the biophysical judge for the Syntheos protein design workbench.
@@ -86,7 +86,7 @@ def _chat_completion(prompt, model, api_key, temperature=0.2):
         "response_format": {"type": "json_object"},
         "temperature": temperature,
     }
-    response = requests.post(AGNES_ENDPOINT, headers=headers, json=payload, timeout=60)
+    response = requests.post(AGNES_ENDPOINT, headers=headers, json=payload, timeout=180)  # the judge thinks first; 60 seconds sent it to the failover
     response.raise_for_status()
     return response.json()["choices"][0]["message"]["content"]
 

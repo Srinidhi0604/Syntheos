@@ -15,10 +15,13 @@ import org.springframework.stereotype.Service;
  *  The controller validates requests and answers HTTP; everything that touches the network or disk lives here. */
 @Service
 public class VisualService {
-    public static final String VIDEO="agnes-video-2.5-flash";
+    /** Flash is locked to 720P by the API; the full model also does 1080P, which is the hq route. Sizes, prices and limits: docs/agnes-models.md. */
+    public static final String VIDEO="agnes-video-2.5-flash",VIDEO_HQ="agnes-video-2.5";
     private final WorkspaceService workspace;
     private final Path dir;
     private final JsonStore files=new JsonStore(new com.fasterxml.jackson.databind.ObjectMapper(),false);
+    /** A queued Agnes job can wait a long time; give up on it only after this. */
+    private static final long WAIT_MS=30*60_000L;
     private final Set<String> running=ConcurrentHashMap.newKeySet();
     private final ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"local-video");t.setDaemon(true);return t;});
 
@@ -26,13 +29,27 @@ public class VisualService {
     VisualService(WorkspaceService workspace,Path dir){this.workspace=workspace;this.dir=dir;}
     @jakarta.annotation.PreDestroy void stop(){worker.shutdownNow();}
 
-    /** A conceptual illustration or three-panel storyboard, saved to disk and recorded on the session. */
-    public Map<String,Object> image(String sessionId,String kind,String style,String finding,Set<Integer> refs)throws Exception{
-        String prompt=style+" conceptual science illustration. No text, statistics, data plots, medical advice or fabricated measurements. Preserve uncertainty. Depict only this cited material: "+finding.substring(0,Math.min(1400,finding.length()));
+    /** A conceptual illustration or three-panel storyboard, saved to disk and recorded on the session. size is an Agnes tier: 1K, 2K, 3K or 4K. */
+    public Map<String,Object> image(String sessionId,String kind,String style,String finding,Set<Integer> refs,String size)throws Exception{
+        // Agnes' documented prompt order: subject and scene, style, lighting, composition, quality. The safety clauses are a trust boundary for a science tool, not style.
+        String prompt="Subject and scene: depict only this cited material, with its uncertainty preserved: "+finding.substring(0,Math.min(1400,finding.length()))
+            +" Style: "+style+" conceptual science illustration. Lighting: soft, even, natural. Composition: one clear focal subject with room around it. Quality: crisp, detailed, publication grade."
+            +" No text, statistics, data plots, medical advice or fabricated measurements.";
         if(kind.equals("storyboard"))prompt+=" Compose a coherent three-panel horizontal storyboard. Left: context. Middle: observation. Right: implication. Consistent subjects and palette, clear panel gutters.";
         String uid=UUID.randomUUID().toString();
         Map<String,Object> v=base(uid,kind,finding,refs,style);
-        var result=AgnesApi.post("/images/generations",Map.of("model","agnes-image-2.5-flash","prompt",prompt,"size","1K","ratio",kind.equals("storyboard")?"21:9":"16:9","return_base64",true,"extra_body",Map.of("response_format","b64_json"))).path("data").path(0);
+        v.put("size",size);
+        Map<String,Object> extra=new LinkedHashMap<>();
+        extra.put("response_format","b64_json");
+        String earlier=sameStyleImage(sessionId,style);
+        if(earlier!=null)extra.put("image",List.of(earlier));// the first 3 reference images are free; one keeps the palette across a session
+        Map<String,Object> body=new LinkedHashMap<>();
+        body.put("model","agnes-image-2.5-flash");body.put("prompt",prompt);body.put("size",size);body.put("ratio",kind.equals("storyboard")?"21:9":"16:9");
+        body.put("return_base64",true);body.put("extra_body",extra);
+        double cost=AgnesBudget.image(size);
+        AgnesBudget.ensure(cost);
+        var result=AgnesApi.post("/images/generations",body).path("data").path(0);
+        AgnesBudget.charge(cost);
         String encoded=result.path("b64_json").asText("");
         if(!encoded.isBlank()){
             byte[] bytes=Base64.getDecoder().decode(encoded.substring(encoded.indexOf(',')+1));
@@ -44,18 +61,41 @@ public class VisualService {
         return record(sessionId,uid,v);
     }
 
-    /** A short video: hosted by Agnes when route is auto and the call succeeds, otherwise rendered locally in the background. */
-    public Map<String,Object> video(String sessionId,String style,String route,String scene,String finding,Set<Integer> refs)throws Exception{
+    /** The newest picture on this session in the same style, as a data URI for Agnes, or null. Agnes needs a public URL or a data URI; the app's own image URLs sit behind sign-in. */
+    private String sameStyleImage(String sessionId,String style){
+        try{
+            var found=workspace.session(sessionId).map(s->{
+                String last=null;
+                for(var x:s.visuals)if(style.equals(x.get("style"))&&!"video".equals(x.get("kind"))&&x.get("id") instanceof String id&&Files.isRegularFile(dir.resolve(id)))last=id;
+                return last;
+            }).orElse(null);
+            if(found==null)return null;
+            byte[] bytes=Files.readAllBytes(dir.resolve(found));
+            String type=bytes[0]==(byte)0xff?"image/jpeg":bytes[0]==82?"image/webp":"image/png";
+            return "data:"+type+";base64,"+Base64.getEncoder().encodeToString(bytes);
+        }catch(IOException|RuntimeException unreadable){return null;}// a missing reference only costs the shared palette
+    }
+
+    /** A short video of 4 to 12 seconds. auto: hosted by Agnes flash (720P), else rendered locally. hq: Agnes' full model at 1080P, with no silent fall back to the free renderer. free and local never call Agnes. */
+    public Map<String,Object> video(String sessionId,String style,String route,String scene,String finding,Set<Integer> refs,int seconds)throws Exception{
         String uid=UUID.randomUUID().toString();
         Map<String,Object> v=base(uid,"video",finding,refs,style);
-        v.put("videoRoute",route);v.put("videoPrompt",scene);v.put("started",System.currentTimeMillis());
-        v.put("status",route.equals("auto")?"queued":"rendering");
-        if(route.equals("auto"))try{
-            var task=AgnesApi.post("/videos",Map.of("model",VIDEO,"prompt",scene,"mode","text","seconds","5","size","720P","aspect_ratio","16:9","n",1));
+        boolean hq=route.equals("hq"),hosted=hq||route.equals("auto");
+        v.put("videoRoute",route);v.put("videoPrompt",scene);v.put("started",System.currentTimeMillis());v.put("seconds",seconds);
+        v.put("status",hosted?"queued":"rendering");
+        if(hosted)try{
+            String model=hq?VIDEO_HQ:VIDEO;
+            double cost=AgnesBudget.video(model,seconds,hq?"1080P":"720P");
+            AgnesBudget.ensure(cost);
+            var task=AgnesApi.post("/videos",Map.of("model",model,"prompt",scene,"mode","text","seconds",String.valueOf(seconds),"size",hq?"1080P":"720P","aspect_ratio","16:9","n",1));
             String job=task.path("video_id").asText("");
             if(!job.matches("[a-zA-Z0-9_-]{1,160}"))throw new IllegalStateException("Agnes returned no usable video ID.");
-            v.put("job",job);v.put("origin",VIDEO);
-        }catch(IOException|IllegalStateException unavailable){v.put("status","rendering");}
+            AgnesBudget.charge(cost);
+            v.put("job",job);v.put("origin",model);v.put("model",model);
+        }catch(IOException|IllegalStateException unavailable){
+            if(hq){v.put("status","failed");v.put("message",String.valueOf(unavailable.getMessage()));}
+            else{v.put("status","rendering");v.put("message",String.valueOf(unavailable.getMessage()));}// say why Agnes was skipped, e.g. its video queue is full
+        }
         return record(sessionId,uid,v);
     }
 
@@ -133,7 +173,7 @@ public class VisualService {
         if("rendering".equals(v.get("status"))){schedule(id,key);return v;}
         if(!v.containsKey("job")||List.of("completed","failed").contains(v.get("status")))return v;
         try{
-            var job=AgnesApi.send("/agnesapi?video_id="+v.get("job")+"&model_name="+VIDEO,null);
+            var job=AgnesApi.send("/agnesapi?video_id="+v.get("job")+"&model_name="+v.getOrDefault("model",VIDEO),null);
             String status=job.path("status").asText("queued").toLowerCase(Locale.ROOT);
             if(status.equals("completed")){
                 v.put("url",media(job.path("url").asText("")));
@@ -141,14 +181,15 @@ public class VisualService {
             }
             long started=((Number)v.getOrDefault("started",0L)).longValue();
             if(!List.of("failed","cancelled","canceled","error","expired","rejected").contains(status)
-                    &&System.currentTimeMillis()-started<600000L){
+                    &&System.currentTimeMillis()-started<WAIT_MS){
                 if(v.containsKey("pollErrors")&&((Number)v.get("pollErrors")).intValue()!=0)update(id,key,Map.of("pollErrors",0));
                 v.put("status",status);v.put("progress",job.path("progress").asInt());return v;
             }
         }catch(IOException|IllegalStateException unavailable){
             int errors=((Number)v.getOrDefault("pollErrors",0)).intValue()+1;
-            if(errors<3){update(id,key,Map.of("pollErrors",errors));return v;}
+            if(errors<10){update(id,key,Map.of("pollErrors",errors));return v;}
         }
+        if("hq".equals(v.get("videoRoute"))){v.put("status","failed");update(id,key,Map.of("status","failed"));return v;}// the user asked for 1080P: say it failed, don't swap in a 512x704 clip
         v.put("status","rendering");update(id,key,Map.of("status","rendering"));schedule(id,key);
         return v;
     }
