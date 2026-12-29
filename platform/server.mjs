@@ -68,7 +68,7 @@ async function board(req,res,project,revision){
   insert.run(project,current+1,saved,JSON.stringify(b));
   json(res,201,{revision:current+1,saved});
 }
-const types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.json':'application/json','.pdb':'text/plain'};
+const types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.mmd':'text/plain; charset=utf-8','.json':'application/json','.pdb':'text/plain'};
 const assets=resolve('src/main/resources/static');
 let ocr=[];
 async function handle(req,res){

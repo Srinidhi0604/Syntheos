@@ -30,6 +30,7 @@ public class MarketingController {
     private void common(Model model){model.addAttribute("features",FEATURES);model.addAttribute("industries",INDUSTRIES);}
     @GetMapping({"/","/welcome"}) public String landing(Model model){common(model);model.addAttribute("compare",competitors.view());return "landing";}
     @GetMapping("/compare") public String compare(Model model){common(model);model.addAttribute("compare",competitors.view());return "compare";}
+    @GetMapping("/architecture") public String architecture(Model model){common(model);return "architecture";}
     @GetMapping("/solutions/{slug}") public String solution(@PathVariable String slug,Model model){
         Feature feature=FEATURES.stream().filter(f->f.slug.equals(slug)).findFirst().orElse(null);
         if(feature==null)return "redirect:/";
