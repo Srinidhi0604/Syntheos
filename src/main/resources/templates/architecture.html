@@ -17,6 +17,7 @@
   <p class="arch-lead">One browser entry point connects the research workspace, protein viewer, and Workpad to three services running in Docker Compose.</p>
   <nav class="arch-links" aria-label="On this page">
     <a href="#services">Architecture</a>
+    <a href="#live">Live board</a>
     <a href="#stack">Tech stack and storage</a>
     <a href="#agnes">Agnes APIs</a>
   </nav>
@@ -148,6 +149,72 @@
       </ul>
     </div>
   </section>
+  <section id="live" class="lb" aria-labelledby="live-title">
+    <div class="arch-head">
+      <div><h2 id="live-title">Watch evidence move through Syntheos</h2>
+      <p class="lb-lead">Real steps from the code. Recorded runs replay saved results, and the rest show how the feature works. Pick a product to play it.</p></div>
+      <button type="button" class="btn btn-ghost sm" id="lbPause" hidden>Pause</button>
+    </div>
+    <div class="lb-stage" id="lbStage">
+      <svg class="lb-wires" aria-hidden="true"></svg>
+      <div class="lb-side" role="group" aria-label="Syntheos sidebar">
+        <div class="lb-brand"><img src="/syntheos-logo.svg" alt="" width="26" height="26"><b>Syntheos</b></div>
+        <div class="lb-nav">
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#library"/></svg><span>Library</span></span>
+          <p>Research</p>
+          <button type="button" class="lb-row" data-run="research" aria-label="Research agent: play a research run"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#agent"/></svg><span>Research agent</span></button>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#search"/></svg><span>Find papers</span></span>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#report"/></svg><span>Reports</span></span>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#review"/></svg><span>Systematic reviews</span></span>
+          <p>Protein</p>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#flask"/></svg><span>Protein Lab</span></span>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#protein"/></svg><span>Protein structures</span></span>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#workpad"/></svg><span>Workpad</span></span>
+          <button type="button" class="lb-row" data-run="reviewer" aria-label="Hypothesis dossiers: play Reviewer 2"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#idea"/></svg><span>Hypothesis dossiers</span></button>
+          <button type="button" class="lb-row" data-run="design" aria-label="Stability benchmarks: play a protein design run"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#chart"/></svg><span>Stability benchmarks</span></button>
+          <p>Tools</p>
+          <button type="button" class="lb-row" data-run="notes" aria-label="Read handwritten notes: play a notes run"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#camera"/></svg><span>Read handwritten notes</span></button>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#import"/></svg><span>Add papers</span></span>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#table"/></svg><span>Compare papers</span></span>
+          <span class="lb-row"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#routine"/></svg><span>Scheduled searches</span></span>
+        </div>
+        <span class="lb-row lb-foot"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#team"/></svg><span>Team &amp; usage</span></span>
+      </div>
+      <div class="lb-engine">
+        <div class="lb-core lb-panel" id="lbCore">
+          <h3>Agnes AI</h3>
+          <div class="lb-protein" id="lbProtein"></div>
+          <div class="lb-job"><b id="lbJob">Proposes, reads and judges</b><code id="lbModel">agnes-3.0-flash</code></div>
+        </div>
+        <div class="lb-code lb-panel" id="lbCode">
+          <h3>Our code</h3>
+          <ol id="lbChecks"><li>Load 1LYZ</li><li>Active site</li><li>Disulfide bonds</li><li>Packing and burial</li><li>Score and rank</li></ol>
+        </div>
+        <div class="lb-evidence lb-panel" id="lbEvidence">
+          <h3>Evidence</h3>
+          <div class="lb-grid" id="lbGrid" data-kind="mutations"><b class="lb-round">Round 1</b><i class="lb-tile out">C64A</i><i class="lb-tile out">C76A</i><i class="lb-tile out">C94A</i><i class="lb-tile out">C115A</i><i class="lb-tile out">C127A</i><b class="lb-round">Round 2</b><i class="lb-tile out">T43W</i><i class="lb-tile out">T43P</i><i class="lb-tile out">L83R</i><i class="lb-tile kept">L83W</i><i class="lb-tile kept">W123R</i><b class="lb-round">Round 3</b><i class="lb-tile kept">A10A</i><i class="lb-tile kept">M12G</i><i class="lb-tile out">I55W</i><i class="lb-tile out">S60D</i><i class="lb-tile kept">L129Y</i></div>
+          <p id="lbCount">5 of 15 mutations passed</p>
+        </div>
+        <div class="lb-cards" id="lbCards" role="group" aria-label="Architectures">
+            <button type="button" class="lb-card" data-run="design"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#protein"/></svg><b>Protein design</b><span class="lb-state">Proposes, tests, tries again</span><span class="lb-bar" aria-hidden="true"><i></i></span></button>
+            <button type="button" class="lb-card" data-run="research"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#agent"/></svg><b>Research agent</b><span class="lb-state">Question to cited report</span><span class="lb-bar" aria-hidden="true"><i></i></span></button>
+            <button type="button" class="lb-card" data-run="reviewer"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#idea"/></svg><b>Reviewer 2</b><span class="lb-state">Argues against your idea</span><span class="lb-bar" aria-hidden="true"><i></i></span></button>
+            <button type="button" class="lb-card" data-run="notes"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#camera"/></svg><b>Notes</b><span class="lb-state">Handwriting to a verdict</span><span class="lb-bar" aria-hidden="true"><i></i></span></button>
+            <button type="button" class="lb-card" data-run="visuals"><svg class="lb-i" aria-hidden="true"><use href="/icons.svg#report"/></svg><b>Visuals</b><span class="lb-state">A finding you can show</span><span class="lb-bar" aria-hidden="true"><i></i></span></button>
+        </div>
+        <div class="lb-results lb-panel" id="lbResults">
+          <h3>Results</h3>
+          <ul id="lbRows">
+            <li><b>5 of 15 mutations passed</b><span>Protein design</span><small>Recorded 13 Dec 2026</small></li>
+            <li><b>5 papers kept, report ready</b><span>Research agent</span><small>Recorded 28 Dec 2026</small></li>
+            <li><b>Storyboard saved</b><span>Visuals</span><small>From the saved demo</small></li>
+          </ul>
+        </div>
+      </div>
+      <div class="lb-fly" aria-hidden="true"></div>
+    </div>
+    <p class="lb-caption"><span id="lbTag">Recorded run</span><span id="lbSay">Agnes proposed 15 mutations to lysozyme over three rounds. Five passed the physics gate.</span></p>
+  </section>
   <section id="stack" aria-labelledby="stack-title">
     <h2 id="stack-title">Tech stack and storage</h2>
     <dl class="arch-stack">
@@ -172,5 +239,7 @@
 </main>
 <div th:replace="~{fragments/marketing-bottom :: footer}"></div>
 <script src="/architecture.js" defer></script>
+<script src="/ribbon.js" defer></script>
+<script src="/architecture-board.js" defer></script>
 </body>
 </html>
