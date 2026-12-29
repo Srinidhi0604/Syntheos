@@ -37,3 +37,4 @@ plan.md
 
 # A local review copy of the whole repo, including the account database.
 .review-live/
+/compare/

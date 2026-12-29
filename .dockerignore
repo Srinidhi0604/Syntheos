@@ -5,3 +5,4 @@ data
 .codex
 *.dpapi
 platform/node_modules
+/compare/

@@ -168,6 +168,53 @@ function showThreadError(error){const root=$('threadContent');root.replaceChildr
 $('newSessionLink').addEventListener('click',event=>{event.preventDefault();selectSession(null);$('questionInput').focus()});
 $('artifactCount').addEventListener('click',()=>{const menu=$('artifactMenu');menu.hidden=!menu.hidden;$('artifactCount').setAttribute('aria-expanded',String(!menu.hidden))});$('moreButton').addEventListener('click',()=>{$('moreMenu').hidden=!$('moreMenu').hidden});$('closeCanvas').addEventListener('click',()=>app.classList.add('canvas-closed'));$('expandCanvas').addEventListener('click',()=>{$('canvasPane').classList.toggle('canvas-expanded');$('expandCanvas').title=$('expandCanvas').ariaLabel=$('canvasPane').classList.contains('canvas-expanded')?'Collapse canvas':'Expand canvas'});$('downloadArtifact').addEventListener('click',()=>{if(!state.session)return;const a=state.artifacts.find(item=>item.id===state.selectedArtifact);if(a?.type==='chart')downloadChart();else download('/api/agent/sessions/'+state.session.id+'/'+(a?.type==='table'?'table.csv':a?.type==='gaps'?'gaps.md':'report.md'))});$('closeEvidence').addEventListener('click',()=>{$('evidenceBackdrop').hidden=true});$('evidenceBackdrop').addEventListener('click',event=>{if(event.target===$('evidenceBackdrop'))$('evidenceBackdrop').hidden=true});document.addEventListener('keydown',event=>{if(event.key==='Escape'){$('evidenceBackdrop').hidden=true;$('artifactMenu').hidden=true;$('moreMenu').hidden=true}});
 $('attachButton').addEventListener('click',()=>$('fileInput').click());$('fileInput').addEventListener('change',()=>{const picked=Array.from($('fileInput').files),notes=picked.filter(file=>/\.md$/i.test(file.name));state.files=picked.filter(file=>!notes.slice(1).includes(file));if(notes.length>1){$('composerNotice').hidden=false;$('composerNotice').textContent='Only one notes file (.md) can go with a question, so only '+notes[0].name+' was attached.'}$('attachments').hidden=!state.files.length;$('attachments').replaceChildren(...state.files.map(file=>make('span','attachment-chip',file.name)))});
+// Compare a known local fixture before starting another research run.
+if(FEATURE==='research'){
+  const button=$('agentCompareButton'), dialog=$('agentCompareDialog');
+  let timer, check, comparison;
+  const checksums=new WeakMap();
+  function refreshComparison(){
+    clearTimeout(timer);
+    check?.abort();
+    comparison=null;
+    button.hidden=true;
+    const question=clean($('questionInput').value), file=state.files[0];
+    if(!question||state.files.length!==1||!/\.pdf$/i.test(file.name)||!crypto.subtle)return;
+    const current=new AbortController();
+    check=current;
+    timer=setTimeout(async()=>{
+      try{
+        if(!checksums.has(file)){
+          checksums.set(file,file.arrayBuffer().then(bytes=>crypto.subtle.digest('SHA-256',bytes))
+            .then(bytes=>Array.from(new Uint8Array(bytes),byte=>byte.toString(16).padStart(2,'0')).join('')));
+        }
+        const sha256=await checksums.get(file);
+        if(current.signal.aborted)return;
+        const response=await fetch('/api/agent/local-comparison',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({question,sha256}),signal:current.signal
+        });
+        if(!response.ok)return;
+        const result=await response.json();
+        if(current.signal.aborted)return;
+        comparison=result;
+        button.hidden=false;
+      }catch(error){
+        if(error.name!=='AbortError')checksums.delete(file);
+      }
+    },300);
+  }
+  $('questionInput').addEventListener('input',refreshComparison);
+  $('fileInput').addEventListener('change',refreshComparison);
+  button.addEventListener('click',()=>{
+    if(!comparison)return;
+    $('agentCompareResearch').textContent=comparison.research;
+    $('agentCompareClaude').textContent=comparison.claude;
+    $('agentCompareChatGPT').textContent=comparison.chatgpt;
+    dialog.showModal();
+  });
+}
+
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;if(SpeechRecognition){$('micButton').addEventListener('click',()=>{const recognition=new SpeechRecognition();recognition.lang=navigator.language||'en-US';recognition.onresult=event=>{$('questionInput').value+=($('questionInput').value?' ':'')+event.results[0][0].transcript};recognition.start()})}else{$('micButton').disabled=true;$('micButton').title='Dictation is unavailable in this browser'}
 let asking=false;
 $('agentForm').addEventListener('submit',async event=>{event.preventDefault();const question=clean($('questionInput').value);if(!question||asking)return;asking=true;// a second submit while the first is in flight started a second run
@@ -177,7 +224,7 @@ if(labTarget&&!selectedId()&&new URLSearchParams(location.search).has("project")
  try{await requestJson('/api/agent/sessions/'+result.id+'/lab?'+labTarget,{method:'POST'})}
  catch{connectionError=true}
 }
-$('questionInput').value='';$('fileInput').value='';state.files=[];$('attachments').hidden=true;$('attachments').replaceChildren();selectSession(result.id);refreshSessions(true).catch(()=>{});
+$('questionInput').value='';$('fileInput').value='';state.files=[];$('questionInput').dispatchEvent(new Event('input'));$('attachments').hidden=true;$('attachments').replaceChildren();selectSession(result.id);refreshSessions(true).catch(()=>{});
 if(connectionError){$('composerNotice').hidden=false;$('composerNotice').textContent='Run saved. Use Protein Lab to reconnect it.'}
 }catch(error){$('composerNotice').hidden=false;$('composerNotice').textContent=error.message}finally{asking=false;button.disabled=false}});
 function updateJump(){const pane=$('threadScroll');$('jumpLatest').hidden=pane.scrollTop+pane.clientHeight>=pane.scrollHeight-140}

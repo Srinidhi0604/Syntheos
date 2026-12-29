@@ -1,6 +1,7 @@
 import topology from '../src/main/resources/static/workpad-topology.js';
 import {projectApi,projectExists} from './projects.mjs';
 import {projectAccess} from './project-access.mjs';
+import {agentComparison} from './agent-comparison.mjs';
 import {withAuth} from './session.mjs';
 import {orgs} from './orgs.mjs';
 import {sharedBoards} from './shared-boards.mjs';
@@ -102,6 +103,7 @@ async function handle(req,res){
     req.resume();
     return json(res,404,{error:'Organization route unavailable.'});
   }
+  if(normalized==='/api/agent/local-comparison')return agentComparison(req,res,json);
   if(normalized==='/api/projects/join')return access.join(req,res,json);
   const status=normalized.match(/^\/api\/projects\/([0-9a-f-]{36})\/access$/i);
   if(status&&req.method==='GET'){
