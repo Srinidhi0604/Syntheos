@@ -111,6 +111,7 @@ public class CompetitorService {
     public View view(){
         Map<String,Fact> facts=new LinkedHashMap<>();
         base.get("facts").properties().forEach(e->facts.put(e.getKey(),fact(e.getKey())));
+        stabilityFacts(facts);
         List<String> columns=new ArrayList<>(List.of("Syntheos"));
         base.get("rivals").forEach(r->columns.add(r.asText()));
         List<Row> table=new ArrayList<>();
@@ -172,7 +173,13 @@ public class CompetitorService {
         return sized(List.of(
             count("Elicit",f.get("elicit_run").value(),"Screened, Pro plan","elicit_run"),
             count("Kosmos",f.get("kosmos_run").value(),"Read in one run","kosmos_run"),
-            count("Syntheos",f.get("syntheos_run").value(),"Screened in a Deep run","syntheos_run")));
+            count("Syntheos",f.get("syntheos_run").value(),"Screened by AI in a Deep run","syntheos_run"),
+            ranked(f.get("syntheos_assessed").value(),"syntheos_assessed")));
+    }
+    /** The candidates a run ranks by keyword before any model reads one. Drawn hatched (extra) so it is not mistaken for papers read. */
+    private static Bar ranked(double v,String receipt){
+        Bar b=count("Syntheos, ranked",v,"Ranked by keyword, not read by AI",receipt);
+        return new Bar(b.name(),b.value(),b.label(),b.note(),0,0,0,false,receipt,true,"");
     }
     private static Bar count(String name,double v,String note,String receipt){
         String label=v>=1e6?String.format(Locale.US,"%,.1fM",v/1e6).replace(".0M","M"):String.format(Locale.US,"%,.0f",v);
@@ -181,7 +188,19 @@ public class CompetitorService {
     private static List<Bar> sized(List<Bar> bars){
         double max=bars.stream().mapToDouble(Bar::value).max().orElse(1);
         return bars.stream().sorted(Comparator.comparingDouble(Bar::value).reversed())
-            .map(b->new Bar(b.name(),b.value(),b.label(),b.note(),b.value()/max,0,0,b.ours(),b.receipt(),false,"")).toList();
+            .map(b->new Bar(b.name(),b.value(),b.label(),b.note(),b.value()/max,0,0,b.ours(),b.receipt(),b.extra(),"")).toList();
+    }
+
+    /** A receipt for every stability bar, worded from the measurement file, so our own figure opens the measurement the way a rival's opens its sentence. */
+    private void stabilityFacts(Map<String,Fact> facts){
+        JsonNode board=science.get("scoreboard"),measured=science.get("measured");
+        String last=measured.get(measured.size()-1).asText(),page="/app/benchmarks?view=accuracy";
+        for(JsonNode r:board.get("rows"))if(r.get("name").asText().contains("trained off-S669")){
+            String quote=String.format(Locale.US,"Spearman %+.3f, 95%% range %+.3f to %+.3f, on %d S669 variants, %d cluster-bootstrap resamples. The model was trained without S669.",
+                r.get("rho").asDouble(),r.get("lo").asDouble(),r.get("hi").asDouble(),board.get("n_variants").asLong(),board.get("n_boot").asLong());
+            facts.put("stability_ours",new Fact("stability_ours",r.get("rho").asDouble(),quote,page,day(last)));
+        }
+        facts.put("stability_published",new Fact("stability_published",0,"A prediction shipped with the S669 benchmark release, scored on the same variants by the same code as ours.",page,day(last)));
     }
 
     /** Our shipped model against every published tool on the same variants, from the generated results file. */
@@ -209,6 +228,6 @@ public class CompetitorService {
     }
     private static Bar score(JsonNode r,String name,double max,boolean ours,boolean extra){
         double rho=r.get("rho").asDouble();
-        return new Bar(name,rho,String.format(Locale.US,"%.3f",rho),"",rho/max,r.get("lo").asDouble()/max,r.get("hi").asDouble()/max,ours,"",extra,"");
+        return new Bar(name,rho,String.format(Locale.US,"%.3f",rho),"",rho/max,r.get("lo").asDouble()/max,r.get("hi").asDouble()/max,ours,ours?"stability_ours":"stability_published",extra,"");
     }
 }

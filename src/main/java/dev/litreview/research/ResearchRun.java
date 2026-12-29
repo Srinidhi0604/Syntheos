@@ -26,6 +26,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ResearchRun {
     public static final List<String> MODES = List.of("fast", "balanced", "deep");
+    /** Papers a deep run screens. The search already fetches up to 1,000 per query and the keyword rank is free; the cost is the screening calls. */
+    static final int DEEP_POOL = 300;
     private final WorkspaceService workspace;
     private final PaperSearch search;
     private final Model model;
@@ -194,8 +196,8 @@ public class ResearchRun {
             for (Paper p : r.papers()) merged.putIfAbsent(p.getCiteKey().isBlank() ? p.getId() : p.getCiteKey().toLowerCase(Locale.ROOT), p);
         }
         List<Paper> results = new ArrayList<>(merged.values());
-        // If you change 80/50 here or 24/12 in run(), update the agent table in README.md.
-        List<Paper> ranked = ai && !owner.useLibrary ? st.agent().rank(question, results).stream().limit(deep ? 80 : 50).toList() : results.stream().limit(ai ? 80 : 10).toList();
+        // If you change DEEP_POOL/50 here or 24/12 in run(), update the agent table in README.md.
+        List<Paper> ranked = ai && !owner.useLibrary ? st.agent().rank(question, results).stream().limit(deep ? DEEP_POOL : 50).toList() : results.stream().limit(ai ? 80 : 10).toList();
         List<Paper> pool = new ArrayList<>(ranked);
         if (!owner.useLibrary && (owner.kind.equals("pharma") || question.toLowerCase(Locale.ROOT).contains("trial"))) {
             List<Paper> registered = trials.apply(question);
@@ -243,6 +245,8 @@ public class ResearchRun {
             note = "AI screened " + pool.size() + " candidates against " + criteria.size() + " criteria";
             long near = decisions.stream().filter(d -> !d.missed.isBlank() && d.excludedBy.isBlank()).count();
             if (near > 0) note += "; too few met every criterion, so " + near + " that missed exactly one were also included";
+            long read = decisions.stream().filter(d -> !d.firstPass.isEmpty()).count();
+            if (read > 0) note += "; a second screener read the " + read + " that passed and the two disagreed on " + decisions.stream().filter(d -> d.conflict).count();
         } catch (Exception e) {
             ResearchAgent.Screened screened = st.agent().screen(question, pool, max);
             sources = copy(screened.papers());

@@ -23,6 +23,10 @@ public class RunReport {
         public List<String> passages=new ArrayList<>();
         public List<Double> confidence=new ArrayList<>();
         public int inputTokens;
+        /** The batch screener's verdicts and name when a second screener then read this paper; conflict is one yes where the other said no. */
+        public List<String> firstPass=new ArrayList<>();
+        public String firstMethod="";
+        public boolean conflict;
         public boolean selected(){return override.isBlank()?excludedBy.isBlank():override.equals("include");}
         /** missed names the one criterion a near match was kept despite. */
         public String title = "", doi = "", excludedBy = "", missed = "";

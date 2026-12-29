@@ -84,6 +84,7 @@ public final class AiProvider {
                     if(c.name().equals("OpenRouter"))body.put("reasoning",Map.of("enabled",false));
                     else if(c.gemini())body.put("reasoning_effort","low");// hidden thinking otherwise eats the answer budget
                     else if(c.local())body.put("reasoning_effort","none");
+                    else if(c.name().equals("Agnes")&&model.contains("flash"))body.put("reasoning_effort","none");// 2.5-flash thinks first and can spend the whole answer budget doing it; 2.5-pro rejects the value
                     RestClient.RequestBodySpec request=CLIENT.post().uri(c.endpoint()+"/chat/completions").contentType(MediaType.APPLICATION_JSON);
                     if(!c.key().isBlank())request.header("Authorization","Bearer "+c.key());
                     if(c.name().equals("OpenRouter"))request.header("X-Title","EvidenceLab Research");

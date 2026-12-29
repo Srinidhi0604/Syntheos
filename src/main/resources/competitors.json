@@ -14,7 +14,8 @@
     "kosmos_price": {"value": 200, "url": "https://edisonscientific.com/news/announcing-kosmos", "quote": "launching it at $200/run", "checked": "2026-12-28"},
     "kosmos_run": {"value": 1500, "url": "https://edisonscientific.com/news/announcing-kosmos", "quote": "run involves reading 1500 papers", "checked": "2026-12-28"},
     "syntheos_price": {"value": 0, "url": "/pricing", "quote": "The comparison describes the currently available local application, which remains free to run.", "checked": "2026-12-29"},
-    "syntheos_run": {"value": 80, "url": "", "quote": "Our code, ResearchRun.java: limit(deep ? 80 : 50)", "checked": "2026-12-28"}
+    "syntheos_run": {"value": 300, "url": "", "quote": "Measured on one deep run: the model screened 300 papers against 5 criteria, then a second screener read the 40 that passed.", "checked": "2026-12-29"},
+    "syntheos_assessed": {"value": 3232, "url": "", "quote": "The same run: 4 searches returned 3,232 distinct candidates, ranked by keyword relevance without AI. The top 300 went on to screening.", "checked": "2026-12-29"}
   },
   "rivals": ["Elicit", "Undermind", "Consensus", "Rayyan", "Covidence", "Kosmos"],
   "steps": ["Literature search", "Screening by written criteria", "Data extraction", "Quote behind each value", "Cited report", "3D protein viewer", "Mutation analysis", "Lab sample tracking"],
@@ -26,7 +27,7 @@
     {"name": "Cited report", "cells": ["Y", "Y", "Y", "Y", "-", "-", "Y"]},
     {"name": "Export (CSV, BibTeX or RIS)", "cells": ["Y", "Y", "-", "Y", "Y", "-", "-"]},
     {"name": "PRISMA flow diagram", "cells": ["P", "Y", "-", "-", "Y", "Y", "-"], "note": "Ours is a simple flow diagram, not the full PRISMA template."},
-    {"name": "Two-reviewer screening", "cells": ["N", "Y", "-", "-", "Y", "Y", "-"]},
+    {"name": "Two-reviewer screening", "cells": ["P", "Y", "-", "-", "Y", "Y", "-"], "note": "Two independent AI screeners, with their disagreements shown to you, when Agnes is the provider. Not two human reviewers."},
     {"name": "Alerts or scheduled search", "cells": ["Y", "-", "Y", "-", "-", "-", "-"]},
     {"name": "Mobile app", "cells": ["N", "-", "-", "-", "Y", "-", "-"]},
     {"name": "3D protein viewer", "cells": ["Y", "-", "-", "-", "-", "-", "-"]},

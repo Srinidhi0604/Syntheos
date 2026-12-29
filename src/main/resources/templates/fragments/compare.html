@@ -27,6 +27,10 @@
     <h3>Ranking mutations by stability</h3>
     <p class="cmp-sub" th:text="|Agreement with lab measurements on ${compare.stability.variants} mutations (Spearman rank correlation). Higher is better.|"></p>
     <p class="cmp-verdict" th:text="|Ahead of ${compare.stability.better}, statistically level with ${compare.stability.level}, behind ${compare.stability.worse}. The top score is ${compare.stability.best} at ${compare.stability.bestScore}; ours is ${compare.stability.ourScore}.|"></p>
+    <div class="cmp-tally" role="img" th:attr="aria-label=|${compare.stability.better} tools behind us, ${compare.stability.level} statistically level, ${compare.stability.worse} ahead of us|">
+      <i class="win" th:style="|flex-grow:${compare.stability.better}|"></i><i class="level" th:style="|flex-grow:${compare.stability.level}|"></i><i class="loss" th:style="|flex-grow:${compare.stability.worse}|"></i>
+    </div>
+    <p class="cmp-tally-key" aria-hidden="true"><span class="win" th:text="|${compare.stability.better} we beat|"></span><span class="level" th:text="|${compare.stability.level} level|"></span><span class="loss" th:text="|${compare.stability.worse} beat us|"></span></p>
     <ol class="cmp-bars cmp-scores"><th:block th:each="b : ${compare.stability.bars}"><li th:replace="~{fragments/compare :: bar(${b})}"></li></th:block></ol>
     <button type="button" class="cmp-more" aria-expanded="false" hidden>Show every tool</button>
     <p class="cmp-note">The thin line is the 95% range. These tools are specialist predictors, not the research assistants in the other tabs. <a href="/app/benchmarks?view=accuracy">See the full results</a>.</p>
@@ -47,7 +51,7 @@
   <div class="cmp-pane" id="p-run" role="tabpanel" aria-labelledby="t-run">
     <h3>Papers one run works through</h3><p class="cmp-sub">The largest figure each states. Higher is better, and here we trail.</p>
     <ol class="cmp-bars"><th:block th:each="b : ${compare.run}"><li th:replace="~{fragments/compare :: bar(${b})}"></li></th:block></ol>
-    <p class="cmp-note">Reading and screening are different amounts of work. Use Elicit or Kosmos when a review has thousands of candidates.</p>
+    <p class="cmp-note">The hatched bar is the pool Syntheos ranks by keyword with no AI, before the model screens the highest-ranked part of it and a second screener reads what passes. Reading and screening are different amounts of work. Use Elicit or Kosmos when a review has thousands of candidates.</p>
   </div>
 </div>
 
@@ -56,14 +60,15 @@
 <th:block th:if="${full}">
 <div class="cmp-block reveal" id="components">
   <h3>What we share, and what we don't</h3>
-  <p>“Not listed” means the public pages we read do not mention it, not that the tool lacks it. Reviewed <span th:text="${compare.reviewed}"></span>.</p>
+  <p>A dash means the public pages we read do not mention it, not that the tool lacks it. Reviewed <span th:text="${compare.reviewed}"></span>.</p>
+  <p class="cmp-legend" aria-hidden="true"><span class="is-yes"><i class="g"></i>Yes</span><span class="is-part"><i class="g"></i>Partial</span><span class="is-no"><i class="g"></i>No</span><span class="is-na"><i class="g"></i>Not listed</span></p>
   <label class="cmp-pick" hidden>Compare Syntheos with <select name="rival" autocomplete="off"><option th:each="c, s : ${compare.columns}" th:if="${!s.first}" th:value="${s.index}" th:text="${c}"></option></select></label>
   <div class="cmp-scroll" tabindex="0" role="region" aria-label="Component comparison">
     <table class="cmp-table">
       <thead><tr><th scope="col">Component</th><th scope="col" th:each="c, s : ${compare.columns}" th:attr="data-col=${s.index}" th:text="${c}"></th></tr></thead>
       <tbody><tr th:each="r : ${compare.table}">
         <th scope="row"><span th:text="${r.name}"></span><small th:if="${!r.note.isEmpty()}" th:text="${r.note}"></small></th>
-        <td th:each="c, s : ${r.cells}" th:attr="data-col=${s.index}" th:classappend="|is-${c.state}|" th:text="${c.word}"></td>
+        <td th:each="c, s : ${r.cells}" th:attr="data-col=${s.index}" th:classappend="|is-${c.state}|"><i class="g" aria-hidden="true"></i><span class="w" th:text="${c.word}"></span></td>
       </tr></tbody>
     </table>
   </div>

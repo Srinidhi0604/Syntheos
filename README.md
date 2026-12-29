@@ -596,10 +596,12 @@ Each model-written value needs an evidence quote that appears verbatim in the su
 | Mode | AI calls in the run | Candidates ranked | Sources selected |
 |---|---|---|---|
 | Fast | none | Top 10 search results | 10, as an excerpt brief |
-| Balanced | about 4, plus up to 6 for per-paper analysis | 50 | up to 12 |
-| Deep | about 4, plus up to 6 for per-paper analysis | 80 | up to 24 |
+| Balanced | about 4, plus 3 to screen 50 candidates, plus up to 6 for per-paper analysis | 50 | up to 12 |
+| Deep | about 4, plus 15 to screen 300 candidates, plus up to 6 for per-paper analysis | 300 | up to 24 |
 
-(`ResearchRun`: candidate pool `limit(deep ? 80 : 50)`, selection `max = deep ? 24 : 12`. If you change those, change this table.)
+(`ResearchRun`: candidate pool `limit(deep ? DEEP_POOL : 50)`, selection `max = deep ? 24 : 12`. If you change those, change this table.)
+
+The search fetches up to 1,000 candidates per query and a free keyword rank orders them, so only the screening calls cost anything. The model screens the whole pool in batches of 20. When Agnes is the provider, it then reads the papers that passed (at most 80, one request each) and must find the passage that answers each criterion; both sets of verdicts are kept on each decision, and the run summary reports how often the two screeners disagreed.
 
 Finding research gaps on a finished Balanced or Deep run costs 1 more request.
 

@@ -9,9 +9,12 @@ import dev.litreview.model.Paper;
 import dev.litreview.model.RunReport;
 import java.util.*;
 
-/** Writes yes/no criteria for the question, then judges every candidate against each one in batches. */
+/** Writes yes/no criteria for the question, then judges every candidate against each one in batches. When a second screener is
+ *  available it reads the papers that passed, so the model reads every abstract once and Agnes reads only the shortlist. */
 class Screening {
     static final int BATCH = 20;
+    /** The most papers the second screener reads in one run: one request each. */
+    static final int SECOND_LIMIT = 80;
     static final String OVER_LIMIT = "Report source limit";
     /** Who and where a question is about is never relaxed. */
     private static final java.util.regex.Pattern FIRM = java.util.regex.Pattern.compile("(?i)population|participant|patient|setting|geograph|country|region|location");
@@ -20,7 +23,12 @@ class Screening {
     private final ObjectMapper mapper = new ObjectMapper();
     private final Model model;
 
-    Screening(Model model) { this.model = model; }
+    /** A second, independent reading of the papers that passed, with the passage that answers each criterion. */
+    interface Second { Result evaluate(String question, List<Paper> papers, List<RunReport.Criterion> criteria, int max) throws Exception; }
+    private final Second second;
+
+    Screening(Model model) { this(model, AgnesScreen.enabled() ? AgnesScreen::evaluate : null); }
+    Screening(Model model, Second second) { this.model = model; this.second = second; }
 
     /** candidates are in relevance order. A paper is kept unless it fails a criterion; "maybe" stays in. */
     Result screen(String question, List<Paper> candidates, int max) throws Exception { return screen(question, candidates, max, "", 0); }
@@ -50,10 +58,6 @@ class Screening {
         }
         if (criteria.isEmpty()) throw new IllegalStateException("no screening criteria returned");
 
-        if (AgnesScreen.enabled()) {
-            try { return AgnesScreen.evaluate(question,candidates,criteria,max); }
-            catch (Exception unavailable) { /* Continue with the existing batch screener. */ }
-        }
         StringBuilder rules = new StringBuilder();
         for (int i = 0; i < criteria.size(); i++) rules.append(i + 1).append(". ").append(criteria.get(i).name).append(": ").append(criteria.get(i).question).append('\n');
         Map<String, Object> schema = Json.object("papers", Json.array(Json.object("index", Map.of("type", "integer"), "verdicts", Json.array(Map.of("type", "string", "enum", List.of("yes", "no", "maybe"))))));
@@ -96,8 +100,30 @@ class Screening {
         }
         // Most "yes" verdicts first; the sort is stable, so ties keep relevance order.
         passed.sort(Comparator.comparingLong((Integer i) -> -decisions.get(i).verdicts.stream().filter("yes"::equals).count()));
+        if (second != null && !passed.isEmpty()) {
+            List<Integer> read = new ArrayList<>(passed.subList(0, Math.min(SECOND_LIMIT, passed.size())));
+            try {
+                Result other = second.evaluate(question, read.stream().map(candidates::get).toList(), criteria, max);
+                for (int k = 0; k < read.size(); k++) {
+                    RunReport.Decision later = other.decisions().get(k), first = decisions.get(read.get(k));
+                    later.firstPass = first.verdicts;
+                    later.firstMethod = first.method;
+                    later.conflict = clash(first.verdicts, later.verdicts);
+                    decisions.set(read.get(k), later);
+                }
+                for (int i : passed.subList(read.size(), passed.size())) decisions.get(i).excludedBy = OVER_LIMIT;
+                passed.removeIf(i -> !decisions.get(i).selected());
+            } catch (Exception unavailable) { /* The batch decisions stand. */ }
+        }
         for (int i : passed.subList(Math.min(max, passed.size()), passed.size())) decisions.get(i).excludedBy = OVER_LIMIT;
         List<Paper> included = passed.stream().limit(max).map(candidates::get).toList();
         return new Result(included, criteria, decisions);
+    }
+
+    /** One screener said yes where the other said no on some criterion. A maybe is not a disagreement. */
+    private static boolean clash(List<String> a, List<String> b) {
+        for (int i = 0; i < Math.min(a.size(), b.size()); i++)
+            if (a.get(i).equals("yes") && b.get(i).equals("no") || a.get(i).equals("no") && b.get(i).equals("yes")) return true;
+        return false;
     }
 }

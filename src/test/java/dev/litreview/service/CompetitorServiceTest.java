@@ -59,7 +59,12 @@ class CompetitorServiceTest {
         assertEquals(v.columns().size(),v.table().get(0).cells().size());
         assertEquals("8 of 8",v.workflow().get(0).label());
         assertEquals("Syntheos",v.cost().get(0).name());
+        var ranked=v.run().stream().filter(b->b.extra()).toList();
+        assertEquals(1,ranked.size(),"the keyword-ranked pool is its own hatched bar");
+        assertTrue(ranked.get(0).value()>v.run().stream().filter(b->b.ours()).findFirst().get().value(),"the pool is larger than what the model read");
+        v.run().forEach(b->assertTrue(v.facts().containsKey(b.receipt()),b.name()+" has a receipt"));
         var st=v.stability();
         assertEquals(st.better()+st.level()+st.worse(),st.bars().size()-1,"every published tool is on the chart");
+        st.bars().forEach(b->assertTrue(v.facts().containsKey(b.receipt()),b.name()+" has a receipt"));
     }
 }
