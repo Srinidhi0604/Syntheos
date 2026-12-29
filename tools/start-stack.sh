@@ -29,8 +29,10 @@ trap 'kill "${pids[@]}" 2>/dev/null || true' EXIT INT TERM
 ./mvnw -q -o spring-boot:run & pids+=($!)
 "$PY" -m uvicorn main:app --port 8000 & pids+=($!)
 
-# The gateway proxies to both, so it starts once the Spring service answers.
-for _ in $(seq 120); do curl -sf "$CORE_URL/healthz" >/dev/null 2>&1 && break; sleep 2; done
+# The gateway proxies to both, so it starts once the Spring service answers. Poll the page the
+# gateway's own health check reads (platform/server.mjs): Spring serves no /healthz, so polling
+# that waited out the whole loop on every start.
+for _ in $(seq 120); do curl -sf "$CORE_URL/app/workpad" >/dev/null 2>&1 && break; sleep 2; done
 node --import ./platform/auth.mjs platform/server.mjs & pids+=($!)
 
 echo "Open http://localhost:$PORT  (sign-in lives here, not on $SERVER_PORT)"
