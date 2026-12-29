@@ -321,7 +321,29 @@ function sourceLine(){
   if(note.readBy.startsWith('agnes-'))return 'Read by Agnes · Check the text and diagram descriptions against each page.';
   return{handwriting:'Read from your handwriting. Check it against the page.',you:'Typed by you','Word file':'Text from your Word file'}[note.readBy]||'';
 }
+// Only explicit identifiers produce links. Never pass the transcript or private note ID.
+function showReferences(text){
+  const host=$('noteReferences');
+  const ids=[...new Set(Array.from(text.matchAll(/\bPDB\s+(?:ID\s*)?[:#]?\s*([1-9][a-z0-9]{3})\b/ig),m=>m[1].toUpperCase()))].slice(0,4);
+  const doi=text.match(/\bDOI\s*:?\s*(10\.\d{4,9}\/[a-z0-9._;()\/-]{1,150})/i)?.[1].replace(/[.;]+$/,'');
+  host.hidden=!ids.length&&!doi;
+  once(host,[ids,doi],()=>{
+    const links=[];
+    const add=(name,url)=>{
+      const a=el('a','btn small',name+' ↗');
+      a.href=url;a.target='_blank';a.rel='noopener noreferrer';links.push(a);
+    };
+    if(doi)add('Paper','https://doi.org/'+doi);
+    for(const id of ids){
+      add(id+' in 3D','/app/proteins?source=pdb&id='+id);
+      add(id+' in Workpad','/app/workpad?pdb='+id);
+      add(id+' in Protein Lab','/app/protein-research?pdb='+id+'&stage=3');
+    }
+    return links;
+  });
+}
 function paintReview(){
+  showReferences($('text').value);
   const text=$('text').value,unclear=(text.match(UNCLEAR)||[]).length,agent=status.agent,gap=/\[unclear\]/i.test(chosen),ok=note.confirmed&&!other&&!working;
   show($('source'),sourceLine());show($('remark'),note.message);$('conflict').hidden=!other;
   $('unclearCount').textContent=unclear?`${unclear} still marked [unclear]`:text.trim()?'Nothing is marked unclear':'';$('nextUnclear').hidden=!unclear;

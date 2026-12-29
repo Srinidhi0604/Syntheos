@@ -22,8 +22,8 @@
         <span id="dropHelp">JPG, PNG, PDF or Word (.docx). Up to 20 pages and 40 MB. All pages you add together become one note.</span></label>
       <div id="picked" hidden><ol id="pickedList"></ol><div class="row"><button type="button" class="btn primary" id="readBtn"></button><button type="button" class="btn" id="clearBtn">Clear</button><span class="quiet" id="pickedNote"></span></div></div>
       <section class="shared-note">
-        <div><b>Shared notebook</b><p class="quiet">Open the three-page light survey with its room plan, chart and timeline, or import a teammate’s note. Each opens as a private copy with saved text. No OCR call required.</p></div>
-        <div class="row"><button type="button" class="btn" id="exampleNote">Open example</button>
+        <div><b>Ubiquitin · PDB 1UBQ</b><p class="quiet">Does the tail have a higher B factor than the helix? Follow the paper, trace the five strands and check the data in Protein Lab. Three illustrated pages with saved OCR, ready offline.</p></div>
+        <div class="row"><button type="button" class="btn" id="exampleNote">Open ubiquitin notebook</button>
         <button type="button" class="btn" id="importNote">Import note ZIP</button><input type="file" hidden id="bundleFile" accept=".zip"></div>
       </section>
       <p class="problem" id="addProblem" role="alert" hidden></p>
@@ -53,6 +53,7 @@
   <div class="work" id="review" hidden>
     <div class="work-scroll">
       <p class="source" id="source"></p>
+      <nav id="noteReferences" class="row" aria-label="References found in note" hidden></nav>
       <p class="notice" id="remark" hidden></p>
       <div class="notice" id="conflict" role="alert" hidden><p>This note was also changed somewhere else. What you typed is still here.</p><div class="row"><button type="button" class="btn primary" id="keepMine">Keep my text</button><button type="button" class="btn" id="useOther">Use the other version</button></div></div>
       <div class="edit-head"><label for="text"><b>Text</b></label><span id="unclearCount" class="quiet"></span><button type="button" class="btn small" id="nextUnclear">Next [unclear]</button></div>

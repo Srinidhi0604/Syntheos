@@ -155,7 +155,13 @@ To use another OpenAI-compatible service, such as an Agnes endpoint if it offers
 
 ## Handwritten notes
 
-Open **Tools → Handwritten notes** at [localhost:8080/app/notes](http://localhost:8080/app/notes) after signing in. To try it after pulling the repo, rebuild with `docker compose up -d --build --wait`, then choose **Open example**. The bundled [light survey](src/main/resources/shared-notes/light-survey.zip) contains three handwriting-style test images and their recorded Agnes transcription. Check the room plan, 420 and 260 lux bars, and the timeline against the originals. Opening the example uses no AI key or network provider. Each click makes a separate editable copy.
+Open **Tools → Handwritten notes** at [localhost:8080/app/notes](http://localhost:8080/app/notes) after signing in. To try it after pulling the repo, rebuild with `docker compose up -d --build --wait`, then choose **Open ubiquitin notebook**. The [three-page example](src/main/resources/shared-notes/ubiquitin-1ubq.zip) opens as a private, editable copy without an OCR key. It includes handwriting-style pages and a reviewed Agnes transcript. We corrected the Cα symbol, cleaned up spacing and checked the labels against the images.
+
+- **Paper and structure.** Compare the [1987 paper](https://doi.org/10.1016/0022-2836(87)90679-6) with [PDB 1UBQ](https://www.rcsb.org/structure/1UBQ). The first drawing projects the deposited Cα coordinates of human ubiquitin, chain A.
+- **Workpad.** Check strand order 2, 1, 5, 3, 4 against the SHEET records. Arrows show sequence direction. Their lengths are schematic.
+- **Protein Lab, stage 04.** The profile uses the mean ATOM B factor for each residue. Giving residues equal weight yields 12.78 Å² for the helix (23–34) and 35.36 Å² for the tail (73–76). This comparison describes a single crystal structure and cannot establish solution dynamics or stability.
+
+Notes with an explicit PDB ID or DOI offer links for checking the source. Opening a link sends the identifier only. The paper and live structure services can require internet access.
 
 1. **Read new pages.** Add photos together, reorder them with the arrows and select **Read these pages**. The upload limit is 20 pages and 40 MB total. The page identifies the external reader before upload. Gemini is used when a dedicated Notes Gemini key is configured. Otherwise the configured Agnes vision model reads one image at a time. A disabled reader still allows typing and ZIP import.
 2. **Check the result.** Choose a page number to move between the image and its text. Diagram descriptions are model interpretations. Verify labels, arrows, units and unclear words. Edits autosave. Review and tick the confirmation box before exporting.

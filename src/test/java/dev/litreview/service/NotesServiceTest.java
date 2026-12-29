@@ -62,16 +62,32 @@ class NotesServiceTest {
         for(int i=1;i<=3;i++)assertTrue(notes.page(teammate,UUID.fromString(copy.id),i).length>0);
     }
 
-    @Test void bundledSurveyIncludesAllDiagramsAndNeedsNoNewReading() throws Exception {
-        var input=getClass().getResourceAsStream("/shared-notes/light-survey.zip");
+    @Test void bundledUbiquitinNotebookMatchesDepositedCoordinatesOffline() throws Exception {
+        var input=getClass().getResourceAsStream("/shared-notes/ubiquitin-1ubq.zip");
         assertNotNull(input);
-        var survey=notes.importBundle("b@example.org",input);
-        assertEquals(3,survey.pages.size());
-        assertEquals(3,survey.text.lines().filter(line->line.startsWith("Diagram:")).count());
-        assertTrue(survey.text.contains("420 lux") && survey.text.contains("260 lux"));
-        assertEquals(2,survey.parts.size());
+        var copy=notes.importBundle("b@example.org",input);
+        assertEquals(3,copy.pages.size());
+        assertEquals(3,copy.text.lines().filter(line->line.startsWith("Diagram:")).count());
+        assertTrue(copy.text.contains("PDB 1UBQ") && copy.text.contains("10.1016/0022-2836(87)90679-6"));
+        assertEquals(List.of("protein","hypothesis","test"),copy.parts.stream().map(p->p.kind).toList());
         assertEquals(0,readings);
-        assertFalse(survey.confirmed);
+        assertFalse(copy.confirmed);
+
+        // Protein Lab takes an ATOM mean per residue, then equal weights across a span.
+        var b=new TreeMap<Integer,DoubleSummaryStatistics>();
+        try(var pdb=getClass().getResourceAsStream("/static/data/pdb/1UBQ.pdb")){
+            assertNotNull(pdb);
+            new String(pdb.readAllBytes(),java.nio.charset.StandardCharsets.US_ASCII).lines()
+                .filter(l->l.startsWith("ATOM  ") && l.charAt(21)=='A' && " A1".indexOf(l.charAt(16))>=0)
+                .forEach(l->b.computeIfAbsent(Integer.parseInt(l.substring(22,26).trim()),k->new DoubleSummaryStatistics())
+                        .accept(Double.parseDouble(l.substring(60,66))));
+        }
+        assertEquals(76,b.size());
+        for(var range:List.of(new int[]{23,34},new int[]{73,76})){
+            double mean=b.subMap(range[0],true,range[1],true).values().stream()
+                    .mapToDouble(DoubleSummaryStatistics::getAverage).average().orElseThrow();
+            assertTrue(copy.text.contains(String.format(Locale.ROOT,"%d–%d: %.2f Å²",range[0],range[1],mean)));
+        }
     }
 
     @Test void incompletePackageIsRejectedBeforeCreatingANote() throws Exception {

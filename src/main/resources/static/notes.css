@@ -79,6 +79,9 @@
 @keyframes rise{from{opacity:0;transform:translateY(8px)}}
 
 /* Review */
+#noteReferences:not([hidden]){display:flex;margin:10px 0 14px;gap:6px}
+#noteReferences a{font-size:13px;color:var(--accent);text-decoration:none}
+#noteReferences a:hover{text-decoration:underline}
 .source{color:var(--ink-2);font-size:13px}
 .edit-head{display:flex;align-items:center;gap:12px}
 .edit-head .btn{margin-left:auto}

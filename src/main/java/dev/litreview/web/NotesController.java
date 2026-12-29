@@ -68,7 +68,7 @@ public class NotesController {
     @PostMapping("/api/notes/example")
     @ResponseBody public Object example() throws IOException {
         String account = owner();
-        var sample = new org.springframework.core.io.ClassPathResource("shared-notes/light-survey.zip");
+        var sample = new org.springframework.core.io.ClassPathResource("shared-notes/ubiquitin-1ubq.zip");
         if (!sample.exists()) throw new IllegalStateException("The example is unavailable on this installation.");
         return view(notes.importBundle(account, sample.getInputStream()));
     }
