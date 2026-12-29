@@ -2,9 +2,11 @@
 
 Syntheos is a self-hosted research workbench for teams studying proteins. Search and screen papers, trace report claims to their sources, inspect structures in 3D, and keep lab records and benchmark results together for review.
 
-[Quick start](#quick-start) · [Workspace guide](#workspace-guide) · [Architecture](#architecture) · [Stability benchmarks](#stability-benchmarks) · [Deployment](#deployment) · [Development and tests](#development-and-tests)
+[![Syntheos demo: click to watch the full video with sound](docs/demo/syntheos-demo.webp)](docs/demo/syntheos-demo.mp4)
 
-![Syntheos Workpad interface](src/main/resources/static/guide-screenshots/workpad.png)
+**[▶ Watch the demo (1 min 20 s, with sound)](docs/demo/syntheos-demo.mp4)** · <sub>Music: "Inspired" by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)</sub>
+
+[Quick start](#quick-start) · [Workspace guide](#workspace-guide) · [Architecture](#architecture) · [Stability benchmarks](#stability-benchmarks) · [Deployment](#deployment) · [Development and tests](#development-and-tests)
 
 ## Quick start
 
@@ -44,6 +46,8 @@ The Windows script uses process environment variables first and can load existin
 | [Architecture](http://localhost:8080/architecture), [Compare](http://localhost:8080/compare) and [Pricing](http://localhost:8080/pricing) | Explore service diagrams and a saved-demo playback, inspect sourced comparisons including Standings and Full chart, and review the proposed plans. |
 
 ### Hands-free mode
+
+![Syntheos Workpad interface](src/main/resources/static/guide-screenshots/workpad.png)
 
 The Workpad command dock accepts typed instructions and speech on supported browsers. On 1LYZ, try **Zoom into the first helix**, **Highlight residues 35 and 52**, or **Bring the second helix closer and display it as a surface**. The camera waits for each move before starting the next. Use **Undo** to restore the previous command batch or **Esc** to interrupt.
 
