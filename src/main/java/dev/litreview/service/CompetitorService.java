@@ -34,7 +34,10 @@ public class CompetitorService {
     public record Profile(String name,String url,String best,String ours,String pick){}
     public record Platform(String name,String url,String quote,String text){}
     public record Stability(List<Bar> bars,int better,int level,int worse,long variants,String best,String bestScore,String ourScore){}
-    public record View(Map<String,Fact> facts,String reviewed,String checked,List<Bar> cost,List<Bar> workflow,List<Bar> reach,List<Bar> run,Stability stability,
+    public record Score(String text,boolean top,String receipt){}
+    public record Standing(String name,String note,List<Score> scores){}
+    public record Standings(List<String> columns,List<Standing> rows,long first){}
+    public record View(Map<String,Fact> facts,String reviewed,String checked,List<Bar> cost,List<Bar> workflow,List<Bar> reach,List<Bar> run,Stability stability,Standings standings,
                        List<String> columns,List<Row> table,List<Profile> profiles,List<Platform> protein){}
 
     private final ObjectMapper mapper=new ObjectMapper();
@@ -125,7 +128,7 @@ public class CompetitorService {
         List<Platform> protein=new ArrayList<>();
         base.get("protein").forEach(p->protein.add(new Platform(p.get("name").asText(),p.get("url").asText(),p.get("quote").asText(),p.get("text").asText())));
         String checked=saved.values.values().stream().map(s->s.checked).max(String::compareTo).filter(d->d.compareTo(base.get("reviewed").asText())>0).orElse(base.get("reviewed").asText());
-        return new View(facts,day(base.get("reviewed").asText()),day(checked),cost(facts),workflow(columns,table),reach(facts),run(facts),stability(),columns,table,profiles,protein);
+        return new View(facts,day(base.get("reviewed").asText()),day(checked),cost(facts),workflow(columns,table),reach(facts),run(facts),stability(),standings(facts),columns,table,profiles,protein);
     }
 
     /** Cost per year for a team of five; the cost attribute lets the slider redo the sum: "seat:monthly[:teamMonthly]" or "flat:yearly". */
@@ -163,6 +166,66 @@ public class CompetitorService {
         bars.sort(Comparator.comparingDouble(Bar::value).reversed());
         return bars;
     }
+    /** The benchmark grid: our shipped model against published predictors on the same measured data.
+     *  Every figure is read from the generated results file, so nothing here can drift from what validation/ measured. */
+    private Standings standings(Map<String,Fact> facts){
+        List<String> columns=List.of("Syntheos","MAESTRO","ACDC-NN","DDGun3D","FoldX","ESM-2 35M");
+        JsonNode board=science.get("scoreboard");
+        Map<String,JsonNode> scored=new HashMap<>();
+        for(JsonNode r:board.get("rows")){
+            String role=r.get("role").asText();
+            String name=role.equals("cold")?"Syntheos":role.equals("esm")?"ESM-2 35M":r.get("kind").asText().equals("published")?r.get("name").asText():"";
+            if(columns.contains(name))scored.put(name,r); // a tool off this grid must not take the lead away from the one shown
+        }
+        long n=board.get("n_variants").asLong();
+        List<Standing> rows=List.of(
+            bench(facts,"Stability ranking","S669, "+n+" lab-measured variants. Spearman, higher is better.",columns,true,
+                column(scored,r->String.format(Locale.US,"%+.3f",r.get("rho").asDouble())),
+                "Every predictor scored on the same "+n+" variants by the same code. Ours was fitted on other data and never saw S669, as the published tools were trained elsewhere."),
+            bench(facts,"Stabilizing or not","S669. AUC: the chance a stabilizing variant outranks a destabilizing one.",columns,true,
+                column(scored,r->String.format(Locale.US,"%.3f",r.get("auc").asDouble())),
+                "Area under the ROC curve on the same "+n+" variants. 0.500 is a coin flip."),
+            bench(facts,"Mega-scale",tableTitle("tsuboyama")+". Spearman.",columns,true,
+                table("tsuboyama",1,false),
+                "The model fitted for S669, applied unchanged to a separate mega-scale experiment ("+tableTitle("tsuboyama")+"). The published tools report no figure on this set."),
+            bench(facts,"Predicted structures","S669 re-scored on AlphaFold models, 526 variants. Spearman.",columns,true,
+                table("af_vs_crystal",1,true),
+                "The same variants scored on AlphaFold models instead of crystal structures, so the method is measured where no solved structure exists. The published tools report no figure on this set."),
+            bench(facts,"Variants covered","Of "+n+" S669 variants, how many each predictor returned a score for.",columns,true,
+                column(scored,r->plain(r.get("n").asDouble())),
+                "Taken from the benchmark release: a predictor that failed on a structure covers fewer than "+n+" variants."));
+        return new Standings(columns,rows,rows.stream().filter(r->r.scores().get(0).top()).count());
+    }
+    private static Map<String,String> column(Map<String,JsonNode> scored,java.util.function.Function<JsonNode,String> text){
+        Map<String,String> out=new HashMap<>();
+        scored.forEach((name,row)->out.put(name,text.apply(row)));
+        return out;
+    }
+    /** A column of one generated table, keyed by the tool each row belongs to. Cells holding "crystal / AlphaFold" can take the second figure. */
+    private Map<String,String> table(String name,int col,boolean afterSlash){
+        Map<String,String> out=new HashMap<>();
+        for(JsonNode r:science.get("tables").get(name).get("rows")){
+            String label=r.get("cells").get(0).asText(),tool=label.startsWith("linear geometry+ESM")?"Syntheos":label.startsWith("ESM-2")?"ESM-2 35M":"";
+            if(tool.isEmpty())continue;
+            String cell=r.get("cells").get(col).asText();
+            out.put(tool,afterSlash?cell.substring(cell.indexOf('/')+1).trim():cell.trim());
+        }
+        return out;
+    }
+    private String tableTitle(String name){return science.get("tables").get(name).get("title").asText();}
+    private Standing bench(Map<String,Fact> facts,String name,String note,List<String> columns,boolean higher,Map<String,String> text,String quote){
+        String id="bench_"+name.toLowerCase(Locale.US).replace(' ','_');
+        JsonNode measured=science.get("measured");
+        facts.put(id,new Fact(id,0,quote,"/app/benchmarks?view=accuracy",day(measured.get(measured.size()-1).asText())));
+        var figures=text.values().stream().filter(v->!v.isEmpty()).mapToDouble(CompetitorService::number);
+        double best=(higher?figures.max():figures.min()).orElseThrow();
+        return new Standing(name,note,columns.stream().map(c->{
+            String v=text.getOrDefault(c,"");
+            return new Score(v,!v.isEmpty()&&number(v)==best,v.isEmpty()?"":id);
+        }).toList());
+    }
+    private static double number(String figure){return Double.parseDouble(figure.replace(",",""));}
+
     private List<Bar> reach(Map<String,Fact> f){
         return sized(List.of(
             count("Consensus",f.get("consensus_index").value()*1e6,"Its own index","consensus_index"),

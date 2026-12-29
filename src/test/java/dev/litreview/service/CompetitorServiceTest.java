@@ -63,8 +63,20 @@ class CompetitorServiceTest {
         assertEquals(1,ranked.size(),"the keyword-ranked pool is its own hatched bar");
         assertTrue(ranked.get(0).value()>v.run().stream().filter(b->b.ours()).findFirst().get().value(),"the pool is larger than what the model read");
         v.run().forEach(b->assertTrue(v.facts().containsKey(b.receipt()),b.name()+" has a receipt"));
-        var st=v.stability();
-        assertEquals(st.better()+st.level()+st.worse(),st.bars().size()-1,"every published tool is on the chart");
-        st.bars().forEach(b->assertTrue(v.facts().containsKey(b.receipt()),b.name()+" has a receipt"));
+        var st=v.standings();
+        st.rows().forEach(r->{
+            assertEquals(st.columns().size(),r.scores().size(),r.name());
+            assertTrue(r.scores().stream().anyMatch(s->s.top()),r.name()+" has a leader");
+            assertTrue(v.facts().containsKey(r.scores().get(0).receipt()),r.name()+" says how it was measured");
+        });
+        assertEquals(3,st.first());
+        var ranking=st.rows().get(0);
+        assertEquals("+0.391",ranking.scores().get(0).text(),"our S669 figure is the measured one");
+        assertFalse(ranking.scores().get(0).top(),"a benchmark we trail is not lit for us");
+        assertTrue(ranking.scores().get(st.columns().indexOf("MAESTRO")).top(),"the leader is lit whoever it is");
+        assertEquals("",st.rows().get(2).scores().get(st.columns().indexOf("FoldX")).text(),"an unmeasured tool shows a dash");
+        var stability=v.stability();
+        assertEquals(stability.better()+stability.level()+stability.worse(),stability.bars().size()-1,"every published tool is on the chart");
+        stability.bars().forEach(b->assertTrue(v.facts().containsKey(b.receipt()),b.name()+" has a receipt"));
     }
 }

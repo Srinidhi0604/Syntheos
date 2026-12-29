@@ -440,6 +440,23 @@ body.dn{overflow-x:clip}
 .cmp-legend .is-yes{color:var(--ok)}.cmp-legend .is-part{color:var(--warn)}.cmp-legend .is-no{color:var(--risk)}
 /* The pool a deep run ranks for free, drawn as a hatched bar beside the papers the model actually reads. */
 #p-run li.extra .cmp-fill{background:repeating-linear-gradient(135deg,#8ba39d 0 4px,transparent 4px 8px)}
+/* Standings: all tools in one table. Our column is tinted; the best figure in a row is lit, whoever holds it. */
+.cmp-stand-scroll{margin-top:28px;padding-bottom:14px;overflow:auto hidden}
+.cmp-stand{width:100%;min-width:900px;border-collapse:separate;border-spacing:0;font-size:15px;font-variant-numeric:tabular-nums}
+.cmp-stand th,.cmp-stand td{position:relative;padding:15px 12px;text-align:left;font-weight:400;border-bottom:1px solid var(--c-line);white-space:nowrap}
+.cmp-stand td{color:var(--c-dim)}.cmp-stand tbody tr:last-child>*{border-bottom:0}
+.cmp-stand thead th{font-size:14px;font-weight:500;color:var(--c-dim)}
+.cmp-stand th:first-child{padding-left:0;white-space:normal;min-width:190px;font-weight:500}
+.cmp-stand small{display:block;font-size:12px;font-weight:400;color:var(--c-dim)}
+.cmp-stand .ours{background:rgba(238,244,166,.1);padding-inline:18px}.cmp-stand td.ours{color:#fff;font-size:18px}
+.cmp-stand thead .ours{color:var(--lime);border-radius:var(--r-card) var(--r-card) 0 0}.cmp-stand tr:last-child td.ours{border-radius:0 0 var(--r-card) var(--r-card)}
+.cmp-stand td.top{color:var(--lime);font-weight:500}
+.cmp-stand button{padding:6px 0;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:5px}.cmp-stand button:hover{text-decoration-style:solid}
+.cmp-stand .cmp-receipt{white-space:normal;font-weight:400}
+.cmp-unseen{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.live .cmp-stand tbody tr{animation:cmp-rise .6s calc(var(--i,0) * 50ms) var(--ease) both}
+.cmp-stand tr:nth-child(2){--i:1}.cmp-stand tr:nth-child(3){--i:2}.cmp-stand tr:nth-child(4){--i:3}.cmp-stand tr:nth-child(5){--i:4}.cmp-stand tr:nth-child(6){--i:5}.cmp-stand tr:nth-child(7){--i:6}
+@keyframes cmp-rise{from{opacity:0;transform:translateY(14px)}}
 @media(prefers-reduced-motion:reduce){.cmp-tabs button,.cmp-src{transition:none}}
 @media(max-width:900px){.cmp-rivals,.cmp-protein{grid-template-columns:1fr}}
 @media(max-width:700px){
@@ -448,4 +465,5 @@ body.dn{overflow-x:clip}
   .cmp-pick select{height:44px;border-radius:var(--r-control);border:1px solid var(--line-input);background:var(--surface);color:var(--ink);font:400 16px var(--font);padding:0 10px}
   .live .cmp-table{min-width:0}.live .cmp-table [data-col]:not(.picked){display:none}.live .cmp-table th,.live .cmp-table td{padding:10px 8px}
   .live .cmp-table td{white-space:nowrap}.live .cmp-table tbody th{width:46%;max-width:none}.cmp-table .g{margin-right:6px}
+  .cmp-stand{width:max-content;min-width:0}.cmp-stand th:first-child{position:sticky;left:0;z-index:1;width:124px;min-width:124px;background:#0c312d} /* the benchmark names stay while the tools scroll */
 }
