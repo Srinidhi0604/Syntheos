@@ -17,9 +17,9 @@ export function publicPages(template,pages){
   const faq=footer.match(/<section class="faq"[^]*?<\/section>/)[0];
   const closing=footer.match(/<th:block th:fragment="closing">([^]*?)<\/th:block>/)[1];
   const bottom=navigation('<div>'+faq+closing+'</div>');
-  function render(path,html){
+  function render(path,html,pageBottom=bottom){
     const result=html.replace(/<header th:replace="[^"]+"><\/header>/,()=>nav)
-      .replace(/<div th:replace="[^"]+"><\/div>/,()=>bottom)
+      .replace(/<div th:replace="[^"]+"><\/div>/,()=>pageBottom)
       .replace(/ th:fragment="[^"]+"| xmlns:th="[^"]+"/g,'');
     if(/\sth:|<th:|\$\{/.test(result))throw Error('Unhandled public markup '+path);
     pages.set(path,result);
@@ -36,4 +36,5 @@ export function publicPages(template,pages){
   pages.set('/industries/edu',pages.get('/industries/academia'));
   pages.set('/industries/cpg',pages.get('/industries/consumer-goods'));
   render('/resources', template('guides'));
+  render('/architecture', template('architecture'), navigation(closing.match(/<footer [^]*?<\/footer>/)[0]));
 }

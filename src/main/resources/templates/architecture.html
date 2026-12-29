@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Architecture · Syntheos</title>
+  <link rel="icon" href="/favicon.svg">
+  <script src="/theme.js"></script>
+  <link rel="stylesheet" href="/marketing.css">
+  <link rel="stylesheet" href="/architecture.css">
+</head>
+<body>
+<header th:replace="~{fragments/marketing-nav :: navigation}"></header>
+<main class="architecture">
+  <div class="arch-intro">
+  <h1>Syntheos architecture</h1>
+  <p class="arch-lead">One browser entry point connects the research workspace, protein viewer, and Workpad to three services running in Docker Compose.</p>
+  <nav class="arch-links" aria-label="On this page">
+    <a href="#services">Architecture diagram</a>
+    <a href="#workflows">Workflows</a>
+    <a href="#stack">Tech stack and storage</a>
+    <a href="#agnes">Agnes APIs</a>
+  </nav>
+  </div>
+  <section id="services" aria-labelledby="services-title">
+    <figure class="arch-drawing">
+      <figcaption>
+        <h2 id="services-title">Architecture at a glance</h2>
+        <p>The browser connects through a single gateway. The research core handles literature and protein data, while a separate worker handles scientific computation.</p>
+      </figcaption>
+      <div class="arch-diagram-actions">
+        <a href="/architecture-diagram.svg" target="_blank" rel="noopener">Open full-size diagram</a>
+        <a href="/data/architecture.mmd" download>Download Mermaid source</a>
+      </div>
+      <div class="arch-diagram-scroll" tabindex="0" role="region" aria-label="Scrollable architecture diagram">
+        <iframe src="/architecture-diagram.svg" title="Syntheos architecture graph with links to source files"></iframe>
+      </div>
+    </figure>
+    <details class="arch-text-map"><summary>View deployment details</summary>
+    <figure class="arch-map">
+      <div class="arch-node arch-entry"><strong>Browser</strong><span>HTML, CSS, JavaScript, Canvas and WebGL</span></div>
+      <div class="arch-edge">HTTP requests and WebSocket connections</div>
+      <div class="arch-node arch-entry"><strong>Node.js gateway · port 8080</strong><span>Page shells, static assets, authentication, boards and reverse proxy</span></div>
+      <div class="arch-branches">
+        <div class="arch-branch">
+          <div class="arch-edge">Gateway-owned routes</div>
+          <div class="arch-node"><strong>Workspace and collaboration</strong><span>Personal sessions, project grants and shared boards</span></div>
+          <div class="arch-edge">Reads and writes</div>
+          <div class="arch-store">SQLite accounts and board revisions · JSON projects</div>
+        </div>
+        <div class="arch-branch">
+          <div class="arch-edge">Proxied pages and APIs</div>
+          <div class="arch-node"><strong>Spring Boot · port 8081</strong><span>Research orchestration, evidence, structures and Thymeleaf pages</span></div>
+          <div class="arch-edge">Reads and writes</div>
+          <div class="arch-store">Research SQLite database · uploaded files and structure caches</div>
+        </div>
+        <div class="arch-branch">
+          <div class="arch-edge">Proxied /api/v1 requests</div>
+          <div class="arch-node"><strong>FastAPI worker · port 8000</strong><span>Scientific computation, structure superposition and benchmark APIs</span></div>
+          <div class="arch-edge">Persists</div>
+          <div class="arch-store">Benchmark run records</div>
+        </div>
+      </div>
+      <figcaption>Spring calls external literature, structure and optional AI providers. Spring can also call the worker for server-side checks. The default Compose setup publishes the gateway on localhost.</figcaption>
+    </figure>
+    </details>
+  </section>
+  <section id="workflows" aria-labelledby="workflows-title">
+    <h2 id="workflows-title">How a request becomes a result</h2>
+    <div class="arch-workflows">
+    <article class="arch-workflow">
+    <h3>Literature research</h3>
+    <ol class="arch-flow">
+      <li><strong>Submit</strong><span>The browser sends a question or search query through the gateway.</span></li>
+      <li><strong>Retrieve</strong><span>Spring searches the workspace and scholarly providers such as OpenAlex and Crossref.</span></li>
+      <li><strong>Assemble</strong><span>The research service deduplicates sources, extracts evidence and can call a configured model.</span></li>
+      <li><strong>Review</strong><span>The workspace shows the answer and source passages. Saved sessions and reports persist in the research store.</span></li>
+    </ol>
+    </article>
+    <article class="arch-workflow">
+    <h3>Structure exploration</h3>
+    <ol class="arch-flow">
+      <li><strong>Identify</strong><span>Search by protein name, UniProt accession or PDB ID.</span></li>
+      <li><strong>Resolve</strong><span>Spring resolves metadata and obtains available coordinates from RCSB PDB or AlphaFold DB.</span></li>
+      <li><strong>Render</strong><span>Browser viewers display coordinates in 3D. Workpad can reference the structure in its topology diagram.</span></li>
+      <li><strong>Inspect</strong><span>Residue mapping links indexed evidence when the displayed coordinates can be mapped to the reference sequence.</span></li>
+    </ol>
+    </article>
+    <article class="arch-workflow">
+    <h3>Collaborative Workpad</h3>
+    <ol class="arch-flow">
+      <li><strong>Open</strong><span>A browser-local draft stays in the browser. Shared boards use a signed-in account and organization membership.</span></li>
+      <li><strong>Connect</strong><span>The gateway authorizes a WebSocket connection for the shared board.</span></li>
+      <li><strong>Save</strong><span>The gateway validates updates and stores board revisions in SQLite.</span></li>
+      <li><strong>Sync</strong><span>The server broadcasts accepted changes to the other connected browsers.</span></li>
+    </ol>
+    </article>
+    </div>
+  </section>
+  <section id="stack" aria-labelledby="stack-title">
+    <h2 id="stack-title">Tech stack and storage</h2>
+    <dl class="arch-stack">
+      <div><dt>Frontend</dt><dd>Server-rendered HTML and Thymeleaf templates, CSS design tokens and vanilla JavaScript. Canvas powers drawing and iCn3D provides an interactive structure viewer.</dd></div>
+      <div><dt>Gateway</dt><dd>Node.js 22, the native HTTP server, Better Auth, WebSockets through <code>ws</code> and <code>node:sqlite</code>. Source lives in <code>platform/</code>.</dd></div>
+      <div><dt>Research core</dt><dd>Java 17, Spring Boot, Maven, Thymeleaf and Jackson. Spring owns literature search, imports, evidence records, reports, protein metadata and dossiers. Source lives in <code>src/main/java/</code>.</dd></div>
+      <div><dt>Scientific worker</dt><dd>Python, FastAPI, Uvicorn, Biopython and FreeSASA. The worker exposes JSON APIs and saves benchmark runs separately. The API entry point is <code>main.py</code>.</dd></div>
+      <div><dt>Storage and deployment</dt><dd>Docker Compose runs the services on a shared internal network. Named volumes or local bind mounts persist research records, projects, accounts, boards and runs. The standalone Spring service also supports its legacy JSON workspace format.</dd></div>
+      <div><dt>Access and provenance</dt><dd>The gateway checks personal sessions and applies project or organization checks on protected operations. Reports and review tools retain source passages, DOIs and structure provenance. Optional model and OCR calls depend on provider configuration.</dd></div>
+    </dl>
+  </section>
+  <section id="agnes" aria-labelledby="agnes-title">
+    <h2 id="agnes-title">Agnes APIs</h2>
+    <dl class="arch-stack">
+      <div><dt>Research agent and notes runs</dt><dd><code>POST /v1/chat/completions</code> supports notes-based research and verdicts. Other model-backed workflows can use this endpoint when Agnes is selected as the provider.</dd></div>
+      <div><dt>Paper screening</dt><dd><code>POST /systemone</code> evaluates candidate papers against review criteria when Agnes screening is enabled.</dd></div>
+      <div><dt>Report images and storyboards</dt><dd><code>POST /images/generations</code> generates visuals for saved reports.</dd></div>
+      <div><dt>Benchmark interpretation</dt><dd>The worker uses <code>POST /v1/chat/completions</code> for model-based interpretation of computed scorecards when the Agnes judge is configured.</dd></div>
+      <div><dt>Report videos</dt><dd><code>POST /videos</code> starts a hosted video job. <code>GET /agnesapi</code> checks its status and retrieves the result when ready.</dd></div>
+    </dl>
+  </section>
+</main>
+<div th:replace="~{fragments/marketing-bottom :: footer}"></div>
+</body>
+</html>
