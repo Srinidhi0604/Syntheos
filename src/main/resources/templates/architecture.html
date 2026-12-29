@@ -16,18 +16,18 @@
   <h1>Syntheos architecture</h1>
   <p class="arch-lead">One browser entry point connects the research workspace, protein viewer, and Workpad to three services running in Docker Compose.</p>
   <nav class="arch-links" aria-label="On this page">
-    <a href="#services">Workflows</a>
+    <a href="#services">Architecture</a>
     <a href="#stack">Tech stack and storage</a>
     <a href="#agnes">Agnes APIs</a>
   </nav>
   </div>
   <section id="services" aria-labelledby="services-title">
     <div class="arch-head">
-      <h2 id="services-title">Pick a workflow and watch it run</h2>
+      <h2 id="services-title">Pick an architecture and watch it run</h2>
       <button type="button" class="btn btn-ghost sm" id="archReplay" hidden>Replay</button>
     </div>
     <div class="arch-stage">
-      <div class="arch-tabs" role="tablist" aria-label="Workflows" hidden>
+      <div class="arch-tabs" role="tablist" aria-label="Architectures" hidden>
       <button type="button" role="tab" id="t-whole" aria-controls="f-whole" aria-selected="true" class="has-agnes">Whole system</button>
       <button type="button" role="tab" id="t-research" aria-controls="f-research" aria-selected="false" tabindex="-1" class="has-agnes">Research</button>
       <button type="button" role="tab" id="t-notes" aria-controls="f-notes" aria-selected="false" tabindex="-1" class="has-agnes">Notes</button>
@@ -48,7 +48,7 @@
           <li class="arch-card sys" id="w5" data-from="w2" style="--r:3;--c:5"><b>Science worker</b><p>Tests and scores mutations</p><code>FastAPI</code></li>
           <li class="arch-card saved" id="w6" data-from="w3 w4" style="--r:4;--c:1"><b>Saved work</b><p>Reports, notes and boards</p><code>SQLite + files</code></li>
           <li class="arch-card open" id="w7" data-from="w4" style="--r:4;--c:3"><b>Open science data</b><p>Public papers and 3D models</p><code>OpenAlex · PubMed · PDB</code></li>
-          <li class="arch-card agnes" id="w8" data-from="w4 w5" style="--r:4;--c:5"><em>Agnes</em><b>Agnes API</b><p>The AI behind five workflows</p><code>apihub.agnes-ai.com</code></li>
+          <li class="arch-card agnes" id="w8" data-from="w4 w5" style="--r:4;--c:5"><em>Agnes</em><b>Agnes API</b><p>The AI behind five architectures</p><code>apihub.agnes-ai.com</code></li>
           <li class="arch-card agnes" id="w9" data-from="w8" style="--r:5;--c:1"><em>Agnes</em><b>Reasoning</b><p>Plans, reads, writes, judges</p><code>/v1/chat/completions</code></li>
           <li class="arch-card agnes" id="w10" data-from="w8" style="--r:5;--c:3"><em>Agnes</em><b>Decisions</b><p>Rechecks shortlisted papers</p><code>/v1/systemone</code></li>
           <li class="arch-card agnes" id="w11" data-from="w8" style="--r:5;--c:5"><em>Agnes</em><b>Images and video</b><p>Turns findings into visuals</p><code>/v1/images · /v1/videos</code></li>
@@ -162,7 +162,7 @@
   <section id="agnes" aria-labelledby="agnes-title">
     <h2 id="agnes-title">Agnes APIs</h2>
     <dl class="arch-stack">
-      <div><dt>Research agent and notes runs</dt><dd><code>POST /v1/chat/completions</code> supports notes-based research and verdicts. Other model-backed workflows can use this endpoint when Agnes is selected as the provider.</dd></div>
+      <div><dt>Research agent and notes runs</dt><dd><code>POST /v1/chat/completions</code> supports notes-based research and verdicts. Other model-backed architectures can use this endpoint when Agnes is selected as the provider.</dd></div>
       <div><dt>Paper screening</dt><dd><code>POST /systemone</code> evaluates candidate papers against review criteria when Agnes screening is enabled.</dd></div>
       <div><dt>Report images and storyboards</dt><dd><code>POST /images/generations</code> generates visuals for saved reports.</dd></div>
       <div><dt>Benchmark interpretation</dt><dd>The worker uses <code>POST /v1/chat/completions</code> for model-based interpretation of computed scorecards when the Agnes judge is configured.</dd></div>

@@ -4,7 +4,7 @@
 No accounts, auth secrets, API keys, usage logs or unrelated sessions are copied. The hosted
 gateway seeds its own demo owner from SYNTHEOS_DEMO_OWNER_* so the password is never reused.
 """
-import json, shutil, sqlite3, sys
+import json, shutil, sqlite3
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
