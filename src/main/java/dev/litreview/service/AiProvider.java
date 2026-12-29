@@ -69,7 +69,7 @@ public final class AiProvider {
         if("claude".equalsIgnoreCase(env("SYNTHEOS_PROVIDER")))// the SDK finds the key or `ant auth login` profile itself
             return new Config("Claude","https://api.anthropic.com",env("ANTHROPIC_API_KEY"),or(env("CLAUDE_MODEL"),"claude-opus-5-6"),List.of(),"");
         String gemini=env("GEMINI_API_KEY");
-        if(!gemini.isBlank())return new Config("Gemini",GEMINI_ENDPOINT,gemini,or(env("GEMINI_MODEL"),"gemini-3.1-flash-lite"),List.of(or(env("GEMINI_FALLBACK_MODEL"),"gemini-flash-latest")),"");
+        if(!gemini.isBlank())return gemini(gemini);
         String router=env("OPENROUTER_API_KEY");
         if(!router.isBlank()||setting("OPENROUTER_PROVIDER","provider").equalsIgnoreCase("openrouter"))
             return new Config("OpenRouter","https://openrouter.ai/api/v1",router,or(setting("OPENROUTER_MODEL","model"),"nvidia/nemotron-3.5-super-vl:free"),List.of("openrouter/free"),router.isBlank()?"OpenRouter API key missing":"");
@@ -78,6 +78,18 @@ public final class AiProvider {
         String endpoint=or(base,"https://api.openai.com/v1");
         return new Config(base.isBlank()?"OpenAI":"Local model",endpoint,key,or(setting("OPENAI_MODEL","model"),"gpt-4o-mini"),List.of(),"");
     }
+    /** Hands-free asks Agnes first and Gemini second, whichever keys exist. With neither, or when Claude is chosen, it uses the app's own provider. */
+    public static List<Config> handsFree(){return handsFree(env("AGNES_API_KEY"),env("GEMINI_API_KEY"),env("SYNTHEOS_PROVIDER"),resolve());}
+    static List<Config> handsFree(String agnes,String gemini,String chosen,Config own){
+        List<Config> out=new ArrayList<>();
+        if(!"claude".equalsIgnoreCase(chosen)){
+            if(!agnes.isBlank())out.add(new Config("Agnes","https://apihub.agnes-ai.com/v1",agnes,agnesCheap(),List.of(),""));// no model fallbacks: Gemini is the fallback
+            if(!gemini.isBlank())out.add(gemini(gemini));
+        }
+        if(out.isEmpty()&&own!=null)out.add(own);
+        return out;
+    }
+    private static Config gemini(String key){return new Config("Gemini",GEMINI_ENDPOINT,key,or(env("GEMINI_MODEL"),"gemini-3.1-flash-lite"),List.of(or(env("GEMINI_FALLBACK_MODEL"),"gemini-flash-latest")),"");}
     /** Extra system-prompt text that only the Claude path gets, for long written reports. */
     public static String reportDetail(){return reportDetail(resolve());}
     public static String reportDetail(Config c){return c!=null&&c.claude()?" "+ClaudeChat.FULL_DETAIL:"";}
@@ -96,6 +108,7 @@ public final class AiProvider {
         if(agnes)try{AgnesBudget.ensure(0);}catch(IllegalStateException over){throw new AiException(over.getMessage());}
         for(String model:models){
             for(int attempt=0;attempt<2;attempt++){
+                if(Thread.currentThread().isInterrupted())throw new AiException("the call was cancelled");// a retry could still be sent and billed
                 try{
                     Map<String,Object> body=new LinkedHashMap<>();
                     body.put("model",model);body.put("temperature",0);body.put("max_tokens",c.notes()?Math.max(maxTokens,model.contains("3.0-pro")?PRO_TOKENS:NOTES_TOKENS):maxTokens);
