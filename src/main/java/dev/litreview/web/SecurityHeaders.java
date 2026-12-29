@@ -23,7 +23,7 @@ public class SecurityHeaders extends OncePerRequestFilter {
     SecurityHeaders(String api,String allowedHosts){
         if(allowedHosts!=null)Arrays.stream(allowedHosts.split(",")).map(SecurityHeaders::hostName).filter(h->!h.isEmpty()).forEach(hosts::add);
         String extra=api==null||api.isBlank()||api.trim().equals("/")?"":" "+api.trim().replaceAll("[;,\\s]+"," ");
-        csp="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000"+extra+"; object-src 'none'; base-uri 'self'; form-action 'self'";
+        csp="default-src 'self'; media-src 'self' https://platform-outputs.agnes-ai.space; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-src 'self'; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000"+extra+"; object-src 'none'; base-uri 'self'; form-action 'self'";
         // Vega compiles its chart expressions with new Function(), which a CSP without 'unsafe-eval' blocks (found by walking /app/reports). Granted only to the pages that draw charts.
         cspWithEval=csp.replace("script-src 'self'","script-src 'self' 'unsafe-eval'");
     }

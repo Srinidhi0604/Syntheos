@@ -189,7 +189,7 @@ const studio=(()=>{
               attempts=0;Object.assign(v,next);paint(v);
             }));return;
         }
-        stage.textContent=data.status==='rendering'?'Rendering video…':'Video · '+data.status+' · '+(data.progress||0)+'%';
+        stage.textContent=data.status==='rendering'?'Rendering video…':data.status==='queued'?'Waiting for a place in the video queue…':'Video · '+data.status+' · '+(data.progress||0)+'%';
         const poll=async()=>{
           if(!card.isConnected)return;
           try{
@@ -218,10 +218,7 @@ const studio=(()=>{
           const formats=el('div','','studio-formats'),status=el('small');status.role='status';
           const video=el('details'),route=el('select'),scene=el('textarea');
           route.setAttribute('aria-label','Video service');
-          for(const [label,value] of [['Automatic · Agnes then free LTX','auto'],['Agnes high quality · 1080P (about $0.04 per second)','hq'],['Free LTX only','free'],['Local only · Wan','local']])route.add(new Option(label,value));
-          const length=el('select');length.setAttribute('aria-label','Video length');
-          for(let n=4;n<=12;n++)length.add(new Option(n+' seconds',String(n)));
-          length.value='8';
+          for(const [label,value] of [['Automatic · Agnes then free LTX','auto'],['Agnes high quality · 1080P (about $0.40)','hq'],['Free LTX only','free'],['Local only · Wan','local']])route.add(new Option(label,value));
           const quality=el('select');quality.setAttribute('aria-label','Image size');
           for(const [label,value] of [['Standard · 2K','2K'],['Draft · 1K','1K'],['Large · 3K','3K'],['Print · 4K','4K']])quality.add(new Option(label,value));
           scene.setAttribute('aria-label','Video prompt');scene.rows=3;scene.maxLength=600;
@@ -229,10 +226,10 @@ const studio=(()=>{
           scene.value=suggest();style.onchange=()=>{if(!scene.dataset.edited)scene.value=suggest()};
           scene.oninput=()=>scene.dataset.edited='yes';
           route.onchange=()=>scene.hidden=route.value==='local';
-          video.append(el('summary','Video service and prompt'),route,length,scene);
+          video.append(el('summary','Video service and prompt'),route,scene);
           const privacy=el('small','Automatic video sends the prompt to Agnes, then to the public LTX service if needed. Edit it first or choose local only for private material.');
           route.addEventListener('change',()=>privacy.textContent=route.value==='local'?'Local generation can take several minutes.':route.value==='free'?'Only the video prompt is sent to the public LTX service. Free quota applies.':route.value==='hq'?'High quality sends the prompt to Agnes only. If Agnes fails you can retry with the free renderer.':'Automatic video tries Agnes, then the public LTX service. Edit the prompt before sending private material.');
-          for(const [kind,label,desc] of [['illustration','Illustration','One scene'],['storyboard','Storyboard','Three panels'],['video','Short video','4 to 12 seconds']]){
+          for(const [kind,label,desc] of [['illustration','Illustration','One scene'],['storyboard','Storyboard','Three panels'],['video','Video','10 seconds']]){
             const action=button(label,async()=>{
               status.textContent='Creating '+kind+'…';
               const query=new URLSearchParams({kind,section,block,style:style.selectedOptions[0].text});
@@ -240,7 +237,7 @@ const studio=(()=>{
               const body=new URLSearchParams();
               if(kind==='video'){
                 if(route.value!=='local'&&!scene.value.trim()){status.textContent='Enter a video prompt.';video.open=true;return}
-                body.set('videoRoute',route.value);body.set('videoPrompt',route.value==='local'?'':scene.value.trim());body.set('seconds',length.value);
+                body.set('videoRoute',route.value);body.set('videoPrompt',route.value==='local'?'':scene.value.trim());
               }else query.set('size',quality.value);
               try{v=await requestJson(endpoint(s)+'/visuals?'+query,{method:'POST',body})}
               catch(e){status.textContent=e.message;return}

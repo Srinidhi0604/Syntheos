@@ -36,14 +36,14 @@ place, `src/main/java/dev/litreview/service/AgnesBudget.java`; change them there
 | Prefix caching | Automatic. A repeated 5.7K-token prefix cached 5,696 tokens on 3.0-pro and 9,728 of 9,781 on 3.0-flash. 2.5-pro reports no cache. Hits show as `usage.prompt_tokens_details.cached_tokens` |
 | Image at 2K, `return_base64` + `extra_body.response_format` | Works; 941 KB of base64 for a 16:9 frame |
 | Video `size` | Flash: 720P only. Full model: 720P, 1080P, 2K, 1K. Anything else is a 400 before billing |
-| Video `seconds` | Flash enforces 4 to 12. The full model **accepted 13** and completed a 1080P job; the app still caps at 12, the documented limit |
+| Video `seconds` | Flash enforces 4 to 12. The full model **accepted 13** and completed a 1080P job; the app asks for two scenes of 5 |
 | Sys1 payload shape | Sending the abstract once as numbered lines, and choices that name a line, gave the same answers and confidences as repeating it per criterion, with 20% fewer input tokens on two criteria |
 
 ## What the app does with this
 
 - Chat jobs pick a model by weight: cheap jobs on 3.0-flash, long reasoning on 3.0-pro, 2.5-pro as the failover.
   Cheap jobs turn thinking off with `enable_thinking: false`; heavy jobs leave it on and get a larger answer budget.
-- Images default to 2K and may be 1K to 4K. Videos run 4 to 12 s on `auto` (flash, 720P, falls back to the free renderer)
+- Images default to 2K and may be 1K to 4K. Videos are 10 s, two joined 5 s scenes, on `auto` (flash, 720P, falls back to the free renderer)
   or `hq` (full model, 1080P, never falls back without the user asking).
 - Every chat, image, video and Sys1 call from the Java app is counted against `SYNTHEOS_AGNES_MONTHLY_BUDGET_USD`
   (default 20). The Python benchmark service is not.

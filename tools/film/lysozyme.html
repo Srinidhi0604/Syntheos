@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Lysozyme film</title>
+<style>
+@font-face{font-family:HG;src:url(/fonts/hanken-grotesk-latin-wght-normal.woff2);font-weight:100 900}
+html,body{margin:0;background:#020908;overflow:hidden}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:HG;color:#fff}
+canvas{position:absolute;inset:0;width:1920px;height:1080px}
+.t{position:absolute;left:112px;bottom:104px;opacity:0;will-change:transform}
+.t b{display:block;font-weight:600;font-size:212px;line-height:.92;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.t span{display:block;font-weight:500;font-size:52px;line-height:1.15;margin-top:22px;letter-spacing:-.012em}
+.t small{display:block;font-weight:500;font-size:32px;margin-top:20px;color:#a9c9c2}
+.t.q b{font-size:136px;line-height:1;max-width:1050px}
+.lime{color:#e6f07a}.gold{color:#ffcf7a}
+.tag{position:absolute;left:0;top:0;opacity:0;font-weight:600;font-size:32px;white-space:nowrap;background:rgba(2,9,8,.72);padding:8px 18px;border-radius:12px}
+#end{display:flex;align-items:center;gap:30px}#end img{width:132px;height:132px;filter:brightness(0) invert(1)}
+#end b{font-size:150px}
+</style>
+<div id="stage"><canvas id="c" width="1920" height="1080"></canvas>
+<div class="t q" id="q"><b>What makes lysozyme more stable?</b></div>
+<div class="t" id="found"><b></b><span>papers found</span></div>
+<div class="t" id="screened"><b>50</b><span>screened against the question</span></div>
+<div class="t" id="kept"><b class="lime">5</b><span>kept as evidence</span></div>
+<div class="t" id="fold"><b>1LYZ</b><span>Hen egg-white lysozyme</span><small>Folding is illustrated. Final shape: PDB 1LYZ</small></div>
+<div class="t" id="heat"><b class="gold"></b><span>higher melting point with two cross-links</span><small>Measured in the lab, pH 2.7. Ueda et al., 2000</small></div>
+<div class="t" id="tried"><b class="lime"></b><span id="triedText">changes proposed by Agnes passed</span><small>Computer check, not lab tested</small></div>
+<div class="t" id="last"><div id="end"><img src="/syntheos-logo.svg" alt=""><b>Syntheos</b></div><span>Every number has a source</span></div>
+<div class="tag gold" id="tag1">Lys1 – His15</div><div class="tag gold" id="tag2">Glu35 – Trp108</div>
+</div><script type="module" src="/film/lysozyme.js"></script></html>

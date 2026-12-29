@@ -875,7 +875,7 @@ Balanced and Deep research runs use Agnes Sys1 for criterion based paper decisio
 
 ### Report exploration and visuals
 
-Reports have tools for tracing citations to findings, exploring publication years, comparing two studies and collecting excerpts in a browser-local Markdown notebook. Select a cited finding or section and choose Illustration, Storyboard or Short video. Saved figures carry the finding and source references. Illustrations are conceptual. Storyboards are three panel images.
+Reports have tools for tracing citations to findings, exploring publication years, comparing two studies and collecting excerpts in a browser-local Markdown notebook. Select a cited finding or section and choose Illustration, Storyboard or Video. Videos are 10 seconds long. Saved figures carry the finding and source references. Illustrations are conceptual. Storyboards are three panel images.
 
 Video service choices are Automatic, Free LTX only and Local only. Automatic submits the video job to Agnes Video Flash. On submission error, a failed job, three consecutive polling errors or a job still pending after ten minutes, it sends the editable video prompt to the public Lightricks [LTX Video Fast Space](https://huggingface.co/spaces/Lightricks/ltx-video-distilled). The result is saved as an MP4 in `data/visuals`. **The prompt goes to a public hosted service on fallback.** Review and edit it before use. Free service capacity and queue availability can change. Provider jobs are polled and saved with the report so they can resume when it is reopened. The user interface names the created output Video. `File details` records its generator.
 

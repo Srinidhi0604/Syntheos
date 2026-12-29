@@ -23,7 +23,8 @@ public final class HostedVideo {
         if(result.statusCode()!=200)throw new IOException("Video queue unavailable");
         return result.body();
     }
-    public static String render(UUID id,String prompt)throws IOException,InterruptedException{
+    /** One clip of about 5 seconds, written to out. */
+    public static void render(String prompt,Path out)throws IOException,InterruptedException{
         var payload=Map.of("data",Arrays.asList(prompt,"text, watermark, blurry, jittery",null,null,
             512,704,"text-to-video",5,9,42,true,1,true));
         var job=JSON.readTree(send(request(CALL,20).header("Content-Type","application/json")
@@ -31,18 +32,27 @@ public final class HostedVideo {
         String event=job.path("event_id").asText();
         if(!event.matches("[a-fA-F0-9]{32}"))throw new IOException("Invalid video job");
         String events=send(request(CALL+"/"+event,150).GET().build());
-        String url=completedUrl(events);
+        fetch(completedUrl(events),out);
+    }
+
+    /** Downloads a finished Agnes clip. The URL comes from the API reply, so only Agnes' own hosts are followed; the client never follows redirects. */
+    public static void fetchAgnes(String url,Path out)throws IOException,InterruptedException{
+        if(!agnesMedia(url))throw new IOException("Unexpected Agnes media host");
+        fetch(url,out);
+    }
+    static boolean agnesMedia(String url){
+        try{
+            URI u=URI.create(url);
+            return "https".equals(u.getScheme())&&u.getUserInfo()==null&&u.getPort()==-1&&u.getHost()!=null&&u.getHost().endsWith(".agnes-ai.space");
+        }catch(IllegalArgumentException malformed){return false;}
+    }
+
+    private static void fetch(String url,Path out)throws IOException,InterruptedException{
         var result=CLIENT.send(request(url,45).GET().build(),HttpResponse.BodyHandlers.ofByteArray());
         byte[] bytes=result.body();
         if(result.statusCode()!=200||bytes.length<1024||bytes.length>64000000||
             bytes[4]!='f'||bytes[5]!='t'||bytes[6]!='y'||bytes[7]!='p')throw new IOException("Expected MP4");
-        Path folder=Files.createDirectories(Path.of("data","visuals"));
-        Path tmp=Files.createTempFile(folder,"ltx-",".tmp");
-        try{
-            Files.write(tmp,bytes);
-            Files.move(tmp,folder.resolve(id+".mp4"),StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
-        }finally{Files.deleteIfExists(tmp);}
-        return "LTX Video · Lightricks";
+        Files.write(out,bytes);
     }
 
     static String completedUrl(String events)throws IOException{

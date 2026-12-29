@@ -22,7 +22,19 @@ public class VisualService {
     private final JsonStore files=new JsonStore(new com.fasterxml.jackson.databind.ObjectMapper(),false);
     /** A queued Agnes job can wait a long time; give up on it only after this. */
     private static final long WAIT_MS=30*60_000L;
+    /** How long to keep asking a full queue for a place, and how often. With one scene accepted and paid for, the other gets WAIT_MS. */
+    private static final long QUEUE_MS=10*60_000L;
+    long retryMs=10_000L;
+    /** The last answer for each hosted video. The page asks every two seconds, and passing all of that on earned a 429. */
+    private record Answer(long at,Map<String,Object> visual){}
+    private final Map<String,Answer> answers=new ConcurrentHashMap<>();
     private final Set<String> running=ConcurrentHashMap.newKeySet();
+    /** The outside services and the spend ledger, replaceable in tests. */
+    interface Agnes{com.fasterxml.jackson.databind.JsonNode send(String path,Object body)throws Exception;}
+    interface Clip{void write(String source,Path out)throws IOException,InterruptedException;}
+    java.util.function.DoubleConsumer charge=AgnesBudget::charge;
+    Agnes agnes=AgnesApi::send;
+    Clip agnesClip=HostedVideo::fetchAgnes,freeClip=HostedVideo::render;
     private final ExecutorService worker=Executors.newSingleThreadExecutor(r->{Thread t=new Thread(r,"local-video");t.setDaemon(true);return t;});
 
     @org.springframework.beans.factory.annotation.Autowired public VisualService(WorkspaceService workspace){this(workspace,Path.of("data","visuals"));}
@@ -76,27 +88,50 @@ public class VisualService {
         }catch(IOException|RuntimeException unreadable){return null;}// a missing reference only costs the shared palette
     }
 
-    /** A short video of 4 to 12 seconds. auto: hosted by Agnes flash (720P), else rendered locally. hq: Agnes' full model at 1080P, with no silent fall back to the free renderer. free and local never call Agnes. */
-    public Map<String,Object> video(String sessionId,String style,String route,String scene,String finding,Set<Integer> refs,int seconds)throws Exception{
+    /** A 10-second video of two joined scenes. auto: hosted by Agnes flash (720P), else the free service, else a citation card. hq: Agnes' full model at 1080P, with no silent fall back to the free renderer. free and local never call Agnes. */
+    public Map<String,Object> video(String sessionId,String style,String route,String scene,String finding,Set<Integer> refs)throws Exception{
         String uid=UUID.randomUUID().toString();
         Map<String,Object> v=base(uid,"video",finding,refs,style);
         boolean hq=route.equals("hq"),hosted=hq||route.equals("auto");
-        v.put("videoRoute",route);v.put("videoPrompt",scene);v.put("started",System.currentTimeMillis());v.put("seconds",seconds);
+        v.put("videoRoute",route);v.put("videoPrompt",scene);v.put("started",System.currentTimeMillis());v.put("seconds",LocalVideo.SECONDS);
         v.put("status",hosted?"queued":"rendering");
-        if(hosted)try{
-            String model=hq?VIDEO_HQ:VIDEO;
-            double cost=AgnesBudget.video(model,seconds,hq?"1080P":"720P");
-            AgnesBudget.ensure(cost);
-            var task=AgnesApi.post("/videos",Map.of("model",model,"prompt",scene,"mode","text","seconds",String.valueOf(seconds),"size",hq?"1080P":"720P","aspect_ratio","16:9","n",1));
-            String job=task.path("video_id").asText("");
-            if(!job.matches("[a-zA-Z0-9_-]{1,160}"))throw new IllegalStateException("Agnes returned no usable video ID.");
-            AgnesBudget.charge(cost);
-            v.put("job",job);v.put("origin",model);v.put("model",model);
-        }catch(IOException|IllegalStateException unavailable){
-            if(hq){v.put("status","failed");v.put("message",String.valueOf(unavailable.getMessage()));}
-            else{v.put("status","rendering");v.put("message",String.valueOf(unavailable.getMessage()));}// say why Agnes was skipped, e.g. its video queue is full
+        if(hosted){
+            v.put("model",hq?VIDEO_HQ:VIDEO);v.put("jobs",List.of());
+            try{submit(v);}
+            catch(IOException|IllegalStateException unavailable){giveUp(v,unavailable.getMessage());}
         }
         return record(sessionId,uid,v);
+    }
+    /** Sends the scenes Agnes has not accepted yet. A full queue is not a failure: the missing scenes wait for a later poll. */
+    private void submit(Map<String,Object> v)throws Exception{
+        String model=v.get("model").toString(),size=model.equals(VIDEO_HQ)?"1080P":"720P";
+        double cost=AgnesBudget.video(model,SCENE_SECONDS,size);
+        List<String> prompts=scenes(v.get("videoPrompt").toString()),jobs=new ArrayList<>(jobs(v));
+        v.put("lastTry",System.currentTimeMillis());
+        AgnesBudget.ensure(cost*(prompts.size()-jobs.size()));// both scenes or neither: one alone is not a film
+        while(jobs.size()<prompts.size()){
+            com.fasterxml.jackson.databind.JsonNode task;
+            try{task=agnes.send("/v1/videos",Map.of("model",model,"prompt",prompts.get(jobs.size()),"mode","text","seconds",String.valueOf(SCENE_SECONDS),"size",size,"aspect_ratio","16:9","n",1));}
+            catch(IllegalStateException e){if(busy(e))return;throw e;}
+            String job=task.path("video_id").asText("");
+            if(!job.matches("[a-zA-Z0-9_-]{1,160}"))throw new IllegalStateException("Agnes returned no usable video ID.");
+            jobs.add(job);v.put("jobs",List.copyOf(jobs));
+            charge.accept(cost);
+        }
+    }
+    /** Agnes took nothing and charged nothing: its queue is full or it wants fewer requests. */
+    private static boolean busy(Exception e){return String.valueOf(e.getMessage()).matches(".*(queue is full|HTTP 429).*");}
+    private static void giveUp(Map<String,Object> v,String why){
+        v.put("status","hq".equals(v.get("videoRoute"))?"failed":"rendering");
+        v.put("message",String.valueOf(why));// say why Agnes was skipped
+    }
+    /** Videos made before the two-scene films hold one job and play straight from its URL. */
+    private static List<String> jobs(Map<String,Object> v){
+        return v.get("jobs") instanceof List<?> many?many.stream().map(String::valueOf).toList():v.containsKey("job")?List.of(v.get("job").toString()):List.of();
+    }
+    private static final int SCENE_SECONDS=5;
+    private static List<String> scenes(String prompt){
+        return List.of(prompt+" Opening shot: wide view, slow push in.",prompt+" Closing shot: close-up of the key detail, same subject and palette.");
     }
 
     private static Map<String,Object> base(String uid,String kind,String finding,Set<Integer> refs,String style){
@@ -117,26 +152,13 @@ public class VisualService {
     public byte[] imageBytes(UUID uid)throws IOException{return Files.readAllBytes(dir.resolve(uid.toString()));}
     public Path moviePath(UUID uid){return dir.resolve(uid+".mp4");}
 
-    /** Turns a saved storyboard into a three-cut film with FFmpeg and records it on the session. */
+    /** Turns a saved storyboard into a 10-second, three-cut film with FFmpeg and records it on the session. */
     public Map<String,Object> film(String sessionId,Map<String,Object> source,UUID uid)throws Exception{
         Path input=dir.resolve(uid.toString());
         if(!"storyboard".equals(source.get("kind"))||!Files.isRegularFile(input))return null;
-        String ffmpeg=LocalVideo.encoder();
         String key=UUID.randomUUID().toString();
-        Path output=dir.resolve(key+".mp4");
-        // Three timed cuts between the original panels.
-        String filter="crop=w=trunc(iw/6)*2:h=ih:x=floor(t/2)*out_w:y=0,"
-            +"scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:white,"
-            +"setsar=1,fade=in:0:8:color=white,fade=out:136:8:color=white,format=yuv420p";
-        Process encoder;
-        try{
-            encoder=new ProcessBuilder(ffmpeg,"-nostdin","-loglevel","error","-loop","1","-framerate","24",
-                "-i",input.toString(),"-vf",filter,"-frames:v","144","-c:v","libx264","-threads","2",
-                "-movflags","+faststart",output.toString()).redirectError(ProcessBuilder.Redirect.DISCARD).start();
-        }catch(IOException e){throw new IllegalStateException("Agnes storyboard saved. Install FFmpeg to render a video.");}
-        if(!encoder.waitFor(60,TimeUnit.SECONDS)||encoder.exitValue()!=0){
-            encoder.destroyForcibly();Files.deleteIfExists(output);throw new IllegalStateException();
-        }
+        try{LocalVideo.storyboard(input,moviePath(UUID.fromString(key)));}
+        catch(IOException e){throw new IllegalStateException("Agnes storyboard saved. Install FFmpeg to render a video.");}
         var film=new LinkedHashMap<>(source);
         film.put("kind","video");film.put("id",key);film.put("origin","Locally rendered storyboard");
         film.put("url","/api/agent/sessions/"+sessionId+"/visuals/"+key+"/film");
@@ -153,39 +175,99 @@ public class VisualService {
             try{
                 var v=workspace.session(id).flatMap(s->s.visuals.stream().filter(x->uid.equals(x.get("id"))).findFirst()).orElse(null);
                 if(v==null||!"rendering".equals(v.get("status")))return;
-                String origin=null;
-                String route=Objects.toString(v.get("videoRoute"),"local");
-                if(!route.equals("local")&&v.get("videoPrompt") instanceof String prompt){
-                    try{origin=HostedVideo.render(UUID.fromString(uid),prompt);}
-                    catch(IOException unavailable){System.getLogger("HostedVideo").log(System.Logger.Level.INFO,"Hosted video unavailable");}
-                }
-                if(origin==null)origin=LocalVideo.render(UUID.fromString(uid).toString(),v.get("finding").toString(),
-                    v.get("style").toString(),v.get("cites").toString(),route.equals("local"));
-                update(id,uid,Map.of("status","completed","origin",origin,"url","/api/agent/sessions/"+id+"/visuals/"+uid+"/film"));
+                String origin=render(UUID.fromString(uid),v);
+                update(id,uid,Map.of("status","completed","seconds",LocalVideo.SECONDS,"origin",origin,"url","/api/agent/sessions/"+id+"/visuals/"+uid+"/film"));
             }catch(InterruptedException e){Thread.currentThread().interrupt();}
             catch(Exception e){update(id,uid,Map.of("status","failed"));}
-            finally{running.remove(uid);}
+            finally{running.remove(uid);answers.remove(uid);}
         });
+    }
+
+    /** Writes the finished film for one video and returns who made the footage. */
+    private String render(UUID uid,Map<String,Object> v)throws Exception{
+        Files.createDirectories(dir);
+        Path output=moviePath(uid);
+        String route=Objects.toString(v.get("videoRoute"),"local"),finding=v.get("finding").toString(),cites=v.get("cites").toString();
+        boolean hq=route.equals("hq");
+        if(v.get("clips") instanceof Map<?,?> clips&&v.get("jobs") instanceof List<?> jobs)
+            try{
+                join(jobs.stream().map(j->String.valueOf(clips.get(j))).toList(),agnesClip,finding,cites,hq,output);
+                return String.valueOf(v.get("model"));
+            }catch(IOException unavailable){
+                if(hq)throw unavailable;
+                System.getLogger("VisualService").log(System.Logger.Level.WARNING,"Agnes clips could not be joined: "+unavailable.getMessage());
+            }
+        if(!route.equals("local")&&v.get("videoPrompt") instanceof String prompt)
+            try{join(scenes(prompt),freeClip,finding,cites,false,output);return "LTX Video · Lightricks";}
+            catch(IOException unavailable){System.getLogger("HostedVideo").log(System.Logger.Level.INFO,"Hosted video unavailable");}
+        if(route.equals("local")&&LocalVideo.wanReady())
+            try{
+                String prompt=v.get("style")+" science documentary, slow camera glide, cinematic light, conceptual illustration of "+finding.substring(0,Math.min(480,finding.length()));
+                join(scenes(prompt),LocalVideo::wan,finding,cites,false,output);return "Wan 2.1 T2V 1.3B";
+            }catch(IOException unavailable){System.getLogger("LocalVideo").log(System.Logger.Level.WARNING,"Wan unavailable. Rendering citation card.");}
+        LocalVideo.card(finding,cites,output);
+        return "Syntheos citation card";
+    }
+    private void join(List<String> sources,Clip clip,String finding,String cites,boolean hd,Path output)throws IOException,InterruptedException{
+        List<Path> parts=new ArrayList<>();
+        try{
+            for(String source:sources){
+                Path part=Files.createTempFile(dir,"scene-",".avi");// FFmpeg reads the real type from the bytes; Wan needs this name
+                parts.add(part);clip.write(source,part);
+            }
+            LocalVideo.join(parts.get(0),parts.get(1),finding,cites,hd,output);
+        }finally{for(Path part:parts)Files.deleteIfExists(part);}
+    }
+
+    private Map<String,Object> waitForPlace(String id,String key,Map<String,Object> seen)throws Exception{
+        if(!running.add(key))return seen;// another tab is asking: a second request would pay twice
+        try{
+            var v=workspace.session(id).flatMap(s->s.visuals.stream().filter(x->key.equals(x.get("id"))).findFirst()).orElse(seen);
+            long now=System.currentTimeMillis();
+            if(!"queued".equals(v.get("status"))||jobs(v).size()>=2||now-((Number)v.getOrDefault("lastTry",0L)).longValue()<retryMs)return v;
+            if(now-((Number)v.get("started")).longValue()>(jobs(v).isEmpty()?QUEUE_MS:WAIT_MS))giveUp(v,"Agnes video queue stayed full.");
+            else try{submit(v);if(jobs(v).size()==2)v.put("started",now);}// the render gets its own full wait
+            catch(IOException|IllegalStateException unavailable){giveUp(v,unavailable.getMessage());}
+            update(id,key,v);
+            return v;// a video that gave up is "rendering" now, and the next poll starts the free renderer
+        }finally{running.remove(key);}
     }
 
     /** Brings a hosted video's status up to date from Agnes; returns the visual to show. */
     public Map<String,Object> poll(String id,String key,Map<String,Object> v)throws Exception{
         if("rendering".equals(v.get("status"))){schedule(id,key);return v;}
-        if(!v.containsKey("job")||List.of("completed","failed").contains(v.get("status")))return v;
+        if(List.of("completed","failed").contains(v.get("status")))return v;
+        if(v.get("jobs") instanceof List<?> sent&&sent.size()<2)return waitForPlace(id,key,v);
+        List<String> jobs=jobs(v);
+        if(jobs.isEmpty())return v;
+        long asked=System.currentTimeMillis();
+        Answer last=answers.get(key);
+        if(last!=null&&asked-last.at()<retryMs)return last.visual();
+        answers.put(key,new Answer(asked,v));
         try{
-            var job=AgnesApi.send("/agnesapi?video_id="+v.get("job")+"&model_name="+v.getOrDefault("model",VIDEO),null);
-            String status=job.path("status").asText("queued").toLowerCase(Locale.ROOT);
-            if(status.equals("completed")){
-                v.put("url",media(job.path("url").asText("")));
-                v.put("status",status);update(id,key,v);return v;
+            Map<String,Object> clips=new LinkedHashMap<>();
+            if(v.get("clips") instanceof Map<?,?> saved)saved.forEach((k,x)->clips.put(String.valueOf(k),x));
+            boolean dead=false;int progress=0;
+            for(String each:jobs){
+                if(clips.containsKey(each)){progress+=100;continue;}
+                var job=agnes.send("/agnesapi?video_id="+each+"&model_name="+v.getOrDefault("model",VIDEO),null);
+                String status=job.path("status").asText("queued").toLowerCase(Locale.ROOT);
+                if(status.equals("completed")){clips.put(each,media(job.path("url").asText("")));progress+=100;}
+                else{dead|=List.of("failed","cancelled","canceled","error","expired","rejected").contains(status);progress+=job.path("progress").asInt();}
+            }
+            if(clips.size()==jobs.size()){
+                if(v.containsKey("job")){v.put("url",clips.get(jobs.get(0)));v.put("status","completed");update(id,key,v);return v;}
+                v.put("clips",clips);v.put("status","rendering");
+                update(id,key,Map.of("clips",clips,"status","rendering"));schedule(id,key);
+                return v;
             }
             long started=((Number)v.getOrDefault("started",0L)).longValue();
-            if(!List.of("failed","cancelled","canceled","error","expired","rejected").contains(status)
-                    &&System.currentTimeMillis()-started<WAIT_MS){
+            if(!dead&&System.currentTimeMillis()-started<WAIT_MS){
                 if(v.containsKey("pollErrors")&&((Number)v.get("pollErrors")).intValue()!=0)update(id,key,Map.of("pollErrors",0));
-                v.put("status",status);v.put("progress",job.path("progress").asInt());return v;
+                v.put("status","generating");v.put("progress",progress/jobs.size());return v;
             }
         }catch(IOException|IllegalStateException unavailable){
+            if(busy(unavailable)&&asked-((Number)v.getOrDefault("started",0L)).longValue()<WAIT_MS)return v;
             int errors=((Number)v.getOrDefault("pollErrors",0)).intValue()+1;
             if(errors<10){update(id,key,Map.of("pollErrors",errors));return v;}
         }

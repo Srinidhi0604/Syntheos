@@ -31,8 +31,7 @@ public class VisualController {
                          @RequestParam(defaultValue="Editorial") String style,
                          @RequestParam(defaultValue="auto") String videoRoute,
                          @RequestParam(defaultValue="") String videoPrompt,
-                         @RequestParam(defaultValue="2K") String size,
-                         @RequestParam(defaultValue="8") int seconds)throws Exception{
+                         @RequestParam(defaultValue="2K") String size)throws Exception{
         var s=session(id);
         if(s.report==null||!Set.of("illustration","storyboard","video").contains(kind)||
             !Set.of("Editorial","Watercolor","Cutaway").contains(style))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
@@ -43,11 +42,10 @@ public class VisualController {
             if(!Set.of("1K","2K","3K","4K").contains(size))throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
             return visuals.image(id,kind,style,finding,refs,size);
         }
-        // 4 to 12 seconds is what Agnes documents for both video models.
-        if(!Set.of("auto","hq","free","local").contains(videoRoute)||videoPrompt.length()>600||seconds<4||seconds>12)
+        if(!Set.of("auto","hq","free","local").contains(videoRoute)||videoPrompt.length()>600)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         String scene=videoPrompt.isBlank()?style+" conceptual visualization. "+finding.substring(0,Math.min(480,finding.length())):videoPrompt.strip();
-        return visuals.video(id,style,videoRoute,scene,finding,refs,seconds);
+        return visuals.video(id,style,videoRoute,scene,finding,refs);
     }
 
     /** The cited text of the chosen report part (section -2 headline, -1 abstract, else a section; block -1 for all blocks), filling refs with the reference numbers it cites. */

@@ -56,7 +56,7 @@ against the photos.
 
 - an illustration or a three-panel storyboard, from `agnes-image-2.5-flash`, 2K by default (1K to 4K), 16:9 or 21:9.
   If the session already has a picture in the same style, one is sent along as a reference so the palette holds.
-- a video of 4 to 12 seconds. The `auto` route uses `agnes-video-2.5-flash` at 720P and falls back to a free
+- a 10-second video made of two joined 5-second scenes. The `auto` route uses `agnes-video-2.5-flash` at 720P and falls back to a free
   renderer if Agnes is busy. The `hq` route uses `agnes-video-2.5` at 1080P and never falls back on its own.
   Jobs are polled at `/agnesapi` with the model name they were created with.
 
