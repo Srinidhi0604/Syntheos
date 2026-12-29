@@ -303,6 +303,7 @@ const WorkpadStudio=(()=>{
     }
     let file=null;
     async function coordinates(s){
+      viewer.prepare();
       if(file?.key===key(s))return file;
       const text=await read('file/'+key(s)+'.pdb',true),parsed=LabMath.parse(text);
       if(!parsed.chains.size)throw Error('No readable protein coordinates in this file.');

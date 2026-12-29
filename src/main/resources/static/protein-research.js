@@ -46,7 +46,7 @@ async function readShelf(){
  const id=$('paperSet').value,version=++shelfVersion;
  papers=[];shelf();if(!id)return;
  try{
-   const data=await request('/api/agent/sessions/'+encodeURIComponent(id));
+   const data=await Shell.reportRead('/api/agent/sessions/'+encodeURIComponent(id));
    if(version===shelfVersion){papers=data.sources||[];shelf()}
  }catch{if(version===shelfVersion)warn('Linked review unavailable. Saved citations are preserved.')}
 }
@@ -640,9 +640,9 @@ $('export').onclick=async()=>{
 };
 async function init(){
  if(!location.search&&params.size)history.replaceState(null,'','?'+params);
- const list=await request(api);
+ const [list,sessions]=await Promise.all([request(api),Shell.reportRead('/api/agent/sessions').catch(()=>[])]);
  EvidenceDesk.portfolio(list);
- reports=await request('/api/agent/sessions').catch(()=>[]);
+ reports=sessions;
  const select=form.elements.report;
  reports.filter(r=>r.phase==='complete').forEach(r=>select.add(new Option(r.question,r.id)));
  const from=(!params.has('project')||requestedRun.runId&&!list.some(x=>x.id===requestedRun.project))&&['protein','report','pdb','acc'].some(k=>params.has(k));

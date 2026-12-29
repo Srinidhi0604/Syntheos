@@ -13,7 +13,7 @@ const PDB_REF=/\bPDB(?:\s+(?:ID|entry|code))?[:\s]+([1-9][A-Za-z0-9]{3})\b/gi;
 const UNIPROT_REF=/\bUniProt(?:KB)?(?:\s+(?:ID|accession))?[:\s]+([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9](?:[A-Z][A-Z0-9]{2}[0-9]){1,2})\b/g;
 let memory={};try{memory=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 const viewerApi=StructureViewer.create(viewer,{rotate:false});
-let catalog=null,catalogLoad,current=null,token=0,queue=Promise.resolve(),userPaused=false,active=false,opener=null,warmed=false,options=[],pick=-1;
+let catalog=null,catalogLoad,current=null,token=0,userPaused=false,active=false,opener=null,warmed=false,options=[],pick=-1;
 let deep=new URLSearchParams(location.search).get('structure');
 const idle=fn=>window.requestIdleCallback?requestIdleCallback(fn,{timeout:3000}):setTimeout(fn,200);
 const remember=patch=>{Object.assign(memory,patch);try{localStorage.setItem(KEY,JSON.stringify(memory))}catch{}};
@@ -40,8 +40,7 @@ const find=(c,q)=>{q=q.toLowerCase();return c.find(e=>e.id.toLowerCase()===q)||c
 function show(entry){
   const mine=++token;current=entry;remember({last:entry});setMeta(entry);
   setState('loading',`Loading ${entry.id}…`);viewer.classList.remove('ready');tools.hidden=true;
-  queue=queue.then(()=>mine===token&&render(entry,mine)).catch(err=>{if(mine===token)showError(entry,err)});
-  return queue;
+  return render(entry,mine).catch(err=>{if(mine===token)showError(entry,err)});
 }
 async function render(entry,mine){
   if(!StructureViewer.hasWebGL())throw Object.assign(new Error('webgl'),{webgl:true});

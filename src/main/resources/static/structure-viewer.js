@@ -19,8 +19,8 @@ const firstModel=text=>{const end=text.search(/^ENDMDL/m);return end<0?text:text
 const fail=(code,message)=>Object.assign(new Error(message||code),{code});
 // Where a structure's text comes from: an offline file when the entry has one, otherwise our server (which asks RCSB or AlphaFold DB).
 const fileUrl=e=>e.file||`/api/structures/file/${e.source}/${encodeURIComponent(e.id)}.pdb`;
-async function fetchText(url){
-  let r;try{r=await fetch(url)}catch{throw fail('file','The structure service could not be reached')}
+async function fetchText(url,signal){
+  let r;try{r=await fetch(url,{signal})}catch{throw fail('file','The structure service could not be reached')}
   if(!r.ok)throw fail('file',r.status===404?'This entry has no downloadable file':'The structure service did not answer');
   return r.text();
 }
@@ -93,23 +93,41 @@ function create(host,options={}){
    *  ('predicted' or 'experimental'), which sets the default colour. `colour` and `style` override the defaults.
    *  Resolves with {text} (the whole file as downloaded) when drawn, or undefined if a newer call replaced this one.
    *  Rejects with an Error whose `code` is webgl, file, viewer, timeout, empty or load. */
+  let download;
+  function cancelDownload(){
+    download?.abort();
+    download=null;
+  }
   function load(entry){
+    cancelDownload();
     const mine=++token;saved=null;
     queue=queue.catch(()=>undefined).then(()=>mine===token?render(entry,mine):undefined);
     return queue;
   }
   async function render(entry,mine){
     if(!hasWebGL())throw fail('webgl','WebGL is turned off in this browser');
-    const w=await loadFrame();
-    if(mine!==token)return;
     const look={colour:entry.colour||defaultColour(entry.kind),style:entry.style||'cartoon'};
     let text=entry.text;
     if(options.browserOnly&&!text)throw fail('empty','Private previews require local coordinates');
+    // The frame and public coordinates are independent. Keep GPU work serialized.
+    let w;
     if(text==null){
-      try{text=await fetchText(fileUrl(entry))}
-      catch(err){if(entry.file||w.mol)throw err}
-      if(mine!==token)return;
-    }
+      const controller=download=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),30000);
+      try{
+        const [frameWindow,result]=await Promise.all([
+          loadFrame(),fetchText(fileUrl(entry),controller.signal).then(value=>({value}),error=>({error}))
+        ]);
+        if(mine!==token)return;
+        w=frameWindow;
+        if(result.error&&(entry.file||w.mol))throw result.error;
+        text=result.value;
+      }finally{
+        clearTimeout(timer);controller.abort();
+        if(download===controller)download=null;
+      }
+    }else w=await loadFrame();
+    if(mine!==token)return;
     // A model file with no HELIX or SHEET records draws as bare coil, because the vendored parser's DSSP fallback
     // posts the coordinates to NCBI, which connect-src forbids. Work the assignment out here instead, from this
     // file's own backbone. It is COMPUTED, not deposited: `computedSecondary` tells the caller to label it, and the
@@ -184,6 +202,7 @@ function create(host,options={}){
   reduced.addEventListener('change',applyRotation);
 
   return {
+    prepare(){if(hasWebGL())loadFrame().catch(()=>{})},
     load,resize,applyRotation,
     get instance(){return frame?.contentWindow?.mol||icn()},
     get paused(){return paused},
@@ -243,7 +262,7 @@ function create(host,options={}){
       const c=flat.getContext('2d');c.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#f3f7f4';c.fillRect(0,0,flat.width,flat.height);c.globalCompositeOperation=night()?'screen':'multiply';c.drawImage(canvas,0,0);
       return flat.toDataURL('image/png');
     },
-    free(){token++;if(this.instance?.mol){this.instance.dispose();frame.remove();frame=frameLoad=null;return}if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
+    free(){cancelDownload();token++;if(this.instance?.mol){this.instance.dispose();frame.remove();frame=frameLoad=null;return}if(frame?.contentWindow)free(frame.contentWindow);if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
   };
 }
 window.StructureViewer={create,catalog,defaultColour,COLOURS:Object.keys(COLOURS),STYLES:Object.keys(STYLES),assets:['/vendor/pdbe/pdbe-molstar-light.css','/vendor/pdbe/pdbe-molstar-plugin.js','/structure-viewer.html'],hasWebGL};

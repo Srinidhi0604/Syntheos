@@ -9,7 +9,8 @@ import {servePage} from './pages.mjs';
 import {crossSite} from './same-site.mjs';
 import http from 'node:http';
 import {DatabaseSync} from 'node:sqlite';
-import {mkdirSync,createReadStream,statSync} from 'node:fs';
+import {mkdirSync,createReadStream} from 'node:fs';
+import {stat} from 'node:fs/promises';
 import {extname,resolve,posix} from 'node:path';
 import {pipeline} from 'node:stream';
 
@@ -142,10 +143,24 @@ async function handle(req,res){
   }
   const type=Object.hasOwn(types,extname(path))?types[extname(path)]:null;
   if(req.method==='GET'&&type&&/^\/[a-zA-Z0-9_./-]+$/.test(path)&&!path.includes('..')&&!req.headers.range){
-    const file=assets+path,stat=statSync(file,{throwIfNoEntry:false});
-    if(stat?.isFile()){
-      res.writeHead(200,{'content-type':type,'content-length':stat.size,'cache-control':'no-cache','x-content-type-options':'nosniff'});
-      return pipeline(createReadStream(file),res,()=>{});
+    const file=assets+path;
+    const info=await stat(file).catch(()=>null);
+    if(info?.isFile()){
+      const acceptsGzip=(req.headers['accept-encoding']||'').split(',').some(item=>{
+        const [name,q='q=1']=item.trim().split(/\s*;\s*/);
+        return name.toLowerCase()==='gzip'&&Number(q.slice(2))>0;
+      });
+      const compressed=acceptsGzip&&info.size>=1024&&await stat(file+'.gz').catch(()=>null);
+      const gzip=compressed?.isFile?.()&&compressed.mtimeMs>=info.mtimeMs;
+      const entry=gzip?compressed:info;
+      const tag='W/"'+entry.size+'-'+entry.mtimeMs+'-'+(gzip?'gz':'raw')+'"';
+      const headers={'cache-control':'no-cache',etag:tag,vary:'Accept-Encoding'};
+      if(req.headers['if-none-match']?.split(/,\s*/).includes(tag)){
+        res.writeHead(304,headers);return res.end();
+      }
+      if(gzip)headers['content-encoding']='gzip';
+      res.writeHead(200,{...headers,'content-type':type,'content-length':entry.size,'x-content-type-options':'nosniff'});
+      return pipeline(createReadStream(gzip?file+'.gz':file),res,()=>{});
     }
   }
   const target=path.startsWith('/api/v1/')?worker:core;

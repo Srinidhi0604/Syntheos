@@ -12,13 +12,19 @@ if(!workpad){
   document.body.append(host);
 }
 const $=id=>document.getElementById(id),layout=document.querySelector('.wp-layout');
+const chainCache=new WeakMap();
+let lastView=[];
 const studio=window.workpadStudio||{pickRows(){},restore(){},context(){
   const frame=[...document.querySelectorAll('iframe[src^="/structure-viewer.html"]')].find(f=>f.getClientRects().length);
   const mol=frame?.contentWindow?.mol;
-  const chains=new Map();
-  for(const r of mol?.rows||[]){
+  let chains=mol?.rows&&chainCache.get(mol.rows);
+  if(!chains){
+    chains=new Map();
+    if(mol?.rows)chainCache.set(mol.rows,chains);
+    for(const r of mol?.rows||[]){
     if(!chains.has(r.chain))chains.set(r.chain,[]);
-    chains.get(r.chain).push(r);
+      chains.get(r.chain).push(r);
+    }
   }
   const q=new URLSearchParams(location.search),id=mol?.entry?.id||q.get('id')||q.get('pdb')||q.get('acc')||'';
   const source=identity(id);
@@ -108,6 +114,66 @@ function navigate(value,c){
 const field=$('directive'),undo=$('undoDirect'),mic=$('mic'),stack=[];
 let controller,hideTimer,voice,listening=false;
 const fail=message=>{throw Error(message)};
+// Rebuild from the current page so stale elements never become click targets.
+const guide=document.createElement('section');
+guide.id='voiceGuide';guide.hidden=true;
+guide.setAttribute('aria-label','Available actions');
+const launch=document.createElement('button');
+launch.type='button';launch.title='Explore actions or say “show numbers”';
+launch.textContent='?';launch.setAttribute('aria-label','Explore actions');
+launch.setAttribute('aria-expanded','false');
+field.before(launch);$('direct').append(guide);
+let numbered=[];
+function available(){
+  const list=[],seen=new Set();
+  function add(label,command){
+    if(!seen.has(label)){list.push({label,command});seen.add(label)}
+  }
+  for(const [label] of panels())add(label,'panel '+label);
+  for(const [key,{select,option}] of choices()){
+    const title=select.getAttribute('aria-label')||select.labels?.[0]?.firstChild?.textContent||select.id;
+    add(title.trim()+' · '+option.label,'option '+key);
+  }
+  if(workpad)for(const b of $('viewModes').children)add(b.textContent,b.dataset.mode);
+  if(context().mol)for(const name of ['Zoom in','Zoom out','Cartoon','Surface','Color by chain','Reset camera'])add(name,name);
+  for(const [key,{title}] of destinations)add(title,'open '+key);
+  return list;
+}
+function closeGuide(){
+  guide.hidden=true;launch.setAttribute('aria-expanded','false');numbered=[];
+}
+function showGuide(){
+  numbered=available();guide.replaceChildren();
+  const heading=document.createElement('strong');
+  heading.textContent='Say a number or select an action';
+  guide.append(heading);
+  for(const [i,item] of numbered.entries()){
+    const b=document.createElement('button'),num=document.createElement('span');
+    num.textContent=i+1;b.type='button';b.append(num,item.label);
+    b.onclick=()=>run(String(i+1));guide.append(b);
+  }
+  guide.hidden=false;guide.scrollTop=0;launch.setAttribute('aria-expanded','true');
+  $('ticker').parentNode.hidden=true;
+}
+launch.onclick=()=>guide.hidden?showGuide():closeGuide();
+function guideRequest(text){
+  if(/^(?:show (?:numbers|actions|commands|options)|help|what can i do here)$/i.test(text)){
+    showGuide();field.value='';return true;
+  }
+  if(guide.hidden)return false;
+  if(/^(?:close|hide numbers|dismiss)$/i.test(text)){closeGuide();field.value='';return true}
+  if(/^scroll (up|down)$/i.test(text)){guide.scrollBy(0,guide.clientHeight*.75*(/up$/i.test(text)?-1:1));field.value='';return true}
+  const number=text.toLowerCase().replace(/^(?:choose|click|select|number|go to) /,'');
+  const index=Number(number)||['','one','two','three','four','five','six','seven','eight','nine','ten'].indexOf(number);
+  if(index>0){
+    const item=numbered[index-1];
+    if(!item||!available().some(row=>row.command===item.command&&row.label===item.label)){
+      showGuide();tell('Options refreshed. Choose a current number.');return true;
+    }
+    closeGuide();run(item.command);return true;
+  }
+  closeGuide();return false;
+}
 function tell(message,timeout=0){
   clearTimeout(hideTimer);
   $('ticker').textContent=message;
@@ -131,7 +197,7 @@ function context(){
   return {...s,mol,source:s.source||s.graph?.source||{},chains:s.chains||s.model?.chains||new Map(),ligands:mol?.ligands||[]};
 }
 function metadata(c){
-  return {page:location.pathname,source:c.source,layout:layout?.dataset.view,
+  return {page:location.pathname,previousViewActions:lastView,selectedTab:document.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim().slice(0,60),source:c.source,layout:layout?.dataset.view,
     chains:[...c.chains].slice(0,40).map(([chain,rows])=>[chain,rows[0].resi,rows.at(-1).resi,rows.length]),
     elements:c.model?.ranges?.slice(0,100),disulfides:c.model?.bonds?.slice(0,50),
     ligands:c.ligands.slice(0,60).map(r=>[r.resn,r.chain,r.resi])};
@@ -225,6 +291,9 @@ if(workpad)for(const id of ['claim','evidence','target'])registry[id]={syntax:'e
   return ()=>applyField(id,v);
 }};
 function local(text){
+  if(text.startsWith('panel ')&&panels().has(text.slice(6)))return ['panel',text.slice(6)];
+  if(text.startsWith('option ')&&choices().has(text.slice(7)))return ['choose',text.slice(7)];
+  if(text.startsWith('open ')&&destinations.has(text.slice(5)))return ['open',text.slice(5)];
   const str=text.trim().replace(/[.!]$/,'').replace(/^(?:please |switch to |set (?:the )?representation to |show (?:as )?|use )/i,'');
   const s=str.toLowerCase();
   const option=[...choices()].filter(([key,{option}])=>option.label.toLowerCase()===s.replace(/^(?:select|choose|set) /,''));
@@ -271,17 +340,27 @@ async function plan(instruction,c,signal){
     }
   }
   const direct=parts.map(local);
+  // Partial matches like “color this by its chains” need the full language planner.
+  for(const a of direct){
+    if(!a)continue;
+    const [type,value]=a;
+    if(type==='color'&&!registry.color.syntax.split('|').includes(value))a.length=0;
+    if(['highlight','focus'].includes(type)&&!/^(?:chain [a-z0-9]|(?:chain [a-z0-9] )?(?:residues? )?[-0-9a-z, ]+|ligand[s]? [a-z0-9]+)$/i.test(value))a.length=0;
+    if(['highlight','focus'].includes(type)&&/\b(?:the|my|this|that|second|first|last|those|same|again|it|please|around)\b/i.test(value))a.length=0;
+  }
   if(direct.every(a=>a&&Object.hasOwn(registry,a[0])))return {actions:direct.map(([type,value])=>({type,value}))};
   tell('Planning with AI… Esc to cancel');
   const allowed=Object.fromEntries(Object.entries(registry).map(([key,r])=>[key,r.syntax]));
+  if(!c.mol)for(const key of ['focus','highlight','spin','color','style','opacity','reset','zoom'])delete allowed[key];
   allowed.continue='Only immediately after open. Copy the remaining part of the user instruction verbatim for planning on the next page.';
   const editable=fields();
   if(editable.length)allowed.fill='fieldId=exact text, fields '+editable.map(el=>el.id+' '+(el.getAttribute('aria-label')||el.placeholder)).join(', ');
   else delete allowed.fill;
   allowed.choose=[...choices().keys()].slice(0,60).join('|');
   allowed.panel=[...panels().keys()].join("|");
-  const res=await fetch('/api/workpad/directives',{method:'POST',headers:{'Content-Type':'application/json'},signal,
+  const res=await fetch('/api/workpad/directives',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(25000)]),
     body:JSON.stringify({instruction,structure:metadata(c),allowed})});
+  if(res.status===401)fail('Sign in for AI planning. Say “show numbers” for local actions.');
   const data=await res.json();
   if(!res.ok)fail(data.error||'Planner unavailable.');
   const more=data.actions?.at(-1);
@@ -317,7 +396,7 @@ async function run(instruction){
   if(!instruction)return;
   instruction=instruction.trim().replace(/[.!?]$/,'');
   if(instruction.toLowerCase()==='undo')return undo.click();
-  if(instruction.toLowerCase()==='help')return tell('Try “open Library”, “zoom in” or “highlight residues 10-15”. Available sections: '+[...panels().keys()].join(', ')+'. Free-form instructions and structure metadata go to your configured AI provider.');
+  if(guideRequest(instruction))return;
   controller=new AbortController();busy(true);
   continuation=null;
   const {signal}=controller,c=context();
@@ -330,6 +409,7 @@ async function run(instruction){
   try{
     const {actions,explanation}=await plan(instruction,c,signal);
     check();
+    if(Array.isArray(actions)&&!actions.length&&explanation){tell(explanation);field.value='';return}
     if(!Array.isArray(actions)||!actions.length||actions.length>10)fail(explanation||'Use 1–10 actions.');
     if(actions.some(a=>a.type==='open'&&a.value.split(/\s+/).slice(1).some(id=>!instruction.toUpperCase().replace(/\s/g,'').includes(id.toUpperCase())&&![c.source.pdb,c.source.acc].includes(id))))fail('Provide the structure ID explicitly.');
     const steps=actions.map((action,i)=>{
@@ -354,6 +434,8 @@ async function run(instruction){
       await new Promise(requestAnimationFrame);check();
       const result=step();expected=context().graph;await result;check();
     }
+    const views=actions.filter(a=>['layout','color','focus','highlight','opacity','style','zoom','spin','projection','reset'].includes(a.type));
+    if(views.length)lastView=views.slice(-4);
     if(actions.at(-1).type!=='open')tell(explanation||summary,5500);
     if(actions.some(a=>!['open','panel','scroll'].includes(a.type))){
       stack.push({...snap,after:expected});if(stack.length>15)stack.shift();
@@ -394,7 +476,7 @@ function start(){
   catch{listening=false;status();tell('Tap the microphone to resume.')}
 }
 function keys(e){
-  if(e.key==='Escape'&&(controller||listening))stop();
+  if(e.key==='Escape'){closeGuide();if(controller||listening)stop()}
   if(e.altKey&&e.key.toLowerCase()==='m'){e.preventDefault();reveal();listening?stop():start()}
 }
 window.addEventListener('keydown',keys);
@@ -436,7 +518,7 @@ function reveal(){
 }
 if(!workpad){
   $('launchVoice').onclick=()=>{reveal();field.focus({preventScroll:true})};
-  $('closeVoice').onclick=()=>{stop();$('direct').hidden=true;$('launchVoice').hidden=false};
+  $('closeVoice').onclick=()=>{closeGuide();stop();$('direct').hidden=true;$('launchVoice').hidden=false};
 }
 if(resume){
   reveal();

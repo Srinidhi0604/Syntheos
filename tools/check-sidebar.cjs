@@ -5,7 +5,7 @@ const sidebar=read('src/main/resources/templates/fragments/app-sidebar.html');
 function shell(){
   const window={};
   vm.runInNewContext(read('src/main/resources/static/shell.js'),{window,get Shell(){return window.Shell},
-    document:{documentElement:{classList:{add(){}}},addEventListener(){}},localStorage:{getItem:()=>null},encodeURIComponent,Date,JSON});
+    document:{documentElement:{classList:{add(){}}},addEventListener(){}},localStorage:{getItem:()=>null},encodeURIComponent,Date,JSON,AbortSignal});
   return window.Shell;
 }
 
@@ -42,4 +42,23 @@ test('each kind of run opens on its own page',()=>{
   const href=shell().recentHref;
   for(const [kind,page] of [['research','agent'],['report','reports'],['review','reviews'],['pharma','agent'],[undefined,'agent']])
     assert.equal(href({id:'a b',kind}),'/app/'+page+'?session=a%20b');
+});
+
+test('concurrent session reads share one request but later reads see updates',async()=>{
+  const api=shell(),url='/api/agent/sessions';
+  let calls=0;
+  api.request=async path=>({path,version:++calls});
+  const [sidebar,lab,report]=await Promise.all([api.reportRead(url),api.reportRead(url),api.reportRead(url+'/1')]);
+  assert.strictEqual(sidebar,lab);
+  assert.equal(report.path,url+'/1');
+  assert.equal(calls,2);
+  assert.equal((await api.reportRead(url)).version,3);
+});
+
+test('a failed session request can be retried',async()=>{
+  const api=shell(),url='/api/agent/sessions/2';
+  api.request=async()=>{throw Error('offline')};
+  await assert.rejects(api.reportRead(url),/offline/);
+  api.request=async()=>'back';
+  assert.equal(await api.reportRead(url),'back');
 });

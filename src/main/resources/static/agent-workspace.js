@@ -42,9 +42,38 @@ function phaseOf(session){if(!session)return 'queued';if(clean(session.response)
 function sourceFor(doi){return state.session?.sources?.find(source=>keyOf(source).toLowerCase()===clean(doi).toLowerCase())}
 function selectedId(){return new URLSearchParams(location.search).get('session')}
 const requestJson=Shell.request;
-async function refreshSessions(){try{state.allSessions=await requestJson('/api/agent/sessions')}catch(error){Shell.recentsFailed();throw error}state.sessions=state.allSessions.filter(session=>(session.kind==='pharma'?'research':session.kind||'research')===FEATURE);renderSidebar();let id=selectedId();if(id&&!state.sessions.some(session=>session.id===id)){history.replaceState({},'', PAGE);id=null}if(id)await loadSession(id);else{state.session=null;renderEmpty()}}
-async function loadSession(id){const session=await requestJson('/api/agent/sessions/'+encodeURIComponent(id));const oldId=state.session?.id;const oldResponse=state.session?.response;const oldPhase=state.session?.phase;const oldGap=state.session?.gapStatus;const oldSteps=stepsKey(state.session);state.session=session;showLabContext(session);state.artifacts=buildArtifacts(session);if(oldId!==id||oldResponse!==session.response||oldPhase!==session.phase||oldGap!==session.gapStatus||oldSteps!==stepsKey(session)){if(oldId!==id||(oldPhase!==session.phase&&session.phase==='complete'))state.selectedArtifact=null;renderThread(oldId===id&&!['complete','failed'].includes(phaseOf(session)));renderArtifactPicker();if(!state.selectedArtifact||!state.artifacts.some(a=>a.id===state.selectedArtifact)){state.selectedArtifact=(session.steps?.length?state.artifacts.find(a=>a.id==='report'):state.artifacts.find(a=>a.id==='chart-forest'))?.id||state.artifacts[0]?.id||null}renderCanvas()}renderSidebar()}
-function selectSession(id){history.pushState({},'',id?PAGE+'?session='+encodeURIComponent(id):PAGE);state.session=null;state.selectedArtifact=null;if(id)loadSession(id).catch(showThreadError);else{renderSidebar();renderEmpty()}}
+let indexVersion=0,sessionRequest;
+async function refreshSessions(listOnly=false){
+  const version=++indexVersion;
+  try{
+    const sessions=await requestJson('/api/agent/sessions');
+    if(version!==indexVersion)return;
+    state.allSessions=sessions;
+  }catch(error){if(version!==indexVersion)return;Shell.recentsFailed();throw error}state.sessions=state.allSessions.filter(session=>(session.kind==='pharma'?'research':session.kind||'research')===FEATURE);renderSidebar();if(listOnly)return;let id=selectedId();if(id&&!state.sessions.some(session=>session.id===id)){history.replaceState({},'', PAGE);id=null}if(id)await loadSession(id);else{state.session=null;renderEmpty()}}
+async function loadSession(id,poll=false){
+  if(id!==selectedId()||(poll&&sessionRequest))return;
+  sessionRequest?.abort();
+  const controller=sessionRequest=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),20000);
+  let session;
+  try{
+    session=await requestJson('/api/agent/sessions/'+encodeURIComponent(id),{signal:controller.signal});
+  }catch(error){
+    if(sessionRequest!==controller||id!==selectedId())return;
+    throw error;
+  }finally{
+    clearTimeout(timer);
+    if(sessionRequest===controller)sessionRequest=null;
+  }
+  if(id!==selectedId()||controller.signal.aborted)return;
+  const oldId=state.session?.id;const oldResponse=state.session?.response;const oldPhase=state.session?.phase;const oldGap=state.session?.gapStatus;const oldSteps=stepsKey(state.session);state.session=session;if(oldId!==id||oldResponse!==session.response||oldPhase!==session.phase||oldGap!==session.gapStatus||oldSteps!==stepsKey(session)){showLabContext(session);state.artifacts=buildArtifacts(session);if(oldId!==id||(oldPhase!==session.phase&&session.phase==='complete'))state.selectedArtifact=null;renderThread(oldId===id&&!['complete','failed'].includes(phaseOf(session)));renderArtifactPicker();if(!state.selectedArtifact||!state.artifacts.some(a=>a.id===state.selectedArtifact)){state.selectedArtifact=(session.steps?.length?state.artifacts.find(a=>a.id==='report'):state.artifacts.find(a=>a.id==='chart-forest'))?.id||state.artifacts[0]?.id||null}renderCanvas();renderSidebar()}}
+function selectSession(id){
+  sessionRequest?.abort();sessionRequest=null;
+  history.pushState({},'',id?PAGE+'?session='+encodeURIComponent(id):PAGE);state.session=null;state.selectedArtifact=null;if(id){
+    $('threadContent').replaceChildren(make('p','prompt-time','Opening saved research…'));
+    $('canvasBody').replaceChildren();$('artifactCount').hidden=true;
+    loadSession(id).catch(showThreadError);
+  }else{renderSidebar();renderEmpty()}}
 function renderSidebar(){const mine=session=>(session.kind==='pharma'?'research':session.kind||'research')===FEATURE;Shell.recents(state.allSessions,{activeId:state.session?.id,
   open:session=>{if(!mine(session))return false;selectSession(session.id);return true},
   onRemove:session=>{state.allSessions=state.allSessions.filter(item=>item.id!==session.id);state.sessions=state.sessions.filter(item=>item.id!==session.id);if(state.session?.id===session.id)selectSession(null)}})}
@@ -148,11 +177,18 @@ if(labTarget&&!selectedId()&&new URLSearchParams(location.search).has("project")
  try{await requestJson('/api/agent/sessions/'+result.id+'/lab?'+labTarget,{method:'POST'})}
  catch{connectionError=true}
 }
-$('questionInput').value='';$('fileInput').value='';state.files=[];$('attachments').hidden=true;$('attachments').replaceChildren();await refreshSessions();selectSession(result.id);
+$('questionInput').value='';$('fileInput').value='';state.files=[];$('attachments').hidden=true;$('attachments').replaceChildren();selectSession(result.id);refreshSessions(true).catch(()=>{});
 if(connectionError){$('composerNotice').hidden=false;$('composerNotice').textContent='Run saved. Use Protein Lab to reconnect it.'}
 }catch(error){$('composerNotice').hidden=false;$('composerNotice').textContent=error.message}finally{asking=false;button.disabled=false}});
 function updateJump(){const pane=$('threadScroll');$('jumpLatest').hidden=pane.scrollTop+pane.clientHeight>=pane.scrollHeight-140}
-$('threadScroll').addEventListener('scroll',updateJump);$('jumpLatest').addEventListener('click',()=>{$('threadScroll').scrollTo({top:$('threadScroll').scrollHeight,behavior:'smooth'})});window.addEventListener('popstate',()=>refreshSessions().catch(showThreadError));setInterval(()=>{if(state.session&&(!['complete','failed'].includes(phaseOf(state.session))||gapsPending(state.session)))loadSession(state.session.id).catch(()=>{})},2500);refreshSessions().then(()=>{const suggested=new URLSearchParams(location.search).get('q');if(suggested&&!selectedId()){$('questionInput').value=suggested;$('questionInput').focus()}}).catch(showThreadError);
+$('threadScroll').addEventListener('scroll',updateJump);$('jumpLatest').addEventListener('click',()=>{$('threadScroll').scrollTo({top:$('threadScroll').scrollHeight,behavior:'smooth'})});window.addEventListener('popstate',()=>refreshSessions().catch(showThreadError));
+function pollProgress(){
+  if(!document.hidden&&state.session&&(!['complete','failed'].includes(phaseOf(state.session))||gapsPending(state.session)))
+    loadSession(state.session.id,true).catch(()=>{});
+}
+document.addEventListener('visibilitychange',pollProgress);
+setInterval(pollProgress,2500);
+refreshSessions().then(()=>{const suggested=new URLSearchParams(location.search).get('q');if(suggested&&!selectedId()){$('questionInput').value=suggested;$('questionInput').focus()}}).catch(showThreadError);
 
 /* A question sent from the landing page arrives as ?question=…&mode=…: fill the composer, leave sending to the user */
 {const p=new URLSearchParams(location.search),q=p.get('question'),m=p.get('mode');if(q&&!p.get('session')){$('questionInput').value=q;if(m&&[...$('modeSelect').options].some(o=>o.value===m))$('modeSelect').value=m;history.replaceState({},'',PAGE);$('questionInput').focus()}}

@@ -15,6 +15,12 @@
     el.textContent = names.length > 3 ? `${names[0]}, ${names[1]}, and ${names.length - 2} more` : names.join(', ');
   }
 
+  const searchIndex=new WeakMap();
+  function indexedText(row){
+    if(!searchIndex.has(row))searchIndex.set(row,(row.textContent+' '+row.dataset.authors).toLowerCase());
+    return searchIndex.get(row);
+  }
+  let sortedBy;
   const year = r => parseInt(r.dataset.year, 10) || 0;
   const sorters = {
     rank: (a, b) => a.dataset.rank - b.dataset.rank,
@@ -29,12 +35,21 @@
     if (state.fresh && r.dataset.saved === 'true') return false;
     if (state.from && year(r) < state.from) return false;
     if (state.to && year(r) > state.to) return false;
-    return !state.find || r.textContent.toLowerCase().includes(state.find);
+    return !state.find || indexedText(r).includes(state.find);
   }
 
   function apply() {
-    rows.sort(sorters[state.sort]).forEach(r => { r.hidden = !visible(r); body.appendChild(r); });
-    const shown = rows.filter(r => !r.hidden).length;
+    if(sortedBy!==state.sort){
+      sortedBy=state.sort;
+      rows.sort(sorters[state.sort]);
+      body.replaceChildren(...rows);
+    }
+    let shown=0;
+    for(const row of rows){
+      const match=visible(row);
+      if(row.hidden===match)row.hidden=!match;
+      if(match)shown++;
+    }
     $('sr-count').textContent = `(${shown})`;
     $('sr-none').hidden = shown > 0;
     const active = [state.oa, state.abs, state.fresh, state.from, state.to].filter(Boolean).length;
@@ -104,7 +119,7 @@
       for (const r of targets) {
         r.querySelector('.sr-pick').checked = false;
         if (r.dataset.saved !== 'true') {
-          r.dataset.saved = 'true';
+          r.dataset.saved = 'true';searchIndex.delete(r);
           const chip = Shell.el('span', 'sr-chip saved'); chip.append(Shell.icon('check'), 'In library'); r.querySelector('.c-source .sr-chips').append(chip);
         }
       }
@@ -114,7 +129,7 @@
     button.innerHTML = label;
     button.disabled = false;
     if (button.id === 'd-save' && current) showSaved(current.dataset.saved === 'true');
-    syncSelection();
+    apply();
   }
   $('sr-save').addEventListener('click', () => save(picks(), $('sr-save')));
 

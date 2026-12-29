@@ -333,9 +333,7 @@ window.LabExplorer=(()=>{
       if(!id){scan=null;paint();return}
       select.disabled=true;
       try{
-        const response=await fetch('/api/agent/sessions/'+encodeURIComponent(id));
-        if(!response.ok)throw Error();
-        const data=await response.json();
+        const data=await Shell.reportRead('/api/agent/sessions/'+encodeURIComponent(id));
         if(c!==current||!select.isConnected)return;
         const seen=new Set(),sets=topics.map(()=>[]);
         for(const paper of data.sources||[]){
@@ -389,8 +387,7 @@ window.LabExplorer=(()=>{
     const url=new URLSearchParams({q});if(c.project.revision){url.set('project',c.project.id);url.set('stage',c.stage)}
     link(host,'Review literature in Research agent ↗','/app/agent?'+url);
     const settled=await Promise.allSettled(ids.map(async id=>{
-      const response=await fetch('/api/agent/sessions/'+encodeURIComponent(id));
-      if(!response.ok)throw Error();return response.json();
+      return Shell.reportRead('/api/agent/sessions/'+encodeURIComponent(id));
     }));
     if(current!==c||context!==token||demo)return;
     const seen=new Set(),matches=[];results.replaceChildren();

@@ -234,6 +234,14 @@ async function openTarget(next,record=null,file=null){
   }
   const source=file?'local':id?'pdb':'af';
   try{
+    viewer||=StructureViewer.create($('runModel'),{rotate:false,browserOnly:true,onResidue:atom=>{
+      if(!drawn)return;
+      const c=String(atom.chain).trim();
+      if(!model.chains.has(c))return;
+      if(c!==active.chain)chainChanged(c);
+      pick(rows.findIndex(r=>r.resi===String(atom.resi)));
+    }});
+    viewer.prepare();
     let text=file?.text;
     if(!file){
       const response=await fetch('/api/structures/file/'+source+'/'+(id||accession)+'.pdb',{signal:AbortSignal.timeout(24000)});
@@ -254,13 +262,7 @@ async function openTarget(next,record=null,file=null){
       chainChanged(model.chains.has(active.chain)?active.chain:preferred);
     }
     viewerMessage('Drawing structure\u2026');
-    viewer||=StructureViewer.create($('runModel'),{rotate:false,browserOnly:true,onResidue:atom=>{
-      if(!drawn)return;
-      const c=String(atom.chain).trim();
-      if(!model.chains.has(c))return;
-      if(c!==active.chain)chainChanged(c);
-      pick(rows.findIndex(r=>r.resi===String(atom.resi)));
-    }});
+
     await viewer.load({text,id:file?'FILE':id||accession,source,kind:source==='af'?'predicted':'experimental',colour:'secondary structure'});
     if(mine!==token)return;
     drawn=true;$('runModel').style.visibility='visible';viewerMessage('');
@@ -299,7 +301,17 @@ async function loadRuns(initial=false){
     const wanted=initial&&RunReview.resolve(ids,ref.runId);
     if(wanted)ids.splice(0,0,...ids.splice(ids.indexOf(wanted),1));
     const list=[];
-    for(let i=0;i<ids.length;i+=4){
+    // Resolve a deep link immediately, then let the rest populate comparison menus.
+    if(wanted){
+      const saved=await call('/api/v1/design/'+wanted).catch(()=>null);
+      if(ticket!==loadSerial)return;
+      if(saved?.run_id===wanted&&pdb(saved.protein?.pdb_id)){
+        list.push(saved);
+        if(started===token&&RunReview.matches(saved,ref)&&(!query.has('pdb')||ref.pdb)&&(!query.has('chain')||ref.chain))selectReport(saved);
+      }
+    }
+    for(let i=wanted?1:0;i<ids.length;i+=4){
+      $('benchmarkService').textContent='Reading saved reports · '+i+' of '+ids.length;
       const batch=ids.slice(i,i+4);
       const result=await Promise.all(batch.map(id=>call('/api/v1/design/'+id).catch(()=>null)));
       if(ticket!==loadSerial)return;
@@ -308,6 +320,7 @@ async function loadRuns(initial=false){
       });
     }
     if(ticket!==loadSerial)return;
+    $('benchmarkService').textContent='Benchmark service connected · '+list.length+' saved reports';
     records=list.sort((a,b)=>String(b.generated_at||'').localeCompare(String(a.generated_at||'')));
     offline=false;reading=false;runMenus();
     if(initial&&query.has('runId')&&started===token){

@@ -196,6 +196,7 @@ const LabViz=(()=>{
     paint();
     if(!id)return;
     if(!local&&!(source==='pdb'?pdb(id):acc(id))){info.textContent='Check the structure identifier.';return}
+    viewer.prepare();
     const file='/api/structures/file/'+source+'/'+encodeURIComponent(id)+'.pdb';
     if(source==='af')loadMetadata();
     try{
@@ -663,7 +664,7 @@ const LabViz=(()=>{
         if(!group.open||gallery.childNodes.length)return;
         gallery.textContent='Reading saved media...';
         try{
-          const report=await read('/api/agent/sessions/'+encodeURIComponent(id));
+          const report=await Shell.reportRead('/api/agent/sessions/'+encodeURIComponent(id));
           gallery.replaceChildren();
           for(const artifact of report.visuals||[]){
             const item=add(gallery,'p',artifact.kind+' / '+(artifact.finding||'Saved visual')+' ');

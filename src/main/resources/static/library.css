@@ -20,7 +20,11 @@
 .library-toolbar h2{font-size:16px;font-weight:600;margin:0 0 4px}
 .library-toolbar p{margin:0;color:var(--muted);font-size:13px}
 .toolbar-buttons,.bulk-bar{display:flex;align-items:center;gap:8px}
-.toolbar-buttons input{width:232px}
+.toolbar-buttons input{width:clamp(150px,16vw,232px)}
+.library-toolbar,.toolbar-buttons{flex-wrap:wrap}
+#paperPages:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#paperRange{margin-right:auto;font-variant-numeric:tabular-nums}
+#paperPages button:disabled{opacity:.45;cursor:default}
 .bulk-bar{padding:8px 20px;border-block:1px solid var(--line);flex-wrap:wrap}
 .bulk-bar strong{font-size:13px;font-weight:500;margin-right:8px}
 .bulk-bar button{height:32px;padding:0 12px;border:1px solid var(--line);border-radius:var(--r-control);background:var(--bg);font-size:13px}
@@ -30,7 +34,7 @@
 .progress{margin:4px 20px 12px;padding:12px;background:var(--accent-soft);border-radius:var(--r-control);font-size:13px;color:var(--accent)}
 
 /* Papers table: fixed columns */
-.table-wrap{overflow:auto;flex:1}
+.table-wrap{overflow:auto;flex:1;padding-bottom:70px}
 .table-wrap table{table-layout:fixed;min-width:680px;font-size:13px}
 .table-wrap th{position:sticky;top:0;border-block:1px solid var(--line);padding:10px 8px}
 .table-wrap td{padding:10px 8px;vertical-align:middle}
