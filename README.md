@@ -728,6 +728,10 @@ curl -F "question=Does federated learning preserve accuracy on medical data?" -F
 
 `/library/add`, `/library/remove`, `/app/add-papers` (also `/ingest`, `/imports`), `/save`, `/reports/create`, `/reviews/create`, `/reviews/screen`, `/routines/create`, `/routines/toggle`, `/routines/run`, `/agent/ask`, `/agent/remove`, `/admin/members/add`, `/admin/members/remove`, `/imports/retry`, `/imports/publishers`, `/imports/extract`, `/imports/reparse`, `/imports/resolve`
 
+### Public showcase on Render
+
+The repository root Dockerfile uses the Render-provided `PORT` and binds to `0.0.0.0` when `RENDER_EXTERNAL_URL` is set. Use a Docker Web Service from `main` with the repository root as its build context, the root `Dockerfile`, and the default Docker command. Use `/` for the health check. The public service presents marketing pages and bundled assets. Run the interactive research workspace locally with Compose for the live demo.
+
 ## Build and test
 
 Point `JAVA_HOME` at a JDK 17 first. Without it the Maven wrapper may pick up another JDK, and `tools/run_regressions.py` cannot find `java` at all on macOS, where `/usr/bin/java` is only a stub:
