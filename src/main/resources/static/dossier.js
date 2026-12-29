@@ -31,24 +31,43 @@ function margin(o,claims){
   }else aside.append(el('h3',null,'Cue-word excerpt'),el('p',null,'No model interpretation. Check the passage in context.'));
   row.append(paper,aside);return row;
 }
-function review(li,r){
+function review(li,e){
+  const r=e.report;
   li.classList.add('dos-review');
   li.append(el('p','dos-warning','Reviewer 2 is a draft for researcher review, not a finding. A verified quote proves the text exists. Its interpretation may still be wrong.'));
   if(!r)return;
   const banner=el('div','dos-banner');
   banner.append(count(r.objections.length,'objection')+', ',el('strong',null,r.dropped_count+' dropped for failing the quote check'),', '+count(r.papers_screened,'paper')+' searched');
   li.append(banner);
+  if(r.subclaims.length&&e.status==='done'){
+    const claims=el('div','dos-claims');
+    claims.append(el('h3',null,'What the review covered'));
+    r.subclaims.forEach((claim,i)=>{
+      const findings=r.objections.filter(o=>o.objection&&Number(o.subclaim_id)===i+1);
+      const line=el('p');
+      line.append(el('strong',null,claim),' ');
+      if(findings.length){
+        const top=findings[0],a=el('a',null,'See passage');
+        a.href='#dos-passage-'+r.objections.indexOf(top);
+        line.append(top.objection,' ',a);
+      }else line.append(el('span','hint','No verified objection reported for this claim.'));
+      claims.append(line);
+    });
+    li.append(claims);
+  }
   for(const s of r.coverage_notes)li.append(el('p','hint',s));
   const details=el('details');
   details.append(el('summary',null,'Review stages & search log · '+count(r.papers_used,'paper')+' used'));
   for(const [name,result] of Object.entries(r.stages)){
     const line=el('p');line.append(el('b',null,name+' · '),result);details.append(line);
   }
-  for(const claim of r.subclaims)details.append(el('p',null,claim));
+  if(e.status!=='done')for(const claim of r.subclaims)details.append(el('p',null,claim));
   const queries=el('ul');
   for(const q of r.queries_run)queries.append(el('li',null,q));
   details.append(queries);li.append(details);
-  for(const o of r.objections)li.append(margin(o,r.subclaims));
+  r.objections.forEach((o,i)=>{
+    const row=margin(o,r.subclaims);row.id='dos-passage-'+i;row.tabIndex=-1;li.append(row);
+  });
 }
 
 function source(s){
@@ -66,7 +85,7 @@ function step(e){
   if(e.source)li.append(source(e.source));
   for(const s of e.more||[])li.append(source(s));
   for(const q of e.quotes||[])li.append(el('blockquote','dos-quote',q));
-  if(e.step==='reviewer2')review(li,e.report);
+  if(e.step==='reviewer2')review(li,e);
   return li;
 }
 async function show(id){
@@ -115,7 +134,7 @@ async function listAll(){
 }
 function options(){
   $('reviewOptions').hidden=!$('reviewer2').checked;
-  $('estimate').textContent='Reviewer 2 · up to '+($('deep').checked?8:5)+' model calls';
+  $('estimate').textContent='Reviewer 2 · up to '+($('deep').checked?8:5)+' model calls before retries';
 }
 $('reviewer2').onchange=$('deep').onchange=options;
 const items=id=>$(id).value.split(',').map(s=>s.trim()).filter(Boolean);
