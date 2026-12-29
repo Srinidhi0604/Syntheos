@@ -1,5 +1,9 @@
 # Syntheos
 
+[![Syntheos demo: click to watch the full video with sound](docs/demo/syntheos-demo.webp)](docs/demo/syntheos-demo.mp4)
+
+**[▶ Watch the demo (1 min 20 s, with sound)](docs/demo/syntheos-demo.mp4)** · <sub>Music: "Inspired" by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)</sub>
+
 A self-hosted literature review workspace. It searches scholarly sources, keeps a local library, extracts evidence from papers, records screening decisions and writes DOI-cited research answers.
 
 Run **docker compose up -d --build --wait** for a new local workspace. For an existing Windows checkout use **./tools/start-platform.ps1** to keep your saved projects and sessions. See [Platform setup and migration](docs/platform.md) and [Protein Lab](docs/protein-intelligence.md).
