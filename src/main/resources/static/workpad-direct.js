@@ -381,7 +381,7 @@ function local(text){
   if(/^(3d hero|hero|split|2d studio|studio)$/.test(s))return ['layout',s.split(' ').at(-1)];
 }
 
-async function plan(instruction,c,signal){
+async function plan(instruction,c,signal,rejected){
   if(!/^(claim|target|evidence|type|ask|find|search)\b/i.test(instruction)){
     instruction=instruction.replace(/\bball[ -]and[ -]sticks?\b/gi,'sticks')
       .replace(/(\d)\s+and\s+(?:residue )?(?=\d)/gi,'$1, ')
@@ -416,14 +416,18 @@ async function plan(instruction,c,signal){
   else delete allowed.fill;
   allowed.choose=[...choices().keys()].slice(0,60).join('|');
   allowed.panel=[...panels().keys()].join("|");
-  const res=await fetch('/api/workpad/directives',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(25000)]),
-    body:JSON.stringify({instruction,structure:metadata(c),allowed})});
+  const slow=setTimeout(()=>tell('Still planning, trying the backup… Esc to cancel'),5000);
+  let res,data;
+  try{
+  res=await fetch('/api/workpad/directives',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.any([signal,AbortSignal.timeout(25000)]),
+    body:JSON.stringify({instruction,structure:metadata(c),allowed,rejected})});
   if(res.status===401)fail('Sign in for AI planning. Say “show numbers” for local actions.');
-  const data=await res.json();
+  data=await res.json();
+  }finally{clearTimeout(slow)}
   if(!res.ok)fail(data.error||'Planner unavailable.');
   const more=data.actions?.at(-1);
   if(more?.type==='continue'){
-    if(data.actions.at(-2)?.type!=='open'||!more.value.trim()||more.value.length>=instruction.length||!instruction.toLowerCase().includes(more.value.toLowerCase()))fail('Could not verify the remaining instruction.');
+    if(data.actions.at(-2)?.type!=='open'||!more.value.trim()||more.value.length>=instruction.length||!instruction.toLowerCase().includes(more.value.toLowerCase()))throw Object.assign(Error('Could not verify the remaining instruction.'),{provider:data.provider});
     continuation=more.value;data.actions.pop();
   }
   return data;
@@ -449,6 +453,23 @@ undo.onclick=async()=>{
   catch(e){tell(e.message)}
   finally{controller=null;busy(false)}
 };
+// Checks every action before any of them runs.
+function prepare(actions,explanation,instruction,c){
+  if(!Array.isArray(actions)||!actions.length||actions.length>10)fail(explanation||'Use 1–10 actions.');
+  if(actions.some(a=>a.type==='open'&&a.value.split(/\s+/).slice(1).some(id=>!instruction.toUpperCase().replace(/\s/g,'').includes(id.toUpperCase())&&![c.source.pdb,c.source.acc].includes(id))))fail('Provide the structure ID explicitly.');
+  return actions.map((action,i)=>{
+    if(!action||Object.keys(action).length!==2||typeof action.type!=='string')fail('Invalid action.');
+    const {type,value}=action;
+    if(!Object.hasOwn(registry,type)||typeof value!=='string')fail('Unknown action.');
+    if(['style','color','zoom','highlight','focus','spin','opacity','reset'].includes(type)&&!c.mol)fail('Load a structure in Molstar first.');
+    if(type==='projection'&&!c.model)fail('Import a structure first.');
+    if(type==='open'&&i!==actions.length-1)fail('Put navigation last.');
+    if(type==='fill'&&!instruction.includes(value.slice(value.indexOf('=')+1)))fail('Supply the exact field text.');
+    if(['claim','target','evidence'].includes(type)&&!instruction.includes(value))fail('Supply the exact field text.');
+    if(c.isShared&&['claim','target','evidence','projection'].includes(type))fail('Use the shared board controls for published changes.');
+    return registry[type].prepare(value,c);
+  });
+}
 async function run(instruction){
   if(controller){stop();return}
   if(!instruction)return;
@@ -473,27 +494,27 @@ async function run(instruction){
   }
   try{
     signal.throwIfAborted();
-    const {actions,explanation}=await plan(instruction,c,signal);
-    check();
-    if(Array.isArray(actions)&&!actions.length&&explanation){tell(explanation);field.value='';return}
-    if(!Array.isArray(actions)||!actions.length||actions.length>10)fail(explanation||'Use 1–10 actions.');
-    if(actions.some(a=>a.type==='open'&&a.value.split(/\s+/).slice(1).some(id=>!instruction.toUpperCase().replace(/\s/g,'').includes(id.toUpperCase())&&![c.source.pdb,c.source.acc].includes(id))))fail('Provide the structure ID explicitly.');
-    const steps=actions.map((action,i)=>{
-      if(!action||Object.keys(action).length!==2||typeof action.type!=='string')fail('Invalid action.');
-      const {type,value}=action;
-      if(!Object.hasOwn(registry,type)||typeof value!=='string')fail('Unknown action.');
-      if(['style','color','zoom','highlight','focus','spin','opacity','reset'].includes(type)&&!c.mol)fail('Load a structure in Molstar first.');
-      if(type==='projection'&&!c.model)fail('Import a structure first.');
-      if(type==='open'&&i!==actions.length-1)fail('Put navigation last.');
-      if(type==='fill'&&!instruction.includes(value.slice(value.indexOf('=')+1)))fail('Supply the exact field text.');
-      if(['claim','target','evidence'].includes(type)&&!instruction.includes(value))fail('Supply the exact field text.');
-      if(c.isShared&&['claim','target','evidence','projection'].includes(type))fail('Use the shared board controls for published changes.');
-      return registry[type].prepare(value,c);
-    });
+    let actions,explanation,provider,steps,rejected;
+    // A plan this page cannot run has changed nothing yet, so the other provider gets one try.
+    while(!steps){
+      provider=null;
+      try{
+        ({actions,explanation,provider}=await plan(instruction,c,signal,rejected));
+        check();
+        if(Array.isArray(actions)&&!actions.length&&explanation){tell(explanation+(provider?' · via '+provider:''));field.value='';return}
+        steps=prepare(actions,explanation,instruction,c);
+      }catch(e){
+        provider??=e.provider;
+        if(rejected||!provider||signal.aborted)throw e;
+        check();
+        rejected=provider;continuation=null;
+      }
+    }
+    const via=provider?' · via '+provider:'';
     const camera=c.mol?await c.mol.capture():null;
     check();
     snap={...c,camera,fields:[...new Set([...fields(),...[...choices().values()].map(x=>x.select)])].filter(el=>actions.some(a=>['fill','choose'].includes(a.type)&&a.value.startsWith(el.id+'='))).map(el=>[el.id,el.value]),view:layout?.dataset.view,projection:$('projectionMode')?.value};
-    const summary=actions.map(a=>a.type+' '+a.value.slice(0,42)).join(' · ');
+    const summary=actions.map(a=>a.type+' '+a.value.slice(0,42)).join(' · ')+via;
     for(const [i,step] of steps.entries()){
       check();
       tell((i+1)+' / '+steps.length+' · '+actions[i].type+' '+actions[i].value.slice(0,60));
