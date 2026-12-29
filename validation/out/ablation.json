@@ -1,87 +1,127 @@
 {
  "features": [
   {
-   "change": -0.087299,
+   "change": -0.063426,
    "feature": "delta_vol_A3",
-   "hi": -0.000915,
-   "lo": -0.155722,
-   "resolved": true,
-   "rho_without": 0.244478
+   "hi": 0.013302,
+   "lo": -0.139097,
+   "resolved": false,
+   "rho_without": 0.225928
   },
   {
-   "change": -0.062471,
-   "feature": "esm_llr",
-   "hi": -0.004079,
-   "lo": -0.154908,
-   "resolved": true,
-   "rho_without": 0.269307
-  },
-  {
-   "change": -0.021554,
+   "change": -0.036475,
    "feature": "solubility_score",
-   "hi": 0.007783,
-   "lo": -0.061712,
-   "resolved": false,
-   "rho_without": 0.310224
+   "hi": -0.004627,
+   "lo": -0.067177,
+   "resolved": true,
+   "rho_without": 0.252879
   },
   {
-   "change": -0.002629,
-   "feature": "blosum62_score",
-   "hi": 0.024737,
-   "lo": -0.029047,
+   "change": -0.0193,
+   "feature": "esm_llr",
+   "hi": 0.026633,
+   "lo": -0.10427,
    "resolved": false,
-   "rho_without": 0.329149
+   "rho_without": 0.270054
   },
   {
-   "change": 0.003333,
-   "feature": "predicted_dTm_C",
-   "hi": 0.009888,
-   "lo": -0.001171,
-   "resolved": false,
-   "rho_without": 0.33511
-  },
-  {
-   "change": 0.004215,
+   "change": -0.003476,
    "feature": "ddG_kcal_mol",
-   "hi": 0.025276,
-   "lo": -0.009316,
+   "hi": 0.013243,
+   "lo": -0.015232,
    "resolved": false,
-   "rho_without": 0.335992
+   "rho_without": 0.285878
   },
   {
-   "change": 0.0051,
-   "feature": "ss_compatible",
-   "hi": 0.010225,
-   "lo": -0.000169,
+   "change": -0.002678,
+   "feature": "blosum62_score",
+   "hi": 0.020539,
+   "lo": -0.023017,
    "resolved": false,
-   "rho_without": 0.336878
+   "rho_without": 0.286676
   },
   {
-   "change": 0.005273,
-   "feature": "salt_bridge_delta",
-   "hi": 0.018141,
-   "lo": -0.00737,
+   "change": -0.001516,
+   "feature": "cons_neff",
+   "hi": 0.023917,
+   "lo": -0.02483,
    "resolved": false,
-   "rho_without": 0.33705
+   "rho_without": 0.287838
   },
   {
-   "change": 0.00598,
+   "change": 0.0,
+   "feature": "cons_lo_wt",
+   "hi": 0.0,
+   "lo": 0.0,
+   "resolved": false,
+   "rho_without": 0.289354
+  },
+  {
+   "change": 0.0,
+   "feature": "cons_lo_mut",
+   "hi": 0.0,
+   "lo": 0.0,
+   "resolved": false,
+   "rho_without": 0.289354
+  },
+  {
+   "change": 0.0,
+   "feature": "cons_dlo",
+   "hi": 0.0,
+   "lo": 0.0,
+   "resolved": false,
+   "rho_without": 0.289354
+  },
+  {
+   "change": 0.000297,
    "feature": "rsa",
-   "hi": 0.044135,
-   "lo": -0.022086,
+   "hi": 0.041458,
+   "lo": -0.032105,
    "resolved": false,
-   "rho_without": 0.337757
+   "rho_without": 0.289651
   },
   {
-   "change": 0.019779,
-   "feature": "neighbor_count",
-   "hi": 0.039752,
-   "lo": -0.004102,
+   "change": 0.003032,
+   "feature": "predicted_dTm_C",
+   "hi": 0.00933,
+   "lo": -0.000704,
    "resolved": false,
-   "rho_without": 0.351557
+   "rho_without": 0.292386
+  },
+  {
+   "change": 0.003266,
+   "feature": "ss_compatible",
+   "hi": 0.008715,
+   "lo": -0.000988,
+   "resolved": false,
+   "rho_without": 0.29262
+  },
+  {
+   "change": 0.004703,
+   "feature": "salt_bridge_delta",
+   "hi": 0.019796,
+   "lo": -0.008777,
+   "resolved": false,
+   "rho_without": 0.294057
+  },
+  {
+   "change": 0.02148,
+   "feature": "neighbor_count",
+   "hi": 0.040016,
+   "lo": 0.003524,
+   "resolved": true,
+   "rho_without": 0.310834
+  },
+  {
+   "change": 0.035808,
+   "feature": "cons_entropy",
+   "hi": 0.092054,
+   "lo": -0.021343,
+   "resolved": false,
+   "rho_without": 0.325162
   }
  ],
- "full": 0.331778,
+ "full": 0.289354,
  "n": 669,
- "note": "This measures what the current ten features add to each other on S669; not evidence about features not in the model. Resolved means the interval on the change excludes zero."
+ "note": "This measures what the fifteen features add to each other on S669; the conservation columns are the last five. Resolved means the interval on the change excludes zero."
 }

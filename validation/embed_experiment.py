@@ -61,7 +61,7 @@ def extend(base_rows, seq_of, index_of):
         wt, mu = AA.index(r["_wt"]), AA.index(r["_mut"])
         oh = np.zeros(40, np.float32)
         oh[wt], oh[20 + mu] = 1, 1
-        X.append(np.concatenate([emb[i], lp[i] - lp[i, wt], oh, feature_row(r)]))
+        X.append(np.concatenate([emb[i], lp[i] - lp[i, wt], oh, feature_row(r, conservation=False)]))
         keep.append(True)
     return np.array(X, np.float32), np.array(keep)
 
@@ -76,7 +76,7 @@ def pdb_index(path):
 
 
 # --- S669 test set
-test = load(os.path.join(data, "s669", "scored.jsonl"), seqs_json)
+test = load(os.path.join(data, "s669", "scored.jsonl"), seqs_json, conservation=False)
 sj = json.load(open(seqs_json))["proteins"]
 pos_of = {v["variant"]: v["pos"] - 1 for p in sj.values() for v in p["variants"]}
 for r in test["rows"]:

@@ -7,17 +7,27 @@ AGNES_ENDPOINT = os.environ.get("AGNES_ENDPOINT_URL", "https://apihub.agnes-ai.c
 PRIMARY_MODEL = os.environ.get("AGNES_JUDGE_MODEL", "agnes-2.5-pro")
 FALLBACK_MODEL = os.environ.get("AGNES_JUDGE_FALLBACK_MODEL", "agnes-3.0-flash")
 
-JUDGE_PROMPT = """You are Agnes AI, the multi-criteria biophysical judge for the Syntheos protein design workbench.
+JUDGE_PROMPT = """You are Agnes AI, the biophysical judge for the Syntheos protein design workbench.
 Task: rank_and_critique_stability
 Target protein: {protein_id}
 Engineering goal: {engineering_goal}
 
-Scorecard of every mutation that already passed the 3D geometry gate (active-site clearance, steric clash, disulfide protection):
-{candidates_json}
+Every mutation below already passed the 3D geometry gate (active-site clearance, steric clash, disulfide protection).
+Each candidate carries only measured inputs, none of them a predicted stability value:
+- rsa: relative solvent accessibility of the site, 0 buried to 1 exposed.
+- neighbor_count: residues in contact with the site; high means a packed core position.
+- delta_vol_A3: side-chain volume change, mutant minus wild type, in cubic angstroms.
+- secondary_structure: DSSP-style class at the site.
+- esm_llr: ESM-2 log-likelihood ratio, mutant versus wild type; negative means the language model finds the mutant less likely.
+- conservation (only when present): entropy and log-odds of wild type and mutant in homologs, and the effective number of aligned sequences.
+- active_site_clearance_A: distance to the catalytic site, when one was given.
 
-Judge the multi-objective trade-offs directly against the engineering goal: thermodynamic folding free energy (ddG_kcal_mol, negative is stabilizing),
-thermal stability (predicted_dTm_C), salt-bridge network integrity (salt_bridge_delta), surface solubility (solubility_score, 0-100),
-evolutionary tolerance (blosum62_score), secondary-structure compatibility, and active-site clearance (active_site_clearance_A).
+No composite score or predicted ddG is supplied, because none has been shown to rank variants. Reason from the measured inputs
+and the engineering goal. Where the inputs disagree or are weak, say so and use a low composite_confidence; do not invent
+numbers that were not given.
+
+Candidates:
+{candidates_json}
 
 Return ONLY a JSON object with this exact schema:
 {{
@@ -27,7 +37,7 @@ Return ONLY a JSON object with this exact schema:
       "mutation": "GLU7->ASP",
       "tier": "GOLD_CANDIDATE",
       "composite_confidence": 92,
-      "biophysical_summary": "One or two sentences of biophysical justification.",
+      "biophysical_summary": "One or two sentences of biophysical justification that cite the measured inputs.",
       "tradeoff_note": "One sentence on the trade-off versus the runner-up candidates."
     }}
   ],
@@ -38,8 +48,23 @@ Rules:
 - Rank every candidate exactly once, best first, with contiguous ranks starting at 1.
 - tier must be one of GOLD_CANDIDATE, SILVER_CANDIDATE, BRIDGE_CANDIDATE, REJECT.
 - composite_confidence is an integer from 0 to 100.
-- Prefer candidates with ddG_kcal_mol <= 0, high solubility_score, and wide active-site clearance.
 """
+
+# The measured inputs the judge sees. Everything else on a scorecard (the hand-weighted composite and its parts) is left out.
+MEASURED_DIAGNOSTICS = ("rsa", "neighbor_count", "delta_vol_A3", "secondary_structure")
+
+
+def measured_inputs(card):
+    """The measured features of one scorecard, with absent values left out rather than filled."""
+    d, m = card.get("diagnostics") or {}, card.get("metrics") or {}
+    out = {k: d[k] for k in MEASURED_DIAGNOSTICS if d.get(k) is not None}
+    if m.get("esm_llr") is not None:
+        out["esm_llr"] = m["esm_llr"]
+    if m.get("active_site_clearance_A") is not None:
+        out["active_site_clearance_A"] = m["active_site_clearance_A"]
+    if card.get("conservation"):
+        out["conservation"] = card["conservation"]
+    return out
 
 
 def build_judge_payload(protein_id, engineering_goal, candidates):
@@ -48,7 +73,7 @@ def build_judge_payload(protein_id, engineering_goal, candidates):
         "protein_id": protein_id,
         "engineering_goal": engineering_goal,
         "candidates": [
-            {"mutation": c["mutation"], "metrics": c["metrics"]} for c in candidates
+            {"mutation": c["mutation"], "measured": measured_inputs(c)} for c in candidates
         ],
     }
 

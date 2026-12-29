@@ -36,6 +36,38 @@ python validation/combine.py validation/scored.json validation/esm.json
 python validation/nonlinear.py validation/scored.json validation/esm.json
 ```
 
+## Conservation features and the Agnes measurement
+
+Evolutionary conservation at the mutated site is the input every published tool above Syntheos uses and the model had
+not tried. It comes from a local [MMseqs2](https://github.com/soedinglab/MMseqs2) search against UniRef50.
+
+```bash
+brew install mmseqs2                     # or conda install -c conda-forge -c bioconda mmseqs2
+mkdir -p validation/data/uniref50 && cd validation/data/uniref50
+mmseqs databases UniRef50 db tmp         # about 9 GB download, 60-80 GB on disk while it builds; git-ignored
+cd ../../.. && python validation/conservation.py build validation/data --threads 8
+```
+
+`conservation.py` writes one cache file per protein under `validation/data/conservation/` (S669 chains from
+`baseline/seqs.json`, Tsuboyama chains from the models' CA sequences), so a re-run only searches proteins it has not seen.
+Hits that are 95% identical or more to the query are dropped (UniProt holds the query itself, and it would only say
+"wild type"); a protein with no homologs gets the background and an effective sequence count of 0 rather than zeros that
+look like a measurement. `models.feature_row` appends the five columns after `esm_llr`; pass `conservation=False` for the
+ten features of the shipped model, which is what the other-tier scripts (`scale_fit.py`, `tier_report.py`,
+`embed_experiment.py`, `af_vs_crystal.py`) do because those tiers were not searched.
+
+`agnes_rank.py` asks Agnes (`/v1/systemone`, the endpoint `AgnesScreen.java` uses) to rank real variants from their
+features, in six runs (old scorecard inputs, measured inputs, measured + conservation, a feature-shuffled control, residue
+pair only, protein id + variant name only), on S669 and on a 600-variant Tsuboyama sample. Every response is cached in
+`validation/data/agnes_cache/`. It needs `AGNES_API_KEY` in the environment and stops, writing nothing, if the key is missing
+or quota runs out. S669 rows are marked possibly contaminated; the Tsuboyama sample is the test a claim rests on.
+`measure_all.py` never calls Agnes: `baselines.py` and `scoreboard.py` read the stored `out/agnes.json`.
+
+```bash
+set -a; source .env; set +a
+python validation/agnes_rank.py validation/data validation/data/baseline/seqs.json validation/out
+```
+
 ## Conventions that will bite you
 
 **Sign.** S669 reports ddG with **negative meaning destabilizing**. The engine's

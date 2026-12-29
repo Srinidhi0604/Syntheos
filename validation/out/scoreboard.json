@@ -151,6 +151,18 @@
    "role": "cold"
   },
   {
+   "auc": 0.658493,
+   "complete": true,
+   "hi": 0.552641,
+   "kind": "syntheos",
+   "lo": 0.199581,
+   "n": 669,
+   "name": "Syntheos geometry + ESM-2 + conservation, linear (trained off-S669)",
+   "note": "adds MMseqs2/UniRef50 conservation at the mutated site; fit on de-duplicated Tsuboyama",
+   "rho": 0.38917,
+   "role": "cold_cons"
+  },
+  {
    "auc": 0.672037,
    "complete": true,
    "hi": 0.482873,
@@ -235,6 +247,18 @@
    "role": ""
   },
   {
+   "auc": 0.627055,
+   "complete": true,
+   "hi": 0.480171,
+   "kind": "syntheos",
+   "lo": 0.116969,
+   "n": 669,
+   "name": "Syntheos geometry + ESM-2 + conservation, linear (cross-validated)",
+   "note": "adds MMseqs2/UniRef50 conservation at the mutated site; fit on S669 folds",
+   "rho": 0.327266,
+   "role": "cv_cons"
+  },
+  {
    "auc": 0.592553,
    "complete": true,
    "hi": 0.441366,
@@ -271,6 +295,19 @@
    "role": ""
   },
   {
+   "auc": 0.575361,
+   "complete": true,
+   "contaminated": true,
+   "hi": 0.411616,
+   "kind": "agnes",
+   "lo": 0.081618,
+   "n": 669,
+   "name": "Agnes, measured inputs + conservation",
+   "note": "S669 is a published benchmark: an LLM may have seen its ddG values, so this number may reflect recall. Not the number a claim rests on.",
+   "rho": 0.246995,
+   "role": "agnes_measured_cons"
+  },
+  {
    "auc": 0.624228,
    "complete": true,
    "hi": 0.368576,
@@ -283,6 +320,58 @@
    "role": "esm"
   },
   {
+   "auc": 0.558823,
+   "complete": true,
+   "contaminated": true,
+   "hi": 0.373737,
+   "kind": "agnes",
+   "lo": 0.030816,
+   "n": 669,
+   "name": "Agnes, measured inputs (geometry + ESM-2)",
+   "note": "S669 is a published benchmark: an LLM may have seen its ddG values, so this number may reflect recall. Not the number a claim rests on.",
+   "rho": 0.212178,
+   "role": "agnes_measured"
+  },
+  {
+   "auc": 0.557373,
+   "complete": true,
+   "contaminated": true,
+   "hi": 0.298496,
+   "kind": "agnes",
+   "lo": 0.049258,
+   "n": 669,
+   "name": "Agnes, protein id + variant name only (recall probe)",
+   "note": "S669 is a published benchmark: an LLM may have seen its ddG values, so this number may reflect recall. Not the number a claim rests on.",
+   "rho": 0.173527,
+   "role": "agnes_recall"
+  },
+  {
+   "auc": 0.540859,
+   "complete": true,
+   "contaminated": true,
+   "hi": 0.202462,
+   "kind": "agnes",
+   "lo": -0.01828,
+   "n": 669,
+   "name": "Agnes, residue pair only (control)",
+   "note": "S669 is a published benchmark: an LLM may have seen its ddG values, so this number may reflect recall. Not the number a claim rests on.",
+   "rho": 0.081627,
+   "role": "agnes_identity"
+  },
+  {
+   "auc": 0.515837,
+   "complete": true,
+   "contaminated": true,
+   "hi": 0.12638,
+   "kind": "agnes",
+   "lo": -0.031865,
+   "n": 669,
+   "name": "Agnes, measured + conservation, values shuffled (control)",
+   "note": "S669 is a published benchmark: an LLM may have seen its ddG values, so this number may reflect recall. Not the number a claim rests on.",
+   "rho": 0.049713,
+   "role": "agnes_shuffled"
+  },
+  {
    "auc": 0.48538,
    "complete": true,
    "hi": 0.146441,
@@ -293,6 +382,19 @@
    "note": "one of the composite's rules; returns 0 for most variants",
    "rho": 0.01232,
    "role": "proxy"
+  },
+  {
+   "auc": 0.481513,
+   "complete": true,
+   "contaminated": true,
+   "hi": 0.108559,
+   "kind": "agnes",
+   "lo": -0.090405,
+   "n": 669,
+   "name": "Agnes, old scorecard inputs",
+   "note": "S669 is a published benchmark: an LLM may have seen its ddG values, so this number may reflect recall. Not the number a claim rests on.",
+   "rho": 0.008894,
+   "role": "agnes_old"
   },
   {
    "auc": 0.439068,

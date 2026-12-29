@@ -20,13 +20,13 @@ from stats import auc, bootstrap_ci, spearman  # noqa: E402
 
 data, seqs_json, out = sys.argv[1:4]
 dd = json.load(open(os.path.join(data, "dedup.json")))
-test = load(os.path.join(data, "s669", "scored.jsonl"), seqs_json)
+test = load(os.path.join(data, "s669", "scored.jsonl"), seqs_json, conservation=False)
 maestro = np.array([r["baselines"]["MAESTRO"] for r in test["rows"]], float)
 
 
 def tier(name, flip):
     rows = [json.loads(l) for l in open(os.path.join(data, name, "scored.jsonl"))]
-    X = np.array([feature_row(r) for r in rows])
+    X = np.array([feature_row(r, conservation=False) for r in rows])
     y = np.array([r["experimental_ddg"] for r in rows], float) * (-1.0 if flip else 1.0)
     prot = np.array([r["variant"].split()[0] for r in rows])
     return X, y, prot

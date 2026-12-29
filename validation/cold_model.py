@@ -22,10 +22,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from folds import assign_folds  # noqa: E402
-from models import GEOM_NAMES, feature_row, fit_predict, load  # noqa: E402
+from models import FEATURE_NAMES, N_BASE, feature_row, fit_predict, load  # noqa: E402
 from stats import auc, bootstrap_ci, spearman  # noqa: E402
 
-FEATURES = GEOM_NAMES + ["esm_llr"]
+FEATURES = FEATURE_NAMES  # ten shipped features, then the five conservation columns
 N_BOOT = 1000
 SEED = 0
 
@@ -66,17 +66,25 @@ def main(data_dir, seqs_json, out_dir):
     X, y, group, rows = test["X"], test["y"], test["group"], test["rows"]
 
     Xtr, ytr, trained_on = train_set(data_dir)
-    cold = fit_predict(Xtr, ytr, X)
-    cv_raw, cv_z = cluster_cv(X, y, group)
+    # The published rows are the ten shipped features; the *_cons rows add the five conservation columns.
+    cold = fit_predict(Xtr[:, :N_BASE], ytr, X[:, :N_BASE])
+    cold_cons = fit_predict(Xtr, ytr, X)
+    cv_raw, cv_z = cluster_cv(X[:, :N_BASE], y, group)
+    cv_cons_raw, cv_cons_z = cluster_cv(X, y, group)
 
     rho, lo, hi, _ = bootstrap_ci(spearman, cold, y, groups=group, n_boot=N_BOOT, seed=SEED)
     cv_rho, cv_lo, cv_hi, _ = bootstrap_ci(spearman, cv_z, y, groups=group, n_boot=N_BOOT, seed=SEED)
+    rho_c, lo_c, hi_c, _ = bootstrap_ci(spearman, cold_cons, y, groups=group, n_boot=N_BOOT, seed=SEED)
+    cvc_rho, cvc_lo, cvc_hi, _ = bootstrap_ci(spearman, cv_cons_z, y, groups=group, n_boot=N_BOOT, seed=SEED)
     summary = {
         "trained_on": {"set": "Tsuboyama mega-scale, de-duplicated against S669", **trained_on},
         "tested_on": {"set": "S669", "variants": int(len(y)), "clusters": int(len(np.unique(group)))},
         "cold": {"rho": r6(rho), "lo": r6(lo), "hi": r6(hi), "auc": r6(auc(cold, y > 0))},
         "s669_cv": {"rho": r6(cv_rho), "lo": r6(cv_lo), "hi": r6(cv_hi), "auc": r6(auc(cv_z, y > 0)),
                     "note": "five folds, whole sequence clusters held out, fit on S669 only"},
+        "cold_cons": {"rho": r6(rho_c), "lo": r6(lo_c), "hi": r6(hi_c), "auc": r6(auc(cold_cons, y > 0)),
+                      "note": "same training set and model plus the five conservation columns"},
+        "s669_cv_cons": {"rho": r6(cvc_rho), "lo": r6(cvc_lo), "hi": r6(cvc_hi), "auc": r6(auc(cv_cons_z, y > 0))},
         "n_boot": N_BOOT, "seed": SEED, "features": FEATURES,
     }
 
@@ -86,6 +94,7 @@ def main(data_dir, seqs_json, out_dir):
             "variant": r["variant"], "protein": str(test["protein"][i]), "cluster": str(group[i]),
             "x": [r6(v) for v in X[i]], "y": r6(y[i]),
             "cold": r6(cold[i]), "cv_raw": r6(cv_raw[i]), "cv_z": r6(cv_z[i]),
+            "cold_cons": r6(cold_cons[i]), "cv_cons_raw": r6(cv_cons_raw[i]), "cv_cons_z": r6(cv_cons_z[i]),
             "composite": r6(r["syntheos_composite"]), "ddg_proxy": r6(r["syntheos_ddg_flipped"]),
             "baselines": {k: (None if v is None else r6(v)) for k, v in sorted(r["baselines"].items())},
         })
@@ -98,6 +107,10 @@ def main(data_dir, seqs_json, out_dir):
           f"({trained_on['removed_proteins']} of {trained_on['all_proteins']} removed as homologs of S669)")
     print(f"cold  (never saw S669):   rho {c['rho']:+.4f} [{c['lo']:+.3f}, {c['hi']:+.3f}]  AUC {c['auc']:.3f}")
     print(f"CV    (fit on S669 folds): rho {v['rho']:+.4f} [{v['lo']:+.3f}, {v['hi']:+.3f}]  AUC {v['auc']:.3f}")
+    c = summary["cold_cons"]
+    print(f"cold + conservation:      rho {c['rho']:+.4f} [{c['lo']:+.3f}, {c['hi']:+.3f}]  AUC {c['auc']:.3f}")
+    v = summary["s669_cv_cons"]
+    print(f"CV   + conservation:      rho {v['rho']:+.4f} [{v['lo']:+.3f}, {v['hi']:+.3f}]  AUC {v['auc']:.3f}")
 
 
 if __name__ == "__main__":

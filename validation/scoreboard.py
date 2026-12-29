@@ -22,7 +22,7 @@ END = "<!-- scoreboard:end -->"
 
 # Written by the measurement scripts. key -> file. Each is its own benchmark; none is ever pooled.
 SOURCES = {"scoreboard": "scoreboard.json", "paired": "paired.json", "cold": "cold.json", "calibration": "calibration.json",
-           "ablation": "ablation.json", "per_protein": "per_protein.json"}
+           "ablation": "ablation.json", "per_protein": "per_protein.json", "agnes": "agnes.json"}
 # Still parsed from RESULTS.md until their scripts write JSON. key -> (title, header-row prefix that finds the table).
 TABLES = {
     "ssym": ("Ssym antisymmetry, 342 pairs", "| Score | Signs oppose |"),
@@ -47,6 +47,8 @@ def sources():
     out = {}
     for key, name in SOURCES.items():
         path = OUT_DIR / name
+        if not path.is_file() and key == "agnes":
+            continue  # needs an API key to produce; the page treats it as absent
         if not path.is_file():
             raise SystemExit(f"{path} is missing: run python validation/measure_all.py")
         out[key] = json.loads(path.read_text(encoding="utf-8"))
@@ -106,7 +108,8 @@ def markdown(scoreboard):
     for r in scoreboard["rows"]:
         bold = "**" if r["kind"] == "syntheos" else ""
         n = str(r["n"]) if r["complete"] else f"{r['n']} (incomplete)"
-        out.append(f"| {bold}{r['name']}{bold} | {bold}{r['rho']:+.3f}{bold} | [{r['lo']:+.2f}, {r['hi']:+.2f}] "
+        name = r["name"] + (" (possibly contaminated)" if r.get("contaminated") else "")
+        out.append(f"| {bold}{name}{bold} | {bold}{r['rho']:+.3f}{bold} | [{r['lo']:+.2f}, {r['hi']:+.2f}] "
                    f"| {r['auc']:.3f} | {n} |")
     return "\n".join(out)
 

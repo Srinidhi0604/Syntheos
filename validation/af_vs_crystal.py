@@ -80,12 +80,12 @@ subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__f
                 os.path.join(out, "scorable.jsonl"), repo, sc], check=True)
 af = {json.loads(l)["variant"]: json.loads(l) for l in open(sc)}
 pl = {r["variant_id"]: r["extra"]["mean_plddt"] for r in recs}
-d = load(os.path.join(data, "s669", "scored.jsonl"), seqs_json)
+d = load(os.path.join(data, "s669", "scored.jsonl"), seqs_json, conservation=False)
 keep = np.array([r["variant"] in af for r in d["rows"]])
 rowsK = [r for r, k in zip(d["rows"], keep) if k]
 y, g = d["y"][keep], d["group"][keep]
 Xc = d["X"][keep]
-Xa = np.array([feature_row(af[r["variant"]]) for r in rowsK])
+Xa = np.array([feature_row(af[r["variant"]], conservation=False) for r in rowsK])
 plv = np.array([pl[r["variant"]] for r in rowsK])
 folds = assign_folds(g, 5)
 

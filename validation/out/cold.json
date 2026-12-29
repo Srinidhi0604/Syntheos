@@ -5,6 +5,13 @@
   "lo": 0.214201,
   "rho": 0.391368
  },
+ "cold_cons": {
+  "auc": 0.658493,
+  "hi": 0.555454,
+  "lo": 0.212429,
+  "note": "same training set and model plus the five conservation columns",
+  "rho": 0.38917
+ },
  "features": [
   "ddG_kcal_mol",
   "predicted_dTm_C",
@@ -15,7 +22,12 @@
   "rsa",
   "neighbor_count",
   "delta_vol_A3",
-  "esm_llr"
+  "esm_llr",
+  "cons_entropy",
+  "cons_lo_wt",
+  "cons_lo_mut",
+  "cons_dlo",
+  "cons_neff"
  ],
  "n_boot": 1000,
  "s669_cv": {
@@ -24,6 +36,12 @@
   "lo": 0.175883,
   "note": "five folds, whole sequence clusters held out, fit on S669 only",
   "rho": 0.352273
+ },
+ "s669_cv_cons": {
+  "auc": 0.627055,
+  "hi": 0.502274,
+  "lo": 0.151287,
+  "rho": 0.327266
  },
  "seed": 0,
  "tested_on": {

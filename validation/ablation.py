@@ -1,8 +1,8 @@
-"""What does each of the ten features contribute? Drop one, refit, re-score under the same cluster-grouped CV.
+"""What does each of the fifteen features (ten shipped + five conservation) contribute? Drop one, refit, re-score under the same cluster-grouped CV.
 
 Usage: python ablation.py <out_dir>      (reads s669_table.json, writes ablation.json)
 
-This measures what the CURRENT ten features add to each other on S669. It does not show whether a new feature would
+This measures what the fifteen features add to each other on S669. It does not show whether a new feature would
 help: that claim rests on the learning curve and embed_experiment.py, not on this. With 669 variants most single drops
 move rho by less than the interval on the change, and the table says so rather than ranking features by a noise-sized gap.
 """
@@ -42,10 +42,10 @@ def main(out_dir):
                                    "change": round(gap, 6), "lo": round(lo, 6), "hi": round(hi, 6),
                                    "resolved": bool(hi < 0 or lo > 0)})
     result["features"].sort(key=lambda r: r["change"])
-    result["note"] = ("This measures what the current ten features add to each other on S669; not evidence about features not in the model. "
+    result["note"] = ("This measures what the fifteen features add to each other on S669; the conservation columns are the last five. "
                       "Resolved means the interval on the change excludes zero.")
     json.dump(result, open(os.path.join(out_dir, "ablation.json"), "w"), indent=1, sort_keys=True)
-    print(f"all ten features: rho {result['full']:+.3f}")
+    print(f"all fifteen features: rho {result['full']:+.3f}")
     for r in result["features"]:
         print(f"  without {r['feature']:20s} {r['rho_without']:+.3f}  change {r['change']:+.3f} [{r['lo']:+.3f},{r['hi']:+.3f}] "
               f"{'resolved' if r['resolved'] else 'not resolved'}")

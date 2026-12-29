@@ -7,7 +7,7 @@ from pipeline import InputProcessor
 from test_stage_a import PDB
 
 
-def _run(tmp_path, monkeypatch, rounds_of_proposals, scorer=None, rounds=1):
+def _run(tmp_path, monkeypatch, rounds_of_proposals, scorer=None, rounds=1, use_judge=False):
     path = tmp_path / "1ABC.pdb"
     path.write_text(PDB, encoding="ascii")
     structure = PDBParser(QUIET=True).get_structure("fixture", str(path))
@@ -50,7 +50,7 @@ def _run(tmp_path, monkeypatch, rounds_of_proposals, scorer=None, rounds=1):
     monkeypatch.setattr(pipeline, "LocalPhysicsEngine", Physics)
     monkeypatch.setattr(pipeline, "StabilityBenchmarkEngine", Scorer)
     monkeypatch.setattr(pipeline, "LiveAgnesAIAgent", Agent)
-    return pipeline.run_design("1ABC", "A", "test", [], rounds=rounds, min_candidates=99, use_judge=False), seen_logs
+    return pipeline.run_design("1ABC", "A", "test", [], rounds=rounds, min_candidates=99, use_judge=use_judge), seen_logs
 
 
 def _proposal(n):
@@ -91,3 +91,18 @@ def test_a_candidate_that_fails_scoring_is_recorded_not_dropped(tmp_path, monkey
     failed = run["evaluated"][0]
     assert "KeyError" in failed["scoring_error"]
     assert any("could not be scored" in warning for warning in run["warnings"])
+
+
+def test_the_judge_is_handed_the_measured_features_of_every_scored_candidate(tmp_path, monkeypatch):
+    sent = []
+    monkeypatch.setattr(pipeline, "evaluate_with_agnes_reasoning",
+                        lambda pdb, goal, cards: sent.extend(cards) or {"status": "ok"})
+    card = {"mutation": "x", "composite_score_100": 50.0,
+            "metrics": {"ddG_kcal_mol": 0.0, "predicted_dTm_C": 0.0, "salt_bridge_delta": 0, "solubility_score": 50,
+                        "blosum62_score": 0, "secondary_structure_compatible": True, "esm_llr": -1.5},
+            "diagnostics": {"rsa": 0.2, "neighbor_count": 9, "delta_vol_A3": 31.0, "secondary_structure": "H",
+                            "conservative_swap": False, "caution_flag": False}}
+    _run(tmp_path, monkeypatch, [[_proposal(0)]], scorer=lambda *_: dict(card), use_judge=True)
+    from agnes_judge import build_judge_payload
+    measured = build_judge_payload("1ABC", "test", sent)["candidates"][0]["measured"]
+    assert measured == {"rsa": 0.2, "neighbor_count": 9, "delta_vol_A3": 31.0, "secondary_structure": "H", "esm_llr": -1.5}

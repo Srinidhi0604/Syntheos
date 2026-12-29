@@ -14,11 +14,10 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from folds import assign_folds  # noqa: E402
-from models import fit_predict  # noqa: E402
+from models import ESM, fit_predict  # noqa: E402
 from stats import auc, bootstrap_ci, spearman  # noqa: E402
 
 N_BOOT = 500
-ESM = 9  # index of esm_llr in the feature vector
 
 
 def r6(x):
@@ -63,8 +62,15 @@ def main(out_dir):
         ("cv", "Syntheos geometry + ESM-2, linear (cross-validated)", col("cv_z"), "fit on S669 folds"),
         ("cold", "Syntheos geometry + ESM-2, linear (trained off-S669)", col("cold"),
          "fit on de-duplicated Tsuboyama, never saw S669: the like-for-like row"),
+        ("cv_cons", "Syntheos geometry + ESM-2 + conservation, linear (cross-validated)", col("cv_cons_z"),
+         "adds MMseqs2/UniRef50 conservation at the mutated site; fit on S669 folds"),
+        ("cold_cons", "Syntheos geometry + ESM-2 + conservation, linear (trained off-S669)", col("cold_cons"),
+         "adds MMseqs2/UniRef50 conservation at the mutated site; fit on de-duplicated Tsuboyama"),
     ]
     result += [score(n, "syntheos", p, y, group, note, role) for role, n, p, note in ours]
+    agnes = os.path.join(out_dir, "agnes.json")  # written by agnes_rank.py, which needs an API key and is never run here
+    if os.path.isfile(agnes):
+        result += json.load(open(agnes))["s669"]["rows"]
     result.sort(key=lambda r: -r["rho"])
 
     published = [r for r in result if r["kind"] == "published"]

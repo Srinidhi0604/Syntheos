@@ -36,6 +36,24 @@ def verdict(lo, hi):
     return "indistinguishable"
 
 
+def conservation_pairs(rows, y, group, tools):
+    """Does adding the conservation columns change anything, and against the published tools? Same resampled clusters."""
+    def pair(a, b):
+        gap, lo, hi, n = paired_bootstrap(a, b, y, group, n_boot=N_BOOT, seed=SEED)
+        return {"n": n, "gap": r6(gap), "lo": r6(lo), "hi": r6(hi), "verdict": verdict(lo, hi)}
+    col = lambda k: np.array([r[k] for r in rows])  # noqa: E731
+    vs_tools = []
+    for t in tools:
+        v = np.array([np.nan if r["baselines"].get(t) is None else r["baselines"][t] for r in rows], float)
+        ok = ~np.isnan(v)
+        gap, lo, hi, n = paired_bootstrap(col("cold_cons")[ok], v[ok], y[ok], group[ok], n_boot=N_BOOT, seed=SEED)
+        vs_tools.append({"tool": t, "n": n, "gap": r6(gap), "lo": r6(lo), "hi": r6(hi), "verdict": verdict(lo, hi)})
+    tally = {k: sum(r["verdict"] == k for r in vs_tools) for k in ("syntheos_better", "indistinguishable", "syntheos_worse")}
+    return {"gap_is": "with conservation minus without; verdict wording is about the first",
+            "cold": pair(col("cold_cons"), col("cold")), "cv": pair(col("cv_cons_z"), col("cv_z")),
+            "tools_tally": tally, "tools": vs_tools}
+
+
 def main(out_dir):
     rows = json.load(open(os.path.join(out_dir, "s669_table.json")))["rows"]
     y = np.array([r["y"] for r in rows])
@@ -57,6 +75,7 @@ def main(out_dir):
     tally = {k: sum(r["verdict"] == k for r in result) for k in ("syntheos_better", "indistinguishable", "syntheos_worse")}
     out = {"versus": "Syntheos geometry + ESM-2, linear (trained off-S669)", "gap_is": "Syntheos minus the tool",
            "n_boot": N_BOOT, "seed": SEED, "tally": tally, "tools": result}
+    out["conservation"] = conservation_pairs(rows, y, group, tools)
     json.dump(out, open(os.path.join(out_dir, "paired.json"), "w"), indent=1, sort_keys=True)
     print(f"Syntheos (cold) against {len(result)} tools: {tally}")
     for r in sorted(result, key=lambda r: r["gap"]):

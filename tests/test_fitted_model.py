@@ -56,7 +56,7 @@ def test_the_shipped_weights_are_exactly_the_model_validation_measured():
     table = json.load(open(os.path.join(out, "s669_table.json")))["rows"]
     cold = json.load(open(os.path.join(out, "cold.json")))["cold"]
     m = benchmarks.stability_model()
-    x = np.array([r["x"] for r in table])
+    x = np.array([r["x"][:len(m["mu"])] for r in table])  # the shipped model takes the first ten columns; conservation follows
     raw = ((x - np.array(m["mu"])) / np.array(m["sd"])) @ np.array(m["beta"]) + m["intercept"]
     assert np.abs(raw - np.array([r["cold"] for r in table])).max() < 1e-4
     assert m["holdout_spearman"] == round(cold["rho"], 3) and m["holdout_ci95"] == [round(cold["lo"], 3), round(cold["hi"], 3)]
@@ -66,7 +66,7 @@ def test_runtime_features_match_the_validation_loader_exactly():
     """benchmarks.fitted_prediction rebuilds the row itself; it must be the row validation/models.py fitted on."""
     m = benchmarks.stability_model()
     mt, dg = metrics(), dict(DIAG)
-    row = np.array(feature_row({"metrics": mt, "diagnostics": dg}))
+    row = np.array(feature_row({"metrics": mt, "diagnostics": dg}, conservation=False))
     raw = float(((row - np.array(m["mu"])) / np.array(m["sd"])) @ np.array(m["beta"]) + m["intercept"])
     expected = round(m["recalibration"]["slope"] * raw + m["recalibration"]["intercept"], 2)
     assert benchmarks.fitted_prediction(mt, dg) == expected

@@ -8,7 +8,7 @@ Identity = identical aligned residues / length of the shorter sequence, from a
 local BLOSUM62 alignment (Biopython PairwiseAligner, gap open -11 / extend -1),
 so it needs both identity and coverage. (A first attempt with free mismatches
 and cheap gaps put all 94 S669 chains in one cluster.) That is an approximation of MMseqs2 `--min-seq-id 0.3`; when `mmseqs`
-is on PATH, `cluster_mmseqs` is used instead. Clusters are single-linkage.
+is on PATH and SYNTHEOS_CLUSTER=mmseqs is set, `cluster_mmseqs` is used instead. Clusters are single-linkage.
 """
 import os
 import shutil
@@ -79,7 +79,9 @@ def cluster_mmseqs(seqs, threshold=THRESHOLD):
 
 
 def cluster(seqs, threshold=THRESHOLD):
-    if shutil.which("mmseqs"):
+    # The committed numbers were measured with the all-vs-all aligner. mmseqs is on PATH for conservation.py, and letting it
+    # silently change the clusters would change every interval and fold, so it is opt-in.
+    if os.environ.get("SYNTHEOS_CLUSTER") == "mmseqs" and shutil.which("mmseqs"):
         return cluster_mmseqs(seqs, threshold)
     return cluster_allvsall(seqs, threshold)
 

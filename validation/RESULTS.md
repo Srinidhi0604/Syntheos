@@ -27,6 +27,7 @@ actually predicted.
 | PopMusic | +0.415 | [+0.21, +0.56] | 0.673 | 666 (incomplete) |
 | SDM | +0.392 | [+0.23, +0.51] | 0.669 | 669 |
 | **Syntheos geometry + ESM-2, linear (trained off-S669)** | **+0.391** | [+0.20, +0.55] | 0.657 | 669 |
+| **Syntheos geometry + ESM-2 + conservation, linear (trained off-S669)** | **+0.389** | [+0.20, +0.55] | 0.658 | 669 |
 | Dynamut | +0.374 | [+0.21, +0.48] | 0.672 | 669 |
 | ThermoNet | +0.373 | [+0.18, +0.50] | 0.678 | 669 |
 | mCSM | +0.363 | [+0.17, +0.50] | 0.641 | 669 |
@@ -34,11 +35,18 @@ actually predicted.
 | SAAFEC-Seq | +0.354 | [+0.17, +0.49] | 0.627 | 667 (incomplete) |
 | **Syntheos geometry + ESM-2, linear (cross-validated)** | **+0.352** | [+0.15, +0.51] | 0.638 | 669 |
 | I-Mutant3.0-Seq | +0.346 | [+0.14, +0.49] | 0.657 | 669 |
+| **Syntheos geometry + ESM-2 + conservation, linear (cross-validated)** | **+0.327** | [+0.12, +0.48] | 0.627 | 669 |
 | **Syntheos geometry only, linear (cross-validated)** | **+0.293** | [+0.09, +0.44] | 0.593 | 669 |
 | FoldX | +0.283 | [+0.12, +0.44] | 0.620 | 667 (incomplete) |
 | MuPro | +0.255 | [+0.05, +0.40] | 0.606 | 669 |
+| Agnes, measured inputs + conservation (possibly contaminated) | +0.247 | [+0.08, +0.41] | 0.575 | 669 |
 | **ESM-2 35M zero-shot** | **+0.229** | [+0.10, +0.37] | 0.624 | 669 |
+| Agnes, measured inputs (geometry + ESM-2) (possibly contaminated) | +0.212 | [+0.03, +0.37] | 0.559 | 669 |
+| Agnes, protein id + variant name only (recall probe) (possibly contaminated) | +0.174 | [+0.05, +0.30] | 0.557 | 669 |
+| Agnes, residue pair only (control) (possibly contaminated) | +0.082 | [-0.02, +0.20] | 0.541 | 669 |
+| Agnes, measured + conservation, values shuffled (control) (possibly contaminated) | +0.050 | [-0.03, +0.13] | 0.516 | 669 |
 | **Syntheos ddG proxy** | **+0.012** | [-0.11, +0.15] | 0.485 | 669 |
+| Agnes, old scorecard inputs (possibly contaminated) | +0.009 | [-0.09, +0.11] | 0.482 | 669 |
 | **Syntheos composite score** | **-0.058** | [-0.13, +0.06] | 0.439 | 669 |
 
 <!-- scoreboard:end -->
@@ -369,10 +377,68 @@ smaller than the intervals, and neither carries over to training on Tsuboyama. S
 output is not the missing ingredient. Untried: larger ESM checkpoints, evolutionary alignments (MSA) and
 structure-aware embeddings, none of which I downloaded or ran.
 
+### Conservation and Agnes on measured inputs (`conservation.py`, `agnes_rank.py`, 2026-12-29)
+
+Two questions: do evolutionary alignments help the linear model, and does Agnes rank better when it is given the
+measured features instead of the scorecard it was sent before.
+
+**Conservation: no gain, from a weak search.** Five columns at the mutated site (entropy, log-odds of wild type and
+mutant, their difference, effective sequence count) from MMseqs2 against UniRef50. The full search needed about 3 hours of
+index building on this 16 GB laptop, so the target was a random 17% of UniRef50 (2.9M sequences), at sensitivity 4, up to
+300 hits per query, hits at or above 95% identity removed. 393 of the 612 searched proteins found any homolog (median 2
+hits); the 246 Tsuboyama de novo designs were not searched and carry the background. Read this as the least conservation
+can give, not as a verdict on a full alignment.
+
+| Same data, same folds | Without | With conservation | With minus without (paired) |
+| --- | --- | --- | --- |
+| Trained off-S669, tested on S669 | +0.391 [+0.21, +0.56] | +0.389 [+0.21, +0.56] | -0.002 [-0.047, +0.037] |
+| Cluster-CV on S669 | +0.352 [+0.18, +0.53] | +0.327 [+0.15, +0.50] | -0.025 [-0.068, +0.012] |
+
+No conservation column's drop-one change is resolved in `ablation.json`. The Syntheos rows on the scoreboard that include
+conservation are marked as such; the shipped model stays at ten features.
+
+**Agnes as an entrant.** One `/v1/systemone` request per variant (direction and magnitude band, with the endpoint's option
+probabilities; score is P(stabilizing) minus P(destabilizing), times the expected magnitude band). Every answer is cached in
+`validation/data/agnes_cache/`; 6,169 distinct requests in all, none refused. S669 rows are marked
+possibly contaminated: S669 is published, with published ddG, and a language model may have seen it. **The claim rests on the
+Tsuboyama sample**: 600 variants, at most 3 per protein, from 391 proteins not homologous to any S669 chain, scored cold;
+intervals resample proteins.
+
+| Inputs sent to Agnes | S669 (possibly contaminated) | Tsuboyama sample (n = 600) |
+| --- | --- | --- |
+| Old scorecard (what the live judge got) | +0.009 [-0.09, +0.11] | +0.094 [+0.01, +0.17] |
+| Measured: RSA, contacts, volume change, ESM-2, secondary structure | +0.212 [+0.02, +0.36] | +0.254 [+0.17, +0.33] |
+| Measured + conservation | +0.247 [+0.07, +0.40] | +0.310 [+0.23, +0.38] |
+| Measured + conservation, values shuffled across variants | +0.050 [-0.03, +0.12] | +0.010 [-0.08, +0.09] |
+| Residue pair only | +0.082 [-0.02, +0.20] | +0.224 [+0.15, +0.30] |
+| Protein id and variant name only | +0.174 [+0.05, +0.29] | +0.257 [+0.18, +0.33] |
+| Linear model, ten features, fit on S669 | | +0.463 [+0.40, +0.52] |
+
+What it supports, on the Tsuboyama sample (paired, same resampled proteins): the old scorecard is close to chance and the
+measured inputs beat it by +0.160 [+0.073, +0.250]; conservation adds +0.056 [+0.014, +0.095] over the measured inputs; the
+shuffled control sits at zero, so the gain comes from reading the features and not from the prompt. What it does not
+support: the residue-pair-only run already reaches +0.224, and measured minus residue pair is +0.031 [-0.071, +0.125], so
+most of what Agnes ranks on is what it already knows about the substitution. Agnes also trails the linear model by
+-0.209 [-0.299, -0.116] (measured inputs against ten features) on the same variants. On S669 the measured run beats the old
+one by +0.203 [+0.000, +0.372], with all the contamination caveats. Agnes is not a better stability predictor than the
+linear model; it is a worse one that stops being at chance when handed measured inputs.
+
+**Live path.** `agnes_judge.JUDGE_PROMPT` and `build_judge_payload` now send RSA, neighbour count, volume change, secondary
+structure and the ESM-2 log-ratio, and no longer ask Agnes to weigh `ddG_kcal_mol`, `predicted_dTm_C`, `salt_bridge_delta`,
+`solubility_score` or `blosum62_score`. Conservation is not sent: it did not help the model, and the live app has no
+alignment.
+
+**Clustering.** Installing MMseqs2 for this changed `folds.cluster`, which used `mmseqs` whenever it was on PATH, and
+silently moved every interval and fold. It is now opt-in (`SYNTHEOS_CLUSTER=mmseqs`); the committed numbers use the same
+all-vs-all clusters as before.
+
 ### What is not done
 
 Not done: Pfam-reweighted metrics on scored variants beyond S669 (the family frame
 exists; labels per scored variant do not), Meltome, ProThermDB and ThermoMutDB (no verified bulk URL),
 de-duplication of FireProtDB's ProTherm slice against S669, a clean out-of-sample test of the S669-fit
-model, and any run near 3M variants. Measured scoring throughput: 89 to 165 variants/s on this
+model, and any run near 3M variants. Also not done: the conservation search against all of UniRef50 (only a 17% subset
+was searched, so a null here is weak) and with a profile-based search such as `mmseqs result2profile` iterations;
+Agnes on a Tsuboyama sample larger than 600, or with more than one answer per variant; conservation for the FireProtDB,
+ProteinGym and Ssym tiers. Measured scoring throughput: 89 to 165 variants/s on this
 9-core machine for small crystal structures; 497 variants/s on 163 AlphaFold models with 6 workers.

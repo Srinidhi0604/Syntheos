@@ -89,7 +89,9 @@ def test_script_outputs_regenerate_byte_for_byte_from_the_committed_table(tmp_pa
     sys.path.insert(0, str(ROOT / "validation"))
     import baselines
     import paired
-    shutil.copy(scoreboard.OUT_DIR / "s669_table.json", tmp_path / "s669_table.json")
+    for name in ("s669_table.json", "agnes.json"):  # baselines.py folds the stored Agnes rows into the scoreboard
+        if (scoreboard.OUT_DIR / name).is_file():
+            shutil.copy(scoreboard.OUT_DIR / name, tmp_path / name)
     import ablation
     import calibration
     import per_protein

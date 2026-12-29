@@ -29,12 +29,12 @@ y = sign * np.array([r["experimental_ddg"] for r in rows], float)
 prot = np.array([r["meta"]["protein_id"] for r in rows])
 pl = np.array([plddt.get(r["variant"]) or np.nan for r in rows], float)
 from models import feature_row  # noqa: E402
-X = np.array([feature_row(r) for r in rows])
+X = np.array([feature_row(r, conservation=False) for r in rows])
 preds = {"Syntheos ddG proxy": np.array([-r["metrics"]["ddG_kcal_mol"] for r in rows], float),
          "Syntheos composite": np.array([r["syntheos_composite"] for r in rows], float),
          "ESM-2 35M llr": np.array([r["metrics"]["esm_llr"] for r in rows], float)}
 if "--s669" in sys.argv:
-    d = load(sys.argv[sys.argv.index("--s669") + 1])
+    d = load(sys.argv[sys.argv.index("--s669") + 1], conservation=False)
     preds["S669-fit linear geometry+ESM"] = fit_predict(d["X"], d["y"], X)
 rng = np.random.default_rng(0)
 preds["CONTROL random"] = rng.standard_normal(len(y))

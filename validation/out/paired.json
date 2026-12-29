@@ -1,4 +1,180 @@
 {
+ "conservation": {
+  "cold": {
+   "gap": -0.002198,
+   "hi": 0.037234,
+   "lo": -0.047315,
+   "n": 669,
+   "verdict": "indistinguishable"
+  },
+  "cv": {
+   "gap": -0.02501,
+   "hi": 0.012354,
+   "lo": -0.068037,
+   "n": 669,
+   "verdict": "indistinguishable"
+  },
+  "gap_is": "with conservation minus without; verdict wording is about the first",
+  "tools": [
+   {
+    "gap": -0.064797,
+    "hi": 0.044352,
+    "lo": -0.13129,
+    "n": 669,
+    "tool": "ACDC-NN",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.042298,
+    "hi": 0.071994,
+    "lo": -0.117953,
+    "n": 669,
+    "tool": "ACDC-NN-Seq",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.042972,
+    "hi": 0.089272,
+    "lo": -0.127372,
+    "n": 642,
+    "tool": "DDGun",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.038061,
+    "hi": 0.088392,
+    "lo": -0.109776,
+    "n": 667,
+    "tool": "DDGun3D",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.026794,
+    "hi": 0.053568,
+    "lo": -0.091335,
+    "n": 669,
+    "tool": "DUET",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.015437,
+    "hi": 0.16446,
+    "lo": -0.114257,
+    "n": 669,
+    "tool": "Dynamut",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.106366,
+    "hi": 0.286804,
+    "lo": -0.066004,
+    "n": 667,
+    "tool": "FoldX",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.035054,
+    "hi": 0.132458,
+    "lo": -0.049584,
+    "n": 667,
+    "tool": "I-Mutant3.0",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.042937,
+    "hi": 0.187396,
+    "lo": -0.059118,
+    "n": 669,
+    "tool": "I-Mutant3.0-Seq",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.051258,
+    "hi": 0.048388,
+    "lo": -0.119111,
+    "n": 669,
+    "tool": "INPS-Seq",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.049983,
+    "hi": 0.03121,
+    "lo": -0.109307,
+    "n": 667,
+    "tool": "INPS3D",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.07422,
+    "hi": 0.035029,
+    "lo": -0.162956,
+    "n": 669,
+    "tool": "MAESTRO",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.133715,
+    "hi": 0.279697,
+    "lo": 0.03985,
+    "n": 669,
+    "tool": "MuPro",
+    "verdict": "syntheos_better"
+   },
+   {
+    "gap": -0.027182,
+    "hi": 0.052973,
+    "lo": -0.086312,
+    "n": 666,
+    "tool": "PopMusic",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.027316,
+    "hi": 0.033298,
+    "lo": -0.083933,
+    "n": 666,
+    "tool": "PremPS",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.035054,
+    "hi": 0.132458,
+    "lo": -0.049584,
+    "n": 667,
+    "tool": "SAAFEC-Seq",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": -0.00287,
+    "hi": 0.101685,
+    "lo": -0.103071,
+    "n": 669,
+    "tool": "SDM",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.015905,
+    "hi": 0.132454,
+    "lo": -0.070625,
+    "n": 669,
+    "tool": "ThermoNet",
+    "verdict": "indistinguishable"
+   },
+   {
+    "gap": 0.026326,
+    "hi": 0.110117,
+    "lo": -0.049063,
+    "n": 669,
+    "tool": "mCSM",
+    "verdict": "indistinguishable"
+   }
+  ],
+  "tools_tally": {
+   "indistinguishable": 18,
+   "syntheos_better": 1,
+   "syntheos_worse": 0
+  }
+ },
  "gap_is": "Syntheos minus the tool",
  "n_boot": 1000,
  "seed": 0,
