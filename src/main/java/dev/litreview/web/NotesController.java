@@ -34,7 +34,7 @@ public class NotesController {
         String owner = SignedIn.email(request);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("signedIn", !owner.isEmpty());
-        out.put("reader", Map.of("ready", notes.readerReady(), "reason", notes.readerReady() ? "" : NotesService.NOT_SET_UP));
+        out.put("reader", Map.of("ready", notes.readerReady(), "provider", notes.readerProvider(), "reason", notes.readerReady() ? "" : NotesService.NOT_SET_UP));
         AiProvider.Config agnes = AiProvider.notesAgnes();
         out.put("agent", Map.of("ready", agnes.problem().isBlank(), "reason", agnes.problem(), "model", agnes.model()));
         out.put("notes", owner.isEmpty() ? List.of() : notes.list(owner).stream().map(n -> {
@@ -52,6 +52,25 @@ public class NotesController {
         List<Map.Entry<String, byte[]>> read = new ArrayList<>();
         for (MultipartFile f : files) if (!f.isEmpty()) read.add(Map.entry(Optional.ofNullable(f.getOriginalFilename()).filter(x -> !x.isBlank()).orElse("Notes"), f.getBytes()));
         return ResponseEntity.status(HttpStatus.ACCEPTED).body(view(notes.create(owner, read)));
+    }
+    @GetMapping("/api/notes/{id}/bundle")
+    public ResponseEntity<byte[]> bundle(@PathVariable UUID id, @RequestParam int revision) throws IOException {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=syntheos-note.zip")
+                .contentType(MediaType.APPLICATION_OCTET_STREAM).body(notes.bundle(owner(), id, revision));
+    }
+    @PostMapping(value="/api/notes/import", consumes=MediaType.MULTIPART_FORM_DATA_VALUE)
+    @ResponseBody public Object restore(@RequestParam("file") MultipartFile file) throws IOException {
+        String account = owner();
+        if (file.getSize() > (40L << 20)) throw new IllegalArgumentException("Note packages must be under 40 MB.");
+        return view(notes.importBundle(account, file.getInputStream()));
+    }
+    @PostMapping("/api/notes/example")
+    @ResponseBody public Object example() throws IOException {
+        String account = owner();
+        var sample = new org.springframework.core.io.ClassPathResource("shared-notes/light-survey.zip");
+        if (!sample.exists()) throw new IllegalStateException("The example is unavailable on this installation.");
+        return view(notes.importBundle(account, sample.getInputStream()));
     }
     @PostMapping("/api/notes/blank") @ResponseBody public Object blank(@RequestBody Map<String, String> body) throws IOException { return view(notes.blank(owner(), body.get("title"))); }
     @GetMapping("/api/notes/{id}") @ResponseBody public Object note(@PathVariable UUID id) { return view(notes.find(owner(), id)); }
@@ -93,7 +112,7 @@ public class NotesController {
     }
     private Map<String, Object> view(Note n) {
         Map<String, Object> m = mapper.convertValue(n, new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {});
-        m.keySet().removeAll(Set.of("owner", "fingerprint", "attempts"));
+        m.keySet().removeAll(Set.of("owner", "fingerprint", "attempts", "readerProvider"));
         if (n.readBy.startsWith("gemini")) m.put("readBy", "handwriting");// which model it was stays in note.json and the logs
         m.put("unclear", n.text.split(java.util.regex.Pattern.quote("[unclear]"), -1).length - 1);
         m.put("runs", workspace.sessions().stream().filter(s -> s.noteId.equals(n.id) && s.owner.equals(n.owner)).map(s -> Map.of("id", s.id, "question", s.question, "created", s.created)).toList());

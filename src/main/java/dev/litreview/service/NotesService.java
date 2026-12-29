@@ -5,7 +5,6 @@ import dev.litreview.model.Note;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import java.io.IOException;
-import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -33,8 +32,7 @@ public class NotesService {
     private final ScheduledExecutorService worker = Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "notes-reader"); t.setDaemon(true); return t; });
 
     @Autowired public NotesService(WorkspaceService workspace) {
-        this(workspace, Path.of("data", "notes"), new NoteReader(Path.of("data", "notes", "allowance.json"),
-                URI.create("https://generativelanguage.googleapis.com/v1beta/interactions"), System.getenv("SYNTHEOS_NOTES_GEMINI_KEY"), Instant::now));
+        this(workspace, Path.of("data", "notes"), NoteReader.configured(Path.of("data","notes")));
     }
     NotesService(WorkspaceService workspace, Path dir, NoteReader reader) { this.workspace = workspace; this.dir = dir; this.reader = reader; }
 
@@ -52,6 +50,7 @@ public class NotesService {
     private synchronized List<Note> due() { return all().stream().filter(n -> n.status.equals("waiting") && n.retryAt != null && !Instant.parse(n.retryAt).isAfter(Instant.now())).toList(); }
     @PreDestroy void stop() { worker.shutdownNow(); }
 
+    public String readerProvider() { return reader.provider(); }
     public boolean readerReady() { return reader.ready(); }
     public synchronized List<Note> list(String owner) {
         return all().stream().filter(n -> n.owner.equals(owner)).sorted(Comparator.comparing((Note n) -> n.created).reversed()).toList();
@@ -74,6 +73,7 @@ public class NotesService {
         if (writing && !reader.ready()) throw new IllegalStateException(NOT_SET_UP);
         Note n = new Note();
         n.owner = owner;
+        n.readerProvider = reader.provider();
         n.files = files.stream().map(Map.Entry::getKey).toList();
         n.title = clip(n.files.get(0).replaceFirst("\\.[A-Za-z0-9]{1,5}$", ""), 120);
         n.fingerprint = fingerprint(files);
@@ -86,7 +86,7 @@ public class NotesService {
         }
         List<Note.Part> found = writing ? List.of() : NoteParts.find(n.text);// before taking the lock: this can be slow on a long text
         synchronized (this) {
-            Optional<Note> earlier = all().stream().filter(o -> o.owner.equals(owner) && o.fingerprint.equals(n.fingerprint) && o.status.equals("ready") && o.readBy.startsWith("gemini")).findFirst();
+            Optional<Note> earlier = all().stream().filter(o -> o.owner.equals(owner) && o.fingerprint.equals(n.fingerprint) && o.status.equals("ready") && (o.readBy.startsWith("gemini") || o.readBy.startsWith("agnes-"))).findFirst();
             if (!writing) { n.status = "ready"; n.readBy = "Word file"; n.parts = found; }
             else if (earlier.isPresent()) {
                 Note o = earlier.get();
@@ -98,6 +98,30 @@ public class NotesService {
         if (n.status.equals("queued")) schedule(n.id, Instant.now());
         return n;
     }
+    public byte[] bundle(String owner, UUID id, int revision) throws IOException {
+        Note n;
+        synchronized (this) { n = current(owner, id, revision); }
+        if (!n.confirmed || !n.status.equals("ready")) throw new IllegalStateException("Review and confirm the note first.");
+        var images = new ArrayList<byte[]>();
+        for (var page : n.pages) images.add(Files.readAllBytes(image(n.id, page.number)));
+        return NoteBundle.pack(n, images);
+    }
+
+    public Note importBundle(String owner, java.io.InputStream input) throws IOException {
+        var copy = NoteBundle.unpack(input);
+        Note n = copy.note();
+        n.owner = owner;
+        for (var image : copy.pages()) {
+            var page = new Note.Page();
+            page.number = n.pages.size()+1;
+            page.width = image.width(); page.height = image.height(); page.blank = image.blank();
+            n.pages.add(page);
+            store.writeBytes(image(n.id, page.number), image.jpeg());
+        }
+        save(n);
+        return n;
+    }
+
     public synchronized Note blank(String owner, String title) throws IOException {
         Note n = new Note();
         n.owner = owner; n.title = title(title, "Typed notes"); n.status = "ready"; n.readBy = "you";
@@ -130,6 +154,7 @@ public class NotesService {
         if (Set.of("queued", "reading").contains(n.status)) throw new IllegalStateException("These pages are already being read.");
         if (n.pages.stream().allMatch(p -> p.blank)) throw new IllegalStateException("There are no pages to read in this note.");
         if (!reader.ready()) throw new IllegalStateException(NOT_SET_UP);
+        n.readerProvider = reader.provider();
         n.status = "queued"; n.message = ""; n.retryAt = null; n.attempts = 0; n.confirmed = false;
         save(n);
         schedule(n.id, Instant.now());
@@ -174,6 +199,10 @@ public class NotesService {
                 n = load(id);
                 if (n == null || !Set.of("queued", "waiting", "reading").contains(n.status)) return;// deleted, or the person chose to type
                 if (n.status.equals("waiting") && n.retryAt != null && Instant.parse(n.retryAt).isAfter(Instant.now().plusSeconds(1))) return;// an older timer; a later one is set
+                if (!reader.ready() || !reader.provider().equals(n.readerProvider)) {
+                    n.status = "failed"; n.message = "The configured reader changed. Check the provider before retrying.";
+                    save(n); return;
+                }
                 n.status = "reading"; n.message = ""; n.retryAt = null; n.attempts++;
                 save(n);
                 pages = n.pages.stream().filter(p -> !p.blank).toList();

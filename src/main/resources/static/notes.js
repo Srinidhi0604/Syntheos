@@ -43,7 +43,7 @@ async function refresh(){
   if(!status){show($('addProblem'),why(list)+' Trying again…');$('start').hidden=false}
   else{if(list.ok&&$('addProblem').textContent.endsWith('Trying again…'))show($('addProblem'),'');render()}
   const wait=!list.ok||(one&&!one.ok)?5000:note?(note.status==='waiting'?5000:pending(note)?1500:0):status.notes.some(pending)?5000:0;
-  if(wait)pollTimer=setTimeout(refresh,wait);
+  if(wait&&!document.hidden)pollTimer=setTimeout(refresh,wait);
 }
 /** Puts a note from the server on the page. A note that has just become ready fills the editor. */
 function take(n){
@@ -107,7 +107,8 @@ function paintStart(){
   const off=!status.reader.ready;
   $('drop').classList.toggle('off',off);$('files').disabled=off;
   $('dropTitle').textContent=off?'Reading pages is switched off':'Drop your pages here, or click to choose';
-  $('dropHelp').textContent=off?status.reader.reason:dropHelp;
+  $('dropHelp').textContent=off?status.reader.reason:dropHelp+' Page images are sent to '+status.reader.provider+' for transcription and diagram descriptions.';
+  $('importNote').disabled=$('exampleNote').disabled=!!working;
   paintPicked();
   $('typeBtn').disabled=!!working;$('listTitle').hidden=!status.notes.length;
   once($('noteList'),status.notes,()=>status.notes.map(n=>{
@@ -119,10 +120,22 @@ function paintStart(){
 }
 function paintPicked(){
   $('picked').hidden=!files.length;
-  once($('pickedList'),files.map(f=>[f.name,f.size,f.lastModified]),()=>files.map(f=>{
+  once($('pickedList'),files.map(f=>[f.name,f.size,f.lastModified]),()=>files.map((f,index)=>{
     const li=el('li'),x=el('button','icon');x.type='button';x.setAttribute('aria-label','Leave out '+f.name);x.append(icon('close'));
-    x.onclick=()=>{files=files.filter(other=>other!==f);show($('addProblem'),'');paintPicked();(files.length?$('readBtn'):$('files')).focus()};
-    li.append(el('span','name',f.name),el('span','quiet',(f.size/1048576).toFixed(1)+' MB'),x);return li}));
+    x.onclick=()=>{if(working)return;files=files.filter(other=>other!==f);show($('addProblem'),'');paintPicked();(files.length?$('readBtn'):$('files')).focus()};
+    if(files.length>1)for(const delta of [-1,1]){
+      const to=index+delta,b=el('button','btn small move',delta<0?'↑':'↓');
+      b.type='button';b.disabled=to<0||to>=files.length;
+      b.title=(delta<0?'Move earlier':'Move later')+' · '+f.name;
+      b.setAttribute('aria-label',b.title);
+      b.onclick=()=>{
+        if(working)return;
+        [files[index],files[to]]=[files[to],files[index]];
+        paintPicked();$('pickedList').children[to].querySelector('.move:not(:disabled)')?.focus();
+      };
+      li.append(b);
+    }
+    li.append(el('span','name',(index+1)+'. '+f.name),el('span','quiet',(f.size/1048576).toFixed(1)+' MB'),x);return li}));
   const word=files.length&&files.every(f=>/\.docx$/i.test(f.name));
   const unit=files.every(f=>/\.(jpe?g|png)$/i.test(f.name))?'page':'file';       // a PDF can hold many pages
   $('readBtn').textContent=working==='upload'?'Sending your pages…':word?'Open the Word file'+(files.length>1?'s':''):`Read ${files.length===1?'this '+unit:`these ${files.length} ${unit}s`}`;
@@ -165,6 +178,17 @@ $('readBtn').onclick=()=>work('upload',async()=>{
   const data=new FormData();for(const f of files)data.append('files',f);
   opened(await Shell.result(API,{method:'POST',body:data}));
 });
+$('exampleNote').onclick=()=>work('example',async()=>opened(await post('/example')));
+$('importNote').onclick=()=>$('bundleFile').click();
+$('bundleFile').onchange=e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  if(file.size>MAX_BYTES)return show($('addProblem'),'Note packages must be under 40 MB.');
+  work('import',async()=>{
+    const form=new FormData();form.append('file',file);
+    opened(await Shell.result(API+'/import',{method:'POST',body:form}));
+  });
+};
 $('typeBtn').onclick=()=>work('type',async()=>opened(await post('/blank',{title:'Typed notes'})));
 function opened(r){
   if(!r.ok)return show($('addProblem'),why(r));
@@ -177,7 +201,23 @@ function paintPages(){
   const now=pages.find(p=>p.number===page)||pages[0];page=now.number;
   once($('pageTabs'),[note.id,page,pages],()=>pages.map(p=>{
     const b=el('button','btn',String(p.number));b.type='button';b.setAttribute('aria-label','Page '+p.number+(p.blank?', blank':''));b.setAttribute('aria-pressed',String(p.number===page));
-    b.onclick=()=>{turn(p.number);$('pageTabs').querySelector('[aria-pressed=true]').focus()};return b}));
+    b.onclick=()=>{
+      turn(p.number);
+      if(note.status==='ready'){
+        const t=$('text'),start=t.value.search(new RegExp('^## Page '+p.number+'\\s*$','m'));
+        if(start>=0){
+          t.setSelectionRange(start,start);
+          const range=document.createRange(),walker=document.createTreeWalker($('marks'),NodeFilter.SHOW_TEXT);
+          let node,offset=start;
+          while((node=walker.nextNode())){
+            if(offset>node.length){offset-=node.length;continue}
+            range.setStart(node,offset);range.setEnd(node,Math.min(offset+1,node.length));
+            t.scrollTop+=range.getBoundingClientRect().top-$('marks').getBoundingClientRect().top-10;
+            $('marks').scrollTop=t.scrollTop;break;
+          }
+        }
+      }
+      $('pageTabs').querySelector('[aria-pressed=true]').focus()};return b}));
   const img=$('pageImage'),src=`${API}/${note.id}/pages/${page}`;
   if(img.getAttribute('src')!==src){img.width=now.width;img.height=now.height;img.src=src;img.alt=`Page ${page} of ${pages.length} of your notes`}
   show($('pageBlank'),now.blank?'This page looks blank, so it was skipped.':'');
@@ -229,7 +269,7 @@ $('againBtn').onclick=async()=>{
 };
 
 /* ---------- saving: one request at a time, later edits wait for the one before ---------- */
-let chain=Promise.resolve();
+let chain=Promise.resolve(),saving=false;
 const inTurn=job=>chain=chain.then(job,job);
 const signature=n=>JSON.stringify([n.title,n.text,n.parts.map(p=>[p.kind,p.text])]);
 const send=(method,path,body)=>Shell.result(API+'/'+note.id+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -241,8 +281,9 @@ function edited(content){
 const save=()=>{clearTimeout(saveTimer);return inTurn(saveAll)};
 async function saveAll(){
   while(dirty&&!other&&note){
-    dirty=false;$('saveState').textContent='Saving…';
+    dirty=false;saving=true;$('saveState').textContent='Saving…';
     const r=await send('PUT','',{revision:note.revision,title:$('title').value.trim()||'Untitled note',text:$('text').value,parts:handmade||lost.length?[...parts,...lost]:null});
+    saving=false;
     if(r.ok){adopt(r.data);if(!dirty)$('saveState').textContent='Saved'}
     else{
       dirty=true;
@@ -271,11 +312,13 @@ function adopt(n){
 }
 $('keepMine').onclick=()=>{note.revision=other.revision;base=signature(other);other=null;save();$('text').focus()};
 $('useOther').onclick=()=>{fill(other);render();$('text').focus()};
-addEventListener('beforeunload',e=>{if(dirty){save();e.preventDefault()}});
+addEventListener('beforeunload',e=>{if(dirty||saving){if(dirty)save();e.preventDefault();e.returnValue=''}});
 
 /* ---------- review ---------- */
 function sourceLine(){
   if(note.reusedFrom)return`You read these pages before, in “${note.reusedFrom}”, so the text was ready at once.`;
+  if(note.readBy==='import')return 'Imported copy · Check the saved text and diagram descriptions against the pages.';
+  if(note.readBy.startsWith('agnes-'))return 'Read by Agnes · Check the text and diagram descriptions against each page.';
   return{handwriting:'Read from your handwriting. Check it against the page.',you:'Typed by you','Word file':'Text from your Word file'}[note.readBy]||'';
 }
 function paintReview(){
@@ -292,7 +335,7 @@ function paintReview(){
   once($('runList'),note.runs,()=>note.runs.map(r=>{const li=el('li'),a=el('a',null,r.question);a.href='/app/agent?session='+encodeURIComponent(r.id);li.append(a);return li}));
   $('againBtn').hidden=note.pages.every(p=>p.blank)||!status.reader.ready;$('againBtn').disabled=!!working||!!other;
   if(working!=='confirm')$('confirm').checked=note.confirmed;$('confirm').disabled=!text.trim()||!!other||!!working&&working!=='confirm';
-  $('sendBtn').disabled=!ok||!chosen||!agent.ready||gap;$('mode').disabled=$('sendBtn').disabled;$('mdBtn').disabled=$('padBtn').disabled=!ok;
+  $('sendBtn').disabled=!ok||!chosen||!agent.ready||gap;$('mode').disabled=$('sendBtn').disabled;$('shareNote').disabled=$('mdBtn').disabled=$('padBtn').disabled=!ok;
   $('sendBtn').querySelector('span').textContent=working==='send'?'Sending…':'Send to agent';
   const reason=other?'Choose which version to keep first.':!text.trim()?'Add some text first.':
     !note.confirmed?(unconfirmed?'You changed the notes, so tick the box again to use them.':'Tick the box when the text is right. That turns these on.')+(unclear?` ${plural(unclear,'word')} still marked [unclear].`:''):
@@ -363,6 +406,14 @@ $('sendBtn').onclick=()=>useNote('send',async part=>{
   if(r.ok){location.href=r.data.url;await new Promise(()=>{})}      // stays "Sending…" until the agent page opens
   note.message=why(r);$('remark').scrollIntoView({block:'nearest'});
 });
+$('shareNote').onclick=()=>useNote('bundle',async()=>{
+  try{
+    const response=await fetch(API+'/'+note.id+'/bundle?revision='+note.revision);
+    if(!response.ok)throw Error();
+    const link=el('a');link.href=URL.createObjectURL(await response.blob());link.download='syntheos-note.zip';link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  }catch{$('saveState').textContent='Export failed. Check for newer edits and retry.'}
+});
 $('mdBtn').onclick=()=>useNote('download',async part=>{
   const a=el('a');a.href=`${API}/${note.id}/notes.md`+(part?'?part='+encodeURIComponent(part):'');a.download='';document.body.append(a);a.click();a.remove();
 });
@@ -403,6 +454,10 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
 $('backLink').onclick=e=>{if(plainClick(e)){e.preventDefault();go()}};
 addEventListener('popstate',arrive);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden){refresh();return}
+  clearTimeout(pollTimer);
+  if(dirty&&!other)save();
+});
 refresh();
 })();

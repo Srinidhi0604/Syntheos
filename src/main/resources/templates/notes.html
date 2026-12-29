@@ -21,6 +21,11 @@
       <label class="drop" id="drop"><input type="file" id="files" class="sr" multiple accept=".jpg,.jpeg,.png,.pdf,.docx" aria-describedby="dropHelp"><svg class="i"><use href="/icons.svg#import"/></svg><b id="dropTitle">Drop your pages here, or click to choose</b>
         <span id="dropHelp">JPG, PNG, PDF or Word (.docx). Up to 20 pages and 40 MB. All pages you add together become one note.</span></label>
       <div id="picked" hidden><ol id="pickedList"></ol><div class="row"><button type="button" class="btn primary" id="readBtn"></button><button type="button" class="btn" id="clearBtn">Clear</button><span class="quiet" id="pickedNote"></span></div></div>
+      <section class="shared-note">
+        <div><b>Shared notebook</b><p class="quiet">Open the three-page light survey with its room plan, chart and timeline, or import a teammate’s note. Each opens as a private copy with saved text. No OCR call required.</p></div>
+        <div class="row"><button type="button" class="btn" id="exampleNote">Open example</button>
+        <button type="button" class="btn" id="importNote">Import note ZIP</button><input type="file" hidden id="bundleFile" accept=".zip"></div>
+      </section>
       <p class="problem" id="addProblem" role="alert" hidden></p>
       <div class="row or"><span class="quiet">No photo at hand?</span><button type="button" class="btn" id="typeBtn">Type or paste instead</button></div>
     </div>
@@ -63,7 +68,7 @@
     <footer class="use-bar">
       <label class="confirm"><input type="checkbox" id="confirm"> <span>I checked this text against my notes</span></label>
       <p id="why" class="quiet" role="status"></p>
-      <div class="row"><button type="button" class="btn primary" id="sendBtn" aria-describedby="why"><svg class="i"><use href="/icons.svg#agent"/></svg><span>Send to agent</span></button><select id="mode" aria-label="Research depth"><option value="balanced">Balanced</option><option value="deep">Deep</option></select><button type="button" class="btn" id="mdBtn" aria-describedby="why">Download .md</button><button type="button" class="btn" id="padBtn" aria-describedby="why">Check on Workpad</button></div>
+      <div class="row"><button type="button" class="btn primary" id="sendBtn" aria-describedby="why"><svg class="i"><use href="/icons.svg#agent"/></svg><span>Send to agent</span></button><select id="mode" aria-label="Research depth"><option value="balanced">Balanced</option><option value="deep">Deep</option></select><button type="button" class="btn" id="mdBtn" aria-describedby="why">Download .md</button><button type="button" class="btn" id="shareNote" aria-describedby="why" title="Contains the page images, reviewed text and labels. Only share with trusted recipients.">Export note ZIP</button><button type="button" class="btn" id="padBtn" aria-describedby="why">Check on Workpad</button></div>
     </footer>
   </div>
 </section>

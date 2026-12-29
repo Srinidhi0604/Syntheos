@@ -102,8 +102,14 @@ public class OcrService {
         catch(IOException e){throw new OcrException("OCR server unreachable: "+(e.getMessage()==null?e.getClass().getSimpleName():e.getMessage()),e);}
         if(res.statusCode()/100!=2)throw new OcrException("OCR server returned HTTP "+res.statusCode());
         JsonNode text;
-        try{text=json.readTree(res.body()).path("choices").path(0).path("message").path("content");}
+        String finish;
+        try{
+            JsonNode choice=json.readTree(res.body()).path("choices").path(0);
+            text=choice.path("message").path("content");
+            finish=choice.path("finish_reason").asText();
+        }
         catch(IOException e){throw new OcrException("OCR server returned invalid JSON",e);}
+        if ("length".equals(finish)) throw new OcrException("OCR response was truncated");
         if(!text.isTextual())throw new OcrException("OCR response had no text content");
         return new Result(config.model(),clean(text.asText()),mode,regions(text.asText()));
     }

@@ -37,6 +37,53 @@ class NotesServiceTest {
     }
     @AfterEach void close(){notes.stop();}
 
+    @Test void portableCopySurvivesRestartAndKeepsReviewPrivate() throws Exception {
+        String owner="author@example.org", teammate="reader@example.org";
+        var n=done(notes.create(owner,List.of(file("one.png",png(500,700,true)),
+                file("two.png",png(600,800,true)),file("three.png",png(700,900,true)))));
+        var id=UUID.fromString(n.id);
+        assertThrows(IllegalStateException.class,()->notes.bundle(owner,id,n.revision));
+        var reviewed=notes.confirm(owner,id,n.revision,true);
+        assertThrows(ConcurrentModificationException.class,()->notes.bundle(owner,id,n.revision));
+        assertThrows(NoSuchElementException.class,()->notes.bundle(teammate,id,reviewed.revision));
+        var zip=notes.bundle(owner,id,reviewed.revision);
+        var copy=notes.importBundle(teammate,new java.io.ByteArrayInputStream(zip));
+        assertNotEquals(n.id,copy.id);
+        assertEquals(1,readings);
+        notes.stop();
+        notes=new NotesService(workspace,dir.resolve("notes"),new NoteReader(dir.resolve("limits"),
+                URI.create("http://127.0.0.1:1/"),"",Instant::now));
+        var loaded=notes.find(teammate,UUID.fromString(copy.id));
+        assertFalse(loaded.confirmed);
+        assertEquals(n.text,loaded.text);
+        assertEquals(n.parts.size(),loaded.parts.size());
+        assertEquals(List.of(500,600,700),loaded.pages.stream().map(p->p.width).toList());
+        assertThrows(NoSuchElementException.class,()->notes.page(owner,UUID.fromString(copy.id),1));
+        for(int i=1;i<=3;i++)assertTrue(notes.page(teammate,UUID.fromString(copy.id),i).length>0);
+    }
+
+    @Test void bundledSurveyIncludesAllDiagramsAndNeedsNoNewReading() throws Exception {
+        var input=getClass().getResourceAsStream("/shared-notes/light-survey.zip");
+        assertNotNull(input);
+        var survey=notes.importBundle("b@example.org",input);
+        assertEquals(3,survey.pages.size());
+        assertEquals(3,survey.text.lines().filter(line->line.startsWith("Diagram:")).count());
+        assertTrue(survey.text.contains("420 lux") && survey.text.contains("260 lux"));
+        assertEquals(2,survey.parts.size());
+        assertEquals(0,readings);
+        assertFalse(survey.confirmed);
+    }
+
+    @Test void incompletePackageIsRejectedBeforeCreatingANote() throws Exception {
+        var bytes=new ByteArrayOutputStream();
+        try(var zip=new ZipOutputStream(bytes)){
+            zip.putNextEntry(new ZipEntry("note.json"));
+            zip.write("{\"version\":1,\"title\":\"Test\",\"text\":\"hello\",\"labels\":[],\"pages\":1}".getBytes());
+        }
+        assertThrows(IllegalArgumentException.class,()->notes.importBundle("a",new java.io.ByteArrayInputStream(bytes.toByteArray())));
+        assertTrue(notes.list("a").isEmpty());
+    }
+
     static byte[] png(int w,int h,boolean ink)throws Exception{
         var image=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);var g=image.createGraphics();g.setColor(Color.WHITE);g.fillRect(0,0,w,h);
         if(ink){g.setColor(Color.BLACK);g.fillRect(w/4,h/4,w/3,20);}g.dispose();

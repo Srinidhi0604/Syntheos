@@ -153,6 +153,15 @@ To use another OpenAI-compatible service, such as an Agnes endpoint if it offers
 
 `AiUsageGuard` checks `data/ai-usage.json` before every Gemini request and refuses once the daily request count or the estimated monthly spend is reached. It applies to Gemini only. Spend is estimated from the configured token prices, so keep them matched to your model.
 
+## Handwritten notes
+
+Open **Tools → Handwritten notes** at [localhost:8080/app/notes](http://localhost:8080/app/notes) after signing in. To try it after pulling the repo, rebuild with `docker compose up -d --build --wait`, then choose **Open example**. The bundled [light survey](src/main/resources/shared-notes/light-survey.zip) contains three handwriting-style test images and their recorded Agnes transcription. Check the room plan, 420 and 260 lux bars, and the timeline against the originals. Opening the example uses no AI key or network provider. Each click makes a separate editable copy.
+
+1. **Read new pages.** Add photos together, reorder them with the arrows and select **Read these pages**. The upload limit is 20 pages and 40 MB total. The page identifies the external reader before upload. Gemini is used when a dedicated Notes Gemini key is configured. Otherwise the configured Agnes vision model reads one image at a time. A disabled reader still allows typing and ZIP import.
+2. **Check the result.** Choose a page number to move between the image and its text. Diagram descriptions are model interpretations. Verify labels, arrows, units and unclear words. Edits autosave. Review and tick the confirmation box before exporting.
+3. **Share a snapshot.** Choose **Export note ZIP** and send it privately. The recipient chooses **Import note ZIP** and checks the copy under their own account. The bundle contains the title, saved text, labels and processed page images. It excludes account identity, credentials, linked research runs and approval. Content itself can identify people. Treat the ZIP as sensitive and unencrypted.
+4. **Reopen.** Local notes live in `data/notes/` on the persistent data mount. Keep that folder out of Git and back it up with the rest of the workspace. A teammate pulling main gets the example only. Changes to independent copies do not sync.
+
 ## Workpad
 
 Open [Topology Studio](http://localhost:8080/app/workpad) to import a public structure or start an editable schematic. [1LYZ, chain A](http://localhost:8080/app/workpad?pdb=1LYZ&chain=A) is a quick example on an empty board. An existing diagram stays in place until you confirm a replacement.
@@ -456,8 +465,8 @@ The browser page on port 8080 calls the service on port 8000, so CORS is enabled
 | `SYNTHEOS_OCR_PROMPT`, `SYNTHEOS_OCR_FIGURE_PROMPT` | see [Workpad](#ocr) | Text-mode and figure-mode prompts |
 | `SYNTHEOS_OCR_TIMEOUT_SECONDS` | `120` | OCR read timeout |
 | `SYNTHEOS_OCR_EXTRA_BODY` | none | Extra JSON merged into the OCR request, for vLLM `vllm_xargs` |
-| `SYNTHEOS_NOTES_GEMINI_KEY` | none | Turns handwritten-note reading on: a Gemini API key for the page reader. Without it the notes page says so and still takes typed text |
-| `SYNTHEOS_NOTES_AGNES_KEY` | `AGNES_API_KEY` | Agnes key for research runs started from notes |
+| `SYNTHEOS_NOTES_GEMINI_KEY` | none | Optional Gemini page reader. Takes priority over Agnes for new OCR requests |
+| `SYNTHEOS_NOTES_AGNES_KEY` | `AGNES_API_KEY` | Agnes key for notes research and handwriting OCR when no Notes Gemini key is set |
 
 `AGNES_*` and `SYNTHEOS_*` are read by the Python benchmark service and the benchmark page, not by the research agent. Set them in the terminal that runs uvicorn (`SYNTHEOS_BENCHMARK_API` in the one that runs the Java app). See [Stability benchmarks](#stability-benchmarks).
 

@@ -34,6 +34,8 @@ public class Note {
     /** True when a weaker model read the pages: the caveat must survive a reuse and every status reset, so it does not live in message alone. */
     public boolean quickReading;
     /** Hash of the uploaded files, so the same pages never cost a second reading. */
+    // Previously queued uploads always used Gemini. Never resume them on a different service.
+    public String readerProvider = "Gemini";
     public String fingerprint = "";
     public int attempts;
 }

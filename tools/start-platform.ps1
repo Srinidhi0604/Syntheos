@@ -1,5 +1,5 @@
 # Run the local stack against this checkout's data. Keep the existing keys process-local.
-# Each setting comes from the environment, or from a file only this Windows user can open. Notes: Gemini reads the pages, Agnes runs the research.
+# Each setting comes from the environment, or from a file only this Windows user can open. Notes: a dedicated Gemini key takes priority for OCR. Agnes handles OCR otherwise and runs research.
 $keyFiles=[ordered]@{
     AGNES_API_KEY='agnes-key.dpapi'
     SYNTHEOS_NOTES_GEMINI_KEY='notes-gemini-key.dpapi'

@@ -15,6 +15,10 @@
 
 /* Start: drop box, saved notes */
 #start .lede{margin-bottom:24px}
+.shared-note{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--raised);border:1px solid var(--line);border-radius:12px;padding:16px}
+.shared-note>div:first-child{flex:1 1 320px}
+.shared-note p{margin:5px 0 0;line-height:1.5}
+#pickedList .move{font-size:16px;padding:4px 9px}
 .add{padding:16px;margin-bottom:32px;display:grid;gap:16px}
 .drop{display:grid;justify-items:center;gap:8px;padding:36px 24px;text-align:center;border:1.5px dashed var(--line-input);border-radius:var(--r-control);cursor:pointer;transition:border-color .2s var(--soft-ease),background-color .2s var(--soft-ease)}
 .drop .i{width:24px;height:24px;color:var(--accent);transition:transform .3s var(--soft-ease)}
