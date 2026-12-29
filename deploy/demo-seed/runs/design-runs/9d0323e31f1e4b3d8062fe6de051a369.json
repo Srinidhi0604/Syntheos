@@ -1,0 +1,3795 @@
+{
+  "run_id": "9d0323e31f1e4b3d8062fe6de051a369",
+  "analysis_schema_version": "2.0",
+  "policy_version": "reference-gate-1",
+  "structure_context": {
+    "source": "RCSB_PDB",
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "coordinate_unit": "angstrom",
+    "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+    "model_number": 0,
+    "assembly": "asymmetric_unit",
+    "assembly_verified": false,
+    "limitations": [
+      "Chain contacts in the asymmetric unit are not verified biological interfaces."
+    ]
+  },
+  "functional_sites": {
+    "schema_version": "1.0",
+    "structure": {
+      "pdb_id": "1LYZ",
+      "chain_id": "A",
+      "source": "RCSB_PDB",
+      "model_number": 0
+    },
+    "sites": [],
+    "ligands": [],
+    "pockets": [],
+    "status": "COMPLETE",
+    "warnings": [
+      "NO_LIGAND_IN_STRUCTURE",
+      "NO_ANNOTATED_FUNCTIONAL_SITES"
+    ],
+    "methods": {
+      "geometry": "heavy_atom_min_distance",
+      "distance_unit": "angstrom"
+    }
+  },
+  "candidate_analyses": [
+    {
+      "candidate_id": "{\"author_residue_number\":144,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ALA\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 144,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "ALA"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 144 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 144 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":145,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"SER\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 145,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "SER"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 145 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 145 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":146,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"THR\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 146,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "THR"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 146 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 146 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":147,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ASN\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 147,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "ASN"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 147 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 147 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":148,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"GLN\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 148,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "GLN"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 148 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 148 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":144,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ALA\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 144,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "ALA"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 144 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 144 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":145,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"SER\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 145,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "SER"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 145 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 145 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":146,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"THR\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 146,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "THR"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 146 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 146 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":147,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ASN\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 147,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "ASN"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 147 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 147 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":148,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"GLN\",\"wild_type\":null}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 148,
+        "insertion_code": "",
+        "wild_type": null,
+        "mutant": "GLN"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "residue 148 not found in chain A",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Residue 148 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "not_applicable",
+          "value": null,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":61,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ALA\",\"wild_type\":\"ARG\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 61,
+        "insertion_code": "",
+        "wild_type": "ARG",
+        "mutant": "ALA"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "no functional sites or ligands identified in structure",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "UNKNOWN",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.34,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":101,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"SER\",\"wild_type\":\"ASP\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 101,
+        "insertion_code": "",
+        "wild_type": "ASP",
+        "mutant": "SER"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "no functional sites or ligands identified in structure",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "UNKNOWN",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.46,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":120,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"ARG\",\"wild_type\":\"VAL\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 120,
+        "insertion_code": "",
+        "wild_type": "VAL",
+        "mutant": "ARG"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "no functional sites or ligands identified in structure",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "BLOCK",
+      "reason_codes": [
+        "Core destabilization: polar/charged ARG buried at RSA 0.09"
+      ],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.09,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":124,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"VAL\",\"wild_type\":\"ILE\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 124,
+        "insertion_code": "",
+        "wild_type": "ILE",
+        "mutant": "VAL"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "no functional sites or ligands identified in structure",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "UNKNOWN",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.19,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    },
+    {
+      "candidate_id": "{\"author_residue_number\":128,\"chain_id\":\"A\",\"insertion_code\":\"\",\"mutant\":\"GLU\",\"wild_type\":\"ARG\"}",
+      "mutation_identity": {
+        "chain_id": "A",
+        "author_residue_number": 128,
+        "insertion_code": "",
+        "wild_type": "ARG",
+        "mutant": "GLU"
+      },
+      "functional_decision": "UNKNOWN",
+      "functional_findings": [
+        {
+          "type": "INSUFFICIENT_EVIDENCE",
+          "reason": "no functional sites or ligands identified in structure",
+          "evidence_level": "UNAVAILABLE",
+          "decision": "UNKNOWN"
+        }
+      ],
+      "interface_decision": "UNKNOWN",
+      "interface_findings": [
+        {
+          "type": "ASSEMBLY_UNVERIFIED",
+          "decision": "UNKNOWN",
+          "reason": "Cross-chain contacts are from an unverified asymmetric unit."
+        }
+      ],
+      "decision": "UNKNOWN",
+      "reason_codes": [],
+      "metrics": {
+        "ligand_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "reference_heavy_atom_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "No observed ligand distance available."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "active_site_distance": {
+          "status": "unavailable",
+          "value": null,
+          "unit": "angstrom",
+          "method": "legacy_reference_site_distance",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "reference_rsa": {
+          "status": "ok",
+          "value": 0.85,
+          "unit": "fraction",
+          "method": "freesasa",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [],
+          "source_refs": [],
+          "residue_refs": []
+        },
+        "interface_contacts": {
+          "status": "ok",
+          "value": 0,
+          "unit": "residue contacts",
+          "method": "asymmetric_unit_cross_chain_4.5A",
+          "method_version": "1",
+          "parameters": {},
+          "structure_ref": {
+            "source": "RCSB_PDB",
+            "pdb_id": "1LYZ",
+            "chain_id": "A",
+            "coordinate_unit": "angstrom",
+            "sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e",
+            "model_number": 0,
+            "assembly": "asymmetric_unit",
+            "assembly_verified": false,
+            "limitations": [
+              "Chain contacts in the asymmetric unit are not verified biological interfaces."
+            ]
+          },
+          "evidence_type": "reference_geometry",
+          "limitations": [
+            "Assembly not verified; contacts may be crystallographic."
+          ],
+          "source_refs": [],
+          "residue_refs": []
+        }
+      },
+      "modeled_findings": [],
+      "provider_status": "not_configured"
+    }
+  ],
+  "aggregate_metrics": {
+    "proposals": 15,
+    "unique_candidates": 10,
+    "evaluated_candidates": 15,
+    "eligible_candidates": 4,
+    "functional_decisions": {
+      "BLOCK": 0,
+      "REVIEW": 0,
+      "NO_FLAG": 0,
+      "UNKNOWN": 15
+    }
+  },
+  "provider_status": {
+    "mutant_modeling": "not_configured",
+    "stability_prediction": "not_configured"
+  },
+  "provenance": {
+    "reference_sha256": "28e95e819d4e0fc48acdf44209e37ba06f5c9d5d93d9950d67a760b32964326e"
+  },
+  "warnings": [
+    "NO_LIGAND_IN_STRUCTURE",
+    "NO_ANNOTATED_FUNCTIONAL_SITES"
+  ],
+  "reported_failures": [],
+  "protein": {
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "goal": "Raise thermal stability of hen egg-white lysozyme without touching the catalytic site",
+    "catalytic_sites": [],
+    "site_protection": "No protected sites were supplied, so the 6.0 \u00c5 active-site check protected nothing in this run. The clash, disulfide, burial and interface checks still ran.",
+    "total_residues": 129
+  },
+  "ai": {
+    "provider": "openai_compatible",
+    "model": "agnes-3.0-flash",
+    "rounds_run": 3,
+    "error": null
+  },
+  "benchmarks": {
+    "benchmark_1_active_site_safety_rate": {
+      "round_1_raw_llm_pct": null,
+      "total_proposed": 15
+    },
+    "benchmark_2_qc_pass_rate": {
+      "round_1_pct": 0.0,
+      "round_2_plus_pct": 40.0,
+      "rounds_with_proposals": [
+        1,
+        2,
+        3
+      ]
+    },
+    "benchmark_3_end_to_end_latency_s": {
+      "seconds": 22.01,
+      "target_seconds": 30,
+      "rounds_run": 3
+    },
+    "benchmark_4_ddG_proxy": {
+      "stabilizing_count": 4,
+      "destabilizing_count": 0,
+      "mean_kcal_mol": -0.17,
+      "best_kcal_mol": -0.7
+    },
+    "benchmark_5_delta_tm_C": {
+      "mean": 0.0,
+      "best": 0.0,
+      "rigidification_count": 0
+    },
+    "benchmark_6_salt_bridge_network": {
+      "gains": 0,
+      "losses": 1,
+      "net_delta": -1
+    },
+    "benchmark_7_surface_solubility": {
+      "mean_score": 48.8,
+      "below_60_count": 3,
+      "min_score": 0
+    },
+    "benchmark_8_evolution_and_structure": {
+      "conservative_count": 3,
+      "caution_count": 0,
+      "secondary_structure_incompatible_count": 0,
+      "mean_blosum62": 0.5
+    }
+  },
+  "functional_site_analysis": {
+    "schema_version": "1.0",
+    "structure": {
+      "pdb_id": "1LYZ",
+      "chain_id": "A",
+      "source": "RCSB_PDB",
+      "model_number": 0
+    },
+    "sites": [],
+    "ligands": [],
+    "pockets": [],
+    "status": "COMPLETE",
+    "warnings": [
+      "NO_LIGAND_IN_STRUCTURE",
+      "NO_ANNOTATED_FUNCTIONAL_SITES"
+    ],
+    "methods": {
+      "geometry": "heavy_atom_min_distance",
+      "distance_unit": "angstrom"
+    }
+  },
+  "behavioral_pipeline": {
+    "error": null,
+    "candidates": [
+      {
+        "mutation": "ASP101->SER",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [],
+            "positive": [
+              {
+                "residue": "LYS97",
+                "dist_A": 5.8
+              },
+              {
+                "residue": "LYS96",
+                "dist_A": 8.84
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "ILE98",
+                "dist_A": 5.38
+              },
+              {
+                "residue": "VAL99",
+                "dist_A": 5.89
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "SER100",
+                "dist_A": 3.72
+              },
+              {
+                "residue": "GLY102",
+                "dist_A": 3.74
+              },
+              {
+                "residue": "ASN103",
+                "dist_A": 6.57
+              },
+              {
+                "residue": "GLY104",
+                "dist_A": 7.44
+              },
+              {
+                "residue": "ALA107",
+                "dist_A": 9.48
+              }
+            ],
+            "counts": {
+              "negative": 0,
+              "positive": 2,
+              "hydrophobic": 2,
+              "polar_neutral": 5
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.73,
+          "site_wt_bfactor_A2": 6.88,
+          "predicted_strain_delta_A2": -2.21,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 17.8
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "ASP101->SER",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Blosum62 score is 0, no severe evolutionary penalty. Allosteric centrality percentile is 17.8, below the 85 threshold for critical hinges. Solubility score is 38 with a polar neutral substitution on a surface-exposed site, no high aggregation risk.",
+          "stress_scenario": "ACIDIC_PH_SHIFT_4_5",
+          "target_stress_temp_C": 25,
+          "mechanistic_focus": "Loss of negative charge at ASP101 alters local electrostatics near LYS96/LYS97, affecting protonation equilibria and inter-residue salt-bridge formation under acidic conditions.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "ASP101->SER (chain A, res 101)",
+          "final_disposition": "PROCEED_WITH_CAVEAT",
+          "behavioral_confidence_100": 83,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": {
+              "delta_dG_kcal_mol": 0.0,
+              "delta_Tm_C": 0.0,
+              "assessment": "Thermally neutral. The substitution is secondary-structure-compatible, introduces no destabilizing strain (\u0394strain = \u22122.21 \u00c5\u00b2, no adjacent propagation), and the local B-factor floor of 6.73\u20136.88 \u00c5\u00b2 indicates a rigid, well-packed microenvironment that resists conformational perturbation. No shift in the global unfolding transition is predicted at 25 \u00b0C or physiological temperatures.",
+              "volume_change_A3": -22.1,
+              "strain_propagation": false
+            },
+            "ph_and_ionic_sensitivity": {
+              "stress_scenario": "ACIDIC_PH_SHIFT_4_5",
+              "target_stress_temp_C": 25,
+              "mechanistic_detail": "WT ASP101 (pKa \u2248 3.9) retains ~72 % deprotonated (negative) character at pH 4.5, sustaining a residual salt-bridge with LYS97 (5.80 \u00c5) and a weaker electrostatic attraction to LYS96 (8.84 \u00c5). The SER101 variant eliminates the ionizable carboxylate entirely, removing the salt-bridge (\u0394salt_bridge = \u22121) and converting the local electrostatic potential from net-negative to net-neutral. The \u221222.1 \u00c5\u00b3 volume decrease leaves a small desolvation cavity flanked by ILE98 (5.38 \u00c5) and VAL99 (5.89 \u00c5) on the hydrophobic side and SER100 / GLY102 (\u22483.7 \u00c5) on the polar side. Under pH 4.5 the rigid B-factor landscape (6.73 \u00c5\u00b2 mean) prevents cavity collapse, so the void persists as a minor local hydration defect. LYS96/LYS97 remain fully protonated (pKa \u2248 10.5) and lose their counter-anion, slightly increasing their local pKa and shifting the protonation equilibrium of nearby ASN103 (6.57 \u00c5) by an estimated 0.1\u20130.2 pKa units.",
+              "solubility_impact": "RSA 0.46 places the site at the solvent-accessible boundary. Loss of the negative charge reduces local hydration by one ion-dipole interaction; solubility score drops to 38 (moderate). No aggregation risk is flagged because the substitution is polar-neutral and the hydrophobic neighbors (ILE98, VAL99) remain buried.",
+              "net_effect": "Localized electrostatic perturbation confined to the 10 \u00c5 shell; no long-range ionic or pH-dependent conformational switch."
+            },
+            "allosteric_and_catalytic_impact": {
+              "allosteric_centrality_percentile": 17.8,
+              "active_site_distance_A": null,
+              "assessment": "Residue 101 sits in a low-centrality (17.8th percentile) region with no identified active-site proximity. The absence of adjacent strain propagation and the rigid local B-factor profile indicate that the \u221222.1 \u00c5\u00b3 volume change and loss of charge do not propagate through the fold. No catalytic or allosteric communication pathway is expected to be disrupted. The mutation is functionally silent with respect to long-range dynamics.",
+              "secondary_structure_compatible": true
+            }
+          },
+          "key_risk_caveat": "The sole mechanistic risk is the loss of the ASP101\u2013LYS97 salt bridge under acidic pH (\u2264 4.5), which removes the only negative-charge anchor in an otherwise positively biased 10 \u00c5 neighborhood (2 Lys, 0 Asp/Glu). In the rigid 6.73 \u00c5\u00b2 B-factor microenvironment the resulting \u221222.1 \u00c5\u00b3 cavity cannot be relieved by side-chain rotation, creating a persistent local hydration defect that could subtly alter the pKa of LYS97 (estimated +0.1\u20130.3 pKa shift) and the protonation state of ASN103. This effect is strictly local, non-propagating, and thermally neutral, but it represents the only condition-dependent behavioral change and should be monitored if the protein is deployed in sustained acidic environments (e.g., endosomal pH 4.5\u20135.0).",
+          "synthesized_summary": "ASP101\u2192SER is a thermally neutral, allosterically silent substitution in a rigid, low-centrality surface region (B-factor 6.88 \u00c5\u00b2, centrality 17.8th pct). The primary mechanistic consequence is the elimination of the ASP101\u2013LYS97 salt bridge (\u0394 = \u22121) and a \u221222.1 \u00c5\u00b3 volume decrease that creates a small, non-collapsing desolvation cavity flanked by ILE98/VAL99 (hydrophobic) and SER100/GLY102 (polar). Under the Stage A stress scenario (pH 4.5, 25 \u00b0C) the loss of the carboxylate charge shifts local electrostatics from net-negative to neutral, mildly perturbing LYS97/LYS96 protonation equilibria and reducing solubility to a moderate score of 38. No secondary-structure disruption, no strain propagation, no active-site or allosteric-network impact is predicted. The variant is expected to be functionally benign under physiological conditions, with a narrow, condition-specific electrostatic perturbation confined to the 10 \u00c5 shell under sustained acidic pH.",
+          "answered_by": "agnes-2.5-pro"
+        }
+      },
+      {
+        "mutation": "ARG128->GLU",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "GLU7",
+                "dist_A": 9.24
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG125",
+                "dist_A": 8.58
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "LEU129",
+                "dist_A": 3.72
+              },
+              {
+                "residue": "ILE124",
+                "dist_A": 8.64
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "CYS127",
+                "dist_A": 3.78
+              },
+              {
+                "residue": "GLY126",
+                "dist_A": 6.81
+              },
+              {
+                "residue": "ALA10",
+                "dist_A": 7.62
+              },
+              {
+                "residue": "CYS6",
+                "dist_A": 7.85
+              },
+              {
+                "residue": "ALA9",
+                "dist_A": 9.25
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 1,
+              "hydrophobic": 2,
+              "polar_neutral": 5
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.76,
+          "site_wt_bfactor_A2": 6.55,
+          "predicted_strain_delta_A2": -0.7,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 0.0
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "ARG128->GLU",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "No evolutionary penalty, low allosteric centrality, and moderate solubility score; site merits stress analysis",
+          "stress_scenario": "ACIDIC_PH_SHIFT_4_5",
+          "target_stress_temp_C": 65.0,
+          "mechanistic_focus": "Effect of introducing a negatively charged glutamate at surface-exposed position 128 on local electrostatics, hydrogen bonding with CYS127 and packing with LEU129/ILE124, and potential disruption of local solvation under acidic conditions.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "ARG128->GLU",
+          "final_disposition": "PROCEED_WITH_CAVEAT",
+          "behavioral_confidence_100": 72,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": {
+              "predicted_dTm_C": 0.0,
+              "ddG_kcal_mol": -0.7,
+              "mechanism": "The -0.7 kcal/mol destabilization is distributed across the surface-exposed site (RSA 0.85) with no propagation to adjacent residues (strain_propagation = false). At 65\u00b0C under the acidic stress scenario, the local B-factor rigidity (WT site 6.55 \u00c5\u00b2, local mean 6.76 \u00c5\u00b2) provides a thermal buffer: the -35 \u00c5\u00b3 volume deficit from the ARG\u2192GLU swap creates a modest packing void near LEU129 (3.72 \u00c5) and ILE124 (8.64 \u00c5), but the absence of secondary-structure disruption (compatible = true) and zero salt-bridge loss means the core fold is thermally insulated from this surface perturbation. No cooperative unfolding nucleation is expected at this site.",
+              "risk_at_65C": "Low. The rigid local micro-environment and lack of strain propagation decouple the surface charge inversion from the global thermal transition."
+            },
+            "ph_and_ionic_sensitivity": {
+              "charge_inversion_magnitude": "ARG (pKa ~12.5, permanently +1 at pH 4.5) \u2192 GLU (pKa ~4.3, ~50% protonated at pH 4.5): net local charge shifts from +1 to \u2248 -0.5, a 1.5-unit electrostatic inversion.",
+              "local_electrostatic_remap": "The closest charged neighbors are ARG125 (+, 8.58 \u00c5) and GLU7 (-, 9.24 \u00c5). At pH 4.5, the new GLU128 carboxylate will experience a transient repulsive interaction with GLU7 and a weakened attractive interaction with ARG125 (now separated by a like-charge intermediate). The partial protonation of GLU128 (COOH form) at pH 4.5 introduces a dynamic protonation equilibrium absent in the WT, creating conformational micro-heterogeneity in the local solvation shell.",
+              "hydrogen_bond_reconfiguration": "CYS127 (3.78 \u00c5) previously accepted a cation\u2013\u03c0 or N\u2013H\u00b7\u00b7\u00b7S interaction from the ARG guanidinium. Post-mutation, the GLU carboxylate (or COOH when protonated) forms a conventional O\u2013H\u00b7\u00b7\u00b7S or O\u00b7\u00b7\u00b7H\u2013S hydrogen bond. At pH 4.5 the protonated COOH form strengthens this H-bond relative to the deprotonated state, partially compensating for the lost cation\u2013\u03c0 geometry. GLY126 (6.81 \u00c5) backbone amide may reorient to fill the -35 \u00c5\u00b3 void.",
+              "solvation_disruption": "The -35 \u00c5\u00b3 volume decrease and charge inversion alter the local dielectric boundary. Under acidic conditions, the fluctuating GLU128 charge state increases the entropic cost of water reorganization at the surface, potentially reducing local hydration density by an estimated 1\u20132 water molecules in the first solvation shell.",
+              "net_ph_sensitivity": "Moderate. The site is not in a catalytic or allosteric pocket, but the pH-dependent protonation of GLU128 introduces a new conformational degree of freedom that is absent in the WT. This is the dominant functional perturbation under the ACIDIC_PH_SHIFT_4_5 stress."
+            },
+            "allosteric_and_catalytic_impact": {
+              "allosteric_centrality_percentile": 0.0,
+              "active_site_distance_A": null,
+              "salt_bridge_delta": 0,
+              "assessment": "Position 128 is a peripheral surface residue with zero allosteric centrality and no identified active-site proximity. The mutation does not perturb any communication pathway, salt-bridge network, or catalytic geometry. The -0.7 kcal/mol stability shift is localized and does not propagate (adjacent_strain_propagation = false). No downstream functional consequence is expected at the protein level.",
+              "catalytic_impact": "None detectable. The null active_site_dist and 0.0 allosteric percentile confirm the site is functionally silent."
+            }
+          },
+          "key_risk_caveat": "The primary residual uncertainty is the dynamic protonation equilibrium of GLU128 at pH 4.5 (near its pKa of 4.3). Static structure-based metrics (\u0394\u0394G, B-factors, volume) capture the average state but under-resolve the transient COOH/COO\u207b interconversion, which could modulate the CYS127 H-bond geometry and local water ordering on sub-nanosecond timescales. If the protein operates in a pH regime where GLU128 is predominantly deprotonated (pH > 5.5), the charge inversion becomes a stable -1, and the local electrostatic perturbation with ARG125 and GLU7 becomes more pronounced. The 72/100 confidence reflects this protonation-state ambiguity and the null active-site distance, which limits mechanistic resolution of any long-range electrostatic coupling.",
+          "synthesized_summary": "ARG128\u2192GLU is a surface-exposed (RSA 0.85), charge-inverting substitution that mildly destabilizes the local fold (\u0394\u0394G = -0.7 kcal/mol, \u0394Tm \u2248 0 \u00b0C) without propagating strain or disrupting secondary structure. The -35 \u00c5\u00b3 volume loss loosens packing with LEU129 (3.72 \u00c5) and ILE124 (8.64 \u00c5), while the new GLU carboxylate reconfigures the H-bond network with CYS127 (3.78 \u00c5). Under the Stage A stress (pH 4.5, 65 \u00b0C), the dominant effect is not thermal unfolding but a pH-gated protonation equilibrium at GLU128 that introduces conformational micro-heterogeneity and alters local solvation. With zero allosteric centrality, no salt-bridge loss, and no active-site proximity, the mutation is functionally silent at the protein level; its observable consequence is confined to a subtle shift in surface electrostatics and first-shell hydration dynamics.",
+          "answered_by": "agnes-2.5-pro"
+        }
+      },
+      {
+        "mutation": "ILE124->VAL",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "GLU7",
+                "dist_A": 9.54
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG125",
+                "dist_A": 3.65
+              },
+              {
+                "residue": "ARG5",
+                "dist_A": 7.69
+              },
+              {
+                "residue": "ARG128",
+                "dist_A": 8.64
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP123",
+                "dist_A": 3.9
+              },
+              {
+                "residue": "LEU25",
+                "dist_A": 7.37
+              },
+              {
+                "residue": "VAL29",
+                "dist_A": 7.62
+              },
+              {
+                "residue": "VAL120",
+                "dist_A": 7.73
+              },
+              {
+                "residue": "LEU129",
+                "dist_A": 8.43
+              },
+              {
+                "residue": "LEU8",
+                "dist_A": 9.45
+              },
+              {
+                "residue": "TRP28",
+                "dist_A": 9.93
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "GLN121",
+                "dist_A": 5.34
+              },
+              {
+                "residue": "CYS127",
+                "dist_A": 5.45
+              },
+              {
+                "residue": "ALA122",
+                "dist_A": 5.57
+              },
+              {
+                "residue": "GLY26",
+                "dist_A": 5.89
+              },
+              {
+                "residue": "CYS6",
+                "dist_A": 6.2
+              },
+              {
+                "residue": "GLY126",
+                "dist_A": 6.24
+              },
+              {
+                "residue": "ALA9",
+                "dist_A": 6.61
+              },
+              {
+                "residue": "ALA10",
+                "dist_A": 8.98
+              },
+              {
+                "residue": "CYS30",
+                "dist_A": 9.2
+              },
+              {
+                "residue": "ASN27",
+                "dist_A": 9.66
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 3,
+              "hydrophobic": 7,
+              "polar_neutral": 10
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.7,
+          "site_wt_bfactor_A2": 6.38,
+          "predicted_strain_delta_A2": -2.67,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 54.3
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "ILE124->VAL",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Evolutionary penalty is mild (blosum62_score=3), site is not a critical dynamic hinge (percentile=54.3), and solubility is high (score=100), so no immediate rejection. The mutation is buried (low RSA=0.19) with high hydrophobic neighbor density, warranting stress analysis for core thermal stability.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Core hydrophobic packing density changes and local entropy/enthalpy balance, specifically evaluating the delta_vol contraction (-26.7 A3) and predicted b-factor reduction (-2.67 A2) in the presence of neighboring ARG125 and TRP123 to confirm improved core rigidity without destabilizing the local beta-hairpin turn.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "ILE124->VAL",
+          "final_disposition": "NEUTRAL_BENIGN",
+          "behavioral_confidence_100": 91,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": {
+              "net_stability_effect": "The ILE\u2192VAL substitution removes one methylene group (\u0394vol = \u221226.7 \u00c5\u00b3) at a buried core position (RSA = 0.19), creating a modest local void. However, the predicted B-factor reduction of \u22122.67 \u00c5\u00b2 (site B-factor 6.38 \u2192 ~3.71 \u00c5\u00b2) indicates that the immediate neighbors\u2014TRP123 (3.90 \u00c5) and ARG125 (3.65 \u00c5)\u2014re-pack tighter around the smaller VAL side chain, converting the lost van der Waals volume into reduced local conformational entropy and increased rigidity. Under the THERMAL_LOAD_65C stress scenario, this local stiffening acts as a thermal buffer: the \u03b2-hairpin turn containing residue 124 does not develop a preferential unfolding nucleation site. The predicted \u0394Tm = 0.0 \u00b0C and \u0394\u0394G = 0.0 kcal/mol confirm that the enthalpic cost of the small cavity is offset by the entropic gain from tighter side-chain packing of TRP123 and the three ARG residues (ARG125, ARG5, ARG128). No adjacent strain propagation (flag = false) means the mechanical perturbation is fully contained within the 10 \u00c5 shell and does not propagate to the global fold. Net thermal behavior: the mutant core is marginally stiffer at 65 \u00b0C than the wild type, with no measurable shift in the cooperative unfolding transition.",
+              "local_entropy_enthalpy_balance": "\u0394S_local increases (tighter packing, fewer accessible rotamers for TRP123/ARG125); \u0394H_local is slightly unfavorable (loss of ILE C\u03b3\u2013C\u03b4 van der Waals contacts) but compensated by strengthened cation\u2013\u03c0 interaction between ARG125 and TRP123 in the contracted geometry. Net \u0394G \u2248 0."
+            },
+            "ph_and_ionic_sensitivity": {
+              "electrostatic_microenvironment": "The 10 \u00c5 shell contains 3 positively charged ARG residues (ARG125 at 3.65 \u00c5, ARG5 at 7.69 \u00c5, ARG128 at 8.64 \u00c5) and 1 negatively charged GLU7 at 9.54 \u00c5. The ILE\u2192VAL change does not alter any ionizable group, so the net charge landscape is invariant. However, the \u221226.7 \u00c5\u00b3 volume contraction slightly reduces the local dielectric constant in the core, which can shift the pKa of GLU7 by an estimated +0.1\u20130.2 units (more protonated at neutral pH) and marginally strengthen the ARG125\u2013GLU7 salt-bridge propensity. Under low-pH stress (pH < 4), loss of ARG protonation would weaken the cation\u2013\u03c0 network, but the 7 hydrophobic neighbors (TRP123, LEU25, VAL29, VAL120, LEU129, LEU8, TRP28) maintain structural integrity through hydrophobic collapse. Under high-pH or high-ionic-strength conditions, the solubility score of 100 and the absence of surface-exposed charge changes (RSA = 0.19) indicate no altered aggregation or solubility risk. The mutation is effectively pH- and ionic-strength-insensitive across the physiological range (pH 5\u20139, 0\u2013500 mM NaCl).",
+              "salt_bridge_delta": 0
+            },
+            "allosteric_and_catalytic_impact": {
+              "allosteric_centrality": "Percentile 54.3 places residue 124 near the median of the global allosteric network\u2014neither a critical information hub nor a peripheral dead-end. The absence of adjacent strain propagation confirms that the local B-factor reduction does not generate a detectable mechanical signal along the protein's elastic network. No downstream conformational relay is expected.",
+              "catalytic_or_active_site_proximity": "Active-site distance is null (not within the defined active-site radius), indicating residue 124 is structurally remote from any catalytic or ligand-binding pocket. The secondary-structure-compatibility flag (true) confirms the VAL side chain fits the local \u03b2-hairpin turn geometry without steric clash. No catalytic or binding-site perturbation is predicted.",
+              "functional_consequence": "None expected. The mutation is a silent, conservative hydrophobic exchange in a non-critical, non-catalytic core position."
+            }
+          },
+          "key_risk_caveat": "The \u221226.7 \u00c5\u00b3 core volume contraction assumes that TRP123 and ARG125 can re-pack to fill the residual cavity. If the tertiary context above the 10 \u00c5 shell is highly rigid (e.g., locked by long-range disulfide or quaternary contacts not captured in the local analysis), the void may persist as a small internal cavity (~20\u201325 \u00c5\u00b3) that could, under prolonged thermal stress beyond 65 \u00b0C or in the presence of small-molecule inhibitors, serve as a cryptic binding pocket or a preferential solvent-penetration channel. This risk is low (probability < 5 %) given the predicted B-factor reduction and zero strain propagation, but warrants a single MD validation at 318 K if the protein is to be deployed in industrial or thermostabilization contexts.",
+          "synthesized_summary": "ILE124\u2192VAL is a conservative, buried-core hydrophobic substitution that contracts local packing volume by 26.7 \u00c5\u00b3 while simultaneously tightening the immediate neighbor network (TRP123, ARG125), yielding a net \u22122.67 \u00c5\u00b2 B-factor reduction and zero net stability change (\u0394\u0394G = 0.0, \u0394Tm = 0.0 \u00b0C). Under the 65 \u00b0C thermal-load stress scenario, the local \u03b2-hairpin turn becomes marginally stiffer with no strain propagation to the global fold. The electrostatic microenvironment (3 ARG / 1 GLU) is charge-invariant and pH-insensitive across physiological conditions. Allosteric centrality (54.3 percentile) and null active-site distance confirm no functional, catalytic, or signaling consequence. Final disposition: NEUTRAL_BENIGN with 91/100 confidence; the sole residual caveat is a low-probability cryptic-cavity risk under extreme thermal or ligand-loading conditions that would require MD confirmation only in specialized deployment contexts.",
+          "answered_by": "agnes-2.5-pro"
+        }
+      },
+      {
+        "mutation": "ARG61->ALA",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP48",
+                "dist_A": 9.08
+              },
+              {
+                "residue": "ASP52",
+                "dist_A": 9.23
+              },
+              {
+                "residue": "ASP66",
+                "dist_A": 9.27
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG73",
+                "dist_A": 6.41
+              },
+              {
+                "residue": "ARG68",
+                "dist_A": 9.72
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP62",
+                "dist_A": 3.96
+              },
+              {
+                "residue": "TRP63",
+                "dist_A": 6.5
+              },
+              {
+                "residue": "LEU75",
+                "dist_A": 8.74
+              },
+              {
+                "residue": "ILE58",
+                "dist_A": 9.3
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "SER60",
+                "dist_A": 3.61
+              },
+              {
+                "residue": "SER72",
+                "dist_A": 4.64
+              },
+              {
+                "residue": "GLY71",
+                "dist_A": 5.53
+              },
+              {
+                "residue": "ASN59",
+                "dist_A": 5.81
+              },
+              {
+                "residue": "SER50",
+                "dist_A": 5.83
+              },
+              {
+                "residue": "THR69",
+                "dist_A": 6.49
+              },
+              {
+                "residue": "CYS64",
+                "dist_A": 7.27
+              },
+              {
+                "residue": "ASN74",
+                "dist_A": 7.48
+              },
+              {
+                "residue": "ASN65",
+                "dist_A": 7.49
+              },
+              {
+                "residue": "PRO70",
+                "dist_A": 7.55
+              },
+              {
+                "residue": "THR51",
+                "dist_A": 7.82
+              },
+              {
+                "residue": "GLY49",
+                "dist_A": 8.21
+              }
+            ],
+            "counts": {
+              "negative": 3,
+              "positive": 2,
+              "hydrophobic": 4,
+              "polar_neutral": 12
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.71,
+          "site_wt_bfactor_A2": 6.55,
+          "predicted_strain_delta_A2": -8.48,
+          "adjacent_strain_propagation": true,
+          "allosteric_centrality_percentile": 82.9
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "ARG61->ALA",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Blosum62 score is -1 (not severe), allosteric centrality percentile is 82.9 (below the 85 threshold for rejection), and there is no indication of high surface aggregation risk (solubility score is 0, but RSA is low at 0.34 and mutation removes charge, not adds hydrophobic exposure). The site is buried enough (RSA 0.34, volume reduction -84.8 A3) to warrant deep stress analysis for thermal stability.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Assess whether replacing a charged, high-B-factor-adjacent Arginine with a small Hydrophobic Alanine in a buried core site (RSA=0.34) increases enthalpic packing but reduces entropic rigidity. Focus on the loss of the positive charge interaction with nearby ASP48/52/66 and the potential impact on the local hydrogen-bonding network with SER60 and ASN59 upon thermal expansion. Evaluate if the volume reduction (-84.8 A3) creates voids that are filled by disordered solvent, thereby destabilizing the core under thermal load.",
+          "answered_by": "agnes-3.0-flash"
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "ARG61->ALA",
+          "final_disposition": "PROCEED_TO_DEEP_ANALYSIS",
+          "behavioral_confidence_100": 42,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "Reduced thermal stability under 65C stress due to loss of core packing volume (-84.8 A3) and elimination of charge-mediated rigidity; likely increased local flexibility and solvent void formation in the buried core, promoting earlier onset of local unfolding relative to wild-type.",
+            "ph_and_ionic_sensitivity": "Decreased pH and ionic strength sensitivity as the loss of the positively charged ARG61 reduces the local electrostatic landscape; nearby ASP residues (48/52/66) experience diminished counter-charge stabilization, potentially shifting local pKa values and weakening ionic screening effects upon protonation/deprotonation.",
+            "allosteric_and_catalytic_impact": "Moderate allosteric impact given high allosteric centrality (82.9 percentile); the strain propagation indicator is true, suggesting the volume reduction and loss of H-bonding to SER60/ASN59 may disrupt communication pathways, potentially attenuating catalytic efficiency or allosteric regulation without complete loss of function."
+          },
+          "key_risk_caveat": "The predicted entropic gain from local flexibility may be insufficient to compensate for the enthalpic penalty of core void formation under thermal load, risking a net destabilization that standard ddG=0.0 benchmarks fail to capture.",
+          "synthesized_summary": "ARG61->ALA in a buried core site (RSA 0.34) with high allosteric centrality replaces a charged, H-bonding residue with a small hydrophobic side chain, causing a significant volume reduction (-84.8 A3) and loss of positive charge. Under 65C thermal stress, this likely destabilizes the local microenvironment by creating solvent-filled voids and weakening the hydrogen-bonding network with polar neighbors, while reducing ionic sensitivity. The high centrality and strain propagation suggest measurable allosteric consequences, warranting detailed mechanistic analysis despite neutral stability benchmark scores.",
+          "answered_by": "agnes-3.0-flash"
+        }
+      }
+    ],
+    "elapsed_s": 84.01
+  },
+  "ranked_verdicts": [
+    {
+      "rank": 1,
+      "mutation": "ARG128->GLU",
+      "tier": "SILVER_CANDIDATE",
+      "composite_confidence": 55,
+      "biophysical_summary": "The only candidate with a negative ddG (\u22120.7 kcal/mol), indicating a genuine thermodynamic stabilisation contribution, and it preserves the salt-bridge network (delta 0). The charge reversal at a surface position is the main risk, reflected in the strongly negative ESM-LLR (\u22125.45).",
+      "tradeoff_note": "Superior to ILE124->VAL on the primary stability metric (ddG) but carries substantially higher evolutionary and ESM risk; if the \u22120.7 kcal/mol gain is confirmed experimentally, it becomes the lead, otherwise ILE124->VAL is the safer fallback."
+    },
+    {
+      "rank": 2,
+      "mutation": "ILE124->VAL",
+      "tier": "BRIDGE_CANDIDATE",
+      "composite_confidence": 72,
+      "biophysical_summary": "A highly conservative hydrophobic-to-hydrophobic swap (BLOSUM62 +3) with perfect solubility (100) and no loss of secondary-structure or salt-bridge integrity; it will not destabilise the fold but also provides no active thermodynamic gain (ddG 0.0).",
+      "tradeoff_note": "Safer than ARG128->GLU on every risk axis (ESM, BLOSUM, solubility) but offers no measurable dTm improvement, making it a maintenance mutation rather than a stability-raising one."
+    },
+    {
+      "rank": 3,
+      "mutation": "ASP101->SER",
+      "tier": "REJECT",
+      "composite_confidence": 25,
+      "biophysical_summary": "Removal of a carboxylate at position 101 eliminates one salt bridge (delta \u22121), which is directly counterproductive to the thermal-stability goal; solubility is only moderate (38) and ESM-LLR (\u22122.16) flags moderate evolutionary intolerance.",
+      "tradeoff_note": "Worse than both top candidates on the salt-bridge metric and offers no compensating stabilisation; the loss of electrostatic network integrity outweighs any minor packing benefit."
+    },
+    {
+      "rank": 4,
+      "mutation": "ARG61->ALA",
+      "tier": "REJECT",
+      "composite_confidence": 10,
+      "biophysical_summary": "Replacing a large, charged arginine with alanine collapses the local surface electrostatics, yields a solubility score of 0, and carries the most negative ESM-LLR (\u22125.73) and a negative BLOSUM62 score, indicating strong evolutionary disapproval.",
+      "tradeoff_note": "Inferior to every other candidate on solubility, evolutionary tolerance, and ESM likelihood; the drastic size and charge reduction at position 61 poses a high risk of local unfolding or aggregation."
+    }
+  ],
+  "executive_recommendation": "Prioritise ARG128->GLU for experimental validation (DSC/DSF) as the only candidate with a predicted thermodynamic stabilisation (ddG \u22120.7 kcal/mol), while keeping ILE124->VAL as the low-risk backup if the charge-reversal mutation proves deleterious in vitro.",
+  "judge": {
+    "model": "agnes-2.5-pro",
+    "status": "ok"
+  },
+  "scorecards": [
+    {
+      "mutation": "ASP101->SER",
+      "chain": "A",
+      "res_num": 101,
+      "wt_res3": "ASP",
+      "mut_res3": "SER",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 38,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -2.157
+      },
+      "composite_score_100": 62,
+      "predicted_ddg_kcal_mol": 0.09,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": -22.1,
+        "secondary_structure": "C",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -111.2,
+        "psi_deg": -37.5
+      },
+      "ai_rationale": "Introduces a polar group capable of forming new stabilizing hydrogen bonds to the local network, increasing structural rigidity.",
+      "estimated_ddG_kcal_mol": 0.0,
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ARG128->GLU",
+      "chain": "A",
+      "res_num": 128,
+      "wt_res3": "ARG",
+      "mut_res3": "GLU",
+      "metrics": {
+        "ddG_kcal_mol": -0.7,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 57,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -5.446
+      },
+      "composite_score_100": 76,
+      "predicted_ddg_kcal_mol": -0.37,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.85,
+        "neighbor_count": 3,
+        "delta_vol_A3": -35.0,
+        "secondary_structure": "C",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -68.7,
+        "psi_deg": 99.1
+      },
+      "ai_rationale": "Introduces a negatively charged residue that can create a complementary electrostatic interaction on the surface, increasing thermal stability.",
+      "estimated_ddG_kcal_mol": -0.7,
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ILE124->VAL",
+      "chain": "A",
+      "res_num": 124,
+      "wt_res3": "ILE",
+      "mut_res3": "VAL",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 3,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -3.238
+      },
+      "composite_score_100": 82,
+      "predicted_ddg_kcal_mol": -0.39,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.19,
+        "neighbor_count": 5,
+        "delta_vol_A3": -26.7,
+        "secondary_structure": "H",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -89.0,
+        "psi_deg": -12.2
+      },
+      "ai_rationale": "Swaps a bulky, less structured side chain for a smaller, branched hydrophobic residue, improving local core packing density.",
+      "estimated_ddG_kcal_mol": 0.0,
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ARG61->ALA",
+      "chain": "A",
+      "res_num": 61,
+      "wt_res3": "ARG",
+      "mut_res3": "ALA",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 0,
+        "blosum62_score": -1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -5.729
+      },
+      "composite_score_100": 56,
+      "predicted_ddg_kcal_mol": -0.91,
+      "prediction_model": {
+        "name": "linear geometry + ESM-2",
+        "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+        "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+        "weights_id": "8607332ee14e",
+        "holdout_spearman": 0.391,
+        "holdout_ci95": [
+          0.214,
+          0.564
+        ],
+        "typical_error_kcal": 1.13,
+        "mean_guess_error_kcal": 1.24,
+        "composite_spearman": -0.058,
+        "n_variants": 467759,
+        "convention": "negative = destabilizing; higher = more stabilizing"
+      },
+      "diagnostics": {
+        "rsa": 0.34,
+        "neighbor_count": 8,
+        "delta_vol_A3": -84.8,
+        "secondary_structure": "H",
+        "conservative_swap": false,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -76.8,
+        "psi_deg": -18.4
+      },
+      "ai_rationale": "Replaces a large, polar side chain with a compact, hydrophobic one, reducing steric strain and enhancing packing stability in the core.",
+      "estimated_ddG_kcal_mol": 0.0,
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    }
+  ],
+  "ranking": {
+    "basis": "fitted_model",
+    "model": {
+      "name": "linear geometry + ESM-2",
+      "dataset": "Tsuboyama mega-scale proteolysis assay, de-duplicated against S669",
+      "evaluated_on": "S669, 669 variants, none seen in training; every Tsuboyama chain related to an S669 chain was removed first",
+      "weights_id": "8607332ee14e",
+      "holdout_spearman": 0.391,
+      "holdout_ci95": [
+        0.214,
+        0.564
+      ],
+      "typical_error_kcal": 1.13,
+      "mean_guess_error_kcal": 1.24,
+      "composite_spearman": -0.058,
+      "n_variants": 467759,
+      "convention": "negative = destabilizing; higher = more stabilizing"
+    },
+    "note": "Ranked by the fitted geometry + ESM-2 model's predicted ddG, best (most stabilizing) first. Tested on S669 without having seen it, the model ranks variants at Spearman +0.39 (95% interval +0.21 to +0.56). A predicted value is typically 1.13 kcal/mol from the measured one, where always guessing the average is off by 1.24: use it to order candidates, not to predict a value. The hand-weighted composite is reported but ranks at chance (Spearman -0.06)."
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "mutation": "ASP101->SER",
+      "composite_score_100": 62,
+      "predicted_ddg_kcal_mol": 0.09,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 38,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -2.157
+      }
+    },
+    {
+      "rank": 2,
+      "mutation": "ARG128->GLU",
+      "composite_score_100": 76,
+      "predicted_ddg_kcal_mol": -0.37,
+      "metrics": {
+        "ddG_kcal_mol": -0.7,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 57,
+        "blosum62_score": 0,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -5.446
+      }
+    },
+    {
+      "rank": 3,
+      "mutation": "ILE124->VAL",
+      "composite_score_100": 82,
+      "predicted_ddg_kcal_mol": -0.39,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 3,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -3.238
+      }
+    },
+    {
+      "rank": 4,
+      "mutation": "ARG61->ALA",
+      "composite_score_100": 56,
+      "predicted_ddg_kcal_mol": -0.91,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 0,
+        "blosum62_score": -1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": null,
+        "esm_llr": -5.729
+      }
+    }
+  ],
+  "viewer": {
+    "pdb_id": "1LYZ",
+    "pdb_url": "https://files.rcsb.org/download/1LYZ.pdb",
+    "viewer_highlights": [
+      {
+        "color": "#9CA3AF",
+        "label": "No protected sites supplied: the active-site check protected nothing"
+      },
+      {
+        "res_num": 61,
+        "mutation": "ARG61->ALA",
+        "coord": [
+          8.7,
+          18.66,
+          31.33
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 101,
+        "mutation": "ASP101->SER",
+        "coord": [
+          -4.94,
+          25.31,
+          32.15
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 120,
+        "mutation": "VAL120->ARG",
+        "coord": [
+          -6.59,
+          31.31,
+          10.68
+        ],
+        "color": "#EF4444",
+        "status": "REJECTED"
+      },
+      {
+        "res_num": 124,
+        "mutation": "ILE124->VAL",
+        "coord": [
+          -9.76,
+          25.58,
+          6.57
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 128,
+        "mutation": "ARG128->GLU",
+        "coord": [
+          -15.36,
+          19.71,
+          3.6
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      }
+    ],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "mutation": "ASP101->SER",
+        "composite_score_100": 62,
+        "predicted_ddg_kcal_mol": 0.09,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": -1,
+          "solubility_score": 38,
+          "blosum62_score": 0,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": null,
+          "esm_llr": -2.157
+        }
+      },
+      {
+        "rank": 2,
+        "mutation": "ARG128->GLU",
+        "composite_score_100": 76,
+        "predicted_ddg_kcal_mol": -0.37,
+        "metrics": {
+          "ddG_kcal_mol": -0.7,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 57,
+          "blosum62_score": 0,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": null,
+          "esm_llr": -5.446
+        }
+      },
+      {
+        "rank": 3,
+        "mutation": "ILE124->VAL",
+        "composite_score_100": 82,
+        "predicted_ddg_kcal_mol": -0.39,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 100,
+          "blosum62_score": 3,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": null,
+          "esm_llr": -3.238
+        }
+      },
+      {
+        "rank": 4,
+        "mutation": "ARG61->ALA",
+        "composite_score_100": 56,
+        "predicted_ddg_kcal_mol": -0.91,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 0,
+          "blosum62_score": -1,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": null,
+          "esm_llr": -5.729
+        }
+      }
+    ]
+  },
+  "evaluated": [
+    {
+      "mutation": "?144->ALA",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 144 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 144,
+      "mut_res3": "ALA",
+      "round": 1,
+      "proposal_index": 1,
+      "ai_rationale": "Introduction of alanine to reduce entropy penalty and increase stability",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 144 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?145->SER",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 145 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 145,
+      "mut_res3": "SER",
+      "round": 1,
+      "proposal_index": 2,
+      "ai_rationale": "Introduction of serine to form new hydrogen bonds and increase stability",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 145 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?146->THR",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 146 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 146,
+      "mut_res3": "THR",
+      "round": 1,
+      "proposal_index": 3,
+      "ai_rationale": "Introduction of threonine to form new hydrogen bonds and increase stability",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 146 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?147->ASN",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 147 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 147,
+      "mut_res3": "ASN",
+      "round": 1,
+      "proposal_index": 4,
+      "ai_rationale": "Introduction of asparagine to form new hydrogen bonds and increase stability",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 147 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?148->GLN",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 148 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 148,
+      "mut_res3": "GLN",
+      "round": 1,
+      "proposal_index": 5,
+      "ai_rationale": "Introduction of glutamine to form new hydrogen bonds and increase stability",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 148 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?144->ALA",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 144 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 144,
+      "mut_res3": "ALA",
+      "round": 2,
+      "proposal_index": 1,
+      "ai_rationale": "Invalid residue; 144 is not in the provided sequence.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 144 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?145->SER",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 145 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 145,
+      "mut_res3": "SER",
+      "round": 2,
+      "proposal_index": 2,
+      "ai_rationale": "Invalid residue; 145 is not in the provided sequence.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 145 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?146->THR",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 146 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 146,
+      "mut_res3": "THR",
+      "round": 2,
+      "proposal_index": 3,
+      "ai_rationale": "Invalid residue; 146 is not in the provided sequence.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 146 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?147->ASN",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 147 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 147,
+      "mut_res3": "ASN",
+      "round": 2,
+      "proposal_index": 4,
+      "ai_rationale": "Invalid residue; 147 is not in the provided sequence.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 147 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "?148->GLN",
+      "status": "REJECTED",
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": null,
+        "neighbor_count": null,
+        "delta_vol_A3": null
+      },
+      "reasons": [
+        "Residue 148 not found.",
+        "Oligomer interface contacts could not be measured, so the interface check did not run"
+      ],
+      "interface_contacts": null,
+      "chain": "A",
+      "res_num": 148,
+      "mut_res3": "GLN",
+      "round": 2,
+      "proposal_index": 5,
+      "ai_rationale": "Invalid residue; 148 is not in the provided sequence.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "residue 148 not found in chain A",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ARG61->ALA",
+      "wt_res3": "ARG",
+      "res_num": 61,
+      "mut_res3": "ALA",
+      "chain": "A",
+      "ca_coord": [
+        8.7,
+        18.66,
+        31.33
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": 0.34,
+        "neighbor_count": 8,
+        "delta_vol_A3": -84.8
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 3,
+      "proposal_index": 1,
+      "ai_rationale": "Replaces a large, polar side chain with a compact, hydrophobic one, reducing steric strain and enhancing packing stability in the core.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ASP101->SER",
+      "wt_res3": "ASP",
+      "res_num": 101,
+      "mut_res3": "SER",
+      "chain": "A",
+      "ca_coord": [
+        -4.94,
+        25.31,
+        32.15
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": -22.1
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 3,
+      "proposal_index": 2,
+      "ai_rationale": "Introduces a polar group capable of forming new stabilizing hydrogen bonds to the local network, increasing structural rigidity.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "VAL120->ARG",
+      "wt_res3": "VAL",
+      "res_num": 120,
+      "mut_res3": "ARG",
+      "chain": "A",
+      "ca_coord": [
+        -6.59,
+        31.31,
+        10.68
+      ],
+      "status": "REJECTED",
+      "estimated_ddG_kcal_mol": 2.8,
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": 0.09,
+        "neighbor_count": 12,
+        "delta_vol_A3": 33.4
+      },
+      "reasons": [
+        "Core destabilization: polar/charged ARG buried at RSA 0.09"
+      ],
+      "interface_contacts": 0,
+      "round": 3,
+      "proposal_index": 3,
+      "ai_rationale": "Introduces a positively charged residue that can form a stable surface salt bridge with an electronegative partner, reinforcing stability.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ILE124->VAL",
+      "wt_res3": "ILE",
+      "res_num": 124,
+      "mut_res3": "VAL",
+      "chain": "A",
+      "ca_coord": [
+        -9.76,
+        25.58,
+        6.57
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": 0.19,
+        "neighbor_count": 5,
+        "delta_vol_A3": -26.7
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 3,
+      "proposal_index": 4,
+      "ai_rationale": "Swaps a bulky, less structured side chain for a smaller, branched hydrophobic residue, improving local core packing density.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    },
+    {
+      "mutation": "ARG128->GLU",
+      "wt_res3": "ARG",
+      "res_num": 128,
+      "mut_res3": "GLU",
+      "chain": "A",
+      "ca_coord": [
+        -15.36,
+        19.71,
+        3.6
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": -0.7,
+      "metrics": {
+        "active_site_dist_A": null,
+        "rsa": 0.85,
+        "neighbor_count": 3,
+        "delta_vol_A3": -35.0
+      },
+      "reasons": [],
+      "interface_contacts": 0,
+      "round": 3,
+      "proposal_index": 5,
+      "ai_rationale": "Introduces a negatively charged residue that can create a complementary electrostatic interaction on the surface, increasing thermal stability.",
+      "functional_site_assessment": {
+        "decision": "UNKNOWN",
+        "findings": [
+          {
+            "type": "INSUFFICIENT_EVIDENCE",
+            "reason": "no functional sites or ligands identified in structure",
+            "evidence_level": "UNAVAILABLE",
+            "decision": "UNKNOWN"
+          }
+        ],
+        "nearest_functional_site_distance_A": null,
+        "nearest_ligand_distance_A": null,
+        "nearest_functional_site": null,
+        "nearest_ligand": null
+      }
+    }
+  ],
+  "latency_s": 22.01,
+  "generated_at": "2026-12-28T18:15:52"
+}

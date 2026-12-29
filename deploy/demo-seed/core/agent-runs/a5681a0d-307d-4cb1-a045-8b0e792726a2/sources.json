@@ -1,0 +1,281 @@
+[ {
+  "title" : "Relationship between local structural entropy and protein thermostabilty",
+  "doi" : "10.1002/prot.20263",
+  "abstract" : "We developed a technique to compute structural entropy directly from protein sequences. We explored the possibility of using structural entropy to identify residues involved in thermal stabilization of various protein families. Examples include methanococcal adenylate kinase, Ribonuclease HI and holocytochrome c(551). Our results show that the positions of the largest structural entropy differences between wild type and mutant usually coincide with the residues relevant to thermostability. We also observed a good linear relationship between the average structural entropy and the melting temperatures for adenylate kinase and its chimeric constructs. To validate this linear relationship, we compiled a large dataset comprised of 1153 sequences and found that most protein families still display similar linear relationships. Our results suggest that the multitude of interactions involved in thermal stabilization may be generalized into the tendency of proteins to maintain local structural conservation. The linear relationship between structural entropy and protein thermostability should b",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Lessons in stability from thermophilic proteins",
+  "doi" : "10.1110/ps.062130306",
+  "abstract" : "Studies that compare proteins from thermophilic and mesophilic organisms can provide insights into ability of thermophiles to function at their high habitat temperatures and may provide clues that enable us to better define the forces that stabilize all proteins. Most of the comparative studies have focused on thermal stability and show, as expected, that thermophilic proteins have higher Tm values than their mesophilic counterparts. Although these comparisons are useful, more detailed thermodynamic analyses are required to reach a more complete understanding of the mechanisms thermophilic protein employ to remain folded over a wider range of temperatures. This complete thermodynamic description allows one to generate a stability curve for a protein that defines how the conformational stability (DeltaG) varies with temperature. Here we compare stability curves for many pairs of homologous proteins from thermophilic and mesophilc organisms. Of the basic methods that can be employed to achieve enhanced thermostability, we find that most thermophilic proteins use the simple method that ",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Some thermodynamic implications for the thermostability of proteins",
+  "doi" : "10.1110/ps.180101",
+  "abstract" : "An analysis of the thermodynamics of protein stability reveals a general tendency for proteins that denature at higher temperatures to have greater free energies of maximal stability. To a reasonable approximation, the temperature of maximal stability for the set of globular, water-soluble proteins surveyed by Robertson and Murphy occurs at T* approximately 283K, independent of the heat denaturation temperature, T(m). This observation indicates, at least for these proteins, that thermostability tends to be achieved through elevation of the stability curve rather than by broadening or through a horizontal shift to higher temperatures. The relationship between the free energy of maximal stability and the temperature of heat denaturation is such that an increase in maximal stability of approximately 0.008 kJ/mole/residue is, on average, associated with a 1 degrees C increase in T(m). An estimate of the energetic consequences of thermal expansion suggests that these effects may contribute significantly to the destabilization of the native state of proteins with increasing temperature.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Do ultrastable proteins from hyperthermophiles have high or low conformational rigidity?",
+  "doi" : "10.1073/pnas.97.7.2962",
+  "abstract" : "Life on earth has an unbelievable adaptive capacity. Except for centers of volcanic activity, the entire surface of our planet is a biosphere. In this context, the most surprising discovery in our lifetime was the expansion from the anthropocentrically defined “normal temperature” of mesophiles (<40°C) to the optimum temperature range of hyperthermophiles around and above the boiling point of water. That in this class of microorganisms high temperature is required for growth rather than tolerated implies that the whole repertoire of their biomolecules must be sufficiently stable to allow the cellular microcosm to work. The strategies nature has used to stabilize the inventory of the cell, especially proteins, under extreme conditions are still enigmatic, despite 25 years of active research. What has become clear is that proteins, independent of their mesophilic or extremophilic origin, consist exclusively of the canonical 20 natural amino acids; if other protein constituents are found, they originate from covalent chemical modifications (1). Thus, enhanced stability can come from onl",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Thermodynamic Differences among Homologous Thermophilic and Mesophilic Proteins",
+  "doi" : "10.1021/bi0106383",
+  "abstract" : "Here, we analyze the thermodynamic parameters and their correlations in families containing homologous thermophilic and mesophilic proteins which show reversible two-state folding <--> unfolding transitions between the native and the denatured states. For the proteins in these families, the melting temperatures correlate with the maximal protein stability change (between the native and the denatured states) as well as with the enthalpic and entropic changes at the melting temperature. In contrast, the heat capacity change is uncorrelated with the melting temperature. These and additional results illustrate that higher melting temperatures are largely obtained via an upshift and broadening of the protein stability curves. Both thermophilic and mesophilic proteins are maximally stable around room temperature. However, the maximal stabilities of thermophilic proteins are considerably greater than those of their mesophilic homologues. At the living temperatures of their respective source organisms, homologous thermophilic and mesophilic proteins have similar stabilities. The protein stab",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Thermophilic proteins: insight and perspective from in silico experiments",
+  "doi" : "10.1039/c1cs15199a",
+  "abstract" : "Proteins from thermophilic and hyperthermophilic organisms are stable and function at high temperatures (50-100 °C). The importance of understanding the microscopic mechanisms underlying this thermal resistance is twofold: it is key for acquiring general clues on how proteins maintain their fold stable and for targeting those medical and industrial applications that aim at designing enzymes that can work under harsh conditions. In this tutorial review we first provide the general background of protein thermostability by specifically focusing on the structural and thermodynamic peculiarities; next, we discuss how computational studies based on Molecular Dynamics simulations can broaden and refine our knowledge on such special class of proteins.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "A Statistical Analysis of the Sequence and Structure of Thermophilic and Non-Thermophilic Proteins",
+  "doi" : "10.3390/ijms231710116",
+  "abstract" : "Thermophilic proteins have various practical applications in theoretical research and in industry. In recent years, the demand for thermophilic proteins on an industrial scale has been increasing; therefore, the engineering of thermophilic proteins has become a hot direction in the field of protein engineering. However, the exact mechanism of thermostability of proteins is not yet known, for engineering thermophilic proteins knowing the basis of thermostability is necessary. In order to understand the basis of the thermostability in proteins, we have made a statistical analysis of the sequences, secondary structures, hydrogen bonds, salt bridges, DHA (Donor-Hydrogen-Accepter) angles, and bond lengths of ten pairs of thermophilic proteins and their non-thermophilic orthologous. Our findings suggest that polar amino acids contribute to thermostability in proteins by forming hydrogen bonds and salt bridges which provide resistance against protein denaturation. Short bond length and a wider DHA angle provide greater bond stability in thermophilic proteins. Moreover, the increased frequen",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Shedding light on the extra thermal stability of thermophilic proteins",
+  "doi" : "10.1002/bip.22923",
+  "abstract" : "An entropic stabilization mechanism has recently gained attention and credibility as the physical ground for the extra thermal stability of globular proteins from thermophilic microorganisms. An empirical result, obtained from the analysis of thermodynamic data for a large set of proteins, strengthens the general reliability of the theoretical approach originally devised to rationalize the occurrence of cold denaturation [Graziano, PCCP 2014, 16, 21755-21767]. It is shown that this theoretical approach can readily account for the entropic stabilization mechanism. On decreasing the conformational entropy gain associated with denaturation, the thermal stability of a model globular protein increases markedly.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Common mechanism of thermostability in small α‐ and β‐proteins studied by molecular dynamics",
+  "doi" : "10.1002/prot.25897",
+  "abstract" : "Protein thermostability is important to evolution, diseases, and industrial applications. Proteins use diverse molecular strategies to achieve stability at high temperature, yet reducing the entropy of unfolding seems required. We investigated five small α-proteins and five β-proteins with known, distinct structures and thermostability (Tm ) using multi-seed molecular dynamics simulations at 300, 350, and 400 K. The proteins displayed diverse changes in hydrogen bonding, solvent exposure, and secondary structure with no simple relationship to Tm . Our dynamics were in good agreement with experimental B-factors at 300 K and insensitive to force-field choice. Despite the very distinct structures, the native-state (300 + 350 K) free-energy landscapes (FELs) were significantly broader for the two most thermostable proteins and smallest for the three least stable proteins in both the α- and β-group and with both force fields studied independently (tailed t-test, 95% confidence level). Our results suggest that entropic ensembles stabilize proteins at high temperature due to reduced entropy",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "The Biologist's Forum: Thermostability of proteins",
+  "doi" : "10.1893/0005-3155(2005)076[0022:tbftop]2.0.co;2",
+  "abstract" : "Adaptations of proteins towards an increased thermostability can be observed in nature in environments such as the marine hydrothermal vents. The principles behind an increased thermostability can then be used in the biotech industry in order to design proteins with high stability. The demand for an increased stability has to be balanced by the dynamic required for maintaining catalytic activity of the enzyme. The (hyper-)thermophilic proteins are composed of the common 20 natural amino acids. Optimization of interactions between the amino acids in the peptide chain is hence a key feature for an increased stability. By comparing structures of (hyper-)thermophilic proteins with the mesophilic counterparts it is demonstrated that an increased stability is achieved through a combination of a variety of stabilizing interactions. The thermostabilizing interactions include improved packing of the protein structure and optimization of hydrophobic and electrostatic interactions. Furthermore the structure could be stabilized by a covalent crosslink in terms of a disulfide bond. In this paper ",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Helix-stabilizing factors and stabilization of thermophilic proteins: an X-ray based study",
+  "doi" : "10.1093/oxfordjournals.protein.a029825",
+  "abstract" : "The authors apologise for omitting the following reference from the list, which is cited in Materials and methods (p. 754): Holm,L., Ouzounis,C., Sander,C., Tuparev,G. and Vriend,G. (1992) Protein Sci., 1, 1691–1698.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Rational Design to Improve Protein Thermostability: Recent Advances and Prospects",
+  "doi" : "10.1002/cben.201400032",
+  "abstract" : "Research on proteins is in rapid development, but the use of wild‐type proteins under industrial conditions has limitations, low thermostability in particular. Thermal stability includes three types: thermodynamic, kinetic, and process stability. Several factors (e.g., hydrophobic interactions and hydrogen bonds) affect the thermostability of proteins. The use of rational design to improve protein thermal stability is a hot topic in the field of computational biology and protein engineering. Several methods have been applied successfully to improve the thermal stability of protein, including introducing the number of disulfide bonds, optimizing protein surface charge, homologous comparison, and optimizing the free energy of unfolding. This review summarizes recent advances in our understanding of the factors influencing protein thermostability, highlights its effective improvement strategies, and discusses future prospects in this field.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Some Like It Hot: The Molecular Determinants of Protein Thermostability",
+  "doi" : "10.1002/1439-7633(20020104)3:1<39::aid-cbic39>3.0.co;2-d",
+  "abstract" : "What makes proteins from thermophilic organisms thermostable? For a pair of small cold shock proteins, which differ in sequence at 12 positions, the answer to this question is surprisingly simple. Only two surface residues, Arg 3 and Leu 66 (see picture), are responsible for the increased stability of the thermophilic protein, and, when introduced into the mesophilic homologue, these residues convey thermostability to this protein as well.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "How Conformational Flexibility Stabilizes the Hyperthermophilic Elongation Factor G-Domain",
+  "doi" : "10.1021/jp407078z",
+  "abstract" : "Proteins from thermophilic organisms are stable and functional well above ambient temperature. Understanding the molecular mechanism underlying such a resistance is of crucial interest for many technological applications. For some time, thermal stability has been assumed to correlate with high mechanical rigidity of the protein matrix. In this work we address this common belief by carefully studying a pair of homologous G-domain proteins, with their melting temperatures differing by 40 K. To probe the thermal-stability content of the two proteins we use extensive simulations covering the microsecond time range and employ several different indicators to assess the salient features of the conformational landscape and the role of internal fluctuations at ambient condition. At the atomistic level, while the magnitude of fluctuations is comparable, the distribution of flexible and rigid stretches of amino-acids is more regular in the thermophilic protein causing a cage-like correlation of amplitudes along the sequence. This caging effect is suggested to favor stability at high T by confin",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Prots: A fragment based protein thermo‐stability potential",
+  "doi" : "10.1002/prot.23163",
+  "abstract" : "Designing proteins with enhanced thermo-stability has been a main focus of protein engineering because of its theoretical and practical significance. Despite extensive studies in the past years, a general strategy for stabilizing proteins still remains elusive. Thus effective and robust computational algorithms for designing thermo-stable proteins are in critical demand. Here we report PROTS, a sequential and structural four-residue fragment based protein thermo-stability potential. PROTS is derived from a nonredundant representative collection of thousands of thermophilic and mesophilic protein structures and a large set of point mutations with experimentally determined changes of melting temperatures. To the best of our knowledge, PROTS is the first protein stability predictor based on integrated analysis and mining of these two types of data. Besides conventional cross validation and blind testing, we introduce hypothetical reverse mutations as a means of testing the robustness of protein thermo-stability predictors. In all tests, PROTS demonstrates the ability to reliably predict",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Thermometer: a webserver to predict protein thermal stability",
+  "doi" : "10.1093/bioinformatics/btab868",
+  "abstract" : "MOTIVATION: Thermal properties of proteins are of great importance for a number of theoretical and practical implications. Predicting the thermal stability of a protein is a difficult and still scarcely addressed task. RESULTS: Here, we introduce Thermometer, a webserver to assess the thermal stability of a protein using structural information. Thermometer is implemented as a publicly available, user-friendly interface. AVAILABILITY AND IMPLEMENTATION: Our server can be found at the following link (all major browser supported): http://service.tartaglialab.com/new_submission/thermometer_file. SUPPLEMENTARY INFORMATION: Supplementary data are available at Bioinformatics online.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Theoretical Analysis and Computational Predictions of Protein Thermostability",
+  "doi" : "10.2174/157489306775330561",
+  "abstract" : "The interest in finding the keys to the thermal stabilization of proteins has remained constant and unquestionable throughout the last twenty years. This article reviews the most recent theoretical and computer advances related to the problem of thermally stabilizing proteins. Although comparison between mesophilic and thermophilic sequences has suggested some thermostabilization mechanisms, it has not been able per se to provide unambiguous thermostabilization rules applicable for every case. Two of the mechanisms used by nature are seen as the major factors governing thermostability: the electrostatic forces of charged amino acids within a protein and the packing of its hydrophobic core on the other. Other mechanisms that have also been implicated (i.e. hydrogen bonding, α-helix stabilization, backbone rigidifying, etc), may play a refining role, based on the principle that nature has punctually and opportunistically thermostabilized proteins in each particular case, thereby solving each specific problem. How electrostatic and hydrophobic forces affect each other is still remains a",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "An Overview of the Protein Thermostability Prediction: Databases and Tools",
+  "doi" : "10.15406/jnmr.2016.03.00072",
+  "abstract" : "Thermophilic proteins are characterized as high thermal stability proteins while mesophilic proteins are stable at lower temperatures. These types of proteins have numerous applications regarding protein engineering, drug design and industrial processes. Studies showedthatthermal stability is strongly related to structuraland sequential properties in thermophilic proteins. Some computational studies were being taken to identify the mentioned properties in heat resistant proteins. This paper reviews the studies of protein thermostability prediction and gives an introduction to the thermal stability related tools and databases.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Thermodynamic Strategies for Protein Design: Increased Temperature Stability",
+  "doi" : "10.1021/bk-1992-0498.ch009",
+  "abstract" : "Different thermodynamic strategies aimed at increasing the temperature stability of proteins are discussed. The properties of the \"average globular protein\" have been used as a starting point to assess the effects of specific interactions to thermostability. Changes in the hydrogen bond content, hydrophobic interactions, configurational entropy of the unfolded state, the presence of specific ligand binding sites, and protein size have been considered. The results of this analysis provide a guide to evaluate the magnitude of the stabilizing effects of these interactions.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Protein thermostability engineering",
+  "doi" : "10.1039/c6ra16992a",
+  "abstract" : "Using structure and sequence based analysis we can engineer proteins to increase their thermal stability.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Glyceraldehyde-3-phosphate dehydrogenase from Thermotoga maritima: Strategies of protein stabilization",
+  "doi" : "10.1111/j.1574-6976.1996.tb00238.x",
+  "abstract" : "The molecular origin of protein stability has been the subject of active research for more than a generation (R. Jaenicke (1991) Eur. J. Biochem. 202, 715-728). Faced with the discovery of extremophiles, in recent years the problem has gained momentum, especially because of its biotechnological potential. In analyzing a number of enzymes from the hyperthermophilic bacterium Thermotoga maritima, it has become clear that the excess free energy of stabilization is equivalent to only a few weak bonds (delta delta Gstab approximately equal to 50 kJ/mol). As taken from the comparison of homologous enzymes from mesophiles, thermophiles and hyperthermophiles, these accumulate from local interactions (especially ion pairs), enhanced secondary or supersecondary structure, and improved packing of domains and/or subunits, without significantly altering the overall topology. In this review, glyceraldehyde-3-phosphate dehydrogenase will be discussed as a representative example to illustrate possible adaptive strategies to the extreme thermal stress in hydrothermal vents.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "The role of stabilization centers in protein thermal stability",
+  "doi" : "10.1016/j.bbrc.2016.01.181",
+  "abstract" : "The definition of stabilization centers was introduced almost two decades ago. They are centers of noncovalent long range interaction clusters, believed to have a role in maintaining the three-dimensional structure of proteins by preventing their decay due to their cooperative long range interactions. Here, this hypothesis is investigated from the viewpoint of thermal stability for the first time, using a large protein thermodynamics database. The positions of amino acids belonging to stabilization centers are correlated with available experimental thermodynamic data on protein thermal stability. Our analysis suggests that stabilization centers, especially solvent exposed ones, do contribute to the thermal stabilization of proteins.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "What is the Highest Temperature at which the Conformation of a Globular Protein can be Maintained? The Current State and the Prospect for Protein Stability Study",
+  "doi" : "10.2142/biophys.49.226",
+  "abstract" : "The thermo-stabilization mechanisms of proteins from hyperthermophiles have been thermodynamically elucidated on the basis of protein structures. It focuses on the electrostatic interaction due to ionizable residues unevenly distributed in hyperthermophile proteins and on the denatured structures in equilibrium with the native structures under the physiological conditions. The understanding of the denatured structures under physiological conditions should contribute to studies on folding problems and protein stability.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Mutual Regulation of FOXM1, NPM and ARF Proteins",
+  "doi" : "10.7150/jca.11766",
+  "abstract" : "ARF, NPM and FOXM1 proteins interact with each other in mammalian cells. We showed previously that proteasome inhibitors suppress not only FOXM1 expression, but also the expression of ARF and NPM proteins. Using RNA interference we found that the depletion of each of these proteins by RNAi in human cancer HeLa cells leads to down-regulation of the two other partners, suggesting that these proteins stabilize each other in human cancer cells. Since the suppression of FOXM1 is one of hallmarks of proteasome inhibition, suppression of ARF and NPM by proteasome inhibitors may be explained in part as a secondary effect of downregulation of FOXM1 that modulate stability of ARF and NPM1 proteins.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Sequestration of Proteins in Stress Granules Relies on the In-Cell but Not the In Vitro Folding Stability",
+  "doi" : "10.1021/jacs.1c09589",
+  "abstract" : "Stress granules (SGs) are among the most studied membraneless organelles that form upon heat stress (HS) to sequester unfolded, misfolded, or aggregated protein, supporting protein quality control (PQC) clearance. The folding states that are primarily associated with SGs, as well as the function of the phase separated environment in adjusting the energy landscapes, remain unknown. Here, we investigate the association of superoxide dismutase 1 (SOD1) proteins with different folding stabilities and aggregation propensities with condensates in cells, in vitro and by simulation. We find that irrespective of aggregation the folding stability determines the association of SOD1 with SGs in cells. In vitro and in silico experiments however suggest that the increased flexibility of the unfolded state constitutes only a minor driving force to associate with the dynamic biomolecular network of the condensate. Specific protein-protein interactions in the cytoplasm in comparison to SGs determine the partitioning of folding states between the respective phases during HS.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Targeting endogenous proteins for spatial and temporal knockdown using auxin-inducible degron in Caenorhabditis elegans",
+  "doi" : "10.1016/j.xpro.2022.102028",
+  "abstract" : "The auxin-inducible degron (AID) provides reversible, spatiotemporal control for the knockdown of target proteins. Here, we present a protocol for AID-mediated protein knockdown in Caenorhabditis elegans. We describe steps for generating the knock-in mutants using two CRISPR-Cas9 genome editing techniques and preparing the auxin-containing nematode growth media (NGM) plates. We also detail AID-mediated spatiotemporal protein knockdown. For complete details on the use and execution of this protocol, please refer to Kurashina et al. (2021).1.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Evaluation of Inactivation Kinetics and Thermodynamic Properties of Peroxidase from Cucumis sativus for Biotechnological and Industrial Applications",
+  "doi" : "10.9734/jabb/2021/v24i630221",
+  "abstract" : "The unpurified enzyme gave specific activity of 51.36 μ/mg and thereafter it was subjected to two phases of purification process of salt precipitation and gel filtration. The precipitating agent was ammonium sulphate while Sephadex-G100 served as purification matrix. The purification fold achieved after precipitation and filtration was 3.3 and with corresponding specific activities of 34.22 μ/mg and 116.31 μ/mg. The substrate used for the assay was o-dianisidine. Within 40-80°C of temperature, the kinetics of the peroxidase inactivation was evaluated. The results from assays showed that cucumber peroxidase conformed to the hypothesis of Michealis-Menten Theory. From the Lineweaver-Burk plot, Michaelis Constant (Km) and maximum velocity (Vmax) were evaluated and obtained 5.02mg/ml and 11.57μmol/min respectively. The heat induced inactivation gave biphasic curves, where initial rise in temperature was rapidly succeeded with much slower decrease. A first-order kinetic behaviour was observed for cucumber peroxidase heat inactivation. The k values of between 3.49×10-2 to 8.38×10-2 min-1 w",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Kinetic Analysis of Poly(ε-caprolactone)/poly(lactic acid) Blends with Low-cost Natural Thermoplastic Starch",
+  "doi" : "10.17344/acsi.2019.5676",
+  "abstract" : "Non-isothermal thermogravimetry in an inert atmosphere was used to investigate the thermal stability of poly(e-caprolactone) (PCL), polylactide (PLA), thermoplastic starch (TPS) and their binary (PCL/PLA,PCL/TPS andPLA/TPS) and ternary (PCL/PLA/TPS) blends. All investigated blends were prepared by Brabender kneading chamber. A two-stage degradation pattern is seen in the case ofPCL, whilePLAexhibits only single stage degradation. On the other hand, the degradation of neat TPS proceeds through three degradation stages. It was found that addition ofPLAaffects the degradation ofPCL/PLAblends indicatingPLA's destabilising effect onPCL. TPS addition thermally destabilizes both,PCLandPLA, but notably thePCLsample. Likewise, that addition of TPS thermally destabilized all investigated ternary blends. The obtained data were used for the kinetic analysis of the degradation process. By using the isoconversional Friedman method and the multivariate nonlinear regression method kinetic analysis was performed. Kinetic analysis revealed the complexity of the thermal degradation process for neat sam",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Lytic polysaccharide monooxygenases from Myceliophthora thermophila C1",
+  "doi" : "10.18174/420143",
+  "abstract" : "Current developments aim at the effective enzymatic degradation of plant biomass polysaccharides into fermentable monosaccharides for biofuels and biochemicals. Recently discovered lytic polysaccharide monooxgygenases (LPMOs) boost the hydrolytic breakdown of lignocellulosic biomass, especially cellulose, due to their oxidative mechanism. At the beginning of this thesis, only few LPMOs were characterized and many aspects related to their catalytic performance were unknown. Hence, in this thesis, we investigated AA9 LPMOs from Myceliophthora thermophila C1. This fungus encodes 22 putative AA9 LPMOs and we hypothesized that these enzymes differ in their substrate preference and mode of action towards plant cell wall polysaccharides. We demonstrated that Mt LPMO9A oxidizes xylan associated to cellulose, which is the only published LPMO comprising this capability known so far. We also showed that Mt LPMOs from M. thermophila C1 differ in their substrate preference and C1-/C4-regioselectivity. Moreover, we described the use of reversed phase (RP)-UHPLC in combination with non-reductive 2-",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Sequence-Based Analysis of Protein Energy Landscapes Reveals Nonuniform Thermal Adaptation within the Proteome",
+  "doi" : "10.1093/molbev/msp140",
+  "abstract" : "Thermal adaptation of individual proteins is often achieved through modulating protein stability, with proteins that are adapted to extreme cold environments having increased conformational flexibility when brought to mesophilic conditions. Conversely, proteins adapted to higher temperatures appear less dynamic and are found to be much more stable against thermal denaturation than their mesophilic counterparts. According to the current paradigm, the adaptation of an organism for survival at higher or lower temperatures is facilitated by the adaptation of the component proteins. We note, however, that these observations have been carried out on relatively few proteins. The extent to which the conformational stabilities of all members of the proteome have been modulated for thermal adaptation remains unclear, with no direct experimental strategies to address this issue. Adapted extremophilies are likely to use a multitude of molecular and biophysical strategies for survival and, therefore, evolution of specific biophysical properties of proteins for optimal function may not be necessar",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Figure 3",
+  "doi" : "10.6084/m9.figshare.11830056",
+  "abstract" : "Global determinants of thermal protein stability.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "A Novel, Stable, Estradiol-Stimulating, Osteogenic Yam Protein with Potential for the Treatment of Menopausal Syndrome",
+  "doi" : "10.1038/srep10179",
+  "abstract" : "A novel protein, designated as DOI, isolated from the Chinese yam (Dioscorea opposita Thunb.) could be the first protein drug for the treatment of menopausal syndrome and an alternative to hormone replacement therapy (HRT), which is known to have undesirable side effects. DOI is an acid- and thermo-stable protein with a distinctive N-terminal sequence Gly-Ile-Gly-Lys-Ile-Thr-Thr-Tyr-Trp-Gly-Gln-Tyr-Ser-Asp-Glu-Pro-Ser-Leu-Thr-Glu. DOI was found to stimulate estradiol biosynthesis in rat ovarian granulosa cells; induce estradiol and progesterone secretion in 16- to 18-month-old female Sprague Dawley rats by upregulating expressions of follicle-stimulating hormone receptor and ovarian aromatase; counteract the progression of osteoporosis and augment bone mineral density; and improve cognitive functioning by upregulating protein expressions of brain-derived neurotrophic factor and TrkB receptors in the prefrontal cortex. Furthermore, DOI did not stimulate the proliferation of breast cancer and ovarian cancer cells, which suggest it could be a more efficacious and safer alternative to HR",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "RNA-binding protein ZCCHC4 promotes human cancer chemoresistance by disrupting DNA-damage-induced apoptosis",
+  "doi" : "10.1038/s41392-022-01033-8",
+  "abstract" : "RNA-binding proteins (RBPs) play important roles in cancer development and treatment. However, the tumor-promoting RBPs and their partners, which may potentially serve as the cancer therapeutic targets, need to be further identified. Here, we report that zinc finger CCHC domain-containing protein 4 (ZCCHC4) is of aberrantly high expression in multiple human cancer tissues and is associated with poor prognosis and chemoresistance in patients of hepatocellular carcinoma (HCC), pancreatic cancer and colon cancer. ZCCHC4 promotes chemoresistance of HCC cells to DNA-damage agent (DDA) both in vitro and in vivo. HCC cell deficiency of ZCCHC4 reduces tumor growth in vivo and intratumoral interference of ZCCHC4 expression obviously enhances the DDA-induced antitumor effect. Mechanistically, ZCCHC4 inhibits DNA-damage-induced apoptosis in HCC cells by interacting with a new long noncoding RNA (lncRNA) AL133467.2 to hamper its pro-apoptotic function. Also, ZCCHC4 blocks the interaction between AL133467.2 and γH2AX upon DDA treatment to inhibit apoptotic signaling and promote chemoresistance to",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Mutations in conserved residues of the myosin chaperone UNC ‐45 result in both reduced stability and chaperoning activity",
+  "doi" : "10.1002/pro.4180",
+  "abstract" : "Proper muscle development and function depend on myosin being properly folded and integrated into the thick filament structure. For this to occur the myosin chaperone UNC-45, or UNC-45B, must be present and able to chaperone myosin. Here we use a combination of in vivo C. elegans experiments and in vitro biophysical experiments to analyze the effects of six missense mutations in conserved regions of UNC-45/UNC-45B. We found that the phenotype of paralysis and disorganized thick filaments in 5/6 of the mutant nematode strains can likely be attributed to both reduced steady state UNC-45 protein levels and reduced chaperone activity. Interestingly, the biophysical assays performed on purified proteins show that all of the mutations result in reduced myosin chaperone activity but not overall protein stability. This suggests that these mutations only cause protein instability in the in vivo setting and that these conserved regions may be involved in UNC-45 protein stability/regulation via posttranslational modifications, protein-protein interactions, or some other unknown mechanism.",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "The roles of sphingosine in calcium signaling and Niemann-Pick disease type C",
+  "doi" : "10.11588/heidok.00019807",
+  "abstract" : "Although several lipids have been shown to participate in intracellular signal transduction events and to influence central cellular processes, the bioactive actions of most lipids remain unexplored. This lack of knowledge is mainly due to a shortage of tools to manipulate lipid levels within living cells in a non-invasive way and to identify new protein interactors of single lipid species. This work presents the development of two methods to overcome these drawbacks applied to sphingosine (Sph). The origin of calcium signaling properties of Sph and its involvement in the pathophysiological development of the lysosomal storage disease Niemann-Pick type C (NPC) are reported. First, ‘caged’ variants of sphingosine were synthesized which enable the precise elevation of Sph levels in single living cells within seconds using light. This acute increase in Sph concentration led to an immediate release of lysosomal calcium through the actions of the two-pore channel 1 (TPC1). In cells derived from NPC patients, an accumulation of Sph in the endolysosomal compartments was visualized for the f",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "In Vitro ADME Properties of Two Novel Antimicrobial Peptoid-Based Compounds as Potential Agents against Canine Pyoderma",
+  "doi" : "10.3390/molecules23030630",
+  "abstract" : "Antimicrobial peptides (AMPs) hold promise as the next generation of antimicrobial agents, but often suffer from rapid degradation in vivo. Modifying AMPs with non-proteinogenic residues such as peptoids (oligomers of N-alkylglycines) provides the potential to improve stability. We have identified two novel peptoid-based compounds, B1 and D2, which are effective against the canine skin pathogen Staphylococcus pseudintermedius, the main cause of antibiotic use in companion animals. We report on their potential to treat infections topically by characterizing their release from formulation and in vitro ADME properties. In vitro ADME assays included skin penetration profiles, stability to proteases and liver microsomes, and plasma protein binding. Both B1 and D2 were resistant to proteases and >98% bound to plasma proteins. While half-lives in liver microsomes for both were >2 h, peptoid D2 showed higher stability to plasma proteases than the peptide-peptoid hybrid B1 (>2 versus 0.5 h). Both compounds were suitable for administration in an oil-in-water cream formulation (50% release in 8",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Quantitative mass spectrometry analysis of the injured proximal and distal human digital nerve ends",
+  "doi" : "10.3389/fnmol.2024.1425780",
+  "abstract" : "Introduction: Proteomic analysis of injured human peripheral nerves, particularly focusing on events occurring in the proximal and distal nerve ends, remains relatively underexplored. This study aimed to investigate the molecular patterns underlying a digital nerve injury, focusing on differences in protein expression between the proximal and distal nerve ends. Methods: A total of 26 human injured digital nerve samples (24 men; 2 women; median age 47 [30-66] years), harvested during primary nerve repair within 48 h post-injury from proximal and distal nerve ends, were analyzed using mass spectrometry. Results: A total of 3,914 proteins were identified, with 127 proteins showing significant differences in abundance between the proximal and the distal nerve ends. The downregulation of proteins in the distal nerve end was associated with synaptic transmission, autophagy, neurotransmitter regulation, cell adhesion and migration. Conversely, proteins upregulated in the distal nerve end were implicated in cellular stress response, neuromuscular junction stability and muscle contraction, ne",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Multicomponent synergistic immobilization via in-situ and dynamic exchange strategies for constructing hierarchical biopharmaceuticals",
+  "doi" : "10.1038/s41467-026-69009-8",
+  "abstract" : "Hierarchical immobilization of multicomponent biomacromolecules has been demonstrated to be a favorable protocol for constructing advanced biopharmaceuticals, but still with formidable challenges. Herein, we innovate a multicomponent synergistic immobilization approach combining an in-situ method with a structural-transformation-promoted dynamic exchange method in a flexible zeolitic pyrimidine framework (ZPF) platform to construct multicomponent biopharmaceuticals. In-depth mechanism investigation reveals that special functional groups (e.g., carboxyl, sulfhydryl, imidazolyl) on protein surface can significantly promote the dynamic structural transformation of ZPF and allow for the efficient immobilization of proteins on the surface of ZPF crystals via dynamic exchange approach. By combining with the in-situ method, which can immobilize biomacromolecules in the inner part of ZPF crystals, multicomponent biomacromolecules can be regionally localized within ZPF crystals. This controlled spatial preparation provides substantial advantages over conventional core-shell architectures for ",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Versatile ingredients from rapeseeds for structuring plant-based soft materials",
+  "doi" : "10.18174/554792",
+  "abstract" : "Oilseeds, containing high amounts of proteins and lipids -essential structuring and nutritional ingredients in foods- are one of the most promising ingredient sources for food applications. The current oilseed ingredient valorization process focuses on lipid extraction, while proteins are extracted from the residual defatted material. However, this process requires multiple energy consuming steps, and the heating and organic solvents applied to the defatted material have a negative impact on protein extractability and functionality. A solution to enhance the potential use of oilseed ingredients for foods might be offered from the development or improvement of the current process, by reducing the processing steps. This approach results in less purified plant-based ingredients instead of highly purified ingredients, with potentially different functionality in food systems. In this thesis we aim to enhance the potential use of less purified oilseed ingredients for food applications by providing a mechanistic understanding on the relation between extraction and functionality of less puri",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+}, {
+  "title" : "Genotoxic potentials of some selected heavy metals exposure on Clarias gariepinus (Burchell, 1822) and Oreochromis niloticus (Linnaeus, 1758) using RAPD-PCR technique",
+  "doi" : "10.13170/ajas.7.3.22865",
+  "abstract" : "Fish health and the aquatic ecosystem are strongly interwoven and interrelated. The aquatic ecosystem receives a range of anthropogenic chemicals which have toxicological or lethal health effects on the aquatic animals. The aim of this study was to determine the level of induced mutation and genomic stability of different sub-lethal doses (25%, 50% and 75% LC50) of heavy metal [Nickel (Ni), Mercury (Hg), Lead (Pb)and Zinc (Zn)] in Clarias gariepinus (Burchell, 1822) andOreochromis niloticus (Linnaeus, 1758) using RAPD-PCR technology over a period of 21 days. Four highly polymorphic RAPD markers were evaluated on isolated DNA from both heavy metal exposed fishes and control fishes after exposure. Observation of RAPD profiles in C. gariepinus revealed more damaging effect as sub lethal doses increased with zinc (a + b = 44 bands) mercury (a + b = 41 bands) nickel (a + b = 37 bands) lead (a + b = 35 bands) than with nickel (a + b = 37 bands) zinc (a + b = 34 bands) lead (a + b = 32 bands) mercury (a + b = 31 bands) for O. niloticus when compare to the control groups. Although, the genom",
+  "conclusion" : "",
+  "relevant full-text excerpt" : "",
+  "available text" : "abstract/metadata only"
+} ]

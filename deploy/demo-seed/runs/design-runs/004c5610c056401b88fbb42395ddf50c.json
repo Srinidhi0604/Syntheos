@@ -1,0 +1,96 @@
+{
+  "run_id": "004c5610c056401b88fbb42395ddf50c",
+  "protein": {
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "goal": "Enhance thermostability without losing catalytic activity",
+    "catalytic_sites": [
+      35,
+      52
+    ],
+    "total_residues": 129
+  },
+  "ai": {
+    "provider": null,
+    "model": null,
+    "rounds_run": 0,
+    "error": "No API key configured for provider openai_compatible"
+  },
+  "benchmarks": {
+    "benchmark_1_active_site_safety_rate": {
+      "round_1_raw_llm_pct": null,
+      "final_syntheos_pct": null,
+      "total_proposed": 0
+    },
+    "benchmark_2_qc_pass_rate": {
+      "round_1_pct": null,
+      "round_2_plus_pct": null,
+      "rounds_with_proposals": []
+    },
+    "benchmark_3_end_to_end_latency_s": {
+      "seconds": 0.29,
+      "target_seconds": 30,
+      "rounds_run": 0
+    },
+    "benchmark_4_ddG_proxy": {
+      "stabilizing_count": 0,
+      "destabilizing_count": 0,
+      "mean_kcal_mol": null,
+      "best_kcal_mol": null
+    },
+    "benchmark_5_delta_tm_C": {
+      "mean": null,
+      "best": null,
+      "rigidification_count": 0
+    },
+    "benchmark_6_salt_bridge_network": {
+      "gains": 0,
+      "losses": 0,
+      "net_delta": 0
+    },
+    "benchmark_7_surface_solubility": {
+      "mean_score": null,
+      "below_60_count": 0,
+      "min_score": null
+    },
+    "benchmark_8_evolution_and_structure": {
+      "conservative_count": 0,
+      "caution_count": 0,
+      "secondary_structure_incompatible_count": 0,
+      "mean_blosum62": null
+    }
+  },
+  "behavioral_pipeline": {
+    "error": null,
+    "candidates": [],
+    "elapsed_s": 0.0
+  },
+  "ranked_verdicts": [],
+  "executive_recommendation": "",
+  "judge": {
+    "status": "unavailable",
+    "reason": "No API key configured for provider openai_compatible"
+  },
+  "scorecards": [],
+  "ranked_candidates": [],
+  "viewer": {
+    "pdb_id": "1LYZ",
+    "pdb_url": "https://files.rcsb.org/download/1LYZ.pdb",
+    "viewer_highlights": [
+      {
+        "res_num": 35,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      },
+      {
+        "res_num": 52,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      }
+    ],
+    "ranked_candidates": []
+  },
+  "evaluated": [],
+  "latency_s": 0.29,
+  "generated_at": "2026-12-13T09:29:39"
+}

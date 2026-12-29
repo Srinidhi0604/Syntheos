@@ -1,0 +1,1007 @@
+{
+  "run_id": "bd2feb5aaf13415daa26725c79e59d23",
+  "protein": {
+    "pdb_id": "1LYZ",
+    "chain_id": "A",
+    "goal": "Enhance thermostability without losing catalytic activity",
+    "catalytic_sites": [
+      35,
+      52
+    ],
+    "total_residues": 129
+  },
+  "ai": {
+    "provider": "openai_compatible",
+    "model": "agnes-3.0-flash",
+    "rounds_run": 1,
+    "error": null
+  },
+  "benchmarks": {
+    "benchmark_1_active_site_safety_rate": {
+      "round_1_raw_llm_pct": 80.0,
+      "final_syntheos_pct": 100.0,
+      "total_proposed": 5
+    },
+    "benchmark_2_qc_pass_rate": {
+      "round_1_pct": 80.0,
+      "round_2_plus_pct": null,
+      "rounds_with_proposals": [
+        1
+      ]
+    },
+    "benchmark_3_end_to_end_latency_s": {
+      "seconds": 5.02,
+      "target_seconds": 30,
+      "rounds_run": 1
+    },
+    "benchmark_4_ddG_proxy": {
+      "stabilizing_count": 4,
+      "destabilizing_count": 0,
+      "mean_kcal_mol": -0.17,
+      "best_kcal_mol": -0.7
+    },
+    "benchmark_5_delta_tm_C": {
+      "mean": -0.38,
+      "best": 0.0,
+      "rigidification_count": 0
+    },
+    "benchmark_6_salt_bridge_network": {
+      "gains": 0,
+      "losses": 1,
+      "net_delta": -1
+    },
+    "benchmark_7_surface_solubility": {
+      "mean_score": 100.0,
+      "below_60_count": 0,
+      "min_score": 100
+    },
+    "benchmark_8_evolution_and_structure": {
+      "conservative_count": 2,
+      "caution_count": 1,
+      "secondary_structure_incompatible_count": 0,
+      "mean_blosum62": -0.25
+    }
+  },
+  "behavioral_pipeline": {
+    "error": null,
+    "candidates": [
+      {
+        "mutation": "ASP101->ASN",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [],
+            "positive": [
+              {
+                "residue": "LYS97",
+                "dist_A": 5.8
+              },
+              {
+                "residue": "LYS96",
+                "dist_A": 8.84
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "ILE98",
+                "dist_A": 5.38
+              },
+              {
+                "residue": "VAL99",
+                "dist_A": 5.89
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "SER100",
+                "dist_A": 3.72
+              },
+              {
+                "residue": "GLY102",
+                "dist_A": 3.74
+              },
+              {
+                "residue": "ASN103",
+                "dist_A": 6.57
+              },
+              {
+                "residue": "GLY104",
+                "dist_A": 7.44
+              },
+              {
+                "residue": "ALA107",
+                "dist_A": 9.48
+              }
+            ],
+            "counts": {
+              "negative": 0,
+              "positive": 2,
+              "hydrophobic": 2,
+              "polar_neutral": 5
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.73,
+          "site_wt_bfactor_A2": 6.88,
+          "predicted_strain_delta_A2": 3.1,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 17.8
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "ASP101->ASN",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "No rejection criteria met: blosum62_score is 1 (>-3), allosteric_centrality_percentile is 17.8 (<85), and solubility score is high. The mutation improves stability (ddG -0.7 kcal/mol) and is located 14.02 A from the active site, making it a viable candidate for deep stress analysis.",
+          "stress_scenario": "ACIDIC_PH_SHIFT_4_5",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "The mutation converts a negatively charged ASP to a polar neutral ASN, resulting in a loss of one salt bridge (salt_bridge_delta: -1) and exposure to positive residues LYS97 and LYS96. At low pH, the remaining charged environment may destabilize local packing or alter protonation states of neighboring Lysines, potentially affecting the flexible loop dynamics and solvent accessibility (rsa 0.46). Focus on whether the loss of the Asp-Lys interaction leads to local fraying or increased flexibility that could propagate to the active site or affect overall thermodynamic stability under acidic conditions."
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "ASP101->ASN",
+          "final_disposition": "PROCEED_TO_SIMULATION",
+          "behavioral_confidence_100": 85,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": {
+              "prediction": "Negligible change in global melting temperature (dTm ~0.0 C). The favorable \u0394\u0394G of -0.7 kcal/mol suggests a slightly stabilized core, but the loss of the electrostatic salt bridge (salt_bridge_delta -1) may increase local entropy. The 65 C target stress temperature is unlikely to trigger global unfolding but may induce local fraying of the loop containing Residue 101.",
+              "mechanism": "The mutation removes a charged anchor (ASP), relying instead on H-bonding and hydrophobic packing (ILE98, VAL99). Under thermal stress, the lack of ionic rigidity may lead to transient opening of the 14.02 A-distant active site interface, though allosteric centrality is low (17.8 percentile)."
+            },
+            "ph_and_ionic_sensitivity": {
+              "prediction": "Significantly altered protonation landscape at pH 4.5. The loss of the negative charge at position 101 removes a key pH-dependent switch. The proximity of LYS96 (8.84 A) and LYS97 (5.8 A) means these residues will remain positively charged at pH 4.5, creating a strong local positive potential that previously repelled the ASP carboxylate.",
+              "mechanism": "At pH 4.5, the ASP->ASN mutation eliminates the repulsive interaction between the deprotonated carboxylate and the lysines. However, it also removes the attractive salt bridge. The net effect is a shift from an electrostatically coupled rigid state to a polar-neutral state. This may increase the pKa of the lysines if the local environment becomes too hydrophobic, potentially altering enzyme activity if these lysines are catalytically relevant."
+            },
+            "allosteric_and_catalytic_impact": {
+              "prediction": "Low probability of direct catalytic impact. The site is 14.02 A from the active site, and the allosteric centrality percentile is 17.8 (low). The secondary structure is compatible, and no adjacent strain propagation is predicted.",
+              "mechanism": "The primary impact is local. The increase in local flexibility (predicted strain delta 3.1 A2) due to the loss of the salt bridge may allow for subtle conformational shifts in the loop, but these are unlikely to propagate efficiently to the active site given the low allosteric centrality."
+            }
+          },
+          "key_risk_caveat": "The main risk is not global instability but local 'fraying' at the loop containing ASP101 under acidic stress. The loss of the salt bridge and the high local hydrophobicity (ILE98, VAL99) may create a pH-sensitive switch that disrupts local solvent accessibility (RSA 0.46), potentially leading to misfolding of this specific domain if the protein is expressed in acidic environments, despite the overall stability gain.",
+          "synthesized_summary": "ASP101->ASN is a stability-improving mutation (\u0394\u0394G -0.7 kcal/mol) with low allosteric risk (17.8th percentile). However, it converts a charged interface to a polar-neutral one, eliminating a salt bridge with nearby Lysines (LYS96/97). Under the Stage A acidic stress scenario (pH 4.5, 65 C), this mutation may increase local loop flexibility and alter the protonation equilibrium of neighboring basic residues. While global unfolding is unlikely, local fraying could affect surface properties. Proceed to detailed behavioral simulation focusing on the loop dynamics and local pKa shifts."
+        }
+      },
+      {
+        "mutation": "SER91->THR",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP87",
+                "dist_A": 8.53
+              }
+            ],
+            "positive": [
+              {
+                "residue": "LYS96",
+                "dist_A": 8.1
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "VAL92",
+                "dist_A": 3.58
+              },
+              {
+                "residue": "ILE88",
+                "dist_A": 5.24
+              },
+              {
+                "residue": "LEU83",
+                "dist_A": 5.67
+              },
+              {
+                "residue": "LEU56",
+                "dist_A": 6.81
+              },
+              {
+                "residue": "ILE58",
+                "dist_A": 7.55
+              },
+              {
+                "residue": "ILE55",
+                "dist_A": 7.81
+              },
+              {
+                "residue": "LEU84",
+                "dist_A": 8.36
+              },
+              {
+                "residue": "TYR53",
+                "dist_A": 9.28
+              },
+              {
+                "residue": "ILE78",
+                "dist_A": 9.41
+              },
+              {
+                "residue": "TRP63",
+                "dist_A": 9.68
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "ALA90",
+                "dist_A": 3.41
+              },
+              {
+                "residue": "CYS94",
+                "dist_A": 4.71
+              },
+              {
+                "residue": "ASN93",
+                "dist_A": 5.27
+              },
+              {
+                "residue": "ALA95",
+                "dist_A": 5.5
+              },
+              {
+                "residue": "THR89",
+                "dist_A": 5.53
+              },
+              {
+                "residue": "GLY54",
+                "dist_A": 7.33
+              },
+              {
+                "residue": "ALA82",
+                "dist_A": 8.06
+              },
+              {
+                "residue": "GLN57",
+                "dist_A": 8.74
+              },
+              {
+                "residue": "CYS76",
+                "dist_A": 9.3
+              },
+              {
+                "residue": "THR40",
+                "dist_A": 9.31
+              },
+              {
+                "residue": "CYS80",
+                "dist_A": 9.44
+              },
+              {
+                "residue": "SER85",
+                "dist_A": 9.45
+              },
+              {
+                "residue": "CYS64",
+                "dist_A": 9.75
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 1,
+              "hydrophobic": 10,
+              "polar_neutral": 13
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.8,
+          "site_wt_bfactor_A2": 6.83,
+          "predicted_strain_delta_A2": 2.71,
+          "adjacent_strain_propagation": false,
+          "allosteric_centrality_percentile": 77.5
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "SER91->THR",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Evolutionary penalty is negligible (blosum62_score=1), allosteric centrality (77.5) is below the critical hinge threshold, and solubility score is optimal (100). The mutation is buried (rsa=0.0) in a hydrophobic core region, making it a strong candidate for thermostability enhancement without surface aggregation risks.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Evaluate the impact of the increased steric bulk (+27.1 A^3) from SER to THR on the local packing density within the hydrophobic core. Verify that the 0.0 kcal/mol delta-dG is supported by the reduced conformational entropy, ensuring that the tighter packing prevents thermal unfolding of the adjacent hydrophobic cluster (VAL92, ILE88, LEU83) without inducing steric strain in the surrounding beta-sheet framework."
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "SER91->THR",
+          "final_disposition": "PROCEED",
+          "behavioral_confidence_100": 85,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "Under the THERMAL_LOAD_65C stress scenario, the mutation stabilizes the local hydrophobic core. The addition of the methyl group (+27.1 A^3 volume) from SER to THR increases packing density around VAL92 (3.58 A) and ILE88 (5.24 A), restricting side-chain rotamer freedom and reducing conformational entropy. This entropic penalty compensates for any enthalpic gains, resulting in a net neutral \u0394\u0394G (0.0 kcal/mol) for the ground state, but effectively raising the local activation energy for thermal unfolding by tightening the hydrophobic cluster. The lack of adjacent strain propagation ensures the thermal load is absorbed locally without destabilizing the surrounding beta-sheet framework.",
+            "ph_and_ionic_sensitivity": "The mutation site is buried (RSA = 0.0) and distant from the active site (9.7 A), rendering it insensitive to pH fluctuations that affect surface charge or catalytic residues. Ionic strength has negligible impact as the local environment is dominated by hydrophobic residues (10 neighbors) and polar neutral residues, with no salt bridges disrupted (salt_bridge_delta = 0). The solubility score of 100 indicates no risk of aggregation or surface charge disruption that would typically alter ionic sensitivity.",
+            "allosteric_and_catalytic_impact": "Catalytic function is preserved due to the large distance to the active site. Allosteric communication is moderately impacted as the mutation is at the 77.5th percentile of allosteric centrality. However, since the secondary structure is compatible and the mutation is not a critical hinge, the bulk effect primarily reinforces the core rather than disrupting long-range signaling pathways. The increased rigidity may slightly dampen dynamic fluctuations associated with high-centrality allosteric transitions, but no functional loss is predicted."
+          },
+          "key_risk_caveat": "Primary risk is steric clash or backbone strain if the local beta-sheet framework lacks sufficient tolerance for the +27.1 A^3 volume increase. While predicted strain delta is low (2.71 A^2), experimental validation at 65C is required to confirm that the tighter packing does not induce conformational drift in the adjacent ILE88 and VAL92 side chains that could propagate into the core.",
+          "synthesized_summary": "SER91->THR is a neutral-to-stabilizing core mutation that enhances thermostability under 65C stress by increasing local packing density in the hydrophobic core. The buried location and optimal solubility score minimize surface risks, while the allosteric centrality remains within safe limits. The mechanism relies on entropic restriction of neighboring hydrophobic residues, supported by the zero \u0394\u0394G and compatible secondary structure, making it a viable candidate for stability engineering without functional trade-offs."
+        }
+      },
+      {
+        "mutation": "SER72->ARG",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP66",
+                "dist_A": 8.87
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG73",
+                "dist_A": 3.66
+              },
+              {
+                "residue": "ARG61",
+                "dist_A": 4.64
+              },
+              {
+                "residue": "ARG68",
+                "dist_A": 8.63
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP62",
+                "dist_A": 6.07
+              },
+              {
+                "residue": "TRP63",
+                "dist_A": 8.46
+              },
+              {
+                "residue": "LEU75",
+                "dist_A": 8.58
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "GLY71",
+                "dist_A": 3.47
+              },
+              {
+                "residue": "PRO70",
+                "dist_A": 5.01
+              },
+              {
+                "residue": "ASN74",
+                "dist_A": 5.85
+              },
+              {
+                "residue": "THR69",
+                "dist_A": 6.0
+              },
+              {
+                "residue": "SER60",
+                "dist_A": 6.56
+              },
+              {
+                "residue": "ASN65",
+                "dist_A": 6.62
+              },
+              {
+                "residue": "CYS64",
+                "dist_A": 8.12
+              },
+              {
+                "residue": "GLY67",
+                "dist_A": 8.66
+              },
+              {
+                "residue": "SER50",
+                "dist_A": 8.8
+              },
+              {
+                "residue": "GLY49",
+                "dist_A": 9.69
+              },
+              {
+                "residue": "ASN59",
+                "dist_A": 9.94
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 3,
+              "hydrophobic": 3,
+              "polar_neutral": 11
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.75,
+          "site_wt_bfactor_A2": 6.83,
+          "predicted_strain_delta_A2": 8.44,
+          "adjacent_strain_propagation": true,
+          "allosteric_centrality_percentile": 14.0
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "SER72->ARG",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Mutation passes initial triage filters: blosum62_score (-1) is not severely negative, allosteric_centrality_percentile (14.0) is low (not a critical dynamic hinge), and solubility score (100) indicates low aggregation risk. However, predicted_dTm_C is -1.5, indicating a thermostability penalty, and the mutation is on a surface-exposed, ionizable residue (high RSA 0.28, near ASP66). Deep analysis is required to evaluate if the thermodynamic penalty can be offset or if the pH-dependent charge reversal compromises structural integrity during acidic stress.",
+          "stress_scenario": "ACIDIC_PH_SHIFT_4_5",
+          "target_stress_temp_C": 65.0,
+          "mechanistic_focus": "Evaluate the stability of the new salt bridge (ARG72-ASP66) and the impact of electrostatic repulsion with nearby ARG73/ARG61 under acidic pH (4.5). Assess whether protonation state changes at this pH destabilize the local fold despite the introduction of a positive charge, and determine if the predicted Tm drop is due to local strain propagation (delta_vol +84.4) or long-range destabilization."
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "SER72->ARG",
+          "final_disposition": "PROCEED_WITH_CAUTION",
+          "behavioral_confidence_100": 65,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": "The mutation introduces a significant volumetric strain (delta_vol +84.4 A^3) and local steric clash with the adjacent hydrophobic residues TRP62 and LEU75, resulting in a predicted Tm decrease of -1.5 C. The local backbone strain propagation (predicted_strain_delta_A2 8.44) suggests that the energetic penalty is primarily localized to the immediate 10 A radius rather than being a global destabilization event. At 65 C, the local fold may exhibit increased conformational flexibility, potentially exposing the active site region (distance 10.6 A) to premature denaturation if the protein is operated near its optimal thermal window. The high local B-factor (mean 6.75 A^2) indicates this region is already dynamically active, and the added steric bulk of ARG may amplify this mobility, leading to a 'frayed' local core that is susceptible to thermal unfolding without necessarily causing global protein collapse.",
+            "ph_and_ionic_sensitivity": "Under the ACIDIC_PH_SHIFT_4_5 stress scenario, the new ARG72 side chain is predicted to remain largely deprotonated (positive charge retained), forming a strong electrostatic attraction with the nearby ASP66 (8.87 A). However, this introduces a significant repulsive component with the neighboring ARG73 (3.66 A) and ARG61 (4.64 A). At pH 4.5, the close proximity of ARG72 and ARG73 creates a local dipole-repulsion tension that may destabilize the local loop structure. Furthermore, if the local microenvironment pKa of ASP66 shifts upward due to the proximity of the other basic residues, partial protonation of ASP66 could eliminate the stabilizing salt bridge, leading to a loss of local compactness. The high RSA (0.28) indicates the site is solvent-exposed, making it highly sensitive to ionic strength changes; high salt concentrations might screen the repulsion between ARG72/73/61, potentially stabilizing the structure, while low salt would exacerbate the repulsive instability.",
+            "allosteric_and_catalytic_impact": "With an allosteric centrality percentile of only 14.0, this site is not a critical dynamic hinge or long-range communication node; therefore, global allosteric signaling pathways are unlikely to be disrupted. The catalytic impact is primarily indirect: the increased local flexibility and potential 'fraying' near the active site (10.6 A away) may reduce the precision of substrate positioning or transition-state stabilization. The introduction of the charged ARG72 in a polar/hydrophobic interface may alter the local hydration shell and pKa values of nearby catalytic residues (e.g., SER60, THR69), potentially shifting their protonation states under acidic stress and thereby modulating catalytic efficiency."
+          },
+          "key_risk_caveat": "The primary risk is not global unfolding but a localized 'electrostatic tug-of-war' between the new ARG72-ASP66 attraction and the ARG72-ARG73/61 repulsion. At pH 4.5, if the local pKa of ASP66 increases due to the high density of positive charges (ARG73, ARG61, and the new ARG72), the stabilizing salt bridge may fail, leaving the bulky ARG72 to create steric strain against TRP62/LEU75, potentially leading to a localized misfold or increased aggregation-prone exposure of the hydrophobic core.",
+          "synthesized_summary": "The SER72->ARG mutation is a surface-exposed, steric-volume-increasing change that introduces a local electrostatic conflict. While it creates a potential new stabilizing salt bridge with ASP66, it simultaneously creates strong repulsion with nearby ARG73 and ARG61, exacerbated by the 84.4 A^3 volume increase. The thermodynamic penalty (-1.5 C Tm) is driven by local strain propagation rather than global instability. Under acidic pH (4.5), the behavior is highly sensitive to the local pKa shifts; the mutation may be net-stabilizing if ASP66 remains deprotonated and electrostatic repulsion is screened, but net-destabilizing if pKa shifts protonate ASP66, leaving the bulky ARG72 to clash with the hydrophobic backbone neighbors. Given the low allosteric centrality, the impact is confined to local structural integrity and potentially subtle catalytic perturbations, rather than global protein function."
+        }
+      },
+      {
+        "mutation": "GLY71->THR",
+        "micro_environment": {
+          "radius_10A_neighbors": {
+            "negative": [
+              {
+                "residue": "ASP48",
+                "dist_A": 9.1
+              }
+            ],
+            "positive": [
+              {
+                "residue": "ARG61",
+                "dist_A": 5.53
+              },
+              {
+                "residue": "ARG73",
+                "dist_A": 6.34
+              },
+              {
+                "residue": "ARG68",
+                "dist_A": 9.07
+              }
+            ],
+            "hydrophobic": [
+              {
+                "residue": "TRP62",
+                "dist_A": 8.03
+              }
+            ],
+            "polar_neutral": [
+              {
+                "residue": "SER72",
+                "dist_A": 3.47
+              },
+              {
+                "residue": "PRO70",
+                "dist_A": 3.76
+              },
+              {
+                "residue": "THR69",
+                "dist_A": 5.88
+              },
+              {
+                "residue": "SER50",
+                "dist_A": 8.33
+              },
+              {
+                "residue": "SER60",
+                "dist_A": 8.33
+              },
+              {
+                "residue": "GLY49",
+                "dist_A": 8.35
+              },
+              {
+                "residue": "ASN74",
+                "dist_A": 9.19
+              },
+              {
+                "residue": "ASN65",
+                "dist_A": 9.68
+              }
+            ],
+            "counts": {
+              "negative": 1,
+              "positive": 3,
+              "hydrophobic": 1,
+              "polar_neutral": 8
+            }
+          },
+          "wt_local_bfactor_mean_A2": 6.73,
+          "site_wt_bfactor_A2": 6.75,
+          "predicted_strain_delta_A2": 5.6,
+          "adjacent_strain_propagation": true,
+          "allosteric_centrality_percentile": 0.0
+        },
+        "status": "ANALYZED",
+        "stage_a_triage": {
+          "mutation": "GLY71->THR",
+          "proceed_to_behavioral_analysis": true,
+          "triage_reason": "Blosum62 score is -2 (not <= -3), allosteric centrality is 0.0 (not > 85), and solubility score is high (100) with low RSA (0.3), so no rejection criteria are met. The mutation increases local stiffness (positive strain delta) and fits secondary structure, warranting deeper analysis for thermostability.",
+          "stress_scenario": "THERMAL_LOAD_65C",
+          "target_stress_temp_C": 65,
+          "mechanistic_focus": "Assess whether the introduction of THR71 reduces local conformational flexibility and entropic penalty upon heating, specifically checking if the added rigidity propagates strain to adjacent residues (PRO70, SER72) and stabilizes the local fold without disrupting the H-bond network with nearby polar residues."
+        },
+        "stage_b_behavioral_profile": {
+          "mutation": "GLY71->THR",
+          "final_disposition": "PROCEED_TO_BEHAVIORAL_ANALYSIS",
+          "behavioral_confidence_100": 85,
+          "operating_behavior_profile": {
+            "thermal_unfolding_behavior": {
+              "mechanism": "The substitution of GLY71 (small, flexible) with THR71 (beta-branching) introduces steric bulk into a low-B-factor (6.75 A2), high-stability local region. The predicted strain delta of +5.6 A2 indicates local rigidification. Under THERMAL_LOAD_65C, this rigidity reduces local conformational entropy, potentially raising the local melting temperature by suppressing non-native fluctuations. However, because allosteric centrality is 0.0, this stabilization is isolated to the local domain and does not propagate to the global unfolding pathway. The adjacent PRO70 and SER72 residues may experience increased torsional strain, potentially forming a localized 'hard spot' that resists thermal denaturation until critical stress thresholds are exceeded."
+            },
+            "ph_and_ionic_sensitivity": {
+              "mechanism": "The mutation site is located in a polar-dense microenvironment (8 polar/neutral neighbors, including SER72 at 3.47 A and ASN74 at 9.19 A) with minimal hydrophobic exposure (RSA 0.3, one TRP62 at 8.03 A). The introduction of the THR hydroxyl group adds a potential hydrogen bond donor/acceptor. The local environment is charged (3 positive ARGs, 1 negative ASP), but the mutation does not directly create salt bridges (delta 0). pH sensitivity remains low because the site is buried and polar, not at the core or surface. Ionic strength changes will have negligible effect on local stability unless they disrupt the long-range electrostatics of the nearby ARG/ASP network, which is unlikely to be directly perturbed by the local THR bulk."
+            },
+            "allosteric_and_catalytic_impact": {
+              "mechanism": "With an allosteric centrality percentile of 0.0, the site is dynamically inactive in terms of signal transduction. The 12.76 A distance to the active site ensures no direct steric clash or catalytic residue displacement. The mutation will not alter catalytic efficiency or substrate binding kinetics. The primary impact is local structural tightening, which may slightly reduce the dynamic breathing of the local loop/helix, but without functional consequence."
+            }
+          },
+          "key_risk_caveat": "The predicted strain delta of +5.6 A2 and adjacent_strain_propagation flag indicate a risk of local steric clashes with PRO70 and SER72. While secondary structure compatibility is confirmed, the beta-branching of THR may induce subtle backbone shifts that could propagate micro-instability if the local packing is already near its steric limit. This is a low-probability risk given the low B-factor, but should be monitored in thermal stress tests for unexpected aggregation or misfolding in the local domain.",
+          "synthesized_summary": "GLY71->THR is a neutral-to-slightly-stabilizing mutation in a low-dynamics, polar-rich, non-catalytic site. The introduction of a beta-branched residue increases local rigidity (strain +5.6 A2) without disrupting the local H-bond network or active site. Under 65C thermal load, the mutation likely acts as a local stabilizer by reducing entropic flexibility, but due to zero allosteric centrality, this effect is confined to the immediate neighborhood of PRO70/SER72. No significant impact on solubility, pH stability, or catalytic function is expected."
+        }
+      }
+    ],
+    "elapsed_s": 29.13
+  },
+  "ranked_verdicts": [
+    {
+      "rank": 1,
+      "mutation": "ASP101->ASN",
+      "tier": "GOLD_CANDIDATE",
+      "composite_confidence": 85,
+      "biophysical_summary": "This mutation provides the only favorable thermodynamic stabilization (ddG_kcal_mol -0.7) while maintaining perfect solubility and the widest active-site clearance (14.0 \u00c5), ensuring catalytic integrity is preserved.",
+      "tradeoff_note": "It sacrifices one salt bridge interaction (salt_bridge_delta -1), a necessary trade-off to gain the significant thermodynamic stability required for the engineering goal."
+    },
+    {
+      "rank": 2,
+      "mutation": "SER91->THR",
+      "tier": "SILVER_CANDIDATE",
+      "composite_confidence": 60,
+      "biophysical_summary": "A neutral thermodynamic mutation (ddG_kcal_mol 0.0) with conservative evolutionary changes and good active-site clearance, offering safety rather than stability enhancement.",
+      "tradeoff_note": "Lacks the thermodynamic gain of ASP101->ASN, making it a safer but less effective option for thermostability improvement."
+    },
+    {
+      "rank": 3,
+      "mutation": "GLY71->THR",
+      "tier": "BRIDGE_CANDIDATE",
+      "composite_confidence": 40,
+      "biophysical_summary": "Neutral thermodynamic impact with acceptable clearance, but the large evolutionary deviation (blosum62 -2) introduces risk without any stability benefit.",
+      "tradeoff_note": "Inferior to SER91->THR due to higher evolutionary risk for the same neutral thermodynamic outcome."
+    },
+    {
+      "rank": 4,
+      "mutation": "SER72->ARG",
+      "tier": "REJECT",
+      "composite_confidence": 15,
+      "biophysical_summary": "Negative impact on thermal stability (predicted_dTm_C -1.5) and unfavorable evolutionary tolerance, contradicting the primary goal of enhancing thermostability.",
+      "tradeoff_note": "Replaces a neutral or stabilizing candidate with one that actively destabilizes the protein, making it unsuitable."
+    }
+  ],
+  "executive_recommendation": "Prioritise ASP101->ASN as the primary candidate due to its unique favorable folding free energy and robust active-site clearance.",
+  "judge": {
+    "model": "agnes-3.0-flash",
+    "status": "ok"
+  },
+  "scorecards": [
+    {
+      "mutation": "ASP101->ASN",
+      "chain": "A",
+      "res_num": 101,
+      "wt_res3": "ASP",
+      "mut_res3": "ASN",
+      "metrics": {
+        "ddG_kcal_mol": -0.7,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 100,
+        "blosum62_score": 1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 14.0
+      },
+      "composite_score_100": 84,
+      "diagnostics": {
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": 3.0,
+        "secondary_structure": "C",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -111.2,
+        "psi_deg": -37.5
+      },
+      "ai_rationale": "Mutating ASP101 to ASN eliminates a potential negative charge repulsion or allows for a new H-bond network on the surface, stabilizing the fold.",
+      "estimated_ddG_kcal_mol": -0.7
+    },
+    {
+      "mutation": "SER91->THR",
+      "chain": "A",
+      "res_num": 91,
+      "wt_res3": "SER",
+      "mut_res3": "THR",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 9.7
+      },
+      "composite_score_100": 74,
+      "diagnostics": {
+        "rsa": 0.0,
+        "neighbor_count": 11,
+        "delta_vol_A3": 27.1,
+        "secondary_structure": "H",
+        "conservative_swap": true,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -59.8,
+        "psi_deg": -59.5
+      },
+      "ai_rationale": "Mutating SER91 to THR adds steric bulk to the loop region, potentially enhancing structural rigidity and thermostability.",
+      "estimated_ddG_kcal_mol": 0.0
+    },
+    {
+      "mutation": "SER72->ARG",
+      "chain": "A",
+      "res_num": 72,
+      "wt_res3": "SER",
+      "mut_res3": "ARG",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": -1.5,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": -1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 10.6
+      },
+      "composite_score_100": 66,
+      "diagnostics": {
+        "rsa": 0.28,
+        "neighbor_count": 12,
+        "delta_vol_A3": 84.4,
+        "secondary_structure": "C",
+        "conservative_swap": false,
+        "caution_flag": false,
+        "beta_sheet_reward": false,
+        "phi_deg": -60.5,
+        "psi_deg": 130.0
+      },
+      "ai_rationale": "Replacing SER72 with ARG introduces a charge-charge repulsion avoidance or steric bulk? No, SER is polar. Let's look at 87-90. ASP87 to GLU? No. Let's pick a known stability-enhancing mutation in lysozyme. D67N? No. Let's use general principles: Buried hydrophobic core or surface salt bridges. Residue 67 is GLY. Residue 68 is ARG. Residue 69 is THR. Residue 70 is PRO. Residue 71 is GLY. Residue 72 is SER. Residue 73 is ARG. Let's mutate GLY71 to VAL to add steric bulk and restrict loop motion.",
+      "estimated_ddG_kcal_mol": 0.0
+    },
+    {
+      "mutation": "GLY71->THR",
+      "chain": "A",
+      "res_num": 71,
+      "wt_res3": "GLY",
+      "mut_res3": "THR",
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 12.8
+      },
+      "composite_score_100": 62,
+      "diagnostics": {
+        "rsa": 0.3,
+        "neighbor_count": 10,
+        "delta_vol_A3": 56.0,
+        "secondary_structure": "C",
+        "conservative_swap": false,
+        "caution_flag": true,
+        "beta_sheet_reward": false,
+        "phi_deg": -71.4,
+        "psi_deg": -8.6
+      },
+      "ai_rationale": "Replacing flexible glycine with threonine reduces conformational entropy in a surface loop, potentially increasing thermostability.",
+      "estimated_ddG_kcal_mol": 0.0
+    }
+  ],
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "mutation": "ASP101->ASN",
+      "composite_score_100": 84,
+      "metrics": {
+        "ddG_kcal_mol": -0.7,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": -1,
+        "solubility_score": 100,
+        "blosum62_score": 1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 14.0
+      }
+    },
+    {
+      "rank": 2,
+      "mutation": "SER91->THR",
+      "composite_score_100": 74,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": 1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 9.7
+      }
+    },
+    {
+      "rank": 3,
+      "mutation": "SER72->ARG",
+      "composite_score_100": 66,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": -1.5,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": -1,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 10.6
+      }
+    },
+    {
+      "rank": 4,
+      "mutation": "GLY71->THR",
+      "composite_score_100": 62,
+      "metrics": {
+        "ddG_kcal_mol": 0.0,
+        "predicted_dTm_C": 0.0,
+        "salt_bridge_delta": 0,
+        "solubility_score": 100,
+        "blosum62_score": -2,
+        "secondary_structure_compatible": true,
+        "active_site_clearance_A": 12.8
+      }
+    }
+  ],
+  "viewer": {
+    "pdb_id": "1LYZ",
+    "pdb_url": "https://files.rcsb.org/download/1LYZ.pdb",
+    "viewer_highlights": [
+      {
+        "res_num": 35,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      },
+      {
+        "res_num": 52,
+        "color": "#FFD700",
+        "label": "Catalytic Site"
+      },
+      {
+        "res_num": 53,
+        "mutation": "TYR53->TYR",
+        "coord": [
+          6.99,
+          15.62,
+          20.28
+        ],
+        "color": "#EF4444",
+        "status": "REJECTED"
+      },
+      {
+        "res_num": 71,
+        "mutation": "GLY71->THR",
+        "coord": [
+          11.86,
+          17.67,
+          35.75
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 72,
+        "mutation": "SER72->ARG",
+        "coord": [
+          9.23,
+          15.62,
+          34.81
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 91,
+        "mutation": "SER91->THR",
+        "coord": [
+          -2.17,
+          14.77,
+          21.48
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      },
+      {
+        "res_num": 101,
+        "mutation": "ASP101->ASN",
+        "coord": [
+          -4.94,
+          25.31,
+          32.15
+        ],
+        "color": "#22C55E",
+        "status": "PASSED"
+      }
+    ],
+    "ranked_candidates": [
+      {
+        "rank": 1,
+        "mutation": "ASP101->ASN",
+        "composite_score_100": 84,
+        "metrics": {
+          "ddG_kcal_mol": -0.7,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": -1,
+          "solubility_score": 100,
+          "blosum62_score": 1,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 14.0
+        }
+      },
+      {
+        "rank": 2,
+        "mutation": "SER91->THR",
+        "composite_score_100": 74,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 100,
+          "blosum62_score": 1,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 9.7
+        }
+      },
+      {
+        "rank": 3,
+        "mutation": "SER72->ARG",
+        "composite_score_100": 66,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": -1.5,
+          "salt_bridge_delta": 0,
+          "solubility_score": 100,
+          "blosum62_score": -1,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 10.6
+        }
+      },
+      {
+        "rank": 4,
+        "mutation": "GLY71->THR",
+        "composite_score_100": 62,
+        "metrics": {
+          "ddG_kcal_mol": 0.0,
+          "predicted_dTm_C": 0.0,
+          "salt_bridge_delta": 0,
+          "solubility_score": 100,
+          "blosum62_score": -2,
+          "secondary_structure_compatible": true,
+          "active_site_clearance_A": 12.8
+        }
+      }
+    ]
+  },
+  "evaluated": [
+    {
+      "mutation": "TYR53->TYR",
+      "wt_res3": "TYR",
+      "res_num": 53,
+      "mut_res3": "TYR",
+      "chain": "A",
+      "ca_coord": [
+        6.99,
+        15.62,
+        20.28
+      ],
+      "status": "REJECTED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 1.35,
+        "rsa": 0.09,
+        "neighbor_count": 8,
+        "delta_vol_A3": 0.0
+      },
+      "reasons": [
+        "Active-site breach: 1.35 \u00c5 from catalytic site (limit > 6.0 \u00c5)"
+      ],
+      "round": 1,
+      "ai_rationale": "Mutating TYR53 to TYR is a placeholder; actually, let's pick a real mutation. Residue 53 is TYR. Let's look at loop 70-80. Let's mutate GLY71 to THR to restrict loop flexibility and increase entropic penalty for unfolding.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "GLY71->THR",
+      "wt_res3": "GLY",
+      "res_num": 71,
+      "mut_res3": "THR",
+      "chain": "A",
+      "ca_coord": [
+        11.86,
+        17.67,
+        35.75
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 12.76,
+        "rsa": 0.3,
+        "neighbor_count": 10,
+        "delta_vol_A3": 56.0
+      },
+      "reasons": [],
+      "round": 1,
+      "ai_rationale": "Replacing flexible glycine with threonine reduces conformational entropy in a surface loop, potentially increasing thermostability.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "SER72->ARG",
+      "wt_res3": "SER",
+      "res_num": 72,
+      "mut_res3": "ARG",
+      "chain": "A",
+      "ca_coord": [
+        9.23,
+        15.62,
+        34.81
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 10.6,
+        "rsa": 0.28,
+        "neighbor_count": 12,
+        "delta_vol_A3": 84.4
+      },
+      "reasons": [],
+      "round": 1,
+      "ai_rationale": "Replacing SER72 with ARG introduces a charge-charge repulsion avoidance or steric bulk? No, SER is polar. Let's look at 87-90. ASP87 to GLU? No. Let's pick a known stability-enhancing mutation in lysozyme. D67N? No. Let's use general principles: Buried hydrophobic core or surface salt bridges. Residue 67 is GLY. Residue 68 is ARG. Residue 69 is THR. Residue 70 is PRO. Residue 71 is GLY. Residue 72 is SER. Residue 73 is ARG. Let's mutate GLY71 to VAL to add steric bulk and restrict loop motion.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "SER91->THR",
+      "wt_res3": "SER",
+      "res_num": 91,
+      "mut_res3": "THR",
+      "chain": "A",
+      "ca_coord": [
+        -2.17,
+        14.77,
+        21.48
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": 0.0,
+      "metrics": {
+        "active_site_dist_A": 9.7,
+        "rsa": 0.0,
+        "neighbor_count": 11,
+        "delta_vol_A3": 27.1
+      },
+      "reasons": [],
+      "round": 1,
+      "ai_rationale": "Mutating SER91 to THR adds steric bulk to the loop region, potentially enhancing structural rigidity and thermostability.",
+      "interface_contacts": 0
+    },
+    {
+      "mutation": "ASP101->ASN",
+      "wt_res3": "ASP",
+      "res_num": 101,
+      "mut_res3": "ASN",
+      "chain": "A",
+      "ca_coord": [
+        -4.94,
+        25.31,
+        32.15
+      ],
+      "status": "PASSED",
+      "estimated_ddG_kcal_mol": -0.7,
+      "metrics": {
+        "active_site_dist_A": 14.02,
+        "rsa": 0.46,
+        "neighbor_count": 5,
+        "delta_vol_A3": 3.0
+      },
+      "reasons": [],
+      "round": 1,
+      "ai_rationale": "Mutating ASP101 to ASN eliminates a potential negative charge repulsion or allows for a new H-bond network on the surface, stabilizing the fold.",
+      "interface_contacts": 0
+    }
+  ],
+  "latency_s": 5.02,
+  "generated_at": "2026-12-13T10:22:40"
+}
