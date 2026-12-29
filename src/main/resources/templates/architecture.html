@@ -58,26 +58,26 @@
         <div class="arch-copy"><h3>From question to cited report</h3><p>Papers are found, shortlisted by two readers, then quoted word for word.</p><p class="arch-note"><strong>Where Agnes works</strong> Agnes plans, screens, extracts and writes. Plain code checks the quotes.</p></div>
         <ol class="arch-tree">
           <li class="arch-card you" id="r1" style="--r:1;--c:3"><b>Your question</b><p>Ask in plain language</p><code>Research agent</code></li>
-          <li class="arch-card agnes" id="r2" data-from="r1" style="--r:2;--c:3"><em>Agnes</em><b>Plan searches</b><p>Turns it into search queries</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="r2" data-from="r1" style="--r:2;--c:3"><em>Agnes</em><b>Plan searches</b><p>Turns it into search queries</p><code>3.0-flash</code></li>
           <li class="arch-card open" id="r3" data-from="r2" style="--r:3;--c:1"><b>OpenAlex</b><p>Broad index of research</p><code>open index</code></li>
           <li class="arch-card open" id="r4" data-from="r2" style="--r:3;--c:3"><b>PubMed</b><p>Medical and life sciences</p><code>biomedical</code></li>
           <li class="arch-card open" id="r5" data-from="r2" style="--r:3;--c:5"><b>Crossref</b><p>Publication details by DOI</p><code>DOI records</code></li>
-          <li class="arch-card agnes" id="r6" data-from="r3 r4 r5" style="--r:4;--c:2"><em>Agnes</em><b>Screen abstracts</b><p>Tests each one for relevance</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="r6" data-from="r3 r4 r5" style="--r:4;--c:2"><em>Agnes</em><b>Screen abstracts</b><p>Tests each one for relevance</p><code>3.0-flash</code></li>
           <li class="arch-card agnes" id="r7" data-from="r6" style="--r:4;--c:4"><em>Agnes</em><b>Second reader</b><p>Rechecks the shortlist</p><code>sys1-1.0</code></li>
-          <li class="arch-card agnes" id="r8" data-from="r7" style="--r:5;--c:1"><em>Agnes</em><b>Extract findings</b><p>Pulls key results from papers</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="r8" data-from="r7" style="--r:5;--c:1"><em>Agnes</em><b>Extract findings</b><p>Pulls key results from papers</p><code>3.0-flash</code></li>
           <li class="arch-card sys" id="r9" data-from="r8" style="--r:5;--c:3"><b>Check quotes</b><p>Finds each quote in its paper</p><code>exact match</code></li>
-          <li class="arch-card agnes" id="r10" data-from="r9" style="--r:5;--c:5"><em>Agnes</em><b>Cited report</b><p>Answers with linked sources</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="r10" data-from="r9" style="--r:5;--c:5"><em>Agnes</em><b>Cited report</b><p>Answers with linked sources</p><code>3.0-pro</code></li>
         </ol>
       </div>
       <div class="arch-pane" id="f-notes" role="tabpanel" aria-labelledby="t-notes">
-        <div class="arch-copy"><h3>From handwriting to a verdict</h3><p>A photographed page becomes a tested hypothesis. If a Gemini key is set, Gemini reads the pages instead.</p><p class="arch-note"><strong>Where Agnes works</strong> Agnes reads the page and judges each paper. Fixed rules pick the verdict.</p></div>
+        <div class="arch-copy"><h3>From handwriting to a verdict</h3><p>A photographed page becomes a tested hypothesis. Gemini can read the pages instead when its key is set.</p><p class="arch-note"><strong>Where Agnes works</strong> Agnes reads the page and judges each paper. Fixed rules pick the verdict.</p></div>
         <ol class="arch-tree">
           <li class="arch-card you" id="n1" style="--r:1;--c:3"><b>Photo of your notes</b><p>Snap or scan a written page</p><code>handwritten</code></li>
-          <li class="arch-card agnes" id="n2" data-from="n1" style="--r:2;--c:3"><em>Agnes</em><b>Read handwriting</b><p>Turns the page into text</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="n2" data-from="n1" style="--r:2;--c:3"><em>Agnes</em><b>Read handwriting</b><p>Turns the page into text</p><code>3.0-pro</code></li>
           <li class="arch-card you" id="n3" data-from="n2" style="--r:3;--c:3"><b>You pick the hypothesis</b><p>Fix the text, choose a claim</p><code>check and edit</code></li>
           <li class="arch-card open" id="n4" data-from="n3" style="--r:4;--c:1"><b>Search papers</b><p>Finds studies on your claim</p><code>open indexes</code></li>
-          <li class="arch-card agnes" id="n5" data-from="n4" style="--r:4;--c:3"><em>Agnes</em><b>Screen and extract</b><p>Keeps the relevant results</p><code>2.5-flash</code></li>
-          <li class="arch-card agnes" id="n6" data-from="n5" style="--r:4;--c:5"><em>Agnes</em><b>Judge each paper</b><p>Supports, contradicts or silent</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="n5" data-from="n4" style="--r:4;--c:3"><em>Agnes</em><b>Screen and extract</b><p>Keeps the relevant results</p><code>3.0-pro</code></li>
+          <li class="arch-card agnes" id="n6" data-from="n5" style="--r:4;--c:5"><em>Agnes</em><b>Judge each paper</b><p>Supports, contradicts or silent</p><code>3.0-pro</code></li>
           <li class="arch-card sys" id="n7" data-from="n6" style="--r:5;--c:3"><b>Verdict</b><p>Counts findings and decides</p><code>fixed rules</code></li>
         </ol>
       </div>
@@ -85,11 +85,11 @@
         <div class="arch-copy"><h3>A critic for your hypothesis</h3><p>It looks for published evidence against you and keeps only passages it can quote exactly.</p><p class="arch-note"><strong>Where Agnes works</strong> Agnes splits the claims, screens sources and raises objections.</p></div>
         <ol class="arch-tree">
           <li class="arch-card you" id="v1" style="--r:1;--c:3"><b>Your hypothesis</b><p>The idea you want challenged</p><code>names a protein</code></li>
-          <li class="arch-card agnes" id="v2" data-from="v1" style="--r:2;--c:3"><em>Agnes</em><b>Split into claims</b><p>Breaks it into 2 to 5 claims</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="v2" data-from="v1" style="--r:2;--c:3"><em>Agnes</em><b>Split into claims</b><p>Breaks it into 2 to 5 claims</p><code>3.0-pro</code></li>
           <li class="arch-card sys" id="v3" data-from="v2" style="--r:3;--c:1"><b>Plan the attack</b><p>Plans searches to refute it</p><code>fixed rules</code></li>
           <li class="arch-card open" id="v4" data-from="v3" style="--r:3;--c:3"><b>Find papers</b><p>Gathers new and saved papers</p><code>open access</code></li>
-          <li class="arch-card agnes" id="v5" data-from="v4" style="--r:3;--c:5"><em>Agnes</em><b>Screen sources</b><p>Drops off-topic papers</p><code>2.5-flash</code></li>
-          <li class="arch-card agnes" id="v6" data-from="v5" style="--r:4;--c:2"><em>Agnes</em><b>Raise objections</b><p>Argues against you, with quotes</p><code>2.5-flash</code></li>
+          <li class="arch-card agnes" id="v5" data-from="v4" style="--r:3;--c:5"><em>Agnes</em><b>Screen sources</b><p>Drops off-topic papers</p><code>3.0-pro</code></li>
+          <li class="arch-card agnes" id="v6" data-from="v5" style="--r:4;--c:2"><em>Agnes</em><b>Raise objections</b><p>Argues against you, with quotes</p><code>3.0-pro</code></li>
           <li class="arch-card sys" id="v7" data-from="v6" style="--r:4;--c:4"><b>Check quotes</b><p>Drops quotes it cannot find</p><code>exact match</code></li>
           <li class="arch-card saved" id="v8" data-from="v7" style="--r:5;--c:3"><b>Ranked objections</b><p>Strongest concerns come first</p><code>in the dossier</code></li>
         </ol>
@@ -101,19 +101,19 @@
           <li class="arch-card agnes" id="d2" data-from="d1" style="--r:2;--c:3"><em>Agnes</em><b>Propose mutations</b><p>Suggests single changes</p><code>3.0-flash</code></li>
           <li class="arch-card sys" id="d3" data-from="d2" data-back="d2" style="--r:3;--c:3"><b>3D physics gate</b><p>Rejects changes that do not fit</p><code>rejects go back</code></li>
           <li class="arch-card sys" id="d4" data-from="d3" style="--r:4;--c:3"><b>Score and rank</b><p>Scores and orders what passed</p><code>8 metrics</code></li>
-          <li class="arch-card agnes" id="d5" data-from="d4" style="--r:5;--c:1"><em>Agnes</em><b>Judge candidates</b><p>Ranks them and explains why</p><code>2.5-pro</code></li>
+          <li class="arch-card agnes" id="d5" data-from="d4" style="--r:5;--c:1"><em>Agnes</em><b>Judge candidates</b><p>Ranks them and explains why</p><code>3.0-pro</code></li>
           <li class="arch-card agnes" id="d6" data-from="d4" style="--r:5;--c:3"><em>Agnes</em><b>Triage stress</b><p>Flags likely stress at a site</p><code>sys1-1.0</code></li>
-          <li class="arch-card agnes" id="d7" data-from="d6" style="--r:5;--c:5"><em>Agnes</em><b>Explain behaviour</b><p>Describes how each may behave</p><code>2.5-pro</code></li>
+          <li class="arch-card agnes" id="d7" data-from="d6" style="--r:5;--c:5"><em>Agnes</em><b>Explain behaviour</b><p>Describes how each may behave</p><code>3.0-pro</code></li>
         </ol>
       </div>
       <div class="arch-pane" id="f-visuals" role="tabpanel" aria-labelledby="t-visuals">
-        <div class="arch-copy"><h3>A finding you can show</h3><p>One cited finding becomes a picture, a storyboard or a short video. A local renderer steps in when video is unavailable.</p><p class="arch-note"><strong>Where Agnes works</strong> Agnes draws the images and films the video.</p></div>
+        <div class="arch-copy"><h3>A finding you can show</h3><p>One cited finding becomes a picture, a storyboard or a short video. A local renderer can step in when video is unavailable.</p><p class="arch-note"><strong>Where Agnes works</strong> Agnes draws the images and films the video.</p></div>
         <ol class="arch-tree">
           <li class="arch-card saved" id="i1" style="--r:1;--c:3"><b>Saved report</b><p>A finished research answer</p><code>cited sources</code></li>
           <li class="arch-card you" id="i2" data-from="i1" style="--r:2;--c:3"><b>You pick a finding</b><p>Choose the result to show</p><code>with citations</code></li>
           <li class="arch-card agnes" id="i3" data-from="i2" style="--r:3;--c:1"><em>Agnes</em><b>Illustration</b><p>One picture of the finding</p><code>image-2.5-flash</code></li>
           <li class="arch-card agnes" id="i4" data-from="i2" style="--r:3;--c:3"><em>Agnes</em><b>Storyboard</b><p>Three panels tell the story</p><code>image-2.5-flash</code></li>
-          <li class="arch-card agnes" id="i5" data-from="i2" style="--r:3;--c:5"><em>Agnes</em><b>Short video</b><p>A five-second clip</p><code>video-2.5-flash</code></li>
+          <li class="arch-card agnes" id="i5" data-from="i2" style="--r:3;--c:5"><em>Agnes</em><b>Short video</b><p>A clip of 4 to 12 seconds</p><code>video-2.5</code></li>
           <li class="arch-card sys" id="i6" data-from="i4" style="--r:4;--c:3"><b>Storyboard film</b><p>Cuts the panels into a film</p><code>FFmpeg</code></li>
           <li class="arch-card sys" id="i7" data-from="i5" style="--r:4;--c:5"><b>Backup render</b><p>Renders the video locally</p><code>only if needed</code></li>
           <li class="arch-card saved" id="i8" data-from="i3 i6 i7" style="--r:5;--c:3"><b>Back in the report</b><p>Stored beside its sources</p><code>saved</code></li>
